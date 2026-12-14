@@ -147,11 +147,19 @@ npm run preview   # 빌드 결과 확인
 
 ### 배포
 
-`main` 브랜치에 푸시하면 `.github/workflows/deploy.yml` 이 자동으로 빌드·배포합니다.
-같은 내용이 `ci/github-pages-deploy.yml` 에도 들어 있어, 워크플로 파일을 직접 올릴 수 없을 때 복사해 붙이면 됩니다.
+`main` 브랜치에 푸시하면 빌드·배포 워크플로가 `tsc && vite build` 로 `dist/` 를 만들고 GitHub Pages 에 올립니다.
+워크플로 내용은 **`ci/github-pages-deploy.yml`** 에 들어 있습니다.
+
+GitHub App 권한(`workflows`) 때문에 `.github/workflows/deploy.yml` 은 자동으로 올릴 수 없어, 저장소에 워크플로 파일이 아직 없습니다. 활성화하려면:
+
+1. `ci/github-pages-deploy.yml` 내용을 복사해 GitHub 웹에서 `.github/workflows/deploy.yml` 로 새 파일을 만듭니다.
+   (https://github.com/shcheon/english-speaking/new/main?filename=.github/workflows/deploy.yml)
+2. 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
+
+그 뒤로는 `main` 에 푸시할 때마다 자동으로 배포됩니다.
 
 - 저장소가 **SHA-256 객체 형식**이라 워크플로가 `git init --object-format=sha256` 로 체크아웃합니다.
-- Pages 설정의 Source 는 **GitHub Actions** 입니다.
+- `base` 가 `/english-speaking/` 이므로 `https://shcheon.github.io/english-speaking/` 에서 바로 동작합니다.
 
 ### 참고
 
@@ -168,8 +176,7 @@ english-speaking/
 ├── index.html                  # Vite 진입점 (React 마운트)
 ├── vite.config.ts              # base: '/english-speaking/'
 ├── tsconfig.json               # strict TypeScript 설정
-├── ci/github-pages-deploy.yml  # Pages 배포 워크플로 (사본)
-├── .github/workflows/deploy.yml
+├── ci/github-pages-deploy.yml  # Pages 배포 워크플로 (`.github/workflows/deploy.yml` 로 복사해 활성화)
 └── src/
     ├── main.tsx                # ReactDOM 마운트
     ├── App.tsx                 # 화면 상태·이벤트 (탭, 문제 이동, 퍼즐, 복습장, 기록)
