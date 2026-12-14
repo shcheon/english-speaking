@@ -40014,14 +40014,14 @@ function TutorialTab({
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card scene-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "scene-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SceneArt, { id: lesson.art }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "scene-overlay", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge scene-badge", children: lesson.catLabel }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-title", children: lesson.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-desc", children: lesson.scene }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "role-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-a", children: lesson.roles.a }),
-              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-b", children: lesson.roles.b })
-            ] })
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge scene-badge", children: lesson.catLabel })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "scene-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-title", children: lesson.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-desc", children: lesson.scene }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "role-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-a", children: lesson.roles.a }),
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-b", children: lesson.roles.b })
           ] })
         ] }),
         skipCategory && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "course-list", style: { marginTop: 10 }, children: feelLessons.map((l) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(

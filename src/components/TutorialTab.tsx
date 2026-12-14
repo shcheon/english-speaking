@@ -209,14 +209,14 @@ export default function TutorialTab({
           <div className="card course-card scene-card">
             <div className="scene-head">
               <SceneArt id={lesson.art} />
-              <div className="scene-overlay">
-                <span className="type-badge scene-badge">{lesson.catLabel}</span>
-                <p className="scene-title">{lesson.title}</p>
-                <p className="scene-desc">{lesson.scene}</p>
-                <div className="role-row">
-                  <span className="role-chip is-a">{lesson.roles.a}</span>
-                  <span className="role-chip is-b">{lesson.roles.b}</span>
-                </div>
+              <span className="type-badge scene-badge">{lesson.catLabel}</span>
+            </div>
+            <div className="scene-body">
+              <p className="scene-title">{lesson.title}</p>
+              <p className="scene-desc">{lesson.scene}</p>
+              <div className="role-row">
+                <span className="role-chip is-a">{lesson.roles.a}</span>
+                <span className="role-chip is-b">{lesson.roles.b}</span>
               </div>
             </div>
 
