@@ -39851,7 +39851,7 @@ function SceneArt({ id, className }) {
     "svg",
     {
       className: "scene-art" + (className ? " " + className : ""),
-      viewBox: "0 0 320 120",
+      viewBox: "0 0 480 120",
       preserveAspectRatio: "xMidYMid slice",
       role: "img",
       "aria-label": "\uC0C1\uD669 \uBC30\uACBD \uADF8\uB9BC",
@@ -39860,11 +39860,11 @@ function SceneArt({ id, className }) {
           /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("stop", { offset: "0%", stopColor: sky[0] }),
           /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("stop", { offset: "100%", stopColor: sky[1] })
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { width: "320", height: "120", fill: `url(#${gid})` }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("circle", { cx: "40", cy: "104", r: "26", fill: "#FFFFFF", opacity: "0.35" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("circle", { cx: "290", cy: "18", r: "22", fill: "#FFFFFF", opacity: "0.3" }),
-        shapes(id),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { width: "320", height: "120", fill: "none", stroke: SOFT, strokeOpacity: "0.12" })
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { width: "480", height: "120", fill: `url(#${gid})` }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("circle", { cx: "46", cy: "100", r: "34", fill: "#FFFFFF", opacity: "0.32" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("circle", { cx: "432", cy: "26", r: "30", fill: "#FFFFFF", opacity: "0.28" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("g", { transform: "translate(80 0)", children: shapes(id) }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { width: "480", height: "120", fill: "none", stroke: SOFT, strokeOpacity: "0.1" })
       ]
     }
   );

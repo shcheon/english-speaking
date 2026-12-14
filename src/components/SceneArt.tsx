@@ -266,7 +266,7 @@ export default function SceneArt({ id, className }: SceneArtProps) {
   return (
     <svg
       className={'scene-art' + (className ? ' ' + className : '')}
-      viewBox="0 0 320 120"
+      viewBox="0 0 480 120"
       preserveAspectRatio="xMidYMid slice"
       role="img"
       aria-label="상황 배경 그림"
@@ -277,11 +277,11 @@ export default function SceneArt({ id, className }: SceneArtProps) {
           <stop offset="100%" stopColor={sky[1]} />
         </linearGradient>
       </defs>
-      <rect width="320" height="120" fill={`url(#${gid})`} />
-      <circle cx="40" cy="104" r="26" fill="#FFFFFF" opacity="0.35" />
-      <circle cx="290" cy="18" r="22" fill="#FFFFFF" opacity="0.3" />
-      {shapes(id)}
-      <rect width="320" height="120" fill="none" stroke={SOFT} strokeOpacity="0.12" />
+      <rect width="480" height="120" fill={`url(#${gid})`} />
+      <circle cx="46" cy="100" r="34" fill="#FFFFFF" opacity="0.32" />
+      <circle cx="432" cy="26" r="30" fill="#FFFFFF" opacity="0.28" />
+      <g transform="translate(80 0)">{shapes(id)}</g>
+      <rect width="480" height="120" fill="none" stroke={SOFT} strokeOpacity="0.1" />
     </svg>
   );
 }
