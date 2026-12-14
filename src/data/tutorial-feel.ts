@@ -4,8 +4,9 @@
  */
 
 import type { TutorialLesson } from './tutorial';
+import { FEEL_VARIANTS } from './tutorial-feel-variants';
 
-export const FEEL_LESSONS: TutorialLesson[] = [
+const FEEL_BASE: TutorialLesson[] = [
   {
     id: 'feel-good',
     mode: 'feel',
@@ -199,3 +200,9 @@ export const FEEL_LESSONS: TutorialLesson[] = [
     },
   },
 ];
+
+/** 다른 대화 세트를 붙인 느낌·경험 레슨 */
+export const FEEL_LESSONS: TutorialLesson[] = FEEL_BASE.map((lesson) => ({
+  ...lesson,
+  variants: FEEL_VARIANTS[lesson.id] || [],
+}));

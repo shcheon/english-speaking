@@ -98,6 +98,21 @@ export interface TutorialLesson {
   quiz: TutorialQuiz[];
   /** 5단계 실전 응용 질문 */
   real: TutorialQuestion;
+  /** 첫 세트(레슨 자체) 말고 더 있는 대화 세트 — 개념·연습·실전이 함께 바뀐다 */
+  variants?: TutorialVariant[];
+}
+
+/** 같은 레슨의 다른 대화 세트 — 대화·중요 표현·연습·실전 질문을 한 묶음으로 바꾼다 */
+export interface TutorialVariant {
+  title: string;
+  /** 어떤 장면인지 한 줄 */
+  scene: string;
+  art: SceneArtId;
+  roles: { a: string; b: string };
+  dialog: TutorialLine[];
+  notes: TutorialNote[];
+  quiz: TutorialQuiz[];
+  real: TutorialQuestion;
 }
 
 export const TUTORIAL_MODES: TutorialMode[] = [
@@ -175,4 +190,27 @@ export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId
 
 export function opicLessonId(typeId: string, sitId: string): string {
   return 'opic-' + typeId + '-' + sitId;
+}
+
+/** 대화에서 '나' 쪽 역할 — 이름이 '나' 이거나 '(나)' 가 붙은 쪽 (내 말풍선은 오른쪽) */
+export function meSide(roles: { a: string; b: string }): 'A' | 'B' {
+  const isMe = (name: string) => name === '나' || name.indexOf('(나)') >= 0;
+  if (isMe(roles.a)) return 'A';
+  if (isMe(roles.b)) return 'B';
+  return 'A';
+}
+
+/** 레슨의 모든 대화 세트 — 0번은 레슨 자체, 그 뒤에 variants 가 이어진다 */
+export function lessonSets(lesson: TutorialLesson): TutorialVariant[] {
+  const base: TutorialVariant = {
+    title: lesson.title,
+    scene: lesson.scene,
+    art: lesson.art,
+    roles: lesson.roles,
+    dialog: lesson.dialog,
+    notes: lesson.notes,
+    quiz: lesson.quiz,
+    real: lesson.real,
+  };
+  return [base, ...(lesson.variants || [])];
 }

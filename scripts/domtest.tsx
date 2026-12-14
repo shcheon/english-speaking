@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from '../src/App';
-import { findLesson, type TutorialModeId } from '../src/data/tutorial';
+import { findLesson, lessonSets, type TutorialModeId } from '../src/data/tutorial';
 import { FEEL_LESSONS } from '../src/data/tutorial-feel';
 import { opicLessons, OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/tutorial-opic';
 import { TOUR_LESSONS } from '../src/data/tutorial-tour';
@@ -16,6 +16,7 @@ export function mount(container: HTMLElement) {
 /** 시험에서 정답을 알아내고 데이터를 대조할 때 쓰는 통로 */
 export const api = {
   findLesson: (mode: TutorialModeId | null, catId: string, sitId: string) => findLesson(mode, catId, sitId),
+  lessonSets,
   tourLessons: TOUR_LESSONS,
   feelLessons: FEEL_LESSONS,
   opicLessons,

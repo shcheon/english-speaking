@@ -1,5 +1,5 @@
 /* jsdom 으로 빌드된 React 앱을 실제로 눌러 보는 통합 시험 — v2.6.0
-   튜토리얼 5단계 · 단어/문장 패턴 퀴즈 · 표현 복습(오래된 순) · 내 기록 */
+   튜토리얼 5단계(대화 세트 전환·전체 듣기) · 단어/문장 패턴 퀴즈 · 표현 복습(오래된 순) · 기록 */
 const { JSDOM } = require('jsdom');
 
 const dom = new JSDOM('<!DOCTYPE html><html lang="ko"><body><div id="root"></div></body></html>', {
@@ -63,7 +63,7 @@ async function openMenu() {
 async function goTo(label) {
   const drawer = await openMenu();
   const target =
-    label === '내 기록'
+    label === '기록'
       ? drawer.querySelector('.dr-me')
       : Array.from(drawer.querySelectorAll('.dr-quick')).find((b) => text(b).indexOf(label) >= 0);
   await click(target);
@@ -192,7 +192,8 @@ async function answerQuiz(card) {
   await wait();
   const hotelLesson = api.tourLessons.find((l) => l.catId === 'hotel');
   check('3단계 장면 배경 SVG', !!document.querySelector('.scene-art'), 'scene-art');
-  check('3단계 역할명', has('여행객(나)') && has('호텔 직원'), text(document.querySelector('.role-row')));
+  check('3단계 이름 = 말풍선 위 한 줄', text(document.querySelector('.turn-dialog .bubble-who')) === hotelLesson.roles.a, text(document.querySelector('.turn-dialog .bubble-who')));
+  check('역할 태그(중복 노출) 없음', !document.querySelector('.role-row') && !document.querySelector('.role-chip'));
   check('대화 진행 1 / 6', has('1 / 6'), text(document.querySelector('.dialog-progress')));
   check('대사 한 개만', all('.turn-dialog .bubble-row').length === 1, String(all('.turn-dialog .bubble-row').length));
   check('한국어 숨김 기본', all('.turn-dialog .bubble-ko').length === 0);
@@ -214,10 +215,68 @@ async function answerQuiz(card) {
   check('핵심 설명 4개', all('.notes-card .note-list li').length === 4, String(all('.notes-card .note-list li').length));
   check('핵심 설명 태그', has('패턴') && has('관사'), text(document.querySelector('.notes-card')));
 
-  /* 4단계 연습 */
+  /* ---------- 6-1. 다른 대화로 바꾸기 — 개념·연습·실전이 함께 바뀐다 ---------- */
+  const hotelSets = api.lessonSets(hotelLesson);
+  check('대화 세트 3개', hotelSets.length === 3, String(hotelSets.length));
+  check('대화 1 / 3 표시', has('1 / 3'), text(document.querySelector('.set-count')));
+  const sceneBefore = text(document.querySelector('.scene-desc'));
+  await click(document.querySelector('.set-switch .set-btn'));
+  check('다른 대화 → 2 / 3', has('2 / 3'), text(document.querySelector('.set-count')));
+  check('다른 대화 → 장면이 바뀐다', text(document.querySelector('.scene-desc')) !== sceneBefore && has(hotelSets[1].scene.slice(0, 14)), text(document.querySelector('.scene-desc')));
+  check('다른 대화 → 대화 처음부터', has('1 / 6'), text(document.querySelector('.dialog-progress')));
+  check('다른 대화 → 그 세트의 첫 대사', has(hotelSets[1].dialog[0].en.slice(0, 20)), text(document.querySelector('.turn-dialog')));
+  await click(document.querySelector('.set-switch .set-btn'));
+  check('다시 누르면 3 / 3', has('3 / 3'), text(document.querySelector('.set-count')));
+  await click(document.querySelector('.set-switch .set-btn'));
+  check('한 바퀴 돌면 1 / 3', has('1 / 3'), text(document.querySelector('.set-count')));
+  await click(document.querySelector('.set-switch .set-btn'));
+
+  /* ---------- 6-2. 전체 듣기 — 한 대사씩 자동으로 넘어간다 ---------- */
+  const synth = {
+    speaking: false,
+    speak(u) {
+      synth.speaking = true;
+      setTimeout(() => {
+        synth.speaking = false;
+        if (u && u.onend) u.onend();
+      }, 30);
+    },
+    cancel() {
+      synth.speaking = false;
+    },
+    getVoices() {
+      return [];
+    },
+  };
+  dom.window.speechSynthesis = synth;
+  global.SpeechSynthesisUtterance = function (text) {
+    this.text = text;
+    this.lang = 'en-US';
+    this.rate = 1;
+  };
+  await click(btn('전체 듣기'));
+  check('전체 듣기 → 정지 버튼', has('정지') && !!document.querySelector('.dialog-play-btn.is-on'), text(document.querySelector('.dialog-play-btn')));
+  await sleep(120);
+  const autoProgress = text(document.querySelector('.dialog-progress'));
+  check('전체 듣기 → 다음 대사로 자동 진행', autoProgress !== '1 / 6', autoProgress);
+  const playingBubbles = all('.turn-dialog .bubble-row').length;
+  check('자동 진행 → 말풍선이 이어서 쌓임', playingBubbles > 1, String(playingBubbles));
+  await click(btn('정지'));
+  const stoppedAt = text(document.querySelector('.dialog-progress'));
+  const stoppedBubbles = all('.turn-dialog .bubble-row').length;
+  await sleep(140);
+  check('정지하면 그 자리에서 멈춤', text(document.querySelector('.dialog-progress')) === stoppedAt && all('.turn-dialog .bubble-row').length === stoppedBubbles, stoppedAt + ' → ' + text(document.querySelector('.dialog-progress')));
+  check('정지 → 전체 듣기 버튼으로', has('전체 듣기'), text(document.querySelector('.dialog-play-btn')));
+  delete global.SpeechSynthesisUtterance;
+  delete dom.window.speechSynthesis;
+
+  /* 4단계 연습 — 고른 세트(2/3)의 문항이어야 한다 */
+  const tourSet = hotelSets[1];
   await click(btn('다음 단계 · 연습하기'));
   check('연습 문항 3개', all('.turn-quiz').length === 3, String(all('.turn-quiz').length));
-  const prepared = api.prepareTutorialQuiz(hotelLesson.quiz);
+  check('연습도 같은 세트', has(tourSet.quiz[0].q.slice(0, 16)), text(document.querySelector('.turn-quiz')));
+  check('연습 화면에 세트 표시', has('2 / 3'), text(document.querySelector('#tab-course .set-switch')));
+  const prepared = api.prepareTutorialQuiz(tourSet.quiz);
   for (let i = 0; i < prepared.length; i += 1) {
     const item = document.querySelectorAll('.turn-quiz')[i];
     const opts = item.querySelectorAll('.quiz-opt');
@@ -229,14 +288,15 @@ async function answerQuiz(card) {
 
   /* 5단계 실전 */
   await click(btn('다음 단계 · 실전 문제'));
-  check('실전 질문', has(hotelLesson.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
+  check('실전 질문 = 같은 세트', has(tourSet.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
+  check('답변은 기록 화면으로 안내', has('기록 → 튜토리얼 답변'), text(document.querySelector('.exam-hint')));
   setTextarea(document.querySelector('.exam-answer'), 'I have a reservation under the name Kim, and could I get a quiet room?');
   await wait();
   await click(btn('답변 제출하고 기록에 남기기'));
   const tutLog = JSON.parse(ls.getItem('eng_tutorial_log') || '[]');
   check('실전 답변 저장', tutLog.length === 1 && tutLog[0].answer.indexOf('quiet room') >= 0, JSON.stringify(tutLog[0] || {}).slice(0, 120));
   check('저장 항목 = 질문·모드·카테고리·날짜', tutLog[0].mode === 'tour' && tutLog[0].modeLabel === '관광여행' && tutLog[0].catLabel === '호텔 체크인·요청' && typeof tutLog[0].at === 'number', JSON.stringify(tutLog[0] || {}).slice(0, 200));
-  check('튜토리얼 기록 목록', text(document.querySelector('.tut-log')).indexOf('quiet room') >= 0, text(document.querySelector('.tut-log')).slice(0, 100));
+  check('실전 화면에는 답변 목록을 두지 않는다', !document.querySelector('#tab-course .tut-log'), 'tut-log');
   const promptLink = Array.from(document.querySelectorAll('a')).find((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0);
   check('피클 AI 검토 링크', !!promptLink, promptLink ? promptLink.getAttribute('href') : 'none');
 
@@ -245,7 +305,9 @@ async function answerQuiz(card) {
   await click(btn('느낌·경험 말하기'));
   check('느낌·경험은 바로 개념', has('1 / 6') && !!document.querySelector('.scene-art'), text(document.querySelector('.dialog-progress')));
   check('스텝퍼 카테고리 생략 표시', !!document.querySelector('.step-unit.is-skip'), 'is-skip');
-  check('느낌 역할명', has('Jenny(친구)'), text(document.querySelector('.role-row')));
+  check('느낌 첫 대사 이름 = 나', text(document.querySelector('.turn-dialog .bubble-who')) === '나', text(document.querySelector('.turn-dialog .bubble-who')));
+  await click(btn('Next'));
+  check('느낌 상대 이름 = Jenny(친구)', all('.turn-dialog .bubble-who').map(text).indexOf('Jenny(친구)') >= 0, all('.turn-dialog .bubble-who').map(text).join(','));
 
   /* ---------- 8. OPIC — 유형 × 상황 ---------- */
   await click(all('.stepper .step-btn')[0]);
@@ -256,11 +318,18 @@ async function answerQuiz(card) {
   await click(btn('국내·해외여행', lists[1]));
   await click(btn('다음 단계 · 개념 보기'));
   check('OPIC 조합 레슨', has('국내·해외여행 · 과거 경험'), text(document.querySelector('.scene-title')));
-  check('OPIC 면접관 역할', has('Ava(면접관)') && has('응시자(나)'), text(document.querySelector('.role-row')));
+  check('OPIC 면접관 이름', text(document.querySelector('.turn-dialog .bubble-who')) === 'Ava(면접관)', text(document.querySelector('.turn-dialog .bubble-who')));
+  check('면접관 질문은 왼쪽 말풍선', !!document.querySelector('.turn-dialog .bubble-row.is-you'));
+  await click(btn('Next'));
+  check('내 답변은 오른쪽 파란 말풍선', !!document.querySelector('.turn-dialog .bubble-row.is-me') && all('.turn-dialog .bubble-row.is-me').length === 1);
 
-  /* ---------- 9. 내 기록 ---------- */
-  await goTo('내 기록');
-  check('내 기록 세그먼트 3개', all('#tab-stats .seg-btn').length === 3, String(all('#tab-stats .seg-btn').length));
+  /* ---------- 9. 기록 ---------- */
+  await goTo('기록');
+  const drawerNow = await openMenu();
+  check('사이드 메뉴 이름 = 기록', text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')).indexOf('기록') >= 0, text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')));
+  await click(document.querySelector('.drawer-backdrop'));
+  check('기록 화면 제목', text(document.querySelector('.title-row h1')) === '기록', text(document.querySelector('.title-row h1')));
+  check('기록 세그먼트 3개', all('#tab-stats .seg-btn').length === 3, String(all('#tab-stats .seg-btn').length));
   check('맞힌 단어 목록', has('맞힌 단어'));
   check('맞힌 날짜 표시', /\d{4}-\d{2}-\d{2}/.test(text(document.querySelector('.master-list'))), text(document.querySelector('.master-list')).slice(0, 80));
   check('맞힌 문장 패턴 목록', has('맞힌 문장 패턴'));

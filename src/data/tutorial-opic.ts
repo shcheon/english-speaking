@@ -4,7 +4,8 @@
  * 그 조합의 실전 질문으로 레슨 하나를 만든다 (6 × 6 = 36가지).
  */
 
-import type { TutorialCategory, TutorialLesson, TutorialLine, TutorialNote, TutorialQuestion, TutorialQuiz, SceneArtId } from './tutorial';
+import type { TutorialCategory, TutorialLesson, TutorialLine, TutorialNote, TutorialQuestion, TutorialQuiz, TutorialVariant, SceneArtId } from './tutorial';
+import { REAL_EXTRA, SITUATION_EXTRA, TYPE_EXTRA } from './tutorial-opic-variants';
 
 export interface OpicType {
   id: string;
@@ -509,7 +510,7 @@ const REAL_QUESTIONS: Record<string, Record<string, TutorialQuestion>> = {
   },
 };
 
-/** 유형 × 상황 36개 레슨 */
+/** 유형 × 상황 36개 레슨 — 상황 대화 3세트 × 유형 해설 3세트로 대화를 바꿔 볼 수 있다 */
 export function opicLessons(): TutorialLesson[] {
   const list: TutorialLesson[] = [];
   OPIC_TYPES.forEach((type) => {
@@ -517,12 +518,26 @@ export function opicLessons(): TutorialLesson[] {
       const content = SITUATION_CONTENT[sit.id];
       const typeContent = TYPE_CONTENT[type.id];
       const real = REAL_QUESTIONS[type.id][sit.id];
+      const title = sit.label + ' · ' + type.label;
+      const sitSets = SITUATION_EXTRA[sit.id] || [];
+      const typeSets = TYPE_EXTRA[type.id] || [];
+      const realSets = (REAL_EXTRA[type.id] && REAL_EXTRA[type.id][sit.id]) || [];
+      const variants: TutorialVariant[] = sitSets.map((set, k) => ({
+        title,
+        scene: set.scene,
+        art: set.art,
+        roles: { a: 'Ava(면접관)', b: '응시자(나)' },
+        dialog: set.dialog,
+        notes: (typeSets[k] || typeContent).notes,
+        quiz: (typeSets[k] || typeContent).quiz,
+        real: realSets[k] || real,
+      }));
       list.push({
         id: 'opic-' + type.id + '-' + sit.id,
         mode: 'opic',
         catId: type.id,
         catLabel: type.label,
-        title: sit.label + ' · ' + type.label,
+        title,
         scene: content.scene,
         art: content.art,
         roles: { a: 'Ava(면접관)', b: '응시자(나)' },
@@ -530,6 +545,7 @@ export function opicLessons(): TutorialLesson[] {
         notes: typeContent.notes,
         quiz: typeContent.quiz,
         real,
+        variants,
       });
     });
   });

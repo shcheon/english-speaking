@@ -1370,7 +1370,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useReducer(reducer, initialArg, init);
         }
-        function useRef5(initialValue) {
+        function useRef6(initialValue) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useRef(initialValue);
         }
@@ -1386,7 +1386,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useLayoutEffect(create, deps);
         }
-        function useCallback4(callback, deps) {
+        function useCallback5(callback, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useCallback(callback, deps);
         }
@@ -2153,7 +2153,7 @@ var require_react_development = __commonJS({
         exports2.memo = memo;
         exports2.startTransition = startTransition;
         exports2.unstable_act = act;
-        exports2.useCallback = useCallback4;
+        exports2.useCallback = useCallback5;
         exports2.useContext = useContext;
         exports2.useDebugValue = useDebugValue;
         exports2.useDeferredValue = useDeferredValue;
@@ -2164,7 +2164,7 @@ var require_react_development = __commonJS({
         exports2.useLayoutEffect = useLayoutEffect;
         exports2.useMemo = useMemo7;
         exports2.useReducer = useReducer2;
-        exports2.useRef = useRef5;
+        exports2.useRef = useRef6;
         exports2.useState = useState12;
         exports2.useSyncExternalStore = useSyncExternalStore;
         exports2.useTransition = useTransition;
@@ -31688,6 +31688,23 @@ function BrandMark({ className }) {
 // src/data/changelog.ts
 var CHANGELOG = [
   {
+    version: "v2.6.1",
+    date: "2026-12-15",
+    title: "\uD29C\uD1A0\uB9AC\uC5BC \uB300\uD654 3\uC138\uD2B8 \xB7 \uCE74\uCE74\uC624\uD1A1\uD615 \uB9D0\uD48D\uC120 \xB7 \uC804\uCCB4 \uB4E3\uAE30",
+    items: [
+      "[Feat] \uB808\uC2A8\uB9C8\uB2E4 \uB300\uD654 3\uC138\uD2B8 \u2014 \uAD00\uAD11\uC5EC\uD589 10\uC0C1\uD669(30\uC138\uD2B8) \xB7 \uB290\uB08C\xB7\uACBD\uD5D8 3\uB808\uC2A8(9\uC138\uD2B8) \xB7 OPIC 36\uC870\uD569(108\uC138\uD2B8), \uBAA8\uB450 \uB2E4\uB978 \uB300\uD654\xB7\uC911\uC694 \uD45C\uD604\xB7\uC5F0\uC2B5 3\uBB38\uD56D\xB7\uC2E4\uC804 \uC9C8\uBB38\uC744 \uC0C8\uB85C \uC500 (tutorial-tour-variants \xB7 tutorial-feel-variants \xB7 tutorial-opic-variants)",
+      "[Feat] TutorialTab \uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30 \u2014 \uAC1C\uB150 \uD654\uBA74\uC758 \u{1F504} \uBC84\uD2BC\uACFC \uB300\uD654 n / 3 \uD45C\uC2DC, \uB204\uB974\uBA74 \uAC1C\uB150(\uB300\uD654\xB7\uC911\uC694 \uD45C\uD604)\xB7\uC5F0\uC2B5(3\uBB38\uD56D)\xB7\uC2E4\uC804(\uC751\uC6A9 \uC9C8\uBB38)\uC774 \uD55C \uBB36\uC74C\uC73C\uB85C \uBC14\uB00C\uACE0 \uB300\uD654 \uC9C4\uD589\xB7\uACE0\uB978 \uB2F5\uC740 \uCC98\uC74C\uC73C\uB85C",
+      "[Feat] TutorialTab \uC804\uCCB4 \uB4E3\uAE30 \u2014 \u25B6 \uB97C \uB204\uB974\uBA74 \uB300\uC0AC \uD558\uB098\uAC00 \uB05D\uB0A0 \uB54C \uB2E4\uC74C \uB300\uC0AC\uB85C \uC790\uB3D9 \uC9C4\uD589(speechSynthesis onend + \uBB38\uC7A5 \uAE38\uC774 \uC548\uC804 \uD0C0\uC774\uBA38), \u23F9 \uC815\uC9C0\xB7Prev/Next\xB7\uB2E4\uB978 \uB300\uD654\xB7\uD654\uBA74 \uC774\uB3D9\uC5D0\uC11C \uC989\uC2DC \uBA48\uCDA4, lib/tts.ts \uC5D0 onEnd\xB7stopSpeak \uCD94\uAC00",
+      "[UI] \uAC1C\uB150 \uB300\uD654\uB97C \uCE74\uCE74\uC624\uD1A1\uD615 \uB9D0\uD48D\uC120\uC73C\uB85C \u2014 \uC0C1\uB300\uB294 \uC67C\uCABD \uD68C\uC0C9, \uB098\uB294 \uC624\uB978\uCABD \uD30C\uB780 \uB9D0\uD48D\uC120(\uD770 \uAE00\uC790), \uC774\uB984\uC740 \uD0DC\uADF8\xB7\uBC30\uC9C0 \uC5C6\uC774 \uB9D0\uD48D\uC120 \uC704 \uD55C \uC904, \uC0C8 \uB300\uC0AC\uB294 \uC0B4\uC9DD \uB5A0\uC624\uB974\uBA70 \uB098\uD0C0\uB0A8",
+      "[Fix] \uAC1C\uB150 \uD654\uBA74\uC5D0\uC11C \uC5ED\uD560\uBA85\uC774 \uCE69\uACFC \uB9D0\uD48D\uC120 \uBC30\uC9C0\uB85C \uB450 \uBC88 \uBCF4\uC774\uB358 \uC911\uBCF5 \uC81C\uAC70 \u2014 \uC5ED\uD560 \uD0DC\uADF8(role-row\xB7role-chip)\uB97C \uC5C6\uC560\uACE0 \uC774\uB984 \uD55C \uBC88\uB9CC",
+      "[UI] \uC2A4\uD15D\uD37C 5\uB2E8\uACC4\uAC00 360~390px \uD3ED\uC5D0\uC11C\uB3C4 \uD55C \uC904 \u2014 \uCE78\uC744 minmax(0,1fr) \uB85C \uB450\uACE0 \uAE00\uC790\xB7\uBC88\uD638 \uD06C\uAE30\uB97C clamp \uB85C \uC904\uC5EC \uC904\uBC14\uAFC8\uC774 \uC0DD\uAE30\uC9C0 \uC54A\uAC8C",
+      "[UI] \uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uD654\uBA74\uC758 \uB2F5\uBCC0 \uAE30\uB85D \uBAA9\uB85D \uC81C\uAC70 \u2014 \uB2F5\uBCC0 \uC785\uB825\xB7\uC81C\uCD9C\xB7AI \uAC80\uD1A0 \uB9C1\uD06C\uB9CC \uB0A8\uAE30\uACE0, \uC800\uC7A5\uD55C \uB2F5\uBCC0\uC740 \uC0AC\uC774\uB4DC \uBA54\uB274 \uAE30\uB85D \u2192 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC5D0\uC11C \uBCF4\uACE0 \uC9C0\uC6C0",
+      "[UI] \uC0AC\uC774\uB4DC \uBA54\uB274\xB7\uD654\uBA74 \uC81C\uBAA9 \uB0B4 \uAE30\uB85D \u2192 \uAE30\uB85D (SidePanel \xB7 Header \xB7 StatsTab \uC548\uB0B4 \uBB38\uAD6C \xB7 README)",
+      "[Test] scripts/validate-data.cjs \u2014 \uB808\uC2A8\uB9C8\uB2E4 3\uC138\uD2B8\xB7\uC138\uD2B8\uBCC4 \uB300\uD654 6\uB300\uC0AC\xB7\uC124\uBA85 3\uAC1C \uC774\uC0C1\xB7\uC5F0\uC2B5 3\uBB38\uD56D\xB7\uC2E4\uC804 \uC9C8\uBB38\xB7\uC5ED\uD560\uBA85 \uAC80\uC0AC, scripts/dom-run.cjs \u2014 \uC138\uD2B8 \uC804\uD658(\uAC1C\uB150\xB7\uC5F0\uC2B5\xB7\uC2E4\uC804 \uC5F0\uB3D9)\xB7\uC804\uCCB4 \uB4E3\uAE30 \uC790\uB3D9 \uC9C4\uD589\xB7\uC815\uC9C0\xB7\uC911\uBCF5 \uD0DC\uADF8 \uC81C\uAC70\xB7\uAE30\uB85D \uBA54\uB274 \uC774\uB984 \uAC80\uC0AC(104\uD56D\uBAA9)",
+      "[Docs] README\xB7\uC571 \uC18C\uAC1C(\uC548\uB0B4 \uD31D\uC5C5)\uC5D0 \uCE74\uCE74\uC624\uD1A1\uD615 \uB300\uD654\xB7\uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30\xB7\uC804\uCCB4 \uB4E3\uAE30\xB7\uAE30\uB85D \uBA54\uB274 \uC774\uB984 \uBC18\uC601"
+    ]
+  },
+  {
     version: "v2.6.0",
     date: "2026-12-15",
     title: "\uD29C\uD1A0\uB9AC\uC5BC 5\uB2E8\uACC4 \xB7 \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134 \uD034\uC988 \xB7 \uD45C\uD604 \uBCF5\uC2B5",
@@ -31841,7 +31858,7 @@ var CHANGELOG = [
 ];
 
 // src/lib/version.ts
-var APP_VERSION = "v2.6.0";
+var APP_VERSION = "v2.6.1";
 
 // src/components/ChangelogDialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
@@ -32116,7 +32133,7 @@ var VIEW_TEXT = {
   patterns: { title: "\uBB38\uC7A5 \uD328\uD134", sub: "\uB73B\u2192\uD328\uD134 \xB7 \uD328\uD134\u2192\uB73B \xB7 \uC608\uBB38 \uBE48\uCE78 4\uC9C0\uC120\uB2E4" },
   exam: { title: "\uC2E4\uC804 \uBAA8\uB4DC", sub: "\uC0C1\uD669\uC744 \uACE0\uB974\uBA74 \uC9C8\uBB38\uC774 \uB098\uC640\uC694 \xB7 \uC81C\uCD9C\uD558\uBA74 \uC138 \uAC00\uC9C0\uB85C \uCC44\uC810" },
   review: { title: "\uD45C\uD604 \uBCF5\uC2B5", sub: "\uB9DE\uD78C \uBB38\uC81C\uB97C \uB9C8\uC9C0\uB9C9 \uD559\uC2B5\uC77C\uC774 \uC624\uB798\uB41C \uC21C\uC11C\uB85C \uB2E4\uC2DC \uD480\uAE30" },
-  stats: { title: "\uB0B4 \uAE30\uB85D", sub: "\uC694\uC57D \xB7 \uC2E4\uC804 \uAE30\uB85D \xB7 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0" }
+  stats: { title: "\uAE30\uB85D", sub: "\uC694\uC57D \xB7 \uC2E4\uC804 \uAE30\uB85D \xB7 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0" }
 };
 function Header({
   view,
@@ -32180,19 +32197,21 @@ var INFO_DOCS = {
         heading: "\uD560 \uC218 \uC788\uB294 \uAC83",
         list: [
           "\uD29C\uD1A0\uB9AC\uC5BC \uD559\uC2B5 5\uB2E8\uACC4 \u2014 \uBAA8\uB4DC(\uAD00\uAD11\uC5EC\uD589 / \uB290\uB08C\xB7\uACBD\uD5D8 \uB9D0\uD558\uAE30 / OPIC \uC2DC\uD5D8) \u2192 \uCE74\uD14C\uACE0\uB9AC \u2192 \uAC1C\uB150 \u2192 \uC5F0\uC2B5 \u2192 \uC2E4\uC804",
-          "\uAC1C\uB150\uC740 \uC5ED\uD560\uBA85\uC774 \uBD99\uC740 \uB300\uD654\uB97C \uD55C \uB300\uC0AC\uC529(Prev\xB7Next) \uBCF4\uACE0, \uD55C\uAD6D\uC5B4 \uBCF4\uAE30 \uD1A0\uAE00\uACFC \uC0C1\uD669 \uBC30\uACBD \uADF8\uB9BC, \uB300\uD654\uB97C \uB05D\uAE4C\uC9C0 \uBCF4\uBA74 \uC911\uC694 \uD45C\uD604\xB7\uBB38\uBC95 \uC124\uBA85\uC774 \uC5F4\uB9BC",
-          "\uC5F0\uC2B5\uC740 \uD45C\uD604\xB7\uD328\uD134\xB7\uC2DC\uC81C\xB7\uAD00\uC0AC\uB97C \uBB3B\uB294 \uAC1D\uAD00\uC2DD 3~4\uBB38\uD56D, \uC2E4\uC804\uC740 \uC751\uC6A9 \uC9C8\uBB38\uC5D0 \uC8FC\uAD00\uC2DD\uC73C\uB85C \uB2F5\uD574 \uC9C8\uBB38\xB7\uB2F5\uBCC0\xB7\uBAA8\uB4DC/\uCE74\uD14C\uACE0\uB9AC\xB7\uB0A0\uC9DC\uB97C localStorage \uC5D0 \uBCF4\uAD00(\uD53C\uD074 AI \uAC80\uD1A0\uB85C \uC5F0\uACB0)",
+          "\uAC1C\uB150\uC740 \uCE74\uCE74\uC624\uD1A1\uCC98\uB7FC \uB9D0\uD48D\uC120\uC73C\uB85C \uB41C \uB300\uD654\uB97C \uD55C \uB300\uC0AC\uC529(Prev\xB7Next) \uBCF4\uACE0 \u2014 \uC0C1\uB300\uB294 \uC67C\uCABD \uD68C\uC0C9, \uB098\uB294 \uC624\uB978\uCABD \uD30C\uB780 \uB9D0\uD48D\uC120, \uB9D0\uD48D\uC120 \uC704\uC5D0 \uC774\uB984 \uD55C \uC904 \xB7 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30 \uD1A0\uAE00 \xB7 \uB300\uD654\uB97C \uB05D\uAE4C\uC9C0 \uBCF4\uBA74 \uC911\uC694 \uD45C\uD604\xB7\uBB38\uBC95 \uC124\uBA85\uC774 \uC5F4\uB9BC",
+          "\u{1F504} \uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30 \u2014 \uB808\uC2A8\uB9C8\uB2E4 \uB300\uD654 3\uC138\uD2B8, \uB204\uB974\uBA74 \uAC1C\uB150\xB7\uC5F0\uC2B5\xB7\uC2E4\uC804\uC774 \uD55C \uBB36\uC74C\uC73C\uB85C \uBC14\uB01C",
+          "\u25B6 \uC804\uCCB4 \uB4E3\uAE30 \u2014 \uB300\uC0AC \uD558\uB098\uAC00 \uB05D\uB098\uBA74 \uB2E4\uC74C \uB300\uC0AC\uB85C \uC790\uB3D9\uC73C\uB85C \uB118\uC5B4\uAC00\uBA70 \uB05D\uAE4C\uC9C0 \uC77D\uC5B4 \uC90C(\u23F9 \uC815\uC9C0)",
+          "\uC5F0\uC2B5\uC740 \uD45C\uD604\xB7\uD328\uD134\xB7\uC2DC\uC81C\xB7\uAD00\uC0AC\uB97C \uBB3B\uB294 \uAC1D\uAD00\uC2DD 3\uBB38\uD56D, \uC2E4\uC804\uC740 \uC751\uC6A9 \uC9C8\uBB38\uC5D0 \uC8FC\uAD00\uC2DD\uC73C\uB85C \uB2F5\uD574 \uC9C8\uBB38\xB7\uB2F5\uBCC0\xB7\uBAA8\uB4DC/\uCE74\uD14C\uACE0\uB9AC\xB7\uB0A0\uC9DC\uB97C localStorage \uC5D0 \uBCF4\uAD00(\uD53C\uD074 AI \uAC80\uD1A0\uB85C \uC5F0\uACB0) \u2014 \uC800\uC7A5\uD55C \uB2F5\uBCC0\uC740 \uAE30\uB85D \u2192 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC5D0\uC11C \uBD04",
           "\uB2E8\uC5B4 \u2014 OPIc \uBE48\uCD9C \xB7 \uC77C\uC0C1\xB7\uC5EC\uD589 \uD544\uC218 \uC5B4\uD718\uB97C 4\uC9C0\uC120\uB2E4\uB85C(\uB73B \uACE0\uB974\uAE30 \xB7 \uC608\uBB38 \uBE48\uCE78), \uD55C \uBC88 \uB9DE\uD78C \uBB38\uC81C\uB294 \uB2E4\uC2DC \uCD9C\uC81C\uD558\uC9C0 \uC54A\uC74C",
           "\uBB38\uC7A5 \uD328\uD134 \u2014 \uB73B\u2192\uD328\uD134 \xB7 \uD328\uD134\u2192\uB73B \xB7 \uC608\uBB38 \uBE48\uCE78 3\uC720\uD615 4\uC9C0\uC120\uB2E4, \uB9DE\uD788\uBA74 \uC0C1\uC138 \uD574\uC124\uACFC \u{1F50A} \uBC1C\uC74C",
           "6\uAC1C \uC0C1\uD669 \xD7 50\uBB38\uC7A5 = 300\uBB38\uC7A5 \u2014 \uACF5\uD56D\xB7\uAD50\uD1B5, \uD638\uD154\xB7\uC219\uC18C, \uC2DD\uB2F9\xB7\uCE74\uD398, \uB3CC\uBC1C\xB7\uD074\uB808\uC784, \uC77C\uC0C1\xB7\uC2A4\uBAB0\uD1A0\uD06C, OPIc \uAE30\uC2B5\uC9C8\uBB38",
           "\uD45C\uD604 \uBCF5\uC2B5 \u2014 \uC774\uBBF8 \uB9DE\uD78C \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134 \uBB38\uC81C\uB97C \uB9C8\uC9C0\uB9C9 \uD559\uC2B5\uC77C\uC774 \uC624\uB798\uB41C \uC21C\uC11C\uB85C \uB2E4\uC2DC \uCD9C\uC81C(\uAC04\uACA9 \uBC18\uBCF5), \uBCC4\uD45C \uBB38\uC7A5 \uB2E4\uC2DC \uC5F0\uC2B5\uB3C4 \uAC19\uC740 \uD654\uBA74\uC5D0\uC11C",
-          "\uB0B4 \uAE30\uB85D \u2014 \uC694\uC57D \xB7 \uC2E4\uC804 \uAE30\uB85D \xB7 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC744 \uC138\uADF8\uBA3C\uD2B8\uB85C, \uB9DE\uD78C \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134\uC740 \uB9DE\uD78C \uB0A0\uC9DC\uC640 \uD568\uAED8",
+          "\uAE30\uB85D \u2014 \uC694\uC57D \xB7 \uC2E4\uC804 \uAE30\uB85D \xB7 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC744 \uC138\uADF8\uBA3C\uD2B8\uB85C, \uB9DE\uD78C \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134\uC740 \uB9DE\uD78C \uB0A0\uC9DC\uC640 \uD568\uAED8",
           "\uB4E3\uAE30 \u2014 \uBBF8\uB2C8\uC571\uC740 \uC2E4\uC81C \uC74C\uC131(MP3), \uC6F9\uC740 \uBE0C\uB77C\uC6B0\uC800 \uC74C\uC131\uC73C\uB85C \uC7AC\uC0DD",
           "\u2728 \uD53C\uD074 \uC815\uBC00 \uCCA8\uC0AD \u2014 \uC801\uC740 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC5D0\uAC8C \uADF8\uB300\uB85C \uBCF4\uB0B4 \uB354 \uC790\uC5F0\uC2A4\uB7EC\uC6B4 \uD45C\uD604 \uBC1B\uAE30",
           "\uC2E4\uC804 \uBAA8\uB4DC \u2014 \uD2B8\uB799(\uC77C\uC0C1\xB7\uC5EC\uD589 / OPIc \uC2DC\uD5D8)\uC5D0\uC11C \uC0C1\uD669\xB7\uC720\uD615\uC744 \uACE0\uB974\uBA74 \uC9C8\uBB38\uC774 \uB098\uC624\uACE0, \uB2F5\uBCC0\uC744 \uC81C\uCD9C\uD558\uBA74 \u2460 \uC798\uD55C \uC810 \u2461 \uC544\uC26C\uC6B4 \uC810 \u2462 \uBCF4\uC644\uC810\uC73C\uB85C \uCC44\uC810\uD574 \uC2E4\uC804 \uAE30\uB85D\uC5D0 \uC313\uC544 \uB460",
           "OPIc \uC2DC\uD5D8 \uD2B8\uB799 \u2014 \uC790\uAE30\uC18C\uAC1C\xB7\uC8FC\uAC70/\uB3D9\uB124\xB7\uC5EC\uAC00/\uB8E8\uD2F4\xB7\uACFC\uAC70 \uACBD\uD5D8\xB7\uBE44\uAD50/\uBCC0\uD654\xB7\uB864\uD50C\uB808\uC774\xB7\uB3CC\uBC1C 7\uBB36\uC74C \xD7 3\uBB38\uD56D(21\uBB38\uD56D)",
           "\uC2E4\uC804 \uC785\uB825 \uB3C4\uC6B0\uBBF8 \u2014 \u{1F399} \uB9D0\uD574\uC11C \uC801\uAE30(\uC0AC\uD30C\uB9AC \uB4F1 \uC74C\uC131 \uC778\uC2DD \uC9C0\uC6D0 \uBE0C\uB77C\uC6B0\uC800), \u23F1 45\uCD08\xB760\uCD08 \uC81C\uD55C \uC2DC\uAC04(\uB044\uACE0 \uCF1C\uAE30)",
-          "\uC790\uC8FC \uD2C0\uB9AC\uB294 \uC57D\uC810 \u2014 \uC2E4\uC804 \uAE30\uB85D\uC5D0\uC11C \uC2DC\uC81C\xB7\uAD00\uC0AC\xB7\uB2E8\uBB38\xB7\uAD6C\uCCB4\uC131 \uAC19\uC740 \uC720\uD615\uC744 \uC138\uC5B4 \uB0B4 \uAE30\uB85D\uC5D0 \uBCF4\uC5EC \uC8FC\uACE0, \uB204\uB974\uBA74 \uADF8 \uC57D\uC810 \uD559\uC2B5\uC73C\uB85C \uC774\uB3D9"
+          "\uC790\uC8FC \uD2C0\uB9AC\uB294 \uC57D\uC810 \u2014 \uC2E4\uC804 \uAE30\uB85D\uC5D0\uC11C \uC2DC\uC81C\xB7\uAD00\uC0AC\xB7\uB2E8\uBB38\xB7\uAD6C\uCCB4\uC131 \uAC19\uC740 \uC720\uD615\uC744 \uC138\uC5B4 \uAE30\uB85D\uC5D0 \uBCF4\uC5EC \uC8FC\uACE0, \uB204\uB974\uBA74 \uADF8 \uC57D\uC810 \uD559\uC2B5\uC73C\uB85C \uC774\uB3D9"
         ]
       }
     ]
@@ -32224,8 +32243,8 @@ var INFO_DOCS = {
           "\uBCF5\uC2B5\uD560 \uAC8C \uC313\uC600\uC5B4\uC694 \u2192 \uC0AC\uC774\uB4DC \uBA54\uB274(\u2630)\uC758 \uBCF5\uC2B5 \u2192 \uD45C\uD604 \uBCF5\uC2B5 (\uB9C8\uC9C0\uB9C9 \uD559\uC2B5\uC77C\uC774 \uC624\uB798\uB41C \uBB38\uC81C\uBD80\uD130 \uB2E4\uC2DC \uB098\uC640\uC694)",
           "\uC2DC\uD5D8\uCC98\uB7FC \uC2E4\uC804 \uAC10\uAC01\uC744 \uBCF4\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uC0AC\uC774\uB4DC \uBA54\uB274(\u2630)\uC758 \uC2E4\uC804 \u2192 \uC2E4\uC804 \uBAA8\uB4DC, \uB2F5\uBCC0\uC744 \uC81C\uCD9C\uD558\uBA74 3\uB2E8 \uD53C\uB4DC\uBC31\uACFC \uBAA8\uBC94 \uB2F5\uBCC0 \uBE44\uAD50, \uC9C0\uB09C \uB2F5\uBCC0\uC740 \uC2E4\uC804 \uAE30\uB85D\uC5D0\uC11C",
           "\uB9D0\uB85C \uB2F5\uD558\uB294 \uC5F0\uC2B5\uC744 \uD558\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uC2E4\uC804 \uBAA8\uB4DC\uC758 \u23F1 \uD0C0\uC774\uBA38(45\xB760\uCD08)\uB97C \uCF1C\uACE0, \uC0AC\uD30C\uB9AC \uC6F9\uC5D0\uC11C\uB294 \u{1F399} \uB9D0\uD574\uC11C \uC801\uAE30\uB85C \uB2F5\uBCC0",
-          "\uB0B4\uAC00 \uC790\uC8FC \uD2C0\uB9AC\uB294 \uAC8C \uBB54\uC9C0 \uC54C\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uB0B4 \uAE30\uB85D \u2192 \uC694\uC57D\uC758 \uC790\uC8FC \uD2C0\uB9AC\uB294 \uC57D\uC810\uC5D0\uC11C \uD0DC\uADF8\uB97C \uB20C\uB7EC \uBC14\uB85C \uADF8 \uB808\uC2A8\xB7\uBB38\uC7A5 \uD328\uD134\uC73C\uB85C",
-          "\uB9DE\uD78C \uB2E8\uC5B4\xB7\uD328\uD134\uC774 \uC5BC\uB9C8\uB098 \uB418\uB294\uC9C0 \uBCF4\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uB0B4 \uAE30\uB85D \u2192 \uC694\uC57D\uC758 \uB9DE\uD78C \uB2E8\uC5B4\xB7\uB9DE\uD78C \uBB38\uC7A5 \uD328\uD134 \uBAA9\uB85D(\uB9DE\uD78C \uB0A0\uC9DC \uD3EC\uD568)"
+          "\uB0B4\uAC00 \uC790\uC8FC \uD2C0\uB9AC\uB294 \uAC8C \uBB54\uC9C0 \uC54C\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uAE30\uB85D \u2192 \uC694\uC57D\uC758 \uC790\uC8FC \uD2C0\uB9AC\uB294 \uC57D\uC810\uC5D0\uC11C \uD0DC\uADF8\uB97C \uB20C\uB7EC \uBC14\uB85C \uADF8 \uB808\uC2A8\xB7\uBB38\uC7A5 \uD328\uD134\uC73C\uB85C",
+          "\uB9DE\uD78C \uB2E8\uC5B4\xB7\uD328\uD134\uC774 \uC5BC\uB9C8\uB098 \uB418\uB294\uC9C0 \uBCF4\uACE0 \uC2F6\uC5B4\uC694 \u2192 \uAE30\uB85D \u2192 \uC694\uC57D\uC758 \uB9DE\uD78C \uB2E8\uC5B4\xB7\uB9DE\uD78C \uBB38\uC7A5 \uD328\uD134 \uBAA9\uB85D(\uB9DE\uD78C \uB0A0\uC9DC \uD3EC\uD568)"
         ]
       }
     ]
@@ -32239,7 +32258,7 @@ var INFO_DOCS = {
       {
         paragraphs: [
           "\uD559\uC2B5 \uAE30\uB85D(\uB9C8\uC2A4\uD130\xB7\uBCC4\uD45C\xB7\uB2F5\uBCC0 \uCD08\uC548\xB7\uC5F0\uC18D \uD559\uC2B5\uC77C\xB7\uCD5C\uACE0 \uCF64\uBCF4), \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134\uC5D0\uC11C \uB9DE\uD78C \uBB38\uC81C\uC640 \uADF8 \uC2DC\uAC01, \uC2E4\uC804 \uBAA8\uB4DC\uC758 \uC81C\uCD9C \uB2F5\uBCC0\xB7\uD53C\uB4DC\uBC31(\uCD5C\uADFC 40\uAC74), \uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uB2F5\uBCC0(\uCD5C\uADFC 60\uAC74)\uC740 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800 \uC800\uC7A5\uC18C(localStorage)\uC5D0\uB9CC \uB0A8\uC2B5\uB2C8\uB2E4. \uC11C\uBC84\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uACE0, \uACC4\uC815\uB3C4 \uB9CC\uB4E4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-          "\uADF8\uB798\uC11C \uB2E4\uB978 \uAE30\uAE30\uB098 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uC640 \uAE30\uB85D\uC774 \uC800\uC808\uB85C \uC774\uC5B4\uC9C0\uC9C0 \uC54A\uC544\uC694. \uBE0C\uB77C\uC6B0\uC800 \uC800\uC7A5\uC18C\uB97C \uC9C0\uC6B0\uAC70\uB098 [\uB0B4 \uAE30\uB85D]\uC758 \uD559\uC2B5 \uAE30\uB85D \uCD08\uAE30\uD654\uB97C \uB204\uB974\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+          "\uADF8\uB798\uC11C \uB2E4\uB978 \uAE30\uAE30\uB098 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uC640 \uAE30\uB85D\uC774 \uC800\uC808\uB85C \uC774\uC5B4\uC9C0\uC9C0 \uC54A\uC544\uC694. \uBE0C\uB77C\uC6B0\uC800 \uC800\uC7A5\uC18C\uB97C \uC9C0\uC6B0\uAC70\uB098 [\uAE30\uB85D]\uC758 \uD559\uC2B5 \uAE30\uB85D \uCD08\uAE30\uD654\uB97C \uB204\uB974\uBA74 \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
         ]
       },
       {
@@ -37824,11 +37843,11 @@ function SidePanel({
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: `dr-sec${view === "stats" ? " is-now" : ""}`, "aria-label": "\uB0B4 \uAE30\uB85D", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: `dr-sec${view === "stats" ? " is-now" : ""}`, "aria-label": "\uAE30\uB85D", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("h3", { className: "dr-label", children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "dr-num", "aria-hidden": "true", children: "4" }),
               " ",
-              "\uB0B4 \uAE30\uB85D",
+              "\uAE30\uB85D",
               view === "stats" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "dr-here", children: "\uBCF4\uB294 \uC911" }) : null
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "dr-me dr-me-btn", type: "button", onClick: () => onSelectView("stats"), children: [
@@ -38015,7 +38034,7 @@ function StatsTab({
   const words = masteredList("word");
   const patterns = masteredList("pattern");
   return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { id: "tab-stats", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "seg-row", role: "tablist", "aria-label": "\uB0B4 \uAE30\uB85D \uBCF4\uAE30", children: SEGMENTS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "seg-row", role: "tablist", "aria-label": "\uD559\uC2B5 \uAE30\uB85D \uBCF4\uAE30", children: SEGMENTS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
       "button",
       {
         role: "tab",
@@ -38187,7 +38206,7 @@ function StatsTab({
         {
           className: "btn soft full",
           style: { marginTop: 10 },
-          href: "prompt:\uC601\uC5B4\uC2A4\uD53C\uD0B9 \uB0B4 \uAE30\uB85D\uC5D0 \uC800\uC7A5\uB41C \uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC774 \uAC80\uD1A0\uD574 \uC918",
+          href: "prompt:\uC601\uC5B4\uC2A4\uD53C\uD0B9 \uAE30\uB85D\uC5D0 \uC800\uC7A5\uB41C \uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC774 \uAC80\uD1A0\uD574 \uC918",
           children: "\u2728 \uD53C\uD074\uC5D0\uAC8C AI \uAC80\uD1A0\uBC1B\uAE30"
         }
       )
@@ -38204,8 +38223,378 @@ function Toast({ text }) {
 // src/components/TutorialTab.tsx
 var import_react10 = __toESM(require_react(), 1);
 
+// src/data/tutorial-feel-variants.ts
+var FEEL_VARIANTS = {
+  "feel-good": [
+    {
+      title: "\uD798\uB4E4\uC5C8\uC9C0\uB9CC \uAC12\uC9C4 \uB4F1\uC0B0\uC744 \uC774\uC57C\uAE30\uD558\uAE30",
+      scene: "\uCE5C\uAD6C \uC218\uC9C4\uACFC \uC624\uB79C\uB9CC\uC5D0 \uB2E4\uB140\uC628 \uB4F1\uC0B0 \uC774\uC57C\uAE30",
+      art: "travel",
+      roles: { a: "\uB098", b: "Sujin(\uCE5C\uAD6C)" },
+      dialog: [
+        { who: "A", en: "I went hiking with my old classmates last Sunday \u2014 first time in years.", ko: "\uC9C0\uB09C \uC77C\uC694\uC77C\uC5D0 \uC61B \uB3D9\uAE30\uB4E4\uC774\uB791 \uB4F1\uC0B0\uD588\uC5B4, \uBA87 \uB144 \uB9CC\uC5D0 \uCC98\uC74C." },
+        { who: "B", en: "How did it go?", ko: "\uC5B4\uB560\uC5B4?" },
+        { who: "A", en: "Harder than I expected, honestly. I had to stop twice on the way up.", ko: "\uC194\uC9C1\uD788 \uC0DD\uAC01\uBCF4\uB2E4 \uD798\uB4E4\uC5C8\uC5B4. \uC62C\uB77C\uAC00\uB2E4 \uB450 \uBC88\uC740 \uC26C\uC5C8\uC5B4." },
+        { who: "B", en: "But was it worth it?", ko: "\uADF8\uB798\uB3C4 \uAC08 \uB9CC\uD588\uC5B4?" },
+        { who: "A", en: "Definitely. We reached the top at sunset, and the whole valley turned orange.", ko: "\uC644\uC804\uD788. \uD574\uC9C8\uB158\uC5D0 \uC815\uC0C1\uC5D0 \uC62C\uB790\uB294\uB370 \uACE8\uC9DC\uAE30 \uC804\uCCB4\uAC00 \uC8FC\uD669\uC0C9\uC73C\uB85C \uBB3C\uB4E4\uC5C8\uC5B4." },
+        { who: "B", en: "That sounds unforgettable.", ko: "\uC78A\uC744 \uC218 \uC5C6\uACA0\uB294\uB370." }
+      ],
+      notes: [
+        {
+          tag: "\uBE44\uAD50",
+          title: "Harder than I expected",
+          body: '\uD615\uC6A9\uC0AC \uBE44\uAD50\uAE09 + than I expected. "Harder than I expected." / "Easier than I thought."'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "I had to stop",
+          body: '\uACFC\uAC70\uC758 \uD544\uC694\uB294 had to. "I had to stop twice." must \uC758 \uACFC\uAC70\uD615\uC774 \uC5C6\uC5B4 had to \uB85C \uB300\uC2E0\uD569\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uB3D9\uC0AC",
+          title: "turned orange",
+          body: '\uC0C1\uD0DC \uBCC0\uD654\uB294 turn / become + \uD615\uC6A9\uC0AC. "The valley turned orange." \uC0C9 \uBCC0\uD654\uC5D0\uB294 turn \uC774 \uC790\uC5F0\uC2A4\uB7FD\uC2B5\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uBD80\uC0AC",
+          title: "Definitely.",
+          body: "\uAC15\uD558\uAC8C \uB3D9\uC758\uD560 \uB54C \uC4F0\uB294 \uD55C \uB2E8\uC5B4 \uB2F5\uC785\uB2C8\uB2E4. Absolutely \uB3C4 \uAC19\uC740 \uB73B\uC785\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Harder ___ I expected."',
+          options: ["than", "then", "as", "that"],
+          answer: 0,
+          why: "\uBE44\uAD50\uAE09 \uB4A4\uC5D0\uB294 than \uC774 \uC635\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "I ___ stop twice on the way up."',
+          options: ["had to", "musted", "have to", "was have to"],
+          answer: 0,
+          why: "\uACFC\uAC70\uC758 \uD544\uC694\uB294 had to \uC785\uB2C8\uB2E4. must \uC5D0\uB294 \uACFC\uAC70\uD615\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB3D9\uC0AC: "The whole valley ___ orange at sunset."',
+          options: ["turned", "turned to be", "changed orange color", "became to orange"],
+          answer: 0,
+          why: "turn + \uC0C9\uAE54 \uD615\uC6A9\uC0AC\uB85C \uBCC0\uD654\uB97C \uB9D0\uD569\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Tell me about a time you did something difficult that turned out to be worth it. How did you feel at the end?",
+        qKo: "\uD798\uB4E4\uC5C8\uC9C0\uB9CC \uACB0\uAD6D \uD574 \uBCFC \uB9CC\uD588\uB358 \uC77C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694. \uB05D\uB098\uACE0 \uAE30\uBD84\uC740 \uC5B4\uB560\uB098\uC694?"
+      }
+    },
+    {
+      title: "\uB3D9\uB124 \uC0C8 \uBE75\uC9D1\uC5D0\uC11C \uC88B\uC558\uB358 \uC544\uCE68 \uB9D0\uD558\uAE30",
+      scene: "\uCE5C\uAD6C \uC81C\uB2C8\uC640 \uB3D9\uB124 \uBE75\uC9D1 \uC774\uC57C\uAE30",
+      art: "cafe",
+      roles: { a: "\uB098", b: "Jenny(\uCE5C\uAD6C)" },
+      dialog: [
+        { who: "A", en: "There is a new bakery near my place, and I finally tried it this morning.", ko: "\uC6B0\uB9AC \uC9D1 \uADFC\uCC98\uC5D0 \uC0C8 \uBE75\uC9D1\uC774 \uC0DD\uACBC\uB294\uB370 \uC624\uB298 \uC544\uCE68\uC5D0 \uB4DC\uB514\uC5B4 \uAC00 \uBD24\uC5B4." },
+        { who: "B", en: "Was it as good as people say?", ko: "\uC0AC\uB78C\uB4E4\uC774 \uB9D0\uD558\uB294 \uB9CC\uD07C \uC88B\uC558\uC5B4?" },
+        { who: "A", en: "Better, actually. The bread was still warm when I got home.", ko: "\uC0AC\uC2E4 \uB354 \uC88B\uC558\uC5B4. \uC9D1\uC5D0 \uC654\uC744 \uB54C \uBE75\uC774 \uC544\uC9C1 \uB530\uB73B\uD588\uC5B4." },
+        { who: "B", en: "What did you get?", ko: "\uBB50 \uC0C0\uC5B4?" },
+        { who: "A", en: "A sourdough loaf and two cinnamon rolls. I ate one on the way and felt like a kid.", ko: "\uC0AC\uC6CC\uB3C4\uC6B0 \uD55C \uB369\uC774\uB791 \uC2DC\uB098\uBAAC\uB864 \uB450 \uAC1C. \uC624\uB294 \uAE38\uC5D0 \uD558\uB098 \uBA39\uC5C8\uB294\uB370 \uC560 \uAC19\uC558\uC5B4." },
+        { who: "B", en: "I need that address.", ko: "\uC8FC\uC18C \uC880 \uC918\uC57C\uACA0\uB2E4." }
+      ],
+      notes: [
+        {
+          tag: "\uBE44\uAD50",
+          title: "as good as people say",
+          body: '\uC6D0\uAE09 \uBE44\uAD50 as + \uD615\uC6A9\uC0AC + as. \uBD80\uC815\uC774\uBA74 not as good as. "Was it as good as people say?"'
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "was still warm",
+          body: '\uACFC\uAC70\uC758 \uC0C1\uD0DC\uB294 be\uB3D9\uC0AC \uACFC\uAC70\uD615. still \uC740 "\uC544\uC9C1"\uC774\uB77C\uB294 \uB73B\uC73C\uB85C \uB3D9\uC0AC \uC55E\uC5D0 \uB461\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "felt like a kid",
+          body: 'feel like + \uBA85\uC0AC = ~\uCC98\uB7FC \uB290\uAEF4\uC9C0\uB2E4. "I felt like a kid." feel like -ing \uB294 "~\uD558\uACE0 \uC2F6\uB2E4"\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "on the way",
+          body: '\uC624\uB294 \uAE38\uC5D0 / \uAC00\uB294 \uAE38\uC5D0. "I ate one on the way home."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Was it as good ___ people say?"',
+          options: ["as", "than", "like", "that"],
+          answer: 0,
+          why: "\uC6D0\uAE09 \uBE44\uAD50\uB294 as ~ as \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uC560 \uAC19\uC558\uC5B4" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I felt like a kid.", "I felt as a kid.", "I felt like kid.", "I was feel a kid."],
+          answer: 0,
+          why: "feel like + \uBA85\uC0AC, \uC140 \uC218 \uC788\uB294 \uBA85\uC0AC\uC5D0\uB294 a \uB97C \uBD99\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I ate one ___ the way home."',
+          options: ["on", "in", "at", "by"],
+          answer: 0,
+          why: "\uC624\uB294 \uAE38\uC5D0\uB294 on the way home \uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Tell me about a small thing that made your day recently. Where were you and what happened?",
+        qKo: "\uCD5C\uADFC\uC5D0 \uD558\uB8E8\uB97C \uC88B\uAC8C \uB9CC\uB4E0 \uC791\uC740 \uC77C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694. \uC5B4\uB514\uC11C \uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uB098\uC694?"
+      }
+    }
+  ],
+  "feel-mixed": [
+    {
+      title: "\uC774\uC0AC\uB294 \uD798\uB4E4\uC5C8\uC9C0\uB9CC \uC0C8 \uC9D1\uC774 \uC88B\uC740 \uC774\uC57C\uAE30",
+      scene: "\uB3D9\uB8CC \uBBF8\uB098\uC640 \uC0C8 \uC544\uD30C\uD2B8 \uC774\uC57C\uAE30",
+      art: "room",
+      roles: { a: "\uB098", b: "Mina(\uB3D9\uB8CC)" },
+      dialog: [
+        { who: "B", en: "How's the new apartment?", ko: "\uC0C8 \uC544\uD30C\uD2B8\uB294 \uC5B4\uB54C?" },
+        { who: "A", en: "I love it, but moving was a nightmare.", ko: "\uB9C8\uC74C\uC5D0 \uB4E4\uC5B4, \uADF8\uB7F0\uB370 \uC774\uC0AC\uB294 \uC9C0\uC625\uC774\uC5C8\uC5B4." },
+        { who: "B", en: "What was the worst part?", ko: "\uC81C\uC77C \uD798\uB4E0 \uAC8C \uBB50\uC600\uC5B4?" },
+        { who: "A", en: "The elevator broke on the day we moved, so we carried everything up six floors.", ko: "\uC774\uC0AC\uD558\uB294 \uB0A0 \uC5D8\uB9AC\uBCA0\uC774\uD130\uAC00 \uACE0\uC7A5 \uB098\uC11C \uBAA8\uB4E0 \uAC78 6\uCE35\uAE4C\uC9C0 \uB4E4\uACE0 \uC62C\uB77C\uAC14\uC5B4." },
+        { who: "B", en: "Ouch. Is it better now?", ko: "\uC544\uC774\uACE0. \uC9C0\uAE08\uC740 \uB098\uC544?" },
+        { who: "A", en: "Much better. The place is quieter, and I can see the river from the kitchen \u2014 that makes up for the stairs.", ko: "\uD6E8\uC52C \uB098\uC544. \uB354 \uC870\uC6A9\uD558\uACE0 \uBD80\uC5CC\uC5D0\uC11C \uAC15\uC774 \uBCF4\uC5EC. \uACC4\uB2E8\uC740 \uADF8\uAC78\uB85C \uB9CC\uD68C\uB3FC." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "a nightmare",
+          body: '\uC544\uC8FC \uD798\uB4E4\uC5C8\uB358 \uC77C\uC744 \uACFC\uC7A5\uD574\uC11C \uB9D0\uD560 \uB54C \uC501\uB2C8\uB2E4. "Moving was a nightmare."'
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "broke / carried",
+          body: "\uC774\uBBF8 \uB05D\uB09C \uC774\uC0AC \uB0A0\uC758 \uC77C\uC740 \uBAA8\uB450 \uACFC\uAC70\uD615. break-broke, carry-carried \uCC98\uB7FC \uBD88\uADDC\uCE59\xB7\uADDC\uCE59 \uBCC0\uD654\uB97C \uD568\uAED8 \uC501\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uBE44\uAD50",
+          title: "Much better",
+          body: 'much \uB294 \uBE44\uAD50\uAE09\uC744 \uAC15\uC870\uD569\uB2C8\uB2E4. "Much better than before."'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "make up for ~",
+          body: '\uC544\uC26C\uC6B4 \uC810\uC744 \uB2E4\uB978 \uC7A5\uC810\uC774 \uB36E\uC5B4 \uC900\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "The view makes up for the stairs."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "The elevator ___ on the day we moved."',
+          options: ["broke", "breaks", "broken", "breaking"],
+          answer: 0,
+          why: "\uACFC\uAC70\uC758 \uC0AC\uAC74\uC774\uBBC0\uB85C \uACFC\uAC70\uD615 broke \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uACC4\uB2E8\uC740 \uADF8\uAC78\uB85C \uB9CC\uD68C\uB3FC" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["That makes up for the stairs.", "That makes up the stairs.", "That makes the stairs up for.", "That covers up for stairs."],
+          answer: 0,
+          why: "make up for + \uC544\uC26C\uC6B4 \uAC83 = \uB9CC\uD68C\uD558\uB2E4."
+        },
+        {
+          q: "\uBE44\uAD50\uAE09 \uAC15\uC870\uB85C \uC54C\uB9DE\uC740 \uAC83\uC740?",
+          options: ["much better", "very better", "more better", "much more good"],
+          answer: 0,
+          why: "\uBE44\uAD50\uAE09 \uAC15\uC870\uB294 much / far / a lot \uC785\uB2C8\uB2E4. very \uB294 \uBE44\uAD50\uAE09\uACFC \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Tell me about something you did recently that was hard work but ended well.",
+        qKo: "\uCD5C\uADFC\uC5D0 \uD798\uB4E4\uC5C8\uC9C0\uB9CC \uC798 \uB05D\uB09C \uC77C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC88B\uC740 \uACB0\uD63C\uC2DD\uC774\uC5C8\uC9C0\uB9CC \uC2DC\uAC04\uC774 \uC544\uC26C\uC6E0\uB358 \uC774\uC57C\uAE30",
+      scene: "\uCE5C\uAD6C \uB2E4\uB2C8\uC5D8\uACFC \uC81C\uC8FC \uACB0\uD63C\uC2DD \uC774\uC57C\uAE30",
+      art: "change",
+      roles: { a: "\uB098", b: "Daniel(\uCE5C\uAD6C)" },
+      dialog: [
+        { who: "A", en: "I went to my friend\u2019s wedding in Jeju last weekend.", ko: "\uC9C0\uB09C \uC8FC\uB9D0\uC5D0 \uCE5C\uAD6C \uACB0\uD63C\uC2DD \uB54C\uBB38\uC5D0 \uC81C\uC8FC\uC5D0 \uB2E4\uB140\uC654\uC5B4." },
+        { who: "B", en: "How was it?", ko: "\uC5B4\uB560\uC5B4?" },
+        { who: "A", en: "Beautiful, but the timing was awful \u2014 the ceremony started right when my flight landed.", ko: "\uC544\uB984\uB2E4\uC6E0\uB294\uB370 \uC2DC\uAC04\uC774 \uCD5C\uC545\uC774\uC5C8\uC5B4. \uBE44\uD589\uAE30\uAC00 \uCC29\uB959\uD560 \uB54C\uCBE4 \uC608\uC2DD\uC774 \uC2DC\uC791\uD588\uC5B4." },
+        { who: "B", en: "Did you make it?", ko: "\uADF8\uB798\uB3C4 \uAC14\uC5B4?" },
+        { who: "A", en: "I did, just barely. I arrived in sneakers and changed in the parking lot. Still, seeing her walk in made me tear up.", ko: "\uC751, \uAC04\uC2E0\uD788. \uC6B4\uB3D9\uD654 \uCC28\uB9BC\uC73C\uB85C \uB3C4\uCC29\uD574\uC11C \uC8FC\uCC28\uC7A5\uC5D0\uC11C \uAC08\uC544\uC785\uC5C8\uC5B4. \uADF8\uB798\uB3C4 \uADF8 \uC560\uAC00 \uB4E4\uC5B4\uC624\uB294 \uAC78 \uBCF4\uB2C8 \uC6B8\uCEE5\uD588\uC5B4." },
+        { who: "B", en: "That's what you'll remember.", ko: "\uADF8\uAC8C \uAE30\uC5B5\uC5D0 \uB0A8\uACA0\uB124." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "just barely",
+          body: '\uAC04\uC2E0\uD788, \uACA8\uC6B0. "I made it, just barely."'
+        },
+        {
+          tag: "\uC811\uC18D",
+          title: "right when ~",
+          body: '\uBC14\uB85C \uADF8\uB54C. "The ceremony started right when my flight landed." exactly when \uB3C4 \uAC19\uC740 \uB73B\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "made me tear up",
+          body: 'make + \uBAA9\uC801\uC5B4 + \uB3D9\uC0AC\uC6D0\uD615 = ~\uD558\uAC8C \uB9CC\uB4E4\uB2E4. "Seeing her walk in made me tear up."'
+        },
+        {
+          tag: "\uC5F0\uACB0",
+          title: "Still, ~",
+          body: '\uC55E\uC758 \uC544\uC26C\uC6C0\uC5D0\uB3C4 \uBD88\uAD6C\uD558\uACE0. "Still, seeing her walk in made me tear up."'
+        }
+      ],
+      quiz: [
+        {
+          q: '"\uAC04\uC2E0\uD788 \uAC14\uC5B4" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I made it, just barely.", "I made it, just hard.", "I went it barely.", "I barely made to go."],
+          answer: 0,
+          why: "just barely = \uAC04\uC2E0\uD788, \uACA8\uC6B0."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "Seeing her walk in ___ me tear up."',
+          options: ["made", "make", "making", "was made"],
+          answer: 0,
+          why: "\uC8FC\uC5B4\uAC00 -ing \uC808\uC774\uBBC0\uB85C \uB2E8\uC218 \uCDE8\uAE09, \uACFC\uAC70\uD615 made \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "The ceremony started ___ when my flight landed."',
+          options: ["right", "justly", "exactly more", "very"],
+          answer: 0,
+          why: "\uBC14\uB85C \uADF8\uB54C\uB294 right when \uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Tell me about an event you almost missed but were glad you attended.",
+        qKo: "\uD558\uB9C8\uD130\uBA74 \uB193\uCE60 \uBED4\uD588\uC9C0\uB9CC \uCC38\uC11D\uD558\uAE38 \uC798\uD588\uB2E4\uACE0 \uC0DD\uAC01\uD55C \uC77C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694."
+      }
+    }
+  ],
+  "feel-switch": [
+    {
+      title: "\uC5EC\uD589 \uACC4\uD68D\uC744 \uB9D0\uD558\uB2E4 \uC0C1\uB300 \uC77C\uC815\uC73C\uB85C \uB118\uAE30\uAE30",
+      scene: "\uCE5C\uAD6C \uB2E4\uB2C8\uC5D8\uACFC \uD6C4\uCFE0\uC624\uCE74 \uC5EC\uD589 \uACC4\uD68D \uC774\uC57C\uAE30",
+      art: "travel",
+      roles: { a: "\uB098", b: "Daniel(\uCE5C\uAD6C)" },
+      dialog: [
+        { who: "A", en: "I've been planning a short trip to Fukuoka for next month.", ko: "\uB2E4\uC74C \uB2EC\uC5D0 \uD6C4\uCFE0\uC624\uCE74\uB85C \uC9E7\uAC8C \uC5EC\uD589\uAC08 \uACC4\uD68D\uC744 \uC138\uC6B0\uACE0 \uC788\uC5B4." },
+        { who: "B", en: "Nice \u2014 what are you going to do there?", ko: "\uC88B\uB124. \uAC70\uAE30\uC11C \uBB50 \uD560 \uAC70\uC57C?" },
+        { who: "A", en: "Mostly eat and walk. I'm not a big planner. Speaking of travel, are you going anywhere this year?", ko: "\uC8FC\uB85C \uBA39\uACE0 \uAC77\uAE30. \uACC4\uD68D \uC138\uC6B0\uB294 \uD3B8\uC740 \uC544\uB2C8\uC57C. \uC5EC\uD589 \uC598\uAE30 \uB098\uC628 \uAE40\uC5D0, \uB108 \uC62C\uD574 \uC5B4\uB514 \uAC00?" },
+        { who: "B", en: "Actually, I am thinking about Japan too.", ko: "\uC0AC\uC2E4 \uB098\uB3C4 \uC77C\uBCF8 \uC0DD\uAC01\uD558\uACE0 \uC788\uC5B4." },
+        { who: "A", en: "Then let us compare notes \u2014 I found a cheap flight on Tuesdays.", ko: "\uADF8\uB7FC \uC815\uBCF4 \uC880 \uB098\uB204\uC790. \uD654\uC694\uC77C\uC5D0 \uC2FC \uD56D\uACF5\uD3B8\uC744 \uCC3E\uC558\uC5B4." },
+        { who: "B", en: "Perfect, I'll send you my dates.", ko: "\uC88B\uC544, \uB0B4 \uB0A0\uC9DC \uBCF4\uB0B4 \uC904\uAC8C." }
+      ],
+      notes: [
+        {
+          tag: "\uC2DC\uC81C",
+          title: "I've been planning",
+          body: `\uC804\uBD80\uD130 \uC9C0\uAE08\uAE4C\uC9C0 \uC774\uC5B4\uC9C0\uB294 \uACC4\uD68D\uC740 \uD604\uC7AC\uC644\uB8CC \uC9C4\uD589. "I've been planning a trip."`
+        },
+        {
+          tag: "\uBD80\uC0AC",
+          title: "Mostly ~",
+          body: '\uB300\uBD80\uBD84\uC740 ~. \uB2F5\uBCC0 \uCCAB\uBA38\uB9AC\uC5D0 \uB450\uBA74 \uB0B4\uC6A9\uC744 \uD55C \uBC88\uC5D0 \uC815\uB9AC\uD574 \uC90D\uB2C8\uB2E4. "Mostly eat and walk."'
+        },
+        {
+          tag: "\uC5F0\uACB0",
+          title: "Speaking of travel, ~",
+          body: "\uC55E \uB300\uD654\uC640 \uC774\uC5B4\uC9C0\uB294 \uC0C8 \uD654\uC81C\uB97C \uAEBC\uB0BC \uB54C. \uC0C1\uB300\uC5D0\uAC8C \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uB9D0\uC744 \uB118\uAE41\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "compare notes",
+          body: `\uC815\uBCF4\uB97C \uC8FC\uACE0\uBC1B\uC73C\uBA70 \uC758\uACAC\uC744 \uB9DE\uCD98\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "Let's compare notes."`
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Speaking ___ travel, are you going anywhere?"',
+          options: ["of", "about", "on", "to"],
+          answer: 0,
+          why: "\uD654\uC81C\uB97C \uC774\uC744 \uB54C\uB294 Speaking of + \uBA85\uC0AC\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "I'm thinking about ___ Japan."`,
+          options: ["visiting", "visit", "to visit", "visited"],
+          answer: 0,
+          why: "think about \uB4A4\uC5D0\uB294 \uB3D9\uBA85\uC0AC\uAC00 \uC635\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uC8FC\uB85C \uBA39\uACE0 \uAC77\uAE30\uC57C" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Mostly eat and walk.", "Most eat and walk.", "Almost eat and walk.", "Mainly to eat and walk."],
+          answer: 0,
+          why: 'Mostly \uB294 "\uB300\uBD80\uBD84"\uC774\uB77C\uB294 \uBD80\uC0AC\uB85C \uBB38\uC7A5 \uC55E\uC5D0 \uC635\uB2C8\uB2E4.'
+        }
+      ],
+      real: {
+        qEn: "Talk about your next trip for a minute, then ask the interviewer about their travel plans.",
+        qKo: "\uB2E4\uC74C \uC5EC\uD589\uC5D0 \uB300\uD574 1\uBD84 \uC815\uB3C4 \uB9D0\uD558\uACE0, \uC774\uC5B4\uC11C \uBA74\uC811\uAD00\uC5D0\uAC8C \uC5EC\uD589 \uACC4\uD68D\uC744 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC6B4\uB3D9 \uC774\uC57C\uAE30\uC5D0\uC11C \uC0C1\uB300 \uCDE8\uBBF8\uB85C \uB118\uAE30\uAE30",
+      scene: "\uB3D9\uB8CC \uBBF8\uB098\uC640 \uC218\uC601 \uC774\uC57C\uAE30",
+      art: "street",
+      roles: { a: "\uB098", b: "Mina(\uB3D9\uB8CC)" },
+      dialog: [
+        { who: "A", en: "I started swimming twice a week \u2014 it's easier on my knees than running.", ko: "\uC77C\uC8FC\uC77C\uC5D0 \uB450 \uBC88 \uC218\uC601\uC744 \uC2DC\uC791\uD588\uC5B4. \uB2EC\uB9AC\uAE30\uBCF4\uB2E4 \uBB34\uB98E\uC5D0 \uBD80\uB2F4\uC774 \uB35C\uD574." },
+        { who: "B", en: "How long have you been doing it?", ko: "\uC5BC\uB9C8\uB098 \uD588\uC5B4?" },
+        { who: "A", en: "About three months. I still can't swim freestyle properly, though. Speaking of exercise, do you still go to that climbing gym?", ko: "\uC11D \uB2EC\uCBE4. \uADF8\uB798\uB3C4 \uC790\uC720\uD615\uC740 \uC544\uC9C1 \uC81C\uB300\uB85C \uBABB \uD574. \uC6B4\uB3D9 \uC598\uAE30 \uB098\uC628 \uAE40\uC5D0, \uB108 \uC544\uC9C1 \uADF8 \uD074\uB77C\uC774\uBC0D \uC9D0 \uB2E4\uB140?" },
+        { who: "B", en: "I do, every Wednesday.", ko: "\uC751, \uC218\uC694\uC77C\uB9C8\uB2E4." },
+        { who: "A", en: "Then maybe I'll join you one week.", ko: "\uADF8\uB7FC \uC5B8\uC820\uAC00 \uB098\uB3C4 \uAC19\uC774 \uAC00 \uBCFC\uAC8C." },
+        { who: "B", en: "Come along \u2014 the first visit is free.", ko: "\uC640. \uCCAB \uBC29\uBB38\uC740 \uBB34\uB8CC\uC57C." }
+      ],
+      notes: [
+        {
+          tag: "\uBE44\uAD50",
+          title: "easier on my knees than running",
+          body: `\uC2E0\uCCB4 \uBD80\uC704\uC5D0 \uBBF8\uCE58\uB294 \uC601\uD5A5\uC740 on \uC744 \uC501\uB2C8\uB2E4. "It's easier on my knees than running."`
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How long have you been ~ing?",
+          body: '\uC9C0\uAE08\uAE4C\uC9C0 \uC774\uC5B4 \uC628 \uAE30\uAC04\uC744 \uBB3B\uC2B5\uB2C8\uB2E4. \uB2F5\uC740 "For three months" / "About three months."'
+        },
+        {
+          tag: "\uBD80\uC0AC",
+          title: "properly",
+          body: `\uC81C\uB300\uB85C. "I can't swim freestyle properly." yet / still \uACFC \uD568\uAED8 \uC790\uC8FC \uC501\uB2C8\uB2E4.`
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "Come along",
+          body: '\uAC19\uC774 \uC624\uB77C\uB294 \uAD8C\uC720\uC785\uB2C8\uB2E4. "Come along \u2014 the first visit is free."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "How long have you been ___?"',
+          options: ["swimming", "swim", "to swim", "swam"],
+          answer: 0,
+          why: "\uD604\uC7AC\uC644\uB8CC \uC9C4\uD589\uC740 have been + -ing \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "It's easier ___ my knees than running."`,
+          options: ["on", "to", "for", "at"],
+          answer: 0,
+          why: "\uC2E0\uCCB4 \uBD80\uC704\uC5D0 \uB300\uD55C \uBD80\uB2F4\uC740 easier on ~ \uC73C\uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: "\uBB38\uC7A5 \uB05D though \uC758 \uB73B\uC73C\uB85C \uC54C\uB9DE\uC740 \uAC83\uC740?",
+          options: ["\uADF8\uB807\uAE34 \uD55C\uB370", "\uADF8\uB798\uC11C", "\uC65C\uB0D0\uD558\uBA74", "\uAC8C\uB2E4\uAC00"],
+          answer: 0,
+          why: '\uBB38\uC7A5 \uB05D though \uB294 \uC55E \uB0B4\uC6A9\uC744 \uC778\uC815\uD558\uBA70 \uB4A4\uC9D1\uB294 "\uADF8\uB807\uAE34 \uD55C\uB370"\uC785\uB2C8\uB2E4.'
+        }
+      ],
+      real: {
+        qEn: "Describe an exercise you started recently, then ask the interviewer about the exercise they do.",
+        qKo: "\uCD5C\uADFC\uC5D0 \uC2DC\uC791\uD55C \uC6B4\uB3D9\uC744 \uB9D0\uD558\uACE0, \uC774\uC5B4\uC11C \uBA74\uC811\uAD00\uC774 \uD558\uB294 \uC6B4\uB3D9\uC744 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ]
+};
+
 // src/data/tutorial-feel.ts
-var FEEL_LESSONS = [
+var FEEL_BASE = [
   {
     id: "feel-good",
     mode: "feel",
@@ -38399,6 +38788,810 @@ var FEEL_LESSONS = [
     }
   }
 ];
+var FEEL_LESSONS = FEEL_BASE.map((lesson) => ({
+  ...lesson,
+  variants: FEEL_VARIANTS[lesson.id] || []
+}));
+
+// src/data/tutorial-opic-variants.ts
+var SITUATION_EXTRA = {
+  home: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC774\uC0AC\uD55C \uC9D1\uC758 \uAD6C\uC870\uB97C \uBB3B\uB294 \uC9C8\uBB38\uC5D0 \uB2F5\uD558\uB294 \uC7A5\uBA74",
+      art: "room",
+      dialog: [
+        { who: "A", en: "When did you move into your current place?", ko: "\uC9C0\uAE08 \uC9D1\uC5D0\uB294 \uC5B8\uC81C \uC774\uC0AC\uD588\uB098\uC694?" },
+        { who: "B", en: "About two years ago, and it was the first place I looked at.", ko: "2\uB144\uCBE4 \uC804\uC778\uB370, \uCC98\uC74C \uBCF8 \uC9D1\uC774\uC5C8\uC5B4\uC694." },
+        { who: "A", en: "What is the layout like?", ko: "\uAD6C\uC870\uB294 \uC5B4\uB5BB\uAC8C \uB418\uC5B4 \uC788\uB098\uC694?" },
+        { who: "B", en: "There's a small kitchen near the door, a living room in the middle, and two bedrooms at the back.", ko: "\uBB38 \uC606\uC5D0 \uC791\uC740 \uBD80\uC5CC, \uAC00\uC6B4\uB370 \uAC70\uC2E4, \uB4A4\uCABD\uC5D0 \uBC29 \uB450 \uAC1C\uAC00 \uC788\uC5B4\uC694." },
+        { who: "A", en: "Which room do you use most?", ko: "\uC5B4\uB290 \uBC29\uC744 \uAC00\uC7A5 \uB9CE\uC774 \uC4F0\uB098\uC694?" },
+        { who: "B", en: "The living room, because the afternoon sun comes in and I read there every evening.", ko: "\uAC70\uC2E4\uC774\uC694. \uC624\uD6C4 \uD587\uC0B4\uC774 \uB4E4\uC5B4\uC640\uC11C \uC800\uB141\uB9C8\uB2E4 \uAC70\uAE30\uC11C \uCC45\uC744 \uC77D\uC5B4\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uD568\uAED8 \uC0AC\uB294 \uC0AC\uB78C\uACFC \uC774\uC6C3\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "room",
+      dialog: [
+        { who: "A", en: "Who do you live with?", ko: "\uB204\uAD6C\uC640 \uD568\uAED8 \uC0AC\uB098\uC694?" },
+        { who: "B", en: "I live with my wife and our dog, and my parents live ten minutes away.", ko: "\uC544\uB0B4\uC640 \uAC15\uC544\uC9C0\uC640 \uC0B4\uACE0, \uBD80\uBAA8\uB2D8\uC740 10\uBD84 \uAC70\uB9AC\uC5D0 \uC0AC\uC138\uC694." },
+        { who: "A", en: "Do you know your neighbors?", ko: "\uC774\uC6C3\uACFC \uC544\uB294 \uC0AC\uC774\uC778\uAC00\uC694?" },
+        { who: "B", en: "I know the couple next door \u2014 we share packages and water the plants when one of us travels.", ko: "\uC606\uC9D1 \uBD80\uBD80\uC640 \uC544\uB294 \uC0AC\uC774\uC608\uC694. \uD0DD\uBC30\uB97C \uB300\uC2E0 \uBC1B\uC544 \uC8FC\uACE0, \uC5EC\uD589 \uAC08 \uB54C \uC2DD\uBB3C\uC5D0 \uBB3C\uC744 \uC918\uC694." },
+        { who: "A", en: "Would you like to live somewhere else someday?", ko: "\uC5B8\uC820\uAC00 \uB2E4\uB978 \uACF3\uC5D0 \uC0B4\uACE0 \uC2F6\uB098\uC694?" },
+        { who: "B", en: "Maybe a house with a small garden, but I would stay in this neighborhood.", ko: "\uC791\uC740 \uC815\uC6D0\uC774 \uC788\uB294 \uC9D1\uC774\uBA74 \uC88B\uACA0\uC9C0\uB9CC \uC774 \uB3D9\uB124\uC5D0\uB294 \uACC4\uC18D \uC0B4\uACE0 \uC2F6\uC5B4\uC694." }
+      ]
+    }
+  ],
+  cafe: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uB2E8\uACE8 \uCE74\uD398\uC758 \uBD84\uC704\uAE30\uB97C \uBB3B\uB294 \uC7A5\uBA74",
+      art: "cafe",
+      dialog: [
+        { who: "A", en: "Tell me about your favorite caf\xE9.", ko: "\uAC00\uC7A5 \uC88B\uC544\uD558\uB294 \uCE74\uD398\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+        { who: "B", en: "It's a tiny place behind my office building with six tables and no music.", ko: "\uD68C\uC0AC \uAC74\uBB3C \uB4A4\uC758 \uC791\uC740 \uAC00\uAC8C\uC778\uB370, \uD14C\uC774\uBE14\uC774 \uC5EC\uC12F \uAC1C\uC774\uACE0 \uC74C\uC545\uC774 \uC5C6\uC5B4\uC694." },
+        { who: "A", en: "What do you usually do there?", ko: "\uAC70\uAE30\uC11C \uBCF4\uD1B5 \uBB34\uC5C7\uC744 \uD558\uB098\uC694?" },
+        { who: "B", en: "I go at three for an espresso and read for twenty minutes before I go back.", ko: "3\uC2DC\uC5D0 \uAC00\uC11C \uC5D0\uC2A4\uD504\uB808\uC18C\uB97C \uB9C8\uC2DC\uACE0 \uB3CC\uC544\uAC00\uAE30 \uC804\uC5D0 20\uBD84 \uCC45\uC744 \uC77D\uC5B4\uC694." },
+        { who: "A", en: "Why do you like it so much?", ko: "\uC65C \uADF8\uB807\uAC8C \uC88B\uC544\uD558\uB098\uC694?" },
+        { who: "B", en: "The owner remembers my order, so I never have to explain it.", ko: "\uC0AC\uC7A5\uB2D8\uC774 \uC81C \uC8FC\uBB38\uC744 \uAE30\uC5B5\uD574\uC11C \uC124\uBA85\uD560 \uD544\uC694\uAC00 \uC5C6\uC5B4\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC678\uC2DD \uC2B5\uAD00\uACFC \uCD5C\uADFC \uC608\uC57D\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "restaurant",
+      dialog: [
+        { who: "A", en: "Do you usually eat out?", ko: "\uBCF4\uD1B5 \uC678\uC2DD\uC744 \uD558\uB098\uC694?" },
+        { who: "B", en: "Twice a week, mostly on Fridays when I'm too tired to cook.", ko: "\uC77C\uC8FC\uC77C\uC5D0 \uB450 \uBC88, \uC8FC\uB85C \uC694\uB9AC\uD558\uAE30 \uC2EB\uC740 \uAE08\uC694\uC77C\uC5D0\uC694." },
+        { who: "A", en: "How do you choose a restaurant?", ko: "\uC2DD\uB2F9\uC740 \uC5B4\uB5BB\uAC8C \uACE0\uB974\uB098\uC694?" },
+        { who: "B", en: "I check the menu photos first, and if the tables look comfortable, I book.", ko: "\uBA54\uB274 \uC0AC\uC9C4\uC744 \uBA3C\uC800 \uBCF4\uACE0, \uC790\uB9AC\uAC00 \uD3B8\uD574 \uBCF4\uC774\uBA74 \uC608\uC57D\uD574\uC694." },
+        { who: "A", en: "Tell me about a restaurant you booked recently.", ko: "\uCD5C\uADFC\uC5D0 \uC608\uC57D\uD55C \uC2DD\uB2F9\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+        { who: "B", en: "We booked a small pasta place for my wife's birthday, and they kept a corner table by the window.", ko: "\uC544\uB0B4 \uC0DD\uC77C\uB85C \uC791\uC740 \uD30C\uC2A4\uD0C0\uC9D1\uC744 \uC608\uC57D\uD588\uB294\uB370 \uCC3D\uAC00 \uAD6C\uC11D \uC790\uB9AC\uB97C \uC7A1\uC544 \uC8FC\uC168\uC5B4\uC694." }
+      ]
+    }
+  ],
+  leisure: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC8FC\uB9D0 \uB8E8\uD2F4\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "hobby",
+      dialog: [
+        { who: "A", en: "What does a typical weekend look like for you?", ko: "\uBCF4\uD1B5 \uC8FC\uB9D0\uC740 \uC5B4\uB5BB\uAC8C \uBCF4\uB0B4\uB098\uC694?" },
+        { who: "B", en: "Saturday morning is cleaning and groceries, and Sunday is for something outside.", ko: "\uD1A0\uC694\uC77C \uC544\uCE68\uC740 \uCCAD\uC18C\uC640 \uC7A5\uBCF4\uAE30, \uC77C\uC694\uC77C\uC740 \uBC16\uC5D0\uC11C \uBCF4\uB0B4\uC694." },
+        { who: "A", en: "What did you do last Sunday?", ko: "\uC9C0\uB09C \uC77C\uC694\uC77C\uC5D0\uB294 \uBB34\uC5C7\uC744 \uD588\uB098\uC694?" },
+        { who: "B", en: "I cycled along the river for two hours and stopped at a bakery on the way back.", ko: "\uAC15\uBCC0\uC744 \uB450 \uC2DC\uAC04 \uC790\uC804\uAC70\uB85C \uB2EC\uB9AC\uACE0 \uC624\uB294 \uAE38\uC5D0 \uBE75\uC9D1\uC5D0 \uB4E4\uB800\uC5B4\uC694." },
+        { who: "A", en: "Do you prefer being outdoors?", ko: "\uBC16\uC5D0 \uC788\uB294 \uAC78 \uB354 \uC88B\uC544\uD558\uB098\uC694?" },
+        { who: "B", en: "I do \u2014 I feel restless if I stay in all weekend.", ko: "\uB124, \uC8FC\uB9D0 \uB0B4\uB0B4 \uC9D1\uC5D0 \uC788\uC73C\uBA74 \uC548\uC808\uBD80\uC808\uBABB\uD574\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uCDE8\uBBF8\uC5D0 \uC4F0\uB294 \uC2DC\uAC04\uACFC \uBE44\uC6A9\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "hobby",
+      dialog: [
+        { who: "A", en: "How much time do you spend on your hobby each week?", ko: "\uCDE8\uBBF8\uC5D0 \uC77C\uC8FC\uC77C\uC5D0 \uC5BC\uB9C8\uB098 \uC2DC\uAC04\uC744 \uC4F0\uB098\uC694?" },
+        { who: "B", en: "About five hours, usually two evenings and one weekend morning.", ko: "5\uC2DC\uAC04\uCBE4\uC774\uC694. \uBCF4\uD1B5 \uC800\uB141 \uB450 \uBC88\uACFC \uC8FC\uB9D0 \uC544\uCE68 \uD55C \uBC88\uC774\uC5D0\uC694." },
+        { who: "A", en: "Is it expensive?", ko: "\uB3C8\uC774 \uB9CE\uC774 \uB4DC\uB098\uC694?" },
+        { who: "B", en: "Not really \u2014 the shoes cost a lot once, but there's no monthly fee.", ko: "\uADF8\uB807\uAC8C\uB294 \uC544\uB2C8\uC5D0\uC694. \uC2E0\uBC1C\uC740 \uD55C \uBC88 \uBE44\uC30C\uC9C0\uB9CC \uB9E4\uB2EC \uB0B4\uB294 \uB3C8\uC740 \uC5C6\uC5B4\uC694." },
+        { who: "A", en: "Would you recommend it to other people?", ko: "\uB2E4\uB978 \uC0AC\uB78C\uC5D0\uAC8C \uCD94\uCC9C\uD558\uACE0 \uC2F6\uB098\uC694?" },
+        { who: "B", en: "To anyone who likes quiet sports, yes.", ko: "\uC870\uC6A9\uD55C \uC6B4\uB3D9\uC744 \uC88B\uC544\uD558\uB294 \uC0AC\uB78C\uC5D0\uAC8C\uB294 \uCD94\uCC9C\uD574\uC694." }
+      ]
+    }
+  ],
+  travel: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC5EC\uD589 \uACC4\uD68D \uC138\uC6B0\uB294 \uBC29\uC2DD\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "travel",
+      dialog: [
+        { who: "A", en: "How do you usually plan a trip?", ko: "\uC5EC\uD589\uC740 \uBCF4\uD1B5 \uC5B4\uB5BB\uAC8C \uACC4\uD68D\uD558\uB098\uC694?" },
+        { who: "B", en: "I book the flight first, then find a place to stay near the station.", ko: "\uD56D\uACF5\uD3B8\uC744 \uBA3C\uC800 \uC608\uC57D\uD558\uACE0, \uADF8\uB2E4\uC74C \uC5ED \uADFC\uCC98 \uC219\uC18C\uB97C \uCC3E\uC544\uC694." },
+        { who: "A", en: "Do you make a schedule?", ko: "\uC77C\uC815\uD45C\uB97C \uB9CC\uB4DC\uB098\uC694?" },
+        { who: "B", en: "Only one thing a day \u2014 the rest I decide when I get there.", ko: "\uD558\uB8E8\uC5D0 \uD558\uB098\uB9CC \uC815\uD574\uC694. \uB098\uBA38\uC9C0\uB294 \uB3C4\uCC29\uD574\uC11C \uC815\uD574\uC694." },
+        { who: "A", en: "What do you always pack?", ko: "\uD56D\uC0C1 \uCC59\uAE30\uB294 \uAC83\uC740 \uBB34\uC5C7\uC778\uAC00\uC694?" },
+        { who: "B", en: "Comfortable shoes and a small umbrella, and I always forget the adapter.", ko: "\uD3B8\uD55C \uC2E0\uBC1C\uACFC \uC791\uC740 \uC6B0\uC0B0\uC774\uC694. \uADF8\uB9AC\uACE0 \uB298 \uC5B4\uB311\uD130\uB97C \uC78A\uC5B4\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uAD6D\uB0B4 \uC5EC\uD589 \uACBD\uD5D8\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "travel",
+      dialog: [
+        { who: "A", en: "Tell me about a trip you took in your country.", ko: "\uAD6D\uB0B4\uC5D0\uC11C \uB2E4\uB140\uC628 \uC5EC\uD589\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+        { who: "B", en: "We drove to the east coast for three days last spring.", ko: "\uC9C0\uB09C\uBD04\uC5D0 \uB3D9\uD574\uC548\uC73C\uB85C \uC0AC\uD758 \uB3D9\uC548 \uCC28\uB97C \uBAB0\uACE0 \uAC14\uC5B4\uC694." },
+        { who: "A", en: "What did you do there?", ko: "\uAC70\uAE30\uC11C \uBB34\uC5C7\uC744 \uD588\uB098\uC694?" },
+        { who: "B", en: "We watched the sunrise, ate raw fish at the harbor, and went to bed early.", ko: "\uC77C\uCD9C\uC744 \uBCF4\uACE0, \uD56D\uAD6C\uC5D0\uC11C \uD68C\uB97C \uBA39\uACE0, \uC77C\uCC0D \uC7A4\uC5B4\uC694." },
+        { who: "A", en: "Would you go again?", ko: "\uB2E4\uC2DC \uAC08 \uC0DD\uAC01\uC778\uAC00\uC694?" },
+        { who: "B", en: "I would, in autumn, because it was crowded in spring.", ko: "\uAC00\uC744\uC5D0 \uB2E4\uC2DC \uAC00\uACE0 \uC2F6\uC5B4\uC694. \uBD04\uC5D0\uB294 \uBD90\uBCD0\uAC70\uB4E0\uC694." }
+      ]
+    }
+  ],
+  tech: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC544\uCE68\uC5D0 \uC4F0\uB294 \uAE30\uAE30\uB97C \uBB3B\uB294 \uC7A5\uBA74",
+      art: "desk",
+      dialog: [
+        { who: "A", en: "Which device do you use first in the morning?", ko: "\uC544\uCE68\uC5D0 \uAC00\uC7A5 \uBA3C\uC800 \uC4F0\uB294 \uAE30\uAE30\uB294 \uBB34\uC5C7\uC778\uAC00\uC694?" },
+        { who: "B", en: "My phone \u2014 I turn off the alarm, check the weather, and read the news in bed.", ko: "\uD734\uB300\uD3F0\uC774\uC694. \uC54C\uB78C\uC744 \uB044\uACE0 \uB0A0\uC528\uB97C \uD655\uC778\uD558\uACE0 \uCE68\uB300\uC5D0\uC11C \uB274\uC2A4\uB97C \uC77D\uC5B4\uC694." },
+        { who: "A", en: "Is there a device you could not live without?", ko: "\uC5C6\uC73C\uBA74 \uC548 \uB418\uB294 \uAE30\uAE30\uAC00 \uC788\uB098\uC694?" },
+        { who: "B", en: "The washing machine, honestly. I do laundry almost every day.", ko: "\uC194\uC9C1\uD788 \uC138\uD0C1\uAE30\uC694. \uAC70\uC758 \uB9E4\uC77C \uBE68\uB798\uB97C \uD574\uC694." },
+        { who: "A", en: "Has a device ever stopped working?", ko: "\uAE30\uAE30\uAC00 \uACE0\uC7A5 \uB09C \uC801\uC774 \uC788\uB098\uC694?" },
+        { who: "B", en: "My e-reader froze last year, and I had it fixed at the shop downstairs.", ko: "\uC791\uB144\uC5D0 \uC804\uC790\uCC45 \uB2E8\uB9D0\uAE30\uAC00 \uBA48\uCDB0\uC11C \uC544\uB798\uCE35 \uAC00\uAC8C\uC5D0\uC11C \uACE0\uCCE4\uC5B4\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC77C\uD560 \uB54C \uC4F0\uB294 \uB3C4\uAD6C\uB97C \uBB3B\uB294 \uC7A5\uBA74",
+      art: "desk",
+      dialog: [
+        { who: "A", en: "What do you use for work?", ko: "\uC77C\uD560 \uB54C \uBB34\uC5C7\uC744 \uC4F0\uB098\uC694?" },
+        { who: "B", en: "A laptop with two monitors, and a paper notebook for meetings.", ko: "\uBAA8\uB2C8\uD130 \uB450 \uB300\uAC00 \uB2EC\uB9B0 \uB178\uD2B8\uBD81\uACFC \uD68C\uC758\uC6A9 \uC885\uC774 \uB178\uD2B8\uC694." },
+        { who: "A", en: "Do you use any apps to stay organized?", ko: "\uC815\uB9AC\uD558\uB294 \uB370 \uC4F0\uB294 \uC571\uC774 \uC788\uB098\uC694?" },
+        { who: "B", en: "A calendar app and a checklist app \u2014 I add everything the moment I hear it.", ko: "\uCE98\uB9B0\uB354 \uC571\uACFC \uD560 \uC77C \uC571\uC774\uC694. \uB4E4\uC740 \uC989\uC2DC \uB2E4 \uB123\uC5B4\uC694." },
+        { who: "A", en: "Is there a device you want to buy next?", ko: "\uB2E4\uC74C\uC5D0 \uC0AC\uACE0 \uC2F6\uC740 \uAE30\uAE30\uAC00 \uC788\uB098\uC694?" },
+        { who: "B", en: "A second monitor for home, so I can work with the same setup.", ko: "\uC9D1\uC5D0 \uBAA8\uB2C8\uD130\uB97C \uD558\uB098 \uB354 \uC0AC\uC11C \uAC19\uC740 \uD658\uACBD\uC5D0\uC11C \uC77C\uD558\uACE0 \uC2F6\uC5B4\uC694." }
+      ]
+    }
+  ],
+  health: [
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uC218\uBA74\uACFC \uC2DD\uC2B5\uAD00\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "street",
+      dialog: [
+        { who: "A", en: "How many hours do you sleep?", ko: "\uC7A0\uC740 \uBA87 \uC2DC\uAC04 \uC790\uB098\uC694?" },
+        { who: "B", en: "About seven on weekdays and eight on weekends.", ko: "\uD3C9\uC77C\uC5D0\uB294 7\uC2DC\uAC04, \uC8FC\uB9D0\uC5D0\uB294 8\uC2DC\uAC04\uCBE4 \uC790\uC694." },
+        { who: "A", en: "Do you eat healthy food?", ko: "\uAC74\uAC15\uD55C \uC74C\uC2DD\uC744 \uBA39\uB098\uC694?" },
+        { who: "B", en: "I cook at home most nights \u2014 vegetables and rice, and I rarely order late at night.", ko: "\uB300\uBD80\uBD84 \uC800\uB141\uC740 \uC9D1\uC5D0\uC11C \uD574 \uBA39\uC5B4\uC694. \uCC44\uC18C\uC640 \uBC25\uC774\uACE0 \uB2A6\uC740 \uBC24 \uBC30\uB2EC\uC740 \uAC70\uC758 \uC548 \uC2DC\uCF1C\uC694." },
+        { who: "A", en: "What would you like to improve?", ko: "\uAC1C\uC120\uD558\uACE0 \uC2F6\uC740 \uC810\uC774 \uC788\uB098\uC694?" },
+        { who: "B", en: "I'd like to drink less coffee after lunch, because I sleep badly.", ko: "\uC810\uC2EC \uB4A4\uC5D0 \uCEE4\uD53C\uB97C \uC904\uC774\uACE0 \uC2F6\uC5B4\uC694. \uC7A0\uC744 \uC798 \uBABB \uC790\uAC70\uB4E0\uC694." }
+      ]
+    },
+    {
+      scene: "OPIc \uC2DC\uD5D8\uC7A5 \u2014 \uBCD1\uC6D0\uC5D0 \uAC14\uB358 \uACBD\uD5D8\uC744 \uBB3B\uB294 \uC7A5\uBA74",
+      art: "pharmacy",
+      dialog: [
+        { who: "A", en: "When did you last go to the hospital?", ko: "\uBCD1\uC6D0\uC5D0 \uB9C8\uC9C0\uB9C9\uC73C\uB85C \uAC04 \uAC8C \uC5B8\uC81C\uC778\uAC00\uC694?" },
+        { who: "B", en: "Last winter, when I had a bad flu and a high fever.", ko: "\uC9C0\uB09C\uACA8\uC6B8\uC5D0 \uB3C5\uAC10\uC774 \uC2EC\uD558\uACE0 \uC5F4\uC774 \uB192\uC558\uC744 \uB54C\uC694." },
+        { who: "A", en: "What happened there?", ko: "\uBCD1\uC6D0\uC5D0\uC11C \uC5B4\uB5BB\uAC8C \uB410\uB098\uC694?" },
+        { who: "B", en: "I waited forty minutes, saw the doctor for five, and got three days of medicine.", ko: "40\uBD84 \uAE30\uB2E4\uB824\uC11C 5\uBD84 \uC9C4\uB8CC\uB97C \uBC1B\uACE0 \uC0AC\uD758\uCE58 \uC57D\uC744 \uBC1B\uC558\uC5B4\uC694." },
+        { who: "A", en: "Do you go often?", ko: "\uC790\uC8FC \uAC00\uB294 \uD3B8\uC778\uAC00\uC694?" },
+        { who: "B", en: "Only when I have a fever \u2014 I usually rest at home.", ko: "\uC5F4\uC774 \uB0A0 \uB54C\uB9CC \uAC00\uC694. \uBCF4\uD1B5\uC740 \uC9D1\uC5D0\uC11C \uC26C\uC5B4\uC694." }
+      ]
+    }
+  ]
+};
+var TYPE_EXTRA = {
+  desc: [
+    {
+      notes: [
+        {
+          tag: "\uC21C\uC11C",
+          title: "from left to right / in the corner",
+          body: `\uBB18\uC0AC\uB294 \uB208\uC774 \uC6C0\uC9C1\uC774\uB294 \uC21C\uC11C\uB300\uB85C \uB9D0\uD558\uBA74 \uB4E3\uB294 \uC0AC\uB78C\uC774 \uADF8\uB9BC\uC744 \uADF8\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4. "From left to right, there's a sofa, a table, and a lamp in the corner."`
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "The first thing you notice is ~",
+          body: '\uAC00\uC7A5 \uB208\uC5D0 \uB744\uB294 \uAC83\uBD80\uD130 \uB9D0\uD574 \uB2F5\uBCC0\uC758 \uC911\uC2EC\uC744 \uC7A1\uC2B5\uB2C8\uB2E4. "The first thing you notice is the big window."'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "in the corner / on the wall",
+          body: "\uBC29\uC758 \uAD6C\uC11D\uC740 in the corner, \uBCBD\uC5D0 \uAC78\uB9B0 \uAC83\uC740 on the wall. \uD3C9\uBA74\uC5D0 \uBD99\uC73C\uBA74 on, \uACF5\uAC04 \uC548\uC774\uBA74 in \uC785\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "There's a lamp ___ the corner."`,
+          options: ["in", "on", "at", "to"],
+          answer: 0,
+          why: "\uBC29\uC758 \uAD6C\uC11D\uC740 \uACF5\uAC04 \uC548\uC774\uBBC0\uB85C in the corner \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "There are two pictures ___ the wall."',
+          options: ["on", "in", "at", "by"],
+          answer: 0,
+          why: "\uBCBD\uC5D0 \uAC78\uB9B0 \uAC83\uC740 on the wall \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uAC00\uC7A5 \uBA3C\uC800 \uB208\uC5D0 \uB744\uB294 \uAC83\uC740 ~" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["The first thing you notice is the window.", "The first thing you look is the window.", "First you notice thing is window.", "The thing first notice you is the window."],
+          answer: 0,
+          why: "notice \uB294 \uD0C0\uB3D9\uC0AC\uB77C \uBAA9\uC801\uC5B4\uAC00 \uBC14\uB85C \uC635\uB2C8\uB2E4."
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "be wearing (\uC637 \uBB18\uC0AC)",
+          body: `\uC0AC\uC9C4 \uC18D \uC637\uC740 be wearing \uC73C\uB85C \uBB18\uC0AC\uD569\uB2C8\uB2E4. "He's wearing a blue shirt and jeans."`
+        },
+        {
+          tag: "\uAD6C\uBD84",
+          title: "look like + \uBA85\uC0AC / look + \uD615\uC6A9\uC0AC",
+          body: 'look like \uB294 "~\uCC98\uB7FC \uBCF4\uC778\uB2E4"(\uBA85\uC0AC), look \uC740 "~\uD574 \uBCF4\uC778\uB2E4"(\uD615\uC6A9\uC0AC). "She looks like a student." / "She looks tired."'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "talking to each other",
+          body: '\uC0AC\uB78C\uB4E4 \uC0AC\uC774\uC758 \uAD00\uACC4\uB97C \uB9D0\uD560 \uB54C. "Two people are talking to each other by the door."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "He ___ a blue shirt."',
+          options: ["is wearing", "is wear", "wears always", "putting"],
+          answer: 0,
+          why: "\uC9C0\uAE08 \uC785\uACE0 \uC788\uB294 \uC637\uC740 be + wearing \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "She looks ___ a student."',
+          options: ["like", "as", "same", "of"],
+          answer: 0,
+          why: "\uBA85\uC0AC\uAC00 \uC624\uBA74 look like \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Two people are talking to ___."',
+          options: ["each other", "themself", "each others", "the other each"],
+          answer: 0,
+          why: "\uC11C\uB85C\uB294 each other \uC785\uB2C8\uB2E4."
+        }
+      ]
+    }
+  ],
+  routine: [
+    {
+      notes: [
+        {
+          tag: "\uC21C\uC11C",
+          title: "First / After that / Finally",
+          body: '\uD558\uB8E8\uC758 \uC21C\uC11C\uB97C \uB9D0\uD560 \uB54C \uC774 \uC138 \uAC1C\uBA74 \uCDA9\uBD84\uD569\uB2C8\uB2E4. "First I check email, after that I join a meeting, and finally I plan tomorrow."'
+        },
+        {
+          tag: "\uC811\uC18D",
+          title: "as soon as ~",
+          body: '"~\uD558\uC790\uB9C8\uC790". "I check email as soon as I get to work." \uC8FC\uC5B4\uAC00 \uB2EC\uB77C\uB3C4 \uC2DC\uC81C\uB294 \uD604\uC7AC\uD615\uC744 \uC501\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uBE48\uB3C4",
+          title: "once in a while",
+          body: "\uAC00\uB054\uC740 once in a while / now and then. always \xB7 usually \uBCF4\uB2E4 \uD6E8\uC52C \uB4DC\uBB38 \uBE48\uB3C4\uC785\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC811\uC18D\uC0AC: "I check email ___ I get to work."',
+          options: ["as soon as", "during", "while", "until"],
+          answer: 0,
+          why: '"~\uD558\uC790\uB9C8\uC790"\uB294 as soon as \uC774\uACE0 \uB4A4\uC5D0 \uC808\uC774 \uC635\uB2C8\uB2E4.'
+        },
+        {
+          q: "\uC21C\uC11C\uB97C \uC787\uB294 \uB9D0\uB85C \uC54C\uB9DE\uC740 \uAC83\uC740?",
+          options: ["After that, I join a meeting.", "After that time, I join a meeting.", "After then, I join a meeting.", "After of that, I join a meeting."],
+          answer: 0,
+          why: "\uC21C\uC11C \uC5F0\uACB0\uC5B4\uB294 After that \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"once in a while" \uC758 \uB73B\uC740?',
+          options: ["\uAC00\uB054", "\uD56D\uC0C1", "\uB9E4\uC77C", "\uC804\uD600"],
+          answer: 0,
+          why: "once in a while \uC740 \uB4DC\uBB3C\uAC8C, \uAC00\uB054\uC774\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "I tend to ~",
+          body: '\uC2B5\uAD00\uC801\uC778 \uACBD\uD5A5\uC744 \uBD80\uB4DC\uB7FD\uAC8C \uB9D0\uD569\uB2C8\uB2E4. "I tend to wake up late on Sundays."'
+        },
+        {
+          tag: "\uC5B4\uC21C",
+          title: "hardly ever (\uAC70\uC758 ~\uC54A\uB2E4)",
+          body: '\uC77C\uBC18\uB3D9\uC0AC \uC55E\uC5D0 \uB461\uB2C8\uB2E4. "I hardly ever watch TV." \uBD80\uC815\uC5B4\uC9C0\uB9CC \uB4A4\uC5D0 not \uC744 \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "on weekends / on Sunday morning",
+          body: '\uC694\uC77C\xB7\uC8FC\uB9D0\uC740 on. "on weekends" / "on Sunday morning". in the morning \uB9CC \uC608\uC678\uB85C in \uC744 \uC501\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I ___ to wake up late on Sundays."',
+          options: ["tend", "trend", "have tend", "am tend"],
+          answer: 0,
+          why: "tend to + \uB3D9\uC0AC\uC6D0\uD615\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: "hardly ever \uC758 \uC704\uCE58\uB85C \uC54C\uB9DE\uC740 \uAC83\uC740?",
+          options: ["I hardly ever watch TV.", "I watch hardly ever TV.", "I watch TV hardly ever not.", "Hardly ever I watching TV."],
+          answer: 0,
+          why: "\uBE48\uB3C4 \uBD80\uC0AC\uB294 \uC77C\uBC18\uB3D9\uC0AC \uC55E\uC5D0 \uC635\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "I sleep late ___ weekends."',
+          options: ["on", "in", "at", "to"],
+          answer: 0,
+          why: "\uC8FC\uB9D0\uC5D0\uB294 on weekends \uC785\uB2C8\uB2E4."
+        }
+      ]
+    }
+  ],
+  past: [
+    {
+      notes: [
+        {
+          tag: "\uC5F0\uACB0",
+          title: "At first ~, but then ~",
+          body: '\uCC98\uC74C\uACFC \uADF8\uB2E4\uC74C\uC744 \uB300\uBE44\uC2DC\uCF1C \uC774\uC57C\uAE30\uC5D0 \uBC18\uC804\uC744 \uB9CC\uB4ED\uB2C8\uB2E4. "At first nobody came, but then the room filled up."'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "I'll never forget ~ing",
+          body: '\uADF8\uB54C \uD588\uB358 \uC77C\uC744 \uAC15\uC870\uD569\uB2C8\uB2E4. forget + \uB3D9\uBA85\uC0AC\uB294 "\uD588\uB358 \uC77C\uC744 \uC78A\uB2E4", forget + to\uBD80\uC815\uC0AC\uB294 "\uD560 \uC77C\uC744 \uC78A\uB2E4"\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uB3D9\uC0AC",
+          title: "ended up ~ing",
+          body: '\uACB0\uAD6D ~\uD558\uAC8C \uB410\uB2E4\uB294 \uACB0\uACFC\uB97C \uB9D0\uD569\uB2C8\uB2E4. "We ended up walking home."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "We ___ up walking home."',
+          options: ["ended", "end", "were ended", "ending"],
+          answer: 0,
+          why: "\uACFC\uAC70\uC758 \uACB0\uACFC\uC774\uBBC0\uB85C ended up + -ing \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "I'll never forget ___ there."`,
+          options: ["being", "be", "to be", "been"],
+          answer: 0,
+          why: "\uACFC\uAC70\uC5D0 \uC788\uC5C8\uB358 \uC77C\uC744 \uC78A\uC9C0 \uBABB\uD55C\uB2E4\uB294 \uB73B\uC774\uBBC0\uB85C \uB3D9\uBA85\uC0AC being \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"At first" \uC758 \uB73B\uC740?',
+          options: ["\uCC98\uC74C\uC5D0\uB294", "\uB9C8\uCE68\uB0B4", "\uADF8\uB7EC\uB358 \uC911", "\uACB0\uAD6D\uC5D0\uB294"],
+          answer: 0,
+          why: "At first \uB294 \uCC98\uC74C\uC5D0\uB294, \uCC98\uC74C\uC5D0\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uC2DC\uAC04",
+          title: "a couple of years ago",
+          body: "\uB9C9\uC5F0\uD55C \uACFC\uAC70\uB294 a couple of years ago / a few months ago. ago \uB294 \uACFC\uAC70 \uC2DC\uC81C\uC640\uB9CC \uC501\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "while I was ~ing",
+          body: '\uC5B4\uB5A4 \uC77C\uC774 \uC9C4\uD589\uB418\uB294 \uB3D9\uC548 \uB2E4\uB978 \uC77C\uC774 \uC77C\uC5B4\uB0AC\uC744 \uB54C. "While I was cooking, the phone rang."'
+        },
+        {
+          tag: "\uC811\uC18D",
+          title: "as soon as (\uACFC\uAC70)",
+          body: '\uACFC\uAC70\uC758 \uC5F0\uC18D\uB41C \uB450 \uC0AC\uAC74\uC740 as soon as + \uACFC\uAC70\uD615. "As soon as we arrived, it started raining."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "While I ___ dinner, the phone rang."',
+          options: ["was cooking", "cooked", "cook", "am cooking"],
+          answer: 0,
+          why: "\uC9C4\uD589 \uC911\uC774\uB358 \uC77C\uC740 was + -ing \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I started this job two years ___."',
+          options: ["ago", "before", "since", "later"],
+          answer: 0,
+          why: "\uACFC\uAC70 \uC2DC\uC810\uC5D0\uC11C \uC5BC\uB9C8 \uC804\uC740 ago \uB85C \uB2EB\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC811\uC18D\uC0AC: "___ we arrived, it started raining."',
+          options: ["As soon as", "During", "Until", "While of"],
+          answer: 0,
+          why: '"~\uD558\uC790\uB9C8\uC790"\uB294 as soon as \uC785\uB2C8\uB2E4.'
+        }
+      ]
+    }
+  ],
+  compare: [
+    {
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "These days, ~",
+          body: '\uC694\uC998\uC740 ~. \uC608\uC804\uACFC \uB300\uBE44\uB418\uB294 \uC9C0\uAE08\uC744 \uB9D0\uD560 \uB54C \uBB38\uC7A5 \uC55E\uC5D0 \uB461\uB2C8\uB2E4. "These days, I walk to work."'
+        },
+        {
+          tag: "\uBE44\uAD50",
+          title: "less ~ than I used to",
+          body: '\uC608\uC804\uBCF4\uB2E4 \uB35C ~\uD558\uB2E4. "I go out less than I used to." \uD615\uC6A9\uC0AC\xB7\uBD80\uC0AC \uC55E\uC5D0 less \uB97C \uC501\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "compared to before",
+          body: `\uC608\uC804\uACFC \uBE44\uAD50\uD558\uBA74. "Compared to before, it's much quieter."`
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I go out ___ than I used to."',
+          options: ["less", "little", "fewer", "least"],
+          answer: 0,
+          why: "\uC815\uB3C4\uAC00 \uC904\uC5C8\uC744 \uB54C\uB294 less + \uD615\uC6A9\uC0AC/\uBD80\uC0AC\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"These days" \uC758 \uB73B\uC740?',
+          options: ["\uC694\uC998\uC740", "\uADF8\uB0A0\uC740", "\uBA70\uCE60 \uB3D9\uC548", "\uC608\uC804\uC5D0\uB294"],
+          answer: 0,
+          why: "These days \uB294 \uC694\uC998, \uC694\uC988\uC74C\uC774\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "___ to before, it's quieter."`,
+          options: ["Compared", "Comparing", "Compare", "Comparison"],
+          answer: 0,
+          why: "Compared to ~ = ~\uC640 \uBE44\uAD50\uD558\uBA74. \uACFC\uAC70\uBD84\uC0AC\uB85C \uC2DC\uC791\uD558\uB294 \uD45C\uD604\uC785\uB2C8\uB2E4."
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "There used to be ~",
+          body: '\uC608\uC804\uC5D0 \uC788\uC5C8\uC9C0\uB9CC \uC9C0\uAE08\uC740 \uC5C6\uB294 \uAC83. "There used to be a small park here."'
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "has changed a lot",
+          body: '\uC9C0\uAE08\uAE4C\uC9C0 \uBCC0\uD574 \uC628 \uACB0\uACFC\uB294 \uD604\uC7AC\uC644\uB8CC. "The street has changed a lot."'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "Now there are ~ / but it is still ~",
+          body: '\uBCC0\uD654\uC640 \uB0A8\uC544 \uC788\uB294 \uC810\uC744 \uD568\uAED8 \uB9D0\uD558\uBA74 \uB2F5\uBCC0\uC774 \uADE0\uD615\uC744 \uC774\uB8F9\uB2C8\uB2E4. "Now there are two caf\xE9s, but it is still quiet at night."'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "There ___ to be a small park here."',
+          options: ["used", "use", "uses", "using"],
+          answer: 0,
+          why: "\uC608\uC804\uC758 \uC0C1\uD0DC\uB294 There used to be \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "The street ___ a lot since then."',
+          options: ["has changed", "is change", "have changed", "change"],
+          answer: 0,
+          why: "\uC8FC\uC5B4 The street \uC774 \uB2E8\uC218\uB77C has changed \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Now there ___ two caf\xE9s on this street."',
+          options: ["are", "is", "was", "be"],
+          answer: 0,
+          why: "two caf\xE9s \uB294 \uBCF5\uC218\uB77C There are \uC785\uB2C8\uB2E4."
+        }
+      ]
+    }
+  ],
+  roleplay: [
+    {
+      notes: [
+        {
+          tag: "\uC694\uCCAD",
+          title: "Could I move it to ~?",
+          body: '\uC608\uC57D \uC2DC\uAC04\xB7\uB0A0\uC9DC\uB97C \uC62E\uAE38 \uB54C. "Could I move it to Friday evening?"'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "I'm sorry for the short notice",
+          body: "\uAC11\uC791\uC2A4\uB7EC\uC6B4 \uBD80\uD0C1\uC5D0 \uB300\uD55C \uC0AC\uACFC\uC785\uB2C8\uB2E4. \uC804\uD654 \uB864\uD50C\uB808\uC774 \uCCAB\uBA38\uB9AC\uC5D0 \uBD99\uC774\uBA74 \uC778\uC0C1\uC774 \uC88B\uC544\uC9D1\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD655\uC778",
+          title: "Does 7 p.m. work for you?",
+          body: '\uC0C1\uB300 \uC77C\uC815\uC5D0 \uB9DE\uB294\uC9C0 \uD655\uC778\uD569\uB2C8\uB2E4. "Does Friday work for you?"'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Could I move it ___ Friday?"',
+          options: ["to", "for", "at", "on"],
+          answer: 0,
+          why: "\uC77C\uC815\uC744 \uC62E\uAE38 \uB54C\uB294 move it to + \uB0A0\uC9DC\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uAC11\uC791\uC2A4\uB7EC\uC6CC \uC8C4\uC1A1\uD569\uB2C8\uB2E4" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I'm sorry for the short notice.", "I'm sorry for the short time notice.", "I'm sorry to short notice.", "I'm sorry because notice short."],
+          answer: 0,
+          why: "short notice \uB294 \uAC11\uC791\uC2A4\uB7EC\uC6B4 \uD1B5\uBCF4\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Does 7 p.m. ___ you?"',
+          options: ["work for", "work to", "suit for", "fit to"],
+          answer: 0,
+          why: "\uC77C\uC815\uC774 \uB9DE\uB294\uC9C0 \uBB3C\uC744 \uB54C Does ~ work for you? \uB97C \uC501\uB2C8\uB2E4."
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uC694\uCCAD",
+          title: "I'd like to return this",
+          body: "\uD658\uBD88\xB7\uAD50\uD658\uC758 \uCCAB \uBB38\uC7A5\uC740 I'd like to return / exchange this. I want \uBCF4\uB2E4 \uC815\uC911\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "Is it under warranty?",
+          body: "\uBCF4\uC99D \uAE30\uAC04 \uC548\uC778\uC9C0 \uBB3C\uC744 \uB54C under warranty. \uC218\uB9AC \uC694\uCCAD \uB864\uD50C\uB808\uC774\uC5D0\uC11C \uBC14\uB85C \uC810\uC218\uB97C \uC8FC\uB294 \uD45C\uD604\uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How long will it take?",
+          body: '\uC218\uB9AC\xB7\uCC98\uB9AC \uAE30\uAC04\uC744 \uBB3B\uC2B5\uB2C8\uB2E4. "How long will the repair take?"'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Is it ___ warranty?"',
+          options: ["under", "in", "on", "at"],
+          answer: 0,
+          why: "\uBCF4\uC99D \uAE30\uAC04 \uC548\uC740 under warranty \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC811\uC18D\uC0AC: "I'd like to return this, ___ it doesn't work."`,
+          options: ["because", "although", "so that", "despite"],
+          answer: 0,
+          why: "\uC774\uC720\uB97C \uBD99\uC77C \uB54C\uB294 because \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "How long will the repair ___?"',
+          options: ["take", "takes", "taking", "took"],
+          answer: 0,
+          why: "will \uB4A4\uC5D0\uB294 \uB3D9\uC0AC\uC6D0\uD615\uC774 \uC635\uB2C8\uB2E4."
+        }
+      ]
+    }
+  ],
+  issue: [
+    {
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "It looks like ~",
+          body: '\uC0C1\uD669\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uACE0 \uC9DA\uC2B5\uB2C8\uB2E4. "It looks like my booking was cancelled."'
+        },
+        {
+          tag: "\uC694\uCCAD",
+          title: "What are my options?",
+          body: "\uB300\uC548\uC744 \uBB3B\uB294 \uAC00\uC7A5 \uD6A8\uC728\uC801\uC778 \uC9C8\uBB38\uC785\uB2C8\uB2E4. \uB864\uD50C\uB808\uC774\xB7\uB3CC\uBC1C \uBAA8\uB450\uC5D0 \uC501\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "I need to be there by noon",
+          body: '\uAE30\uD55C\uC740 by + \uC2DC\uC810, \uAE30\uAC04\uC740 until. "by noon" / "until noon" \uC758 \uCC28\uC774\uB97C \uAD6C\uBD84\uD558\uC138\uC694.'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "What are my ___?"',
+          options: ["options", "option", "choices are", "possibles"],
+          answer: 0,
+          why: "\uC5EC\uB7EC \uC120\uD0DD\uC9C0\uB97C \uBB3C\uC73C\uBBC0\uB85C \uBCF5\uC218 options \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "I need to be there ___ noon."',
+          options: ["by", "until", "at to", "till"],
+          answer: 0,
+          why: "\uB2A6\uC5B4\uB3C4 \uADF8 \uC2DC\uC810\uAE4C\uC9C0\uB294 by \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"It looks like ~" \uC758 \uB73B\uC740?',
+          options: ["~\uC778 \uAC83 \uAC19\uB2E4", "~\uCC98\uB7FC \uBCF4\uC774\uAC8C \uD558\uB2E4", "~\uC744 \uCC3E\uC544\uBCF4\uB2E4", "~\uC744 \uB3CC\uC544\uBCF4\uB2E4"],
+          answer: 0,
+          why: 'It looks like \uB294 \uC0C1\uD669\uC744 \uC9DA\uB294 "~\uC778 \uAC83 \uAC19\uB2E4"\uC785\uB2C8\uB2E4.'
+        }
+      ]
+    },
+    {
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "It says 'declined'",
+          body: `\uAE30\uACC4\xB7\uD654\uBA74\uC758 \uD45C\uC2DC\uB294 It says ~ \uB85C \uC77D\uC2B5\uB2C8\uB2E4. "The screen says 'declined'."`
+        },
+        {
+          tag: "\uC694\uCCAD",
+          title: "Could you check it again?",
+          body: "\uD55C \uBC88 \uB354 \uD655\uC778\uD574 \uB2EC\uB77C\uB294 \uC9E7\uC740 \uC694\uCCAD\uC785\uB2C8\uB2E4. check it once more \uB3C4 \uC88B\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uB300\uC548",
+          title: "I'll pay another way",
+          body: '\uACB0\uC81C\xB7\uC774\uB3D9 \uC218\uB2E8\uC774 \uC548 \uB420 \uB54C \uB300\uC548\uC744 \uB9D0\uD569\uB2C8\uB2E4. "Could I pay another way?"'
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB3D9\uC0AC: "The screen ___ 'declined'."`,
+          options: ["says", "tells", "speaks", "talks"],
+          answer: 0,
+          why: "\uD654\uBA74\xB7\uD45C\uC9C0\uD310\uC758 \uD45C\uC2DC\uB294 says \uB85C \uC77D\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Could you check it ___?"',
+          options: ["again", "repeat", "more", "over"],
+          answer: 0,
+          why: "\uD55C \uBC88 \uB354\uB294 check it again \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uB2E4\uB978 \uBC29\uBC95\uC73C\uB85C \uACC4\uC0B0\uD560\uAC8C\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I'll pay another way.", "I'll pay other way.", "I'll pay another road.", "I'll pay by another."],
+          answer: 0,
+          why: "another way = \uB2E4\uB978 \uBC29\uBC95."
+        }
+      ]
+    }
+  ]
+};
+var REAL_EXTRA = {
+  desc: {
+    home: [
+      { qEn: "Describe your kitchen. What is on the counters and in the fridge?", qKo: "\uBD80\uC5CC\uC744 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694. \uC870\uB9AC\uB300 \uC704\uC640 \uB0C9\uC7A5\uACE0 \uC548\uC5D0\uB294 \uBB34\uC5C7\uC774 \uC788\uB098\uC694?" },
+      { qEn: "Describe the view from your window at night.", qKo: "\uBC24\uC5D0 \uCC3D\uBC16\uC73C\uB85C \uBCF4\uC774\uB294 \uD48D\uACBD\uC744 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ],
+    cafe: [
+      { qEn: "Describe a caf\xE9 where you would take a visitor from another country.", qKo: "\uC678\uAD6D\uC5D0\uC11C \uC628 \uC190\uB2D8\uC744 \uB370\uB824\uAC00\uACE0 \uC2F6\uC740 \uCE74\uD398\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Describe the inside of a restaurant you went to recently.", qKo: "\uCD5C\uADFC\uC5D0 \uAC04 \uC2DD\uB2F9\uC758 \uB0B4\uBD80\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ],
+    leisure: [
+      { qEn: "Describe the place where you do your hobby. What is in it?", qKo: "\uCDE8\uBBF8\uB97C \uC990\uAE30\uB294 \uC7A5\uC18C\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694. \uBB34\uC5C7\uC774 \uC788\uB098\uC694?" },
+      { qEn: "Describe a park near your home and what people do there.", qKo: "\uC9D1 \uADFC\uCC98 \uACF5\uC6D0\uACFC \uC0AC\uB78C\uB4E4\uC774 \uADF8\uACF3\uC5D0\uC11C \uBB34\uC5C7\uC744 \uD558\uB294\uC9C0 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ],
+    travel: [
+      { qEn: "Describe a hotel room you stayed in recently.", qKo: "\uCD5C\uADFC\uC5D0 \uBB35\uC740 \uD638\uD154 \uBC29\uC744 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Describe a street or market you saw on your last trip.", qKo: "\uB9C8\uC9C0\uB9C9 \uC5EC\uD589\uC5D0\uC11C \uBCF8 \uAC70\uB9AC\uB098 \uC2DC\uC7A5\uC744 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ],
+    tech: [
+      { qEn: "Describe the desk where you work or study.", qKo: "\uC77C\uD558\uAC70\uB098 \uACF5\uBD80\uD558\uB294 \uCC45\uC0C1\uC744 \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Describe a device you use in the kitchen and how it looks.", qKo: "\uBD80\uC5CC\uC5D0\uC11C \uC4F0\uB294 \uAE30\uAE30\uC640 \uC0DD\uAE40\uC0C8\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ],
+    health: [
+      { qEn: "Describe a place where you like to walk or run.", qKo: "\uAC77\uAC70\uB098 \uB6F0\uAE30 \uC88B\uC544\uD558\uB294 \uC7A5\uC18C\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Describe the gym you go to, including the machines there.", qKo: "\uB2E4\uB2C8\uB294 \uD5EC\uC2A4\uC7A5\uACFC \uADF8\uACF3\uC758 \uAE30\uAD6C\uB97C \uBB18\uC0AC\uD574 \uC8FC\uC138\uC694." }
+    ]
+  },
+  routine: {
+    home: [
+      { qEn: "What do you usually do before you go to bed?", qKo: "\uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uBCF4\uD1B5 \uBB34\uC5C7\uC744 \uD558\uB098\uC694?" },
+      { qEn: "How do you keep your home clean during the week?", qKo: "\uD3C9\uC77C\uC5D0\uB294 \uC9D1\uC744 \uC5B4\uB5BB\uAC8C \uAE68\uB057\uD558\uAC8C \uC720\uC9C0\uD558\uB098\uC694?" }
+    ],
+    cafe: [
+      { qEn: "What is a typical Saturday morning for you, starting with breakfast?", qKo: "\uD1A0\uC694\uC77C \uC544\uCE68\uC740 \uBCF4\uD1B5 \uC5B4\uB5BB\uAC8C \uC2DC\uC791\uD558\uB098\uC694? \uC544\uCE68 \uC2DD\uC0AC\uBD80\uD130 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "How often do you meet friends, and where do you usually go?", qKo: "\uCE5C\uAD6C\uB4E4\uC744 \uC5BC\uB9C8\uB098 \uC790\uC8FC \uB9CC\uB098\uACE0, \uBCF4\uD1B5 \uC5B4\uB514\uB85C \uAC00\uB098\uC694?" }
+    ],
+    leisure: [
+      { qEn: "How do you usually spend Sunday evenings?", qKo: "\uC77C\uC694\uC77C \uC800\uB141\uC740 \uBCF4\uD1B5 \uC5B4\uB5BB\uAC8C \uBCF4\uB0B4\uB098\uC694?" },
+      { qEn: "What do you do to relax after a busy week?", qKo: "\uBC14\uC05C \uD55C \uC8FC\uAC00 \uB05D\uB098\uBA74 \uC26C\uAE30 \uC704\uD574 \uBB34\uC5C7\uC744 \uD558\uB098\uC694?" }
+    ],
+    travel: [
+      { qEn: "What do you do on the first day of a trip?", qKo: "\uC5EC\uD589 \uCCAB\uB0A0\uC5D0\uB294 \uBB34\uC5C7\uC744 \uD558\uB098\uC694?" },
+      { qEn: "How do you usually get to the airport?", qKo: "\uACF5\uD56D\uC5D0\uB294 \uBCF4\uD1B5 \uC5B4\uB5BB\uAC8C \uAC00\uB098\uC694?" }
+    ],
+    tech: [
+      { qEn: "How do you use your computer after work?", qKo: "\uD1F4\uADFC \uD6C4\uC5D0\uB294 \uCEF4\uD4E8\uD130\uB97C \uC5B4\uB5BB\uAC8C \uC4F0\uB098\uC694?" },
+      { qEn: "What do you do when your phone battery is low?", qKo: "\uD734\uB300\uD3F0 \uBC30\uD130\uB9AC\uAC00 \uBD80\uC871\uD560 \uB54C \uC5B4\uB5BB\uAC8C \uD558\uB098\uC694?" }
+    ],
+    health: [
+      { qEn: "What do you usually eat for breakfast, and why?", qKo: "\uC544\uCE68\uC73C\uB85C \uBCF4\uD1B5 \uBB34\uC5C7\uC744 \uBA39\uACE0, \uADF8 \uC774\uC720\uB294 \uBB34\uC5C7\uC778\uAC00\uC694?" },
+      { qEn: "How do you manage stress during a busy week?", qKo: "\uBC14\uC05C \uD55C \uC8FC\uC5D0 \uC2A4\uD2B8\uB808\uC2A4\uB294 \uC5B4\uB5BB\uAC8C \uAD00\uB9AC\uD558\uB098\uC694?" }
+    ]
+  },
+  past: {
+    home: [
+      { qEn: "Tell me about the day you moved into your current home.", qKo: "\uC9C0\uAE08 \uC9D1\uC73C\uB85C \uC774\uC0AC\uD55C \uB0A0\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about a time a neighbor helped you.", qKo: "\uC774\uC6C3\uC774 \uB3C4\uC640\uC92C\uB358 \uB54C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ],
+    cafe: [
+      { qEn: "Tell me about a meal you still think about.", qKo: "\uC544\uC9C1\uB3C4 \uC0DD\uAC01\uB098\uB294 \uC2DD\uC0AC\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about the first time you went to a caf\xE9 alone.", qKo: "\uCC98\uC74C \uD63C\uC790 \uCE74\uD398\uC5D0 \uAC14\uB358 \uB54C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ],
+    leisure: [
+      { qEn: "Tell me about a hobby you once tried and stopped.", qKo: "\uC2DC\uC791\uD588\uB2E4\uAC00 \uADF8\uB9CC\uB454 \uCDE8\uBBF8\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about a weekend you really enjoyed.", qKo: "\uC815\uB9D0 \uC990\uAC70\uC6E0\uB358 \uC8FC\uB9D0\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ],
+    travel: [
+      { qEn: "Tell me about a trip where something went wrong.", qKo: "\uC77C\uC774 \uC798\uBABB\uB410\uB358 \uC5EC\uD589\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about a place you visited that surprised you.", qKo: "\uAC00\uC11C \uB180\uB790\uB358 \uC7A5\uC18C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ],
+    tech: [
+      { qEn: "Tell me about the first phone you ever had.", qKo: "\uCC98\uC74C \uAC00\uC84C\uB358 \uD734\uB300\uD3F0\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about a time technology helped you at work.", qKo: "\uAE30\uC220\uC774 \uC77C\uC5D0 \uB3C4\uC6C0\uC774 \uB410\uB358 \uACBD\uD5D8\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ],
+    health: [
+      { qEn: "Tell me about a time you started exercising and kept going.", qKo: "\uC6B4\uB3D9\uC744 \uC2DC\uC791\uD574\uC11C \uACC4\uC18D\uD558\uAC8C \uB41C \uACBD\uD5D8\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." },
+      { qEn: "Tell me about a time you were sick and someone looked after you.", qKo: "\uC544\uD320\uC744 \uB54C \uB204\uAD70\uAC00 \uB3CC\uBD10 \uC92C\uB358 \uC77C\uC5D0 \uB300\uD574 \uB9D0\uD574 \uC8FC\uC138\uC694." }
+    ]
+  },
+  compare: {
+    home: [
+      { qEn: "How is your home now different from the one you grew up in?", qKo: "\uC9C0\uAE08 \uC9D1\uC740 \uC790\uB77C\uB358 \uC9D1\uACFC \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00\uC694?" },
+      { qEn: "How has the cost of housing changed in your area?", qKo: "\uC0AC\uB294 \uC9C0\uC5ED\uC758 \uC9D1\uAC12\uC740 \uC5B4\uB5BB\uAC8C \uBCC0\uD588\uB098\uC694?" }
+    ],
+    cafe: [
+      { qEn: "How are caf\xE9s in your country different from those abroad?", qKo: "\uC6B0\uB9AC\uB098\uB77C \uCE74\uD398\uB294 \uB2E4\uB978 \uB098\uB77C \uCE74\uD398\uC640 \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00\uC694?" },
+      { qEn: "How has your taste in food changed over the years?", qKo: "\uC74C\uC2DD \uCDE8\uD5A5\uC740 \uC138\uC6D4\uC774 \uC9C0\uB098\uBA70 \uC5B4\uB5BB\uAC8C \uBC14\uB00C\uC5C8\uB098\uC694?" }
+    ],
+    leisure: [
+      { qEn: "How did you spend your free time ten years ago compared to now?", qKo: "10\uB144 \uC804 \uC5EC\uAC00 \uC2DC\uAC04\uACFC \uC9C0\uAE08\uC740 \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00\uC694?" },
+      { qEn: "How have the hobbies of people your age changed?", qKo: "\uB610\uB798 \uC0AC\uB78C\uB4E4\uC758 \uCDE8\uBBF8\uB294 \uC5B4\uB5BB\uAC8C \uBC14\uB00C\uC5C8\uB098\uC694?" }
+    ],
+    travel: [
+      { qEn: "How is travelling now different from travelling ten years ago?", qKo: "\uC9C0\uAE08\uC758 \uC5EC\uD589\uC740 10\uB144 \uC804\uACFC \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00\uC694?" },
+      { qEn: "How has your hometown changed for visitors?", qKo: "\uACE0\uD5A5\uC740 \uC5EC\uD589\uC790 \uC785\uC7A5\uC5D0\uC11C \uC5B4\uB5BB\uAC8C \uB2EC\uB77C\uC84C\uB098\uC694?" }
+    ],
+    tech: [
+      { qEn: "How did you communicate with friends before smartphones?", qKo: "\uC2A4\uB9C8\uD2B8\uD3F0\uC774 \uC5C6\uB358 \uC2DC\uC808 \uCE5C\uAD6C\uB4E4\uACFC \uC5B4\uB5BB\uAC8C \uC5F0\uB77D\uD588\uB098\uC694?" },
+      { qEn: "How has the way you watch movies changed?", qKo: "\uC601\uD654\uB97C \uBCF4\uB294 \uBC29\uC2DD\uC740 \uC5B4\uB5BB\uAC8C \uBC14\uB00C\uC5C8\uB098\uC694?" }
+    ],
+    health: [
+      { qEn: "How is your diet different from what you ate as a child?", qKo: "\uC9C0\uAE08 \uC2DD\uC0AC\uB294 \uC5B4\uB9B4 \uB54C\uC640 \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00\uC694?" },
+      { qEn: "How have people\u2019s exercise habits changed in your country?", qKo: "\uC6B0\uB9AC\uB098\uB77C \uC0AC\uB78C\uB4E4\uC758 \uC6B4\uB3D9 \uC2B5\uAD00\uC740 \uC5B4\uB5BB\uAC8C \uBC14\uB00C\uC5C8\uB098\uC694?" }
+    ]
+  },
+  roleplay: {
+    home: [
+      { qEn: "Your neighbor is playing loud music at midnight. Call and ask them to turn it down.", qKo: "\uC790\uC815\uC5D0 \uC606\uC9D1\uC774 \uC74C\uC545\uC744 \uD06C\uAC8C \uD2C0\uACE0 \uC788\uC2B5\uB2C8\uB2E4. \uC804\uD654\uD574\uC11C \uC904\uC5EC \uB2EC\uB77C\uACE0 \uBD80\uD0C1\uD558\uC138\uC694." },
+      { qEn: "The water in your apartment is cold. Call the building manager and ask for a repair.", qKo: "\uC9D1\uC5D0 \uC628\uC218\uAC00 \uB098\uC624\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uAC74\uBB3C \uAD00\uB9AC\uC778\uC5D0\uAC8C \uC804\uD654\uD574 \uC218\uB9AC\uB97C \uC694\uCCAD\uD558\uC138\uC694." }
+    ],
+    cafe: [
+      { qEn: "You reserved a table for six but only four can come. Call the restaurant and change the booking.", qKo: "\uC5EC\uC12F \uBA85\uC73C\uB85C \uC608\uC57D\uD588\uB294\uB370 \uB124 \uBA85\uB9CC \uAC08 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC2DD\uB2F9\uC5D0 \uC804\uD654\uD574 \uC608\uC57D\uC744 \uBC14\uAFB8\uC138\uC694." },
+      { qEn: "You left your umbrella at a caf\xE9. Call and ask if they have it.", qKo: "\uCE74\uD398\uC5D0 \uC6B0\uC0B0\uC744 \uB450\uACE0 \uC654\uC2B5\uB2C8\uB2E4. \uC804\uD654\uD574\uC11C \uC788\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694." }
+    ],
+    leisure: [
+      { qEn: "The climbing gym raised its monthly fee. Call and ask about the change.", qKo: "\uD074\uB77C\uC774\uBC0D \uC9D0 \uC6D4 \uD68C\uBE44\uAC00 \uC62C\uB790\uC2B5\uB2C8\uB2E4. \uC804\uD654\uD574\uC11C \uBC14\uB010 \uB0B4\uC6A9\uC744 \uBB3C\uC5B4\uBCF4\uC138\uC694." },
+      { qEn: "A class you signed up for was moved to another day. Call and ask for another time.", qKo: "\uC2E0\uCCAD\uD55C \uC218\uC5C5\uC774 \uB2E4\uB978 \uC694\uC77C\uB85C \uC62E\uACA8\uC84C\uC2B5\uB2C8\uB2E4. \uC804\uD654\uD574\uC11C \uB2E4\uB978 \uC2DC\uAC04\uC744 \uBB38\uC758\uD558\uC138\uC694." }
+    ],
+    travel: [
+      { qEn: "Your hotel room is not what you booked. Call reception and ask for a change.", qKo: "\uD638\uD154 \uBC29\uC774 \uC608\uC57D\uD55C \uAC83\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uD504\uB7F0\uD2B8\uC5D0 \uC804\uD654\uD574 \uBCC0\uACBD\uC744 \uC694\uCCAD\uD558\uC138\uC694." },
+      { qEn: "You want to extend your stay by one night. Call the hotel and ask.", qKo: "\uD558\uB8E8 \uB354 \uBB35\uACE0 \uC2F6\uC2B5\uB2C8\uB2E4. \uD638\uD154\uC5D0 \uC804\uD654\uD574 \uBB38\uC758\uD558\uC138\uC694." }
+    ],
+    tech: [
+      { qEn: "Your laptop will not turn on. Call the repair shop and ask when you can bring it in.", qKo: "\uB178\uD2B8\uBD81\uC774 \uCF1C\uC9C0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC218\uB9AC\uC810\uC5D0 \uC804\uD654\uD574 \uC5B8\uC81C \uAC00\uC838\uAC00\uBA74 \uB418\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694." },
+      { qEn: "Your internet stopped working at home. Call the company and ask for a technician.", qKo: "\uC9D1 \uC778\uD130\uB137\uC774 \uB04A\uACBC\uC2B5\uB2C8\uB2E4. \uD68C\uC0AC\uC5D0 \uC804\uD654\uD574 \uAE30\uC0AC\uB97C \uC694\uCCAD\uD558\uC138\uC694." }
+    ],
+    health: [
+      { qEn: "You need a prescription refill before a trip. Call the clinic and ask.", qKo: "\uC5EC\uD589 \uC804\uC5D0 \uCC98\uBC29\uC57D\uC744 \uB2E4\uC2DC \uBC1B\uC544\uC57C \uD569\uB2C8\uB2E4. \uBCD1\uC6D0\uC5D0 \uC804\uD654\uD574 \uBB38\uC758\uD558\uC138\uC694." },
+      { qEn: "You are waiting for test results. Call the clinic and ask when they will be ready.", qKo: "\uAC80\uC0AC \uACB0\uACFC\uB97C \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC2B5\uB2C8\uB2E4. \uBCD1\uC6D0\uC5D0 \uC804\uD654\uD574 \uC5B8\uC81C \uB098\uC624\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694." }
+    ]
+  },
+  issue: {
+    home: [
+      { qEn: "You locked yourself out and your phone is dead. What do you do?", qKo: "\uBB38\uC774 \uC7A0\uAE34 \uCC44 \uD734\uB300\uD3F0\uAE4C\uC9C0 \uAEBC\uC84C\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "The power in your apartment suddenly went out. What do you do?", qKo: "\uC9D1 \uC804\uAE30\uAC00 \uAC11\uC790\uAE30 \uB098\uAC14\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ],
+    cafe: [
+      { qEn: "The caf\xE9 is closing in ten minutes and you are still waiting for your order. What do you do?", qKo: "\uCE74\uD398\uAC00 10\uBD84 \uB4A4 \uBB38\uC744 \uB2EB\uB294\uB370 \uC8FC\uBB38\uD55C \uC74C\uC2DD\uC774 \uC544\uC9C1 \uC548 \uB098\uC654\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "You realized you left your wallet at home after eating. What do you do?", qKo: "\uC2DD\uC0AC\uB97C \uB9C8\uCE58\uACE0 \uBCF4\uB2C8 \uC9C0\uAC11\uC744 \uB450\uACE0 \uC654\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ],
+    leisure: [
+      { qEn: "You injured your ankle during your hobby. What do you do?", qKo: "\uCDE8\uBBF8 \uD65C\uB3D9 \uC911 \uBC1C\uBAA9\uC744 \uB2E4\uCCE4\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "A friend cancels your plan one hour before. What do you do?", qKo: "\uCE5C\uAD6C\uAC00 \uD55C \uC2DC\uAC04 \uC804\uC5D0 \uC57D\uC18D\uC744 \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ],
+    travel: [
+      { qEn: "Your passport is missing the night before your flight. What do you do?", qKo: "\uBE44\uD589\uAE30 \uCD9C\uBC1C \uC804\uB0A0 \uBC24 \uC5EC\uAD8C\uC774 \uC5C6\uC5B4\uC9C4 \uAC78 \uC54C\uC558\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "A taxi dropped you at the wrong hotel. What do you do?", qKo: "\uD0DD\uC2DC\uAC00 \uB2E4\uB978 \uD638\uD154\uC5D0 \uB0B4\uB824\uC92C\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ],
+    tech: [
+      { qEn: "Your presentation file will not open five minutes before the meeting. What do you do?", qKo: "\uD68C\uC758 5\uBD84 \uC804\uC5D0 \uBC1C\uD45C \uD30C\uC77C\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "You sent an email to the wrong person. What do you do?", qKo: "\uC798\uBABB\uB41C \uC0AC\uB78C\uC5D0\uAC8C \uBA54\uC77C\uC744 \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ],
+    health: [
+      { qEn: "You have a fever the day of an exam. What do you do?", qKo: "\uC2DC\uD5D8 \uB2F9\uC77C \uC5F4\uC774 \uB0A9\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+      { qEn: "You ran out of medicine while travelling. What do you do?", qKo: "\uC5EC\uD589 \uC911\uC5D0 \uC57D\uC774 \uB5A8\uC5B4\uC84C\uC2B5\uB2C8\uB2E4. \uC5B4\uB5BB\uAC8C \uD558\uC2DC\uACA0\uC5B4\uC694?" }
+    ]
+  }
+};
 
 // src/data/tutorial-opic.ts
 var OPIC_TYPES = [
@@ -38892,27 +40085,1266 @@ function opicLessons() {
       const content = SITUATION_CONTENT[sit.id];
       const typeContent = TYPE_CONTENT[type.id];
       const real = REAL_QUESTIONS[type.id][sit.id];
+      const title = sit.label + " \xB7 " + type.label;
+      const sitSets = SITUATION_EXTRA[sit.id] || [];
+      const typeSets = TYPE_EXTRA[type.id] || [];
+      const realSets = REAL_EXTRA[type.id] && REAL_EXTRA[type.id][sit.id] || [];
+      const variants = sitSets.map((set, k) => ({
+        title,
+        scene: set.scene,
+        art: set.art,
+        roles: { a: "Ava(\uBA74\uC811\uAD00)", b: "\uC751\uC2DC\uC790(\uB098)" },
+        dialog: set.dialog,
+        notes: (typeSets[k] || typeContent).notes,
+        quiz: (typeSets[k] || typeContent).quiz,
+        real: realSets[k] || real
+      }));
       list.push({
         id: "opic-" + type.id + "-" + sit.id,
         mode: "opic",
         catId: type.id,
         catLabel: type.label,
-        title: sit.label + " \xB7 " + type.label,
+        title,
         scene: content.scene,
         art: content.art,
         roles: { a: "Ava(\uBA74\uC811\uAD00)", b: "\uC751\uC2DC\uC790(\uB098)" },
         dialog: content.dialog,
         notes: typeContent.notes,
         quiz: typeContent.quiz,
-        real
+        real,
+        variants
       });
     });
   });
   return list;
 }
 
+// src/data/tutorial-tour-variants.ts
+var TOUR_VARIANTS = {
+  "tour-airport": [
+    {
+      title: "\uAC8C\uC774\uD2B8\uAC00 \uBC14\uB00C\uC5C8\uC744 \uB54C \uD658\uC2B9\uAE4C\uC9C0 \uCC59\uAE30\uAE30",
+      scene: "\uCD9C\uAD6D\uC7A5 \uC548\uB0B4 \uB370\uC2A4\uD06C \u2014 \uD0D1\uC2B9\uAD6C\uAC00 12\uBC88\uC5D0\uC11C 24\uBC88\uC73C\uB85C \uBC14\uB00C\uC5C8\uB2E4",
+      art: "airport",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uAC8C\uC774\uD2B8 \uC9C1\uC6D0" },
+      dialog: [
+        { who: "A", en: "Excuse me, the board says gate 24, but my boarding pass says gate 12.", ko: "\uC2E4\uB840\uD569\uB2C8\uB2E4, \uC548\uB0B4\uD310\uC5D0\uB294 24\uBC88 \uAC8C\uC774\uD2B8\uB77C\uACE0 \uB098\uC624\uB294\uB370 \uD0D1\uC2B9\uAD8C\uC5D0\uB294 12\uBC88\uC774\uB77C\uACE0 \uB418\uC5B4 \uC788\uC5B4\uC694." },
+        { who: "B", en: "Let me check\u2026 Yes, the gate changed twenty minutes ago. You'll need to go to gate 24.", ko: "\uD655\uC778\uD574 \uBCFC\uAC8C\uC694\u2026 \uB124, 20\uBD84 \uC804\uC5D0 \uAC8C\uC774\uD2B8\uAC00 \uBC14\uB00C\uC5C8\uC5B4\uC694. 24\uBC88 \uAC8C\uC774\uD2B8\uB85C \uAC00\uC154\uC57C \uD574\uC694." },
+        { who: "A", en: "How long does it take to get there?", ko: "\uAC70\uAE30\uAE4C\uC9C0 \uC5BC\uB9C8\uB098 \uAC78\uB9AC\uB098\uC694?" },
+        { who: "B", en: "About ten minutes on the airport train, so please hurry \u2014 boarding closes at six forty.", ko: "\uACF5\uD56D \uC5F4\uCC28\uB85C 10\uBD84\uCBE4 \uAC78\uB9AC\uB2C8 \uC11C\uB450\uB974\uC138\uC694. \uD0D1\uC2B9 \uC218\uC18D\uC740 6\uC2DC 40\uBD84\uC5D0 \uB9C8\uAC10\uB3FC\uC694." },
+        { who: "A", en: "I have a tight connection in Manila. If I miss it, can I be rebooked on the next flight?", ko: "\uB9C8\uB2D0\uB77C\uC5D0\uC11C \uD658\uC2B9\uC774 \uBE60\uB4EF\uD574\uC694. \uB193\uCE58\uBA74 \uB2E4\uC74C \uD56D\uACF5\uD3B8\uC73C\uB85C \uB2E4\uC2DC \uC608\uC57D\uD560 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "Yes, come to this desk and we'll put you on the first available flight at no extra charge.", ko: "\uB124, \uC774 \uB370\uC2A4\uD06C\uB85C \uC624\uC2DC\uBA74 \uCD94\uAC00 \uC694\uAE08 \uC5C6\uC774 \uAC00\uC7A5 \uBE60\uB978 \uD56D\uACF5\uD3B8\uC73C\uB85C \uBC14\uAFD4 \uB4DC\uB824\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "You'll need to + \uB3D9\uC0AC\uC6D0\uD615",
+          body: `\uC548\uB0B4\uD558\uBA74\uC11C \uC0C1\uB300\uAC00 \uD574\uC57C \uD560 \uC77C\uC744 \uC54C\uB824 \uC904 \uB54C \uC501\uB2C8\uB2E4. must \uBCF4\uB2E4 \uBD80\uB4DC\uB7FD\uACE0, \uC9C1\uC6D0\uC774 \uC190\uB2D8\uC5D0\uAC8C \uC4F0\uAE30\uC5D0 \uC790\uC5F0\uC2A4\uB7FD\uC2B5\uB2C8\uB2E4. "You'll need to go to gate 24."`
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "a tight connection",
+          body: '\uD658\uC2B9 \uC2DC\uAC04\uC774 \uBE60\uB4EF\uD558\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "I have a tight connection in Manila." \uBC18\uB300\uB294 a long layover.'
+        },
+        {
+          tag: "\uC870\uAC74",
+          title: "If I miss it, can I ~?",
+          body: '\uC870\uAC74\uC758 if \uC808\uC740 \uBBF8\uB798 \uC77C\uB3C4 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4. "If I miss it, can I be rebooked?" will miss \uB85C \uC4F0\uBA74 \uC5B4\uC0C9\uD569\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "at no extra charge",
+          body: '\uCD94\uAC00 \uC694\uAE08 \uC5C6\uC774. "We can move you at no extra charge." free of charge \uB3C4 \uAC19\uC740 \uB73B\uC785\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "You'll need to ___ to gate 24."`,
+          options: ["go", "going", "to go", "went"],
+          answer: 0,
+          why: "need to \uB4A4\uC5D0\uB294 \uB3D9\uC0AC\uC6D0\uD615\uC774 \uC635\uB2C8\uB2E4. You'll need to go \uAC00 \uB9DE\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uD658\uC2B9 \uC2DC\uAC04\uC774 \uBE60\uB4EF\uD574\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I have a tight connection.", "I have a narrow connection.", "My connection is short time.", "I connect hardly."],
+          answer: 0,
+          why: "\uD658\uC2B9\uC774 \uBE60\uB4EF\uD560 \uB54C\uB294 a tight connection \uC774\uB77C\uACE0 \uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '\uC870\uAC74\uC758 if \uC808\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "If I ___ my flight, can I be rebooked?"',
+          options: ["miss", "missed", "will miss", "am missing"],
+          answer: 0,
+          why: "if \uC808\uC5D0\uC11C \uBBF8\uB798 \uC77C\uC740 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "The gate for your flight changed and the new gate is far away. Ask the staff what you should do and whether you can still make your connection.",
+        qKo: "\uD0D1\uC2B9\uAD6C\uAC00 \uBC14\uB00C\uC5C8\uACE0 \uC0C8 \uAC8C\uC774\uD2B8\uB294 \uBA40\uB9AC \uC788\uC2B5\uB2C8\uB2E4. \uC9C1\uC6D0\uC5D0\uAC8C \uC5B4\uB5BB\uAC8C \uD574\uC57C \uD558\uB294\uC9C0, \uD658\uC2B9\uC744 \uD560 \uC218 \uC788\uC744\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uAE30\uB0B4 \uBC18\uC785 \uC561\uCCB4 \uADDC\uC815 \uD655\uC778\uD558\uACE0 \uB9E1\uAE30\uAE30",
+      scene: "\uBCF4\uC548 \uAC80\uC0C9\uB300 \u2014 \uC790\uC678\uC120 \uCC28\uB2E8\uC81C 200ml\uAC00 \uAC00\uBC29\uC5D0\uC11C \uB098\uC654\uB2E4",
+      art: "airport",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uBCF4\uC548 \uC694\uC6D0" },
+      dialog: [
+        { who: "A", en: "Excuse me, is this bottle of sunscreen okay in my carry-on?", ko: "\uC2E4\uB840\uD569\uB2C8\uB2E4, \uC774 \uC790\uC678\uC120 \uCC28\uB2E8\uC81C \uBCD1\uC744 \uAE30\uB0B4 \uAC00\uBC29\uC5D0 \uB123\uC5B4\uB3C4 \uB418\uB098\uC694?" },
+        { who: "B", en: "It has to be under a hundred milliliters, and it needs to fit in one clear bag.", ko: "100\uBC00\uB9AC\uB9AC\uD130 \uBBF8\uB9CC\uC774\uC5B4\uC57C \uD558\uACE0, \uD22C\uBA85\uD55C \uBE44\uB2D0\uBD09\uD22C \uD558\uB098\uC5D0 \uB4E4\uC5B4\uAC00\uC57C \uD574\uC694." },
+        { who: "A", en: "This one is two hundred. Can I put it in my checked bag instead?", ko: "\uC774\uAC74 200\uC774\uC5D0\uC694. \uB300\uC2E0 \uC704\uD0C1 \uC218\uD558\uBB3C\uC5D0 \uB123\uC744 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "You can, but your bag has already gone through. We can hold it here until you come back.", ko: "\uADF8\uB7F4 \uC218\uB294 \uC788\uC9C0\uB9CC \uAC00\uBC29\uC740 \uC774\uBBF8 \uB118\uC5B4\uAC14\uC5B4\uC694. \uB3CC\uC544\uC624\uC2E4 \uB54C\uAE4C\uC9C0 \uC5EC\uAE30 \uBCF4\uAD00\uD574 \uB4DC\uB9B4 \uC218\uB294 \uC788\uC5B4\uC694." },
+        { who: "A", en: "That's kind of you. Where do I pick it up on the way back?", ko: "\uCE5C\uC808\uD558\uC2DC\uB124\uC694. \uB3CC\uC544\uC624\uB294 \uAE38\uC5D0 \uC5B4\uB514\uC11C \uCC3E\uC73C\uBA74 \uB418\uB098\uC694?" },
+        { who: "B", en: "Right here at the lost and found counter, open until eleven at night.", ko: "\uBC14\uB85C \uC5EC\uAE30 \uBD84\uC2E4\uBB3C \uBCF4\uAD00\uC18C\uC5D0\uC11C\uC694, \uBC24 11\uC2DC\uAE4C\uC9C0 \uC5F4\uC5B4\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uADDC\uC815",
+          title: "has to be under ~",
+          body: '\uC815\uD574\uC9C4 \uADDC\uC815\uC744 \uB9D0\uD560 \uB54C\uB294 have to / has to. "It has to be under a hundred milliliters." must \uBCF4\uB2E4 \uC77C\uC0C1\uC801\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uC5F0\uACB0",
+          title: "instead (\uB300\uC2E0\uC5D0)",
+          body: '\uC55E\uC758 \uBC29\uBC95\uC774 \uC548 \uB420 \uB54C \uB2E4\uB978 \uBC29\uBC95\uC744 \uBD99\uC785\uB2C8\uB2E4. "Can I put it in my checked bag instead?"'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "Where do I pick it up?",
+          body: '\uCC3E\uC744 \uC7A5\uC18C\uB97C \uBB3C\uC744 \uB54C\uB294 pick up. "Where do I pick it up?" / "You can pick it up at the counter."'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "That's kind of you",
+          body: "\uC0C1\uB300\uC758 \uD638\uC758\uC5D0 \uAC10\uC0AC\uD560 \uB54C \uC4F0\uB294 \uC9E7\uC740 \uD45C\uD604\uC785\uB2C8\uB2E4. That's very kind of you \uAC00 \uC870\uAE08 \uB354 \uC815\uC911\uD569\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "It ___ be under a hundred milliliters."',
+          options: ["has to", "have to", "haves to", "is have to"],
+          answer: 0,
+          why: "\uC8FC\uC5B4 It \uC774 \uB2E8\uC218\uB77C has to \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uB300\uC2E0 \uC704\uD0C1 \uC218\uD558\uBB3C\uC5D0 \uB123\uC744 \uC218 \uC788\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Can I put it in my checked bag instead?", "Can I put it in my checked bag instead of?", "Can I instead put in my checked bag it?", "Can I put instead it my checked bag?"],
+          answer: 0,
+          why: 'instead \uB294 \uBB38\uC7A5 \uB05D\uC5D0 \uB450\uC5B4 "\uB300\uC2E0"\uC744 \uB098\uD0C0\uB0C5\uB2C8\uB2E4.'
+        },
+        {
+          q: '"\uC5B4\uB514\uC11C \uCC3E\uC73C\uBA74 \uB418\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Where do I pick it up?", "Where do I pick up it?", "Where I pick it up?", "Where do I pick up?"],
+          answer: 0,
+          why: "\uB300\uBA85\uC0AC it \uC740 pick up \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4. pick up it \uC740 \uD2C0\uB9BD\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Security says your bottle is too large to carry on. Ask what your options are and where you can get it back later.",
+        qKo: "\uBCF4\uC548 \uC694\uC6D0\uC774 \uBCD1\uC774 \uCEE4\uC11C \uAE30\uB0B4\uC5D0 \uB4E4\uACE0 \uAC08 \uC218 \uC5C6\uB2E4\uACE0 \uD569\uB2C8\uB2E4. \uC5B4\uB5A4 \uC120\uD0DD\uC9C0\uAC00 \uC788\uB294\uC9C0, \uB098\uC911\uC5D0 \uC5B4\uB514\uC11C \uCC3E\uC744 \uC218 \uC788\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ],
+  "tour-hotel": [
+    {
+      title: "\uC870\uC2DD \uC2DC\uAC04\uACFC \uB2A6\uC740 \uCCB4\uD06C\uC544\uC6C3 \uBD80\uD0C1\uD558\uAE30",
+      scene: "\uD638\uD154 \uD504\uB7F0\uD2B8 \u2014 \uC870\uC2DD \uC2DC\uAC04\uACFC \uB2A6\uC740 \uCCB4\uD06C\uC544\uC6C3\uC744 \uBB3B\uB294\uB2E4",
+      art: "hotel",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD638\uD154 \uC9C1\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, I'm in room 812. What time is breakfast served?", ko: "\uC548\uB155\uD558\uC138\uC694, 812\uD638\uC778\uB370\uC694. \uC870\uC2DD\uC740 \uBA87 \uC2DC\uC5D0 \uD558\uB098\uC694?" },
+        { who: "B", en: "From seven to ten on the second floor. Would you like a table by the window?", ko: "7\uC2DC\uBD80\uD130 10\uC2DC\uAE4C\uC9C0 2\uCE35\uC5D0\uC11C\uC694. \uCC3D\uAC00 \uC790\uB9AC\uB85C \uB4DC\uB9B4\uAE4C\uC694?" },
+        { who: "A", en: "Yes, please. And could I keep the room until two? My flight is in the evening.", ko: "\uB124, \uBD80\uD0C1\uD574\uC694. \uADF8\uB9AC\uACE0 \uB450 \uC2DC\uAE4C\uC9C0 \uBC29\uC744 \uC4F8 \uC218 \uC788\uC744\uAE4C\uC694? \uBE44\uD589\uAE30\uAC00 \uC800\uB141\uC774\uC5D0\uC694." },
+        { who: "B", en: "Late check-out is until one, and after that there's a small charge.", ko: "\uB2A6\uC740 \uCCB4\uD06C\uC544\uC6C3\uC740 1\uC2DC\uAE4C\uC9C0\uC774\uACE0, \uADF8 \uB4A4\uC5D0\uB294 \uC57D\uAC04\uC758 \uC694\uAE08\uC774 \uC788\uC5B4\uC694." },
+        { who: "A", en: "One is fine. Could I leave my bags with you after that?", ko: "1\uC2DC\uBA74 \uAD1C\uCC2E\uC544\uC694. \uADF8 \uB4A4\uC5D0 \uC9D0\uC744 \uB9E1\uAE38 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "Of course \u2014 the bell desk will give you a ticket for them.", ko: "\uBB3C\uB860\uC774\uC8E0. \uBCA8 \uB370\uC2A4\uD06C\uC5D0\uC11C \uC9D0\uD45C\uB97C \uB4DC\uB9B4 \uAC70\uC608\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "What time is ~ served?",
+          body: '\uC11C\uBE44\uC2A4 \uC2DC\uAC04\uC744 \uBB3C\uC744 \uB54C \uC4F0\uB294 \uC218\uB3D9\uD0DC\uC785\uB2C8\uB2E4. "What time is breakfast served?" / "What time is dinner served?"'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "until one / from seven to ten",
+          body: '\uB05D\uB098\uB294 \uC2DC\uAC01\uAE4C\uC9C0\uB294 until, \uC2DC\uC791\uACFC \uB05D\uC740 from A to B. "until two" \uCC98\uB7FC \uC2DC\uAC01\uC744 \uADF8\uB300\uB85C \uBD99\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "there's a small charge",
+          body: `\uC694\uAE08\uC774 \uC870\uAE08 \uBD99\uB294\uB2E4\uB294 \uC644\uACE1\uD55C \uB9D0\uC785\uB2C8\uB2E4. "There's a small charge after one." \uACE7\uBC14\uB85C \uC5BC\uB9C8\uC778\uC9C0 \uBB3C\uC5B4\uB3C4 \uC88B\uC2B5\uB2C8\uB2E4.`
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "leave my bags with you",
+          body: '\uB9E1\uAE34\uB2E4\uB294 \uB73B\uC740 leave A with B. "Could I leave my bags with you until six?"'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "What time ___ breakfast served?"',
+          options: ["is", "are", "does", "do"],
+          answer: 0,
+          why: "breakfast \uB294 \uC140 \uC218 \uC5C6\uB294 \uBA85\uC0AC\uB77C \uB2E8\uC218 \uCDE8\uAE09, \uC218\uB3D9\uD0DC is served \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Late check-out is ___ one."',
+          options: ["until", "by to", "for", "at to"],
+          answer: 0,
+          why: '"~\uAE4C\uC9C0"\uB294 until \uC785\uB2C8\uB2E4.'
+        },
+        {
+          q: '"\uC9D0\uC744 \uB9E1\uAE38 \uC218 \uC788\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Could I leave my bags with you?", "Could I leave you my bags to?", "Could I keep my bags to you?", "Could I lend my bags you?"],
+          answer: 0,
+          why: "leave A with B = A\uB97C B\uC5D0\uAC8C \uB9E1\uAE30\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Your flight leaves late at night. Ask the front desk if you can stay in the room longer and keep your luggage after check-out.",
+        qKo: "\uBE44\uD589\uAE30\uAC00 \uBC24\uB2A6\uAC8C \uCD9C\uBC1C\uD569\uB2C8\uB2E4. \uD504\uB7F0\uD2B8\uC5D0 \uBC29\uC744 \uB354 \uC4F8 \uC218 \uC788\uB294\uC9C0, \uCCB4\uD06C\uC544\uC6C3 \uB4A4\uC5D0 \uC9D0\uC744 \uB9E1\uAE38 \uC218 \uC788\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uBC29\uC5D0 \uBB38\uC81C\uAC00 \uC0DD\uACBC\uC744 \uB54C \uBC29 \uBC14\uAFB8\uAE30",
+      scene: "\uD638\uD154 \uD504\uB7F0\uD2B8 \u2014 512\uD638 \uC5D0\uC5B4\uCEE8\uC774 \uACE0\uC7A5 \uB098 \uBC29\uC774 \uB365\uB2E4",
+      art: "hotel",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD504\uB7F0\uD2B8 \uC9C1\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, this is room 512. The air conditioner isn't working and the room is really warm.", ko: "\uC548\uB155\uD558\uC138\uC694, 512\uD638\uC778\uB370\uC694. \uC5D0\uC5B4\uCEE8\uC774 \uC548 \uB3FC\uC11C \uBC29\uC774 \uB108\uBB34 \uB354\uC6CC\uC694." },
+        { who: "B", en: "I'm sorry about that. Did you try the switch by the door?", ko: "\uC8C4\uC1A1\uD569\uB2C8\uB2E4. \uBB38 \uC606 \uC2A4\uC704\uCE58\uB97C \uB20C\uB7EC \uBCF4\uC168\uB098\uC694?" },
+        { who: "A", en: "I did, and nothing happened. Would it be possible to change rooms?", ko: "\uD574 \uBD24\uB294\uB370 \uC544\uBB34 \uBC18\uC751\uC774 \uC5C6\uC5B4\uC694. \uBC29\uC744 \uBC14\uAFC0 \uC218 \uC788\uC744\uAE4C\uC694?" },
+        { who: "B", en: "We have a room on the third floor. Would you like me to send someone to help with your bags?", ko: "3\uCE35\uC5D0 \uBC29\uC774 \uC788\uC5B4\uC694. \uC9D0\uC744 \uC62E\uACA8 \uB4DC\uB9B4 \uC0AC\uB78C\uC744 \uBCF4\uB0B4 \uB4DC\uB9B4\uAE4C\uC694?" },
+        { who: "A", en: "That would help a lot. I'd appreciate it if you could check that the air conditioner works first.", ko: "\uADF8\uB798 \uC8FC\uC2DC\uBA74 \uD070 \uB3C4\uC6C0\uC774 \uB3FC\uC694. \uBA3C\uC800 \uC5D0\uC5B4\uCEE8\uC774 \uB418\uB294\uC9C0 \uD655\uC778\uD574 \uC8FC\uC2DC\uBA74 \uAC10\uC0AC\uD558\uACA0\uC2B5\uB2C8\uB2E4." },
+        { who: "B", en: "I'll check it myself and call you in ten minutes.", ko: "\uC81C\uAC00 \uC9C1\uC811 \uD655\uC778\uD558\uACE0 10\uBD84 \uB4A4\uC5D0 \uC804\uD654\uB4DC\uB9B4\uAC8C\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uC2DC\uC81C",
+          title: "isn't working (\uD604\uC7AC\uC9C4\uD589)",
+          body: `\uAE30\uACC4\uAC00 \uC9C0\uAE08 \uC791\uB3D9\uD558\uC9C0 \uC54A\uB294 \uC0C1\uD0DC\uB294 be + -ing. "The air conditioner isn't working." doesn't work \uB294 \uB298 \uADF8\uB807\uB2E4\uB294 \uB258\uC559\uC2A4\uC785\uB2C8\uB2E4.`
+        },
+        {
+          tag: "\uC694\uCCAD",
+          title: "I'd appreciate it if you could ~",
+          body: `\uD55C \uBC88 \uB354 \uD655\uC778\uD574 \uB2EC\uB77C\uB294 \uAC00\uC7A5 \uACF5\uC190\uD55C \uC694\uCCAD\uC785\uB2C8\uB2E4. "I'd appreciate it if you could check the room."`
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "Would you like me to ~?",
+          body: '\uB0B4\uAC00 \uBB54\uAC00 \uD574 \uC904\uC9C0 \uBB3C\uC744 \uB54C \uC501\uB2C8\uB2E4. "Would you like me to send someone?" Do you want me to \uBCF4\uB2E4 \uC815\uC911\uD569\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "That would help a lot",
+          body: "\uC81C\uC548\uC744 \uBC1B\uC544\uB4E4\uC774\uBA70 \uACE0\uB9C8\uC6C0\uC744 \uD45C\uD604\uD569\uB2C8\uB2E4. That would be great / That would help a lot \uBAA8\uB450 \uC88B\uC2B5\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "The air conditioner ___ working."',
+          options: ["isn't", "doesn't", "aren't", "not"],
+          answer: 0,
+          why: "\uC9C0\uAE08 \uC791\uB3D9\uD558\uC9C0 \uC54A\uB294 \uC0C1\uD0DC\uB294 be\uB3D9\uC0AC + -ing \uC774\uBBC0\uB85C isn't working \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: "\uAC00\uC7A5 \uACF5\uC190\uD55C \uC694\uCCAD\uC740?",
+          options: ["I'd appreciate it if you could check the room.", "You check the room now.", "Check the room again.", "I want you check room."],
+          answer: 0,
+          why: "I'd appreciate it if you could + \uB3D9\uC0AC\uC6D0\uD615 \uC774 \uAC00\uC7A5 \uACF5\uC190\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Would you like ___ to send someone?"',
+          options: ["me", "I", "my", "mine"],
+          answer: 0,
+          why: "\uB3D9\uC0AC send \uC758 \uBAA9\uC801\uC5B4 \uC790\uB9AC\uB77C \uBAA9\uC801\uACA9 me \uAC00 \uC635\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "The hot water in your room is not working. Call the front desk, explain the problem, and ask for a solution.",
+        qKo: "\uBC29\uC5D0 \uC628\uC218\uAC00 \uB098\uC624\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD504\uB7F0\uD2B8\uC5D0 \uC804\uD654\uD574 \uBB38\uC81C\uB97C \uC124\uBA85\uD558\uACE0 \uD574\uACB0\uC744 \uC694\uCCAD\uD558\uC138\uC694."
+      }
+    }
+  ],
+  "tour-restaurant": [
+    {
+      title: "\uC608\uC57D \uC5C6\uC774 \uC640\uC11C \uC790\uB9AC \uAE30\uB2E4\uB9AC\uAE30",
+      scene: "\uB808\uC2A4\uD1A0\uB791 \uC785\uAD6C \u2014 \uC608\uC57D \uC5C6\uC774 \uC14B\uC774 \uC654\uB2E4",
+      art: "restaurant",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uC11C\uBC84" },
+      dialog: [
+        { who: "A", en: "Hi, do you have a table for three? We don't have a reservation.", ko: "\uC548\uB155\uD558\uC138\uC694, \uC138 \uBA85 \uC790\uB9AC \uC788\uB098\uC694? \uC608\uC57D\uC740 \uC548 \uD588\uC5B4\uC694." },
+        { who: "B", en: "We're fully booked until eight. There's a wait of about twenty minutes.", ko: "8\uC2DC\uAE4C\uC9C0 \uC608\uC57D\uC774 \uB2E4 \uCC3C\uC5B4\uC694. 20\uBD84 \uC815\uB3C4 \uAE30\uB2E4\uB9AC\uC154\uC57C \uD574\uC694." },
+        { who: "A", en: "That is fine. Could we wait at the bar and order a drink?", ko: "\uAD1C\uCC2E\uC544\uC694. \uBC14\uC5D0\uC11C \uAE30\uB2E4\uB9AC\uBA74\uC11C \uC74C\uB8CC\uB97C \uC8FC\uBB38\uD574\uB3C4 \uB420\uAE4C\uC694?" },
+        { who: "B", en: "Of course. I'll take your name and call you when the table is ready.", ko: "\uBB3C\uB860\uC774\uC8E0. \uC131\uD568\uC744 \uC801\uC5B4 \uB450\uACE0 \uC790\uB9AC\uAC00 \uC900\uBE44\uB418\uBA74 \uBD88\uB7EC \uB4DC\uB9B4\uAC8C\uC694." },
+        { who: "A", en: "It's Park. If a table by the window opens up, we'd prefer that.", ko: "\uBC15\uC774\uB77C\uACE0 \uD574\uC694. \uCC3D\uAC00 \uC790\uB9AC\uAC00 \uB098\uBA74 \uADF8\uCABD\uC774 \uC88B\uC544\uC694." },
+        { who: "B", en: "I'll note that down. Would you like still or sparkling water while you wait?", ko: "\uC801\uC5B4 \uB458\uAC8C\uC694. \uAE30\uB2E4\uB9AC\uC2DC\uB294 \uB3D9\uC548 \uBB3C\uC740 \uC77C\uBC18 \uBB3C\uB85C \uB4DC\uB9B4\uAE4C\uC694, \uD0C4\uC0B0\uC218\uB85C \uB4DC\uB9B4\uAE4C\uC694?" }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "a table for three",
+          body: '\uC778\uC6D0\uC744 \uBD99\uC5EC \uC790\uB9AC\uB97C \uBB3C\uC744 \uB54C\uB294 for + \uC22B\uC790. "A table for two, please." \uC608\uC57D \uC5EC\uBD80\uB294 have a reservation \uC73C\uB85C \uBB3B\uC2B5\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "There's a wait of ~",
+          body: `\uAE30\uB2E4\uB824\uC57C \uD558\uB294 \uC2DC\uAC04\uC744 \uB9D0\uD569\uB2C8\uB2E4. "There's a wait of about twenty minutes." \uAE30\uB2E4\uB9AC\uB294 \uC0AC\uB78C\uC774 \uB9CE\uB2E4\uBA74 There's a long wait.`
+        },
+        {
+          tag: "\uC870\uAC74",
+          title: "If a table opens up, ~",
+          body: `\uC790\uB9AC\uAC00 \uB09C\uB2E4\uB294 \uB73B\uC740 open up. "If a table by the window opens up, we'd prefer that." \uAC00\uC815\uC774\uBBC0\uB85C would \uB97C \uC501\uB2C8\uB2E4.`
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "I'll note that down",
+          body: "\uC801\uC5B4 \uB450\uACA0\uB2E4\uB294 \uB9D0\uC785\uB2C8\uB2E4. \uC694\uCCAD\uC744 \uBC1B\uC558\uC744 \uB54C \uC9E7\uAC8C \uB2F5\uD558\uBA74 \uC2E0\uB8B0\uAC00 \uC0DD\uAE41\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Do you have a table ___ three?"',
+          options: ["for", "of", "to", "with"],
+          answer: 0,
+          why: "\uC778\uC6D0\uC740 for + \uC22B\uC790\uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '"20\uBD84 \uC815\uB3C4 \uAE30\uB2E4\uB824\uC57C \uD574\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["There's a wait of about twenty minutes.", "There's waiting about twenty minutes.", "It waits twenty minutes.", "We wait you twenty minutes."],
+          answer: 0,
+          why: "\uB300\uAE30 \uC2DC\uAC04\uC740 There's a wait of ~ \uB85C \uD45C\uD604\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "If a table ___ up, we'd prefer that."`,
+          options: ["opens", "will open", "opened", "opening"],
+          answer: 0,
+          why: "if \uC808\uC758 \uBBF8\uB798 \uC77C\uC740 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You arrive at a busy restaurant without a reservation. Ask for a table and what you can do while you wait.",
+        qKo: "\uC608\uC57D \uC5C6\uC774 \uBD90\uBE44\uB294 \uC2DD\uB2F9\uC5D0 \uC654\uC2B5\uB2C8\uB2E4. \uC790\uB9AC\uB97C \uBB3C\uC5B4\uBCF4\uACE0 \uAE30\uB2E4\uB9AC\uB294 \uB3D9\uC548 \uBB34\uC5C7\uC744 \uD560 \uC218 \uC788\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC74C\uC2DD\uC774 \uC798\uBABB \uB098\uC654\uC744 \uB54C \uC815\uC911\uD788 \uBC14\uAFB8\uAE30",
+      scene: "\uB808\uC2A4\uD1A0\uB791 \uD14C\uC774\uBE14 \u2014 \uC8FC\uBB38\uD55C \uAC83\uACFC \uB2E4\uB978 \uD30C\uC2A4\uD0C0\uAC00 \uB098\uC654\uB2E4",
+      art: "restaurant",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uC11C\uBC84" },
+      dialog: [
+        { who: "A", en: "Excuse me, I think this is the wrong dish \u2014 I ordered the seafood pasta.", ko: "\uC2E4\uB840\uD569\uB2C8\uB2E4, \uC74C\uC2DD\uC774 \uC798\uBABB \uB098\uC628 \uAC83 \uAC19\uC544\uC694. \uD574\uC0B0\uBB3C \uD30C\uC2A4\uD0C0\uB97C \uC8FC\uBB38\uD588\uC5B4\uC694." },
+        { who: "B", en: "I'm so sorry. This is the chicken one. Let me take it back and fix it right away.", ko: "\uC815\uB9D0 \uC8C4\uC1A1\uD569\uB2C8\uB2E4. \uC774\uAC74 \uCE58\uD0A8 \uD30C\uC2A4\uD0C0\uC608\uC694. \uAC00\uC838\uAC00\uC11C \uBC14\uB85C \uBC14\uAFD4 \uB4DC\uB9B4\uAC8C\uC694." },
+        { who: "A", en: "Thank you. Could you ask the kitchen not to add cheese? I'm not a big fan.", ko: "\uAC10\uC0AC\uD569\uB2C8\uB2E4. \uC8FC\uBC29\uC5D0 \uCE58\uC988\uB294 \uBE7C \uB2EC\uB77C\uACE0 \uD574 \uC8FC\uC2DC\uACA0\uC5B4\uC694? \uBCC4\uB85C \uC548 \uC88B\uC544\uD574\uC11C\uC694." },
+        { who: "B", en: "Noted. It'll be about ten minutes. Can I bring you anything while you wait?", ko: "\uC54C\uACA0\uC2B5\uB2C8\uB2E4. 10\uBD84\uCBE4 \uAC78\uB9B4 \uAC70\uC608\uC694. \uAE30\uB2E4\uB9AC\uC2DC\uB294 \uB3D9\uC548 \uBB50 \uC880 \uAC00\uC838\uB2E4\uB4DC\uB9B4\uAE4C\uC694?" },
+        { who: "A", en: "Just some more bread, please. And could we get the bill at the same time?", ko: "\uBE75\uB9CC \uC870\uAE08 \uB354 \uC8FC\uC138\uC694. \uADF8\uB9AC\uACE0 \uACC4\uC0B0\uC11C\uB3C4 \uAC19\uC774 \uBC1B\uC744 \uC218 \uC788\uC744\uAE4C\uC694?" },
+        { who: "B", en: "Sure \u2014 and I've taken the pasta off the bill.", ko: "\uB124, \uADF8\uB9AC\uACE0 \uD30C\uC2A4\uD0C0\uB294 \uACC4\uC0B0\uC11C\uC5D0\uC11C \uBE90\uC5B4\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "I think this is the wrong dish",
+          body: "\uD56D\uC758\uB97C \uBD80\uB4DC\uB7FD\uAC8C \uC2DC\uC791\uD558\uB294 \uBB38\uC7A5\uC785\uB2C8\uB2E4. I think \uB97C \uBD99\uC774\uBA74 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544 \uC11C\uBC84\uB3C4 \uD3B8\uD558\uAC8C \uC751\uB2F5\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "I'm not a big fan of ~",
+          body: "\uC2EB\uB2E4\uB294 \uB9D0\uC744 \uBD80\uB4DC\uB7FD\uAC8C \uB9CC\uB4DC\uB294 \uACF5\uC2DD\uC785\uB2C8\uB2E4. \uB4A4\uC5D0 \uC694\uCCAD\uC744 \uBD99\uC774\uBA74 \uC790\uC5F0\uC2A4\uB7EC\uC6B4 \uC8FC\uBB38\uC774 \uB429\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "take it back / off the bill",
+          body: "\uC74C\uC2DD\uC744 \uB418\uB3CC\uB824 \uBCF4\uB0B4\uB294 \uAC83\uC740 take it back, \uACC4\uC0B0\uC11C\uC5D0\uC11C \uBE7C\uB294 \uAC83\uC740 take ~ off the bill \uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC694\uCCAD",
+          title: "Could you ask the kitchen not to ~?",
+          body: "\uC8FC\uBC29\uC5D0 \uC804\uB2EC\uC744 \uBD80\uD0C1\uD560 \uB54C \uC501\uB2C8\uB2E4. ask + \uC0AC\uB78C + not to + \uB3D9\uC0AC\uC6D0\uD615 \uD615\uD0DC\uB97C \uAE30\uC5B5\uD558\uC138\uC694."
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I'm not a big ___ of cheese."`,
+          options: ["fan", "like", "favor", "love"],
+          answer: 0,
+          why: "not a big fan of ~ = ~\uC744 \uADF8\uB807\uAC8C \uC88B\uC544\uD558\uC9C0 \uC54A\uB294\uB2E4."
+        },
+        {
+          q: '"\uACC4\uC0B0\uC11C\uC5D0\uC11C \uBE7C \uC8FC\uC138\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Please take it off the bill.", "Please take it out the bill.", "Please remove it of the bill.", "Please cut it the bill."],
+          answer: 0,
+          why: "take A off the bill = \uACC4\uC0B0\uC11C\uC5D0\uC11C A\uB97C \uBE7C\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "Could you ask the kitchen ___ add cheese?"',
+          options: ["not to", "don't", "to not", "not"],
+          answer: 0,
+          why: "ask + \uBAA9\uC801\uC5B4 + not to + \uB3D9\uC0AC\uC6D0\uD615 \uC21C\uC11C\uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Your steak came out well done, but you asked for medium. Explain the problem politely and ask for another one.",
+        qKo: "\uC2A4\uD14C\uC774\uD06C\uB97C \uBBF8\uB514\uC5C4\uC73C\uB85C \uBD80\uD0C1\uD588\uB294\uB370 \uC6F0\uB358\uC73C\uB85C \uB098\uC654\uC2B5\uB2C8\uB2E4. \uC815\uC911\uD788 \uC124\uBA85\uD558\uACE0 \uB2E4\uC2DC \uC694\uCCAD\uD558\uC138\uC694."
+      }
+    }
+  ],
+  "tour-cafe": [
+    {
+      title: "\uC790\uB9AC\uC640 \uC640\uC774\uD30C\uC774, \uD140\uBE14\uB7EC \uD560\uC778 \uBB3B\uAE30",
+      scene: "\uCE74\uD398 \uC548 \u2014 \uAE34 \uD14C\uC774\uBE14\uC5D0 \uC549\uC544 \uB178\uD2B8\uBD81\uC744 \uC4F0\uB824 \uD55C\uB2E4",
+      art: "cafe",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uBC14\uB9AC\uC2A4\uD0C0" },
+      dialog: [
+        { who: "A", en: "Hi, is it okay to sit at the long table by the window?", ko: "\uC548\uB155\uD558\uC138\uC694, \uCC3D\uAC00 \uAE34 \uD14C\uC774\uBE14\uC5D0 \uC549\uC544\uB3C4 \uB420\uAE4C\uC694?" },
+        { who: "B", en: "Sure, but it's a shared table \u2014 other people may join you.", ko: "\uB124, \uB2E4\uB9CC \uD568\uAED8 \uC4F0\uB294 \uD14C\uC774\uBE14\uC774\uB77C \uB2E4\uB978 \uBD84\uC774 \uC549\uC744 \uC218\uB3C4 \uC788\uC5B4\uC694." },
+        { who: "A", en: "That's fine. What's the wifi password?", ko: "\uAD1C\uCC2E\uC544\uC694. \uC640\uC774\uD30C\uC774 \uBE44\uBC00\uBC88\uD638\uAC00 \uBB50\uC608\uC694?" },
+        { who: "B", en: "It's on the receipt \u2014 all lowercase. Do you want a refill on the filter coffee?", ko: "\uC601\uC218\uC99D\uC5D0 \uC788\uC5B4\uC694, \uC804\uBD80 \uC18C\uBB38\uC790\uC608\uC694. \uD544\uD130 \uCEE4\uD53C \uB9AC\uD544 \uB4DC\uB9B4\uAE4C\uC694?" },
+        { who: "A", en: "Yes, please. And do you give a discount if I bring my own cup?", ko: "\uB124, \uBD80\uD0C1\uD574\uC694. \uADF8\uB9AC\uACE0 \uD140\uBE14\uB7EC \uAC00\uC838\uC624\uBA74 \uD560\uC778\uD574 \uC8FC\uB098\uC694?" },
+        { who: "B", en: "We take fifty cents off any drink for a reusable cup.", ko: "\uC7AC\uC0AC\uC6A9 \uCEF5\uC744 \uAC00\uC838\uC624\uC2DC\uBA74 \uBAA8\uB4E0 \uC74C\uB8CC\uC5D0\uC11C 50\uC13C\uD2B8 \uBE7C \uB4DC\uB824\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "Is it okay to ~?",
+          body: "\uAC00\uBCBC\uC6B4 \uD5C8\uB77D\uC744 \uAD6C\uD558\uB294 \uACF5\uC2DD\uC785\uB2C8\uB2E4. \uC549\uC544\uB3C4 \uB418\uB294\uC9C0, \uCF58\uC13C\uD2B8\uB97C \uC368\uB3C4 \uB418\uB294\uC9C0 \uBB3C\uC744 \uB54C \uADF8\uB300\uB85C \uC501\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "It's on the receipt",
+          body: "\uBE44\uBC00\uBC88\uD638\xB7\uAC00\uACA9\xB7\uC8FC\uBB38 \uB0B4\uC6A9\uC774 \uC601\uC218\uC99D\uC5D0 \uC788\uB2E4\uACE0 \uC54C\uB824 \uC904 \uB54C \uC501\uB2C8\uB2E4. all lowercase \uB294 \uC804\uBD80 \uC18C\uBB38\uC790\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uBA85\uC0AC",
+          title: "a refill",
+          body: '\uAC19\uC740 \uC74C\uB8CC\uB97C \uB2E4\uC2DC \uCC44\uC6CC \uC8FC\uB294 \uAC83. "Do you want a refill?" \uC140 \uC218 \uC788\uC73C\uBBC0\uB85C a \uB97C \uBD99\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "take ~ off",
+          body: '\uAC00\uACA9\uC5D0\uC11C \uBE7C \uC900\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "We take fifty cents off." \uD560\uC778 \uD3ED\uC744 \uB9D0\uD560 \uB54C \uC790\uC8FC \uC501\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Is it okay ___ at this table?"',
+          options: ["to sit", "sit", "sitting", "for sit"],
+          answer: 0,
+          why: "Is it okay to + \uB3D9\uC0AC\uC6D0\uD615 \uD615\uD0DC\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uC601\uC218\uC99D\uC5D0 \uC788\uC5B4\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["It's on the receipt.", "It's in the receipt on.", "The receipt has on it.", "It is at receipt."],
+          answer: 0,
+          why: "\uC601\uC218\uC99D \uC704\uC5D0 \uC801\uD600 \uC788\uB2E4\uB294 \uB73B\uC73C\uB85C on the receipt \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "We take fifty cents ___ any drink."',
+          options: ["off", "out", "down", "from"],
+          answer: 0,
+          why: "\uAC00\uACA9\uC744 \uBE7C \uC904 \uB54C\uB294 take ~ off \uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You want to study at a caf\xE9 for two hours. Ask about seating, wifi and whether you can charge your laptop.",
+        qKo: "\uCE74\uD398\uC5D0\uC11C \uB450 \uC2DC\uAC04 \uACF5\uBD80\uD558\uB824 \uD569\uB2C8\uB2E4. \uC790\uB9AC, \uC640\uC774\uD30C\uC774, \uB178\uD2B8\uBD81 \uCDA9\uC804\uC774 \uB418\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC8FC\uBB38\uC774 \uC798\uBABB \uB098\uC640 \uD3EC\uC7A5\uC73C\uB85C \uB2E4\uC2DC \uBC1B\uAE30",
+      scene: "\uCE74\uD398 \uCE74\uC6B4\uD130 \u2014 \uB514\uCE74\uD398\uC778\uC744 \uBD80\uD0C1\uD588\uB294\uB370 \uC77C\uBC18 \uB77C\uB5BC\uAC00 \uB098\uC654\uB2E4",
+      art: "cafe",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uBC14\uB9AC\uC2A4\uD0C0" },
+      dialog: [
+        { who: "A", en: "Hi, I think this is a regular latte \u2014 I asked for decaf.", ko: "\uC548\uB155\uD558\uC138\uC694, \uC774\uAC8C \uC77C\uBC18 \uB77C\uB5BC\uC778 \uAC83 \uAC19\uC544\uC694. \uB514\uCE74\uD398\uC778\uC73C\uB85C \uBD80\uD0C1\uD588\uAC70\uB4E0\uC694." },
+        { who: "B", en: "Let me check the cup\u2026 you're right, I'm sorry. I'll make a decaf one now.", ko: "\uCEF5\uC744 \uD655\uC778\uD574 \uBCFC\uAC8C\uC694\u2026 \uB9DE\uB124\uC694, \uC8C4\uC1A1\uD569\uB2C8\uB2E4. \uC9C0\uAE08 \uB514\uCE74\uD398\uC778\uC73C\uB85C \uB9CC\uB4E4\uC5B4 \uB4DC\uB9B4\uAC8C\uC694." },
+        { who: "A", en: "Thanks. Could I also get it to go? I'm running late.", ko: "\uACE0\uB9C8\uC6CC\uC694. \uD3EC\uC7A5\uC73C\uB85C \uBC1B\uC744 \uC218 \uC788\uC744\uAE4C\uC694? \uC2DC\uAC04\uC774 \uCD09\uBC15\uD574\uC11C\uC694." },
+        { who: "B", en: "Of course. Would you like a lid and a sleeve for the hot cup?", ko: "\uBB3C\uB860\uC774\uC8E0. \uB728\uAC70\uC6B0\uB2C8\uAE4C \uB69C\uAED1\uACFC \uCEF5 \uD640\uB354 \uCC59\uACA8 \uB4DC\uB9B4\uAE4C\uC694?" },
+        { who: "A", en: "Yes, please. How long will the new one take?", ko: "\uB124, \uBD80\uD0C1\uD574\uC694. \uC0C8\uB85C \uB9CC\uB4DC\uB294 \uB370 \uC5BC\uB9C8\uB098 \uAC78\uB824\uC694?" },
+        { who: "B", en: "Three or four minutes. I'll call your name when it's ready.", ko: "3~4\uBD84\uC774\uC694. \uC900\uBE44\uB418\uBA74 \uC774\uB984\uC744 \uBD80\uB97C\uAC8C\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uC2DC\uC81C",
+          title: "I asked for ~",
+          body: '\uC8FC\uBB38\uD588\uB358 \uB0B4\uC6A9\uC744 \uB2E4\uC2DC \uC9DA\uC744 \uB54C \uACFC\uAC70\uD615\uC744 \uC501\uB2C8\uB2E4. "I asked for decaf." \uC694\uCCAD\uACFC \uC2E4\uC81C\uAC00 \uB2E4\uB97C \uB54C \uCCAB \uBB38\uC7A5\uC73C\uB85C \uC88B\uC2B5\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "to go / for here",
+          body: '\uD3EC\uC7A5\uC740 to go, \uB9E4\uC7A5 \uC2DD\uC0AC\uB294 for here. "Could I get it to go?" \uD55C\uB9C8\uB514\uB85C \uB05D\uB0A9\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "I'm running late",
+          body: "\uC2DC\uAC04\uC774 \uCD09\uBC15\uD558\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. \uB2E4\uAE09\uD568\uC744 \uC804\uD558\uBA74\uC11C\uB3C4 \uC2E4\uB840\uAC00 \uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How long will it take?",
+          body: '\uAC78\uB9AC\uB294 \uC2DC\uAC04\uC744 \uBB3B\uB294 \uAE30\uBCF8\uD615\uC785\uB2C8\uB2E4. "How long will the new one take?" \uC8FC\uC5B4\uC5D0 \uB9DE\uCDB0 will \uC744 \uC501\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "I ___ for decaf."',
+          options: ["asked", "ask", "asking", "have ask"],
+          answer: 0,
+          why: "\uC774\uBBF8 \uD55C \uC8FC\uBB38\uC744 \uC9DA\uC744 \uB54C\uB294 \uACFC\uAC70\uD615 asked \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uD3EC\uC7A5\uC73C\uB85C \uC8FC\uC2DC\uACA0\uC5B4\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Could I get it to go?", "Could I get it to take?", "Could I get it go?", "Could I get it for go?"],
+          answer: 0,
+          why: "\uD3EC\uC7A5\uC740 to go \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "How long will it ___?"',
+          options: ["take", "takes", "taking", "took"],
+          answer: 0,
+          why: "will \uB4A4\uC5D0\uB294 \uB3D9\uC0AC\uC6D0\uD615\uC774 \uC635\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Your iced coffee has no ice and you asked for light ice. Ask the barista to fix it and to make it to go.",
+        qKo: "\uC5BC\uC74C\uC744 \uC801\uAC8C \uBD80\uD0C1\uD588\uB294\uB370 \uC544\uC774\uC2A4 \uCEE4\uD53C\uC5D0 \uC5BC\uC74C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uBC14\uB9AC\uC2A4\uD0C0\uC5D0\uAC8C \uB2E4\uC2DC \uB9CC\uB4E4\uC5B4 \uB2EC\uB77C\uACE0 \uD558\uACE0 \uD3EC\uC7A5\uC73C\uB85C \uBD80\uD0C1\uD558\uC138\uC694."
+      }
+    }
+  ],
+  "tour-transit": [
+    {
+      title: "\uAD50\uD1B5\uCE74\uB4DC \uCDA9\uC804\uD558\uACE0 \uB9C9\uCC28 \uC2DC\uAC04 \uD655\uC778\uD558\uAE30",
+      scene: "\uC9C0\uD558\uCCA0\uC5ED \u2014 \uCE74\uB4DC \uC794\uC561\uC774 \uC5C6\uC5B4 \uAC1C\uCC30\uAD6C\uAC00 \uC5F4\uB9AC\uC9C0 \uC54A\uB294\uB2E4",
+      art: "transit",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uC5ED\uBB34\uC6D0" },
+      dialog: [
+        { who: "A", en: "Excuse me, my card won't work at the gate. I think I'm out of money.", ko: "\uC2E4\uB840\uD569\uB2C8\uB2E4, \uCE74\uB4DC\uAC00 \uAC1C\uCC30\uAD6C\uC5D0\uC11C \uC548 \uB3FC\uC694. \uC794\uC561\uC774 \uC5C6\uB294 \uAC83 \uAC19\uC544\uC694." },
+        { who: "B", en: "You can top it up at this machine \u2014 cash or card both work.", ko: "\uC774 \uAE30\uACC4\uC5D0\uC11C \uCDA9\uC804\uD560 \uC218 \uC788\uC5B4\uC694. \uD604\uAE08\uACFC \uCE74\uB4DC \uBAA8\uB450 \uB3FC\uC694." },
+        { who: "A", en: "How much should I put on it for three days in the city?", ko: "\uC2DC\uB0B4\uC5D0\uC11C \uC0AC\uD758 \uC4F0\uB824\uBA74 \uC5BC\uB9C8\uB098 \uB123\uC5B4\uC57C \uD574\uC694?" },
+        { who: "B", en: "Twenty dollars is plenty. The last train is at twelve thirty, by the way.", ko: "20\uB2EC\uB7EC\uBA74 \uCDA9\uBD84\uD574\uC694. \uCC38, \uB9C9\uCC28\uB294 12\uC2DC 30\uBD84\uC774\uC5D0\uC694." },
+        { who: "A", en: "Good to know. Does this card work on the bus to the airport too?", ko: "\uC54C\uC544 \uB450\uBA74 \uC88B\uACA0\uB124\uC694. \uC774 \uCE74\uB4DC\uB85C \uACF5\uD56D \uAC00\uB294 \uBC84\uC2A4\uB3C4 \uD0C8 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "It does, but the airport bus costs extra.", ko: "\uB3FC\uC694, \uB2E4\uB9CC \uACF5\uD56D \uBC84\uC2A4\uB294 \uC694\uAE08\uC774 \uB354 \uB4E4\uC5B4\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "out of money / top it up",
+          body: `\uC794\uC561\uC774 \uC5C6\uB2E4\uB294 out of money, \uCDA9\uC804\uC740 top up. "I'm out of money." / "You can top it up here."`
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How much should I put on it?",
+          body: "\uCDA9\uC804 \uAE08\uC561\uC744 \uBB3C\uC744 \uB54C \uC501\uB2C8\uB2E4. put ~ on a card \uB294 \uCE74\uB4DC\uC5D0 \uAE08\uC561\uC744 \uB123\uB294\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "by the way",
+          body: '\uBCF8\uB860\uC5D0\uC11C \uBC97\uC5B4\uB09C \uC720\uC6A9\uD55C \uC815\uBCF4\uB97C \uB367\uBD99\uC77C \uB54C \uC501\uB2C8\uB2E4. "The last train is at twelve thirty, by the way."'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "costs extra",
+          body: '\uC694\uAE08\uC774 \uB354 \uB4E0\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. \uBC18\uB300\uB294 included. "The airport bus costs extra."'
+        }
+      ],
+      quiz: [
+        {
+          q: '"\uC794\uC561\uC774 \uC5C6\uC5B4\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I'm out of money.", "I'm out of the money.", "I have no the money.", "My money is out."],
+          answer: 0,
+          why: "out of money = \uB3C8\uC774 \uB5A8\uC5B4\uC84C\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "You can top ___ at this machine."',
+          options: ["it up", "up it", "it on", "it off"],
+          answer: 0,
+          why: "\uB300\uBA85\uC0AC\uB294 top \uACFC up \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "The airport bus costs ___."',
+          options: ["extra", "extras", "more extra", "an extra"],
+          answer: 0,
+          why: "costs extra = \uC694\uAE08\uC774 \uB354 \uB4E0\uB2E4. extra \uB294 \uBD80\uC0AC\uB85C \uC4F0\uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Your transit card stopped working in the middle of a trip. Ask station staff what to do and how to get to your hotel tonight.",
+        qKo: "\uC5EC\uD589 \uC911 \uAD50\uD1B5\uCE74\uB4DC\uAC00 \uC791\uB3D9\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC5ED\uBB34\uC6D0\uC5D0\uAC8C \uC5B4\uB5BB\uAC8C \uD574\uC57C \uD558\uB294\uC9C0, \uC624\uB298 \uBC24 \uD638\uD154\uAE4C\uC9C0 \uC5B4\uB5BB\uAC8C \uAC00\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uAC78\uC5B4\uAC08\uC9C0 \uC9C0\uD558\uCCA0 \uD0C8\uC9C0 \uAE38 \uBB3B\uAE30",
+      scene: "\uC9C0\uD558\uCCA0\uC5ED \uC548\uB0B4 \uB370\uC2A4\uD06C \u2014 \uB300\uC131\uB2F9\uAE4C\uC9C0 \uAC00\uB294 \uAE38\uC744 \uBB3B\uB294\uB2E4",
+      art: "transit",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uC5ED\uBB34\uC6D0" },
+      dialog: [
+        { who: "A", en: "Sorry, is the cathedral within walking distance from here?", ko: "\uC8C4\uC1A1\uD55C\uB370, \uB300\uC131\uB2F9\uC774 \uC5EC\uAE30\uC11C \uAC78\uC5B4\uAC08 \uAC70\uB9AC\uC778\uAC00\uC694?" },
+        { who: "B", en: "It's about fifteen minutes on foot, or two stops on the green line.", ko: "\uAC78\uC5B4\uC11C 15\uBD84\uCBE4\uC774\uACE0, \uCD08\uB85D\uC0C9 \uB178\uC120\uC73C\uB85C \uB450 \uC815\uAC70\uC7A5\uC774\uC5D0\uC694." },
+        { who: "A", en: "Which is easier with a suitcase?", ko: "\uCE90\uB9AC\uC5B4\uB97C \uB04C\uACE0 \uAC00\uAE30\uC5D4 \uC5B4\uB290 \uCABD\uC774 \uB098\uC544\uC694?" },
+        { who: "B", en: "The subway \u2014 there are elevators at both stations.", ko: "\uC9C0\uD558\uCCA0\uC774\uC694. \uB450 \uC5ED \uBAA8\uB450 \uC5D8\uB9AC\uBCA0\uC774\uD130\uAC00 \uC788\uC5B4\uC694." },
+        { who: "A", en: "Great. Do I need to change lines anywhere?", ko: "\uC88B\uC544\uC694. \uC911\uAC04\uC5D0 \uAC08\uC544\uD0C0\uC57C \uD558\uB098\uC694?" },
+        { who: "B", en: "No, it's a straight ride. Get off at Cathedral Square.", ko: "\uC544\uB2C8\uC694, \uADF8\uB300\uB85C \uAC00\uBA74 \uB3FC\uC694. \uB300\uC131\uB2F9 \uAD11\uC7A5\uC5D0\uC11C \uB0B4\uB9AC\uC138\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "within walking distance",
+          body: '\uAC78\uC5B4\uAC08 \uC218 \uC788\uB294 \uAC70\uB9AC\uB77C\uB294 \uB73B\uC785\uB2C8\uB2E4. "Is it within walking distance?" \uC2DC\uAC04\uC73C\uB85C\uB294 on foot \uC744 \uBD99\uC5EC fifteen minutes on foot.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "two stops on the green line",
+          body: "\uBA87 \uC815\uAC70\uC7A5\uC778\uC9C0\uB294 stops, \uB178\uC120\uC740 on the + \uC0C9/\uBC88\uD638 line \uC73C\uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "Do I need to change lines?",
+          body: '\uAC08\uC544\uD0C4\uB2E4\uB294 change lines (\uB610\uB294 transfer). "Do I need to change anywhere?"'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "Get off at ~",
+          body: "\uB0B4\uB9AC\uB294 \uACF3\uC740 get off at + \uC5ED \uC774\uB984. \uD0C0\uB294 \uACF3\uC740 get on at \uC785\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '"\uAC78\uC5B4\uAC08 \uC218 \uC788\uB294 \uAC70\uB9AC\uC778\uAC00\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Is it within walking distance?", "Is it in walking distance?", "Is it walking distance within?", "Is it by walking distance?"],
+          answer: 0,
+          why: "\uBC94\uC704 \uC548\uC744 \uB73B\uD558\uB294 within \uC744 \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "It's two stops ___ the green line."`,
+          options: ["on", "at", "in", "by"],
+          answer: 0,
+          why: "\uB178\uC120 \uC704\uB77C\uB294 \uB73B\uC73C\uB85C on the green line \uC744 \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Get ___ at Cathedral Square."',
+          options: ["off", "out", "down", "away"],
+          answer: 0,
+          why: "\uC9C0\uD558\uCCA0\xB7\uBC84\uC2A4\uC5D0\uC11C \uB0B4\uB9B4 \uB54C\uB294 get off \uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Ask station staff for the fastest way to the airport and whether your ticket covers the airport bus.",
+        qKo: "\uC5ED\uBB34\uC6D0\uC5D0\uAC8C \uACF5\uD56D\uAE4C\uC9C0 \uAC00\uC7A5 \uBE60\uB978 \uAE38\uACFC, \uD45C\uC5D0 \uACF5\uD56D \uBC84\uC2A4\uAC00 \uD3EC\uD568\uB418\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ],
+  "tour-shopping": [
+    {
+      title: "\uD0DD\uC2A4 \uB9AC\uD380 \uC808\uCC28 \uD655\uC778\uD558\uAE30",
+      scene: "\uC0C1\uC810 \uACC4\uC0B0\uB300 \u2014 \uAD00\uAD11\uAC1D \uC138\uAE08 \uD658\uAE09\uC744 \uBB3C\uC5B4\uBCF8\uB2E4",
+      art: "shopping",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uC810\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, do you do tax refunds for tourists?", ko: "\uC548\uB155\uD558\uC138\uC694, \uAD00\uAD11\uAC1D \uC138\uAE08 \uD658\uAE09 \uB418\uB098\uC694?" },
+        { who: "B", en: "Yes, if you spend over fifty dollars in one store. Can I see your passport?", ko: "\uB124, \uD55C \uAC00\uAC8C\uC5D0\uC11C 50\uB2EC\uB7EC \uC774\uC0C1 \uC4F0\uC2DC\uBA74 \uB3FC\uC694. \uC5EC\uAD8C \uC880 \uBCF4\uC5EC \uC8FC\uC2DC\uACA0\uC5B4\uC694?" },
+        { who: "A", en: "Here it is. How much do I get back?", ko: "\uC5EC\uAE30\uC694. \uC5BC\uB9C8\uB098 \uB3CC\uB824\uBC1B\uB098\uC694?" },
+        { who: "B", en: "About eight percent. You'll get the refund at the airport, not here.", ko: "8\uD37C\uC13C\uD2B8 \uC815\uB3C4\uC694. \uD658\uAE09\uC740 \uC5EC\uAE30\uAC00 \uC544\uB2C8\uB77C \uACF5\uD56D\uC5D0\uC11C \uBC1B\uC73C\uC138\uC694." },
+        { who: "A", en: "Do I need to keep the items in my luggage?", ko: "\uBB3C\uAC74\uC744 \uC9D0\uC5D0 \uADF8\uB300\uB85C \uB450\uC5B4\uC57C \uD558\uB098\uC694?" },
+        { who: "B", en: "Keep them in your carry-on until customs checks the form.", ko: "\uC138\uAD00\uC5D0\uC11C \uC11C\uB958\uB97C \uD655\uC778\uD560 \uB54C\uAE4C\uC9C0 \uAE30\uB0B4 \uAC00\uBC29\uC5D0 \uB450\uC138\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "do tax refunds",
+          body: "\uAC00\uAC8C\uAC00 \uD658\uAE09\uC744 \uCC98\uB9AC\uD574 \uC8FC\uB294\uC9C0 \uBB3C\uC744 \uB54C do tax refunds / offer tax refunds \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "spend over fifty dollars",
+          body: '\uAE30\uC900\uC744 \uB118\uB294\uB2E4\uB294 over. "over fifty dollars" / "over two hours". \uC774\uC0C1\uC740 and above \uB85C \uB367\uBD99\uC785\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How much do I get back?",
+          body: "\uB3CC\uB824\uBC1B\uB294 \uAE08\uC561\uC744 \uBB3C\uC744 \uB54C get back \uC744 \uC501\uB2C8\uB2E4. \uBE44\uC728\uC740 percent \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "until customs checks the form",
+          body: 'until \uC808\uC758 \uBBF8\uB798 \uC77C\uC740 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4. "until customs checks the form".'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "if you spend ___ fifty dollars"',
+          options: ["over", "up", "more", "beyond of"],
+          answer: 0,
+          why: "\uAE30\uC900\uC744 \uB118\uC744 \uB54C\uB294 over \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uC5BC\uB9C8\uB098 \uB3CC\uB824\uBC1B\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["How much do I get back?", "How much do I get again?", "How many do I get back?", "How much I get back?"],
+          answer: 0,
+          why: "\uAE08\uC561\uC740 How much, \uC758\uBB38\uBB38\uC774\uBBC0\uB85C do I \uC21C\uC11C\uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "Keep them until customs ___ the form."',
+          options: ["checks", "will check", "checked", "checking"],
+          answer: 0,
+          why: "until \uC808\uC758 \uBBF8\uB798 \uC77C\uC740 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You bought a bag and want the tax refund. Ask the clerk what you need and what to do at the airport.",
+        qKo: "\uAC00\uBC29\uC744 \uC0AC\uACE0 \uC138\uAE08 \uD658\uAE09\uC744 \uBC1B\uC73C\uB824 \uD569\uB2C8\uB2E4. \uC810\uC6D0\uC5D0\uAC8C \uBB34\uC5C7\uC774 \uD544\uC694\uD55C\uC9C0, \uACF5\uD56D\uC5D0\uC11C \uBB34\uC5C7\uC744 \uD574\uC57C \uD558\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC138\uC77C \uC0C1\uD488 \uD658\uBD88 \uADDC\uC815 \uD655\uC778\uD558\uACE0 \uAD50\uD658\uD558\uAE30",
+      scene: "\uC637 \uAC00\uAC8C \u2014 \uC5B4\uC81C \uC0B0 \uC7AC\uD0B7\uC774 \uB9DE\uC9C0 \uC54A\uB294\uB2E4",
+      art: "shopping",
+      roles: { a: "\uC190\uB2D8(\uB098)", b: "\uC810\uC6D0" },
+      dialog: [
+        { who: "A", en: "I bought this jacket yesterday, but it doesn't fit. Can I get a refund?", ko: "\uC5B4\uC81C \uC774 \uC7AC\uD0B7\uC744 \uC0C0\uB294\uB370 \uC548 \uB9DE\uC544\uC694. \uD658\uBD88\uBC1B\uC744 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "Was it on sale? Sale items can only be exchanged, not refunded.", ko: "\uC138\uC77C \uC0C1\uD488\uC774\uC5C8\uB098\uC694? \uC138\uC77C \uC0C1\uD488\uC740 \uAD50\uD658\uB9CC \uB418\uACE0 \uD658\uBD88\uC740 \uC548 \uB3FC\uC694." },
+        { who: "A", en: "It was thirty percent off. Could I exchange it for a bigger size, then?", ko: "30\uD37C\uC13C\uD2B8 \uD560\uC778\uC774\uC5C8\uC5B4\uC694. \uADF8\uB7EC\uBA74 \uB354 \uD070 \uC0AC\uC774\uC988\uB85C \uAD50\uD658\uD560 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "We have a large in the same color. Would you like to try it on?", ko: "\uAC19\uC740 \uC0C9\uC0C1\uC758 \uB77C\uC9C0\uAC00 \uC788\uC5B4\uC694. \uC785\uC5B4 \uBCF4\uC2DC\uACA0\uC5B4\uC694?" },
+        { who: "A", en: "Yes. If it still doesn't fit, can I use the money for something else?", ko: "\uB124. \uADF8\uB798\uB3C4 \uC548 \uB9DE\uC73C\uBA74 \uB2E4\uB978 \uAC78\uB85C \uAE08\uC561\uC744 \uC4F8 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "I can give you store credit \u2014 it's valid for six months.", ko: "\uC0C1\uD488\uAD8C\uC73C\uB85C \uB4DC\uB9B4 \uC218 \uC788\uC5B4\uC694. 6\uAC1C\uC6D4 \uB3D9\uC548 \uC4F8 \uC218 \uC788\uC5B4\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "on sale / thirty percent off",
+          body: '\uC138\uC77C \uC911\uC740 on sale, \uD560\uC778 \uD3ED\uC740 percent off. "It was thirty percent off."'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "exchange A for B",
+          body: 'A\uB97C B\uB85C \uAD50\uD658\uD55C\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "Could I exchange it for a bigger size?" \uC804\uCE58\uC0AC\uAC00 for \uC778 \uC810\uC744 \uAE30\uC5B5\uD558\uC138\uC694.'
+        },
+        {
+          tag: "\uBA85\uC0AC",
+          title: "store credit",
+          body: "\uD604\uAE08 \uB300\uC2E0 \uAC00\uAC8C\uC5D0\uC11C \uC4F8 \uC218 \uC788\uB294 \uAE08\uC561\uC785\uB2C8\uB2E4. \uD658\uBD88\uC774 \uC548 \uB420 \uB54C \uC790\uC8FC \uC81C\uC548\uBC1B\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD615\uC6A9\uC0AC",
+          title: "valid for six months",
+          body: "\uC720\uD6A8\uAE30\uAC04\uC740 valid for + \uAE30\uAC04. \uD45C\xB7\uC0C1\uD488\uAD8C\xB7\uBE44\uC790 \uBAA8\uB450\uC5D0 \uC501\uB2C8\uB2E4."
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Could I exchange it ___ a bigger size?"',
+          options: ["for", "to", "with", "into"],
+          answer: 0,
+          why: "exchange A for B = A\uB97C B\uB85C \uAD50\uD658\uD558\uB2E4."
+        },
+        {
+          q: '"30\uD37C\uC13C\uD2B8 \uD560\uC778\uC774\uC5C8\uC5B4\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["It was thirty percent off.", "It was thirty percent sale.", "It was off thirty percent.", "It had thirty percent discount off."],
+          answer: 0,
+          why: "\uD560\uC778 \uD3ED\uC740 percent off \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "It's valid ___ six months."`,
+          options: ["for", "during", "in", "until"],
+          answer: 0,
+          why: "\uAE30\uAC04\uC5D0\uB294 for \uB97C \uC501\uB2C8\uB2E4. until \uC740 \uD2B9\uC815 \uC2DC\uC810\uC5D0 \uC501\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You bought shoes that hurt your feet. Ask the store what you can do \u2014 a refund, an exchange, or store credit.",
+        qKo: "\uBC1C\uC774 \uC544\uD508 \uC2E0\uBC1C\uC744 \uC0C0\uC2B5\uB2C8\uB2E4. \uD658\uBD88\xB7\uAD50\uD658\xB7\uC0C1\uD488\uAD8C \uC911 \uBB34\uC5C7\uC774 \uAC00\uB2A5\uD55C\uC9C0 \uAC00\uAC8C\uC5D0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ],
+  "tour-ticket": [
+    {
+      title: "\uB0A0\uC528\uAC00 \uB098\uBE60 \uD22C\uC5B4\uAC00 \uCDE8\uC18C\uB420 \uB54C \uC120\uD0DD\uC9C0 \uBB3B\uAE30",
+      scene: "\uD22C\uC5B4 \uBD80\uC2A4 \u2014 \uBC14\uB78C\uC774 \uC138\uC11C \uC77C\uBAB0 \uD06C\uB8E8\uC988\uAC00 \uAC71\uC815\uB41C\uB2E4",
+      art: "tour",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD22C\uC5B4 \uC548\uB0B4\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, is the sunset cruise still going ahead with this wind?", ko: "\uC548\uB155\uD558\uC138\uC694, \uC774 \uBC14\uB78C\uC5D0\uB3C4 \uC77C\uBAB0 \uD06C\uB8E8\uC988\uB294 \uC608\uC815\uB300\uB85C \uD558\uB098\uC694?" },
+        { who: "B", en: "We're watching the forecast. If it gets worse, we'll cancel by four.", ko: "\uC608\uBCF4\uB97C \uBCF4\uACE0 \uC788\uC5B4\uC694. \uB354 \uB098\uBE60\uC9C0\uBA74 4\uC2DC\uAE4C\uC9C0 \uCDE8\uC18C\uB97C \uC54C\uB824 \uB4DC\uB824\uC694." },
+        { who: "A", en: "If it's cancelled, do I get a refund or can I move to tomorrow?", ko: "\uCDE8\uC18C\uB418\uBA74 \uD658\uBD88\uBC1B\uB098\uC694, \uC544\uB2C8\uBA74 \uB0B4\uC77C\uB85C \uC62E\uAE38 \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "You can choose. Tomorrow's cruise leaves at the same time.", ko: "\uACE0\uB974\uC2DC\uBA74 \uB3FC\uC694. \uB0B4\uC77C \uD06C\uB8E8\uC988\uB3C4 \uAC19\uC740 \uC2DC\uAC04\uC5D0 \uCD9C\uBC1C\uD574\uC694." },
+        { who: "A", en: "Let's move me to tomorrow, then. Do I need a new ticket?", ko: "\uADF8\uB7FC \uB0B4\uC77C\uB85C \uC62E\uACA8 \uC8FC\uC138\uC694. \uC0C8 \uD2F0\uCF13\uC774 \uD544\uC694\uD55C\uAC00\uC694?" },
+        { who: "B", en: "No, your booking number is the same. Just show up twenty minutes early.", ko: "\uC544\uB2C8\uC694, \uC608\uC57D \uBC88\uD638\uAC00 \uAC19\uC544\uC694. 20\uBD84 \uC77C\uCC0D \uC624\uC2DC\uBA74 \uB3FC\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "going ahead",
+          body: '\uC608\uC815\uB300\uB85C \uC9C4\uD589\uB41C\uB2E4\uB294 \uB73B\uC785\uB2C8\uB2E4. "Is the tour still going ahead?" \uCDE8\uC18C\uB418\uBA74 be cancelled, \uC5F0\uAE30\uB418\uBA74 be postponed.'
+        },
+        {
+          tag: "\uC870\uAC74",
+          title: "If it gets worse, we will ~",
+          body: "\uB0A0\uC528\xB7\uC0C1\uD669\uC758 \uBCC0\uD654\uB97C \uC870\uAC74\uC73C\uB85C \uB9D0\uD560 \uB54C get + \uD615\uC6A9\uC0AC. if \uC808\uC740 \uD604\uC7AC\uD615, \uACB0\uACFC \uC808\uC740 will \uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "move me to tomorrow",
+          body: '\uC77C\uC815\uC744 \uC62E\uACA8 \uB2EC\uB77C\uACE0 \uD560 \uB54C move + \uC0AC\uB78C + to + \uB0A0\uC9DC. "Could you move me to Friday?"'
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "show up early",
+          body: '\uB3C4\uCC29\uD558\uB2E4\uB294 show up. "Just show up twenty minutes early." turn up \uB3C4 \uAC19\uC740 \uB73B\uC785\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: '"\uD22C\uC5B4\uAC00 \uC608\uC815\uB300\uB85C \uC9C4\uD589\uB418\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["Is the tour still going ahead?", "Is the tour still going front?", "Does the tour still ahead?", "Is the tour go ahead still?"],
+          answer: 0,
+          why: "\uC608\uC815\uB300\uB85C \uC9C4\uD589\uC740 go ahead \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "If it ___ worse, we'll cancel."`,
+          options: ["gets", "will get", "got", "getting"],
+          answer: 0,
+          why: "if \uC808\uC758 \uBBF8\uB798 \uC77C\uC740 \uD604\uC7AC\uD615 gets \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Could you move me ___ tomorrow?"',
+          options: ["to", "for", "at", "in"],
+          answer: 0,
+          why: "\uC77C\uC815\uC744 \uC62E\uAE38 \uB54C\uB294 move A to + \uB0A0\uC9DC\uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Heavy rain is expected tomorrow and you have a tour booked. Call the tour desk and ask about cancelling or changing the date.",
+        qKo: "\uB0B4\uC77C \uBE44\uAC00 \uB9CE\uC774 \uC628\uB2E4\uACE0 \uD569\uB2C8\uB2E4. \uD22C\uC5B4\uB97C \uC608\uC57D\uD588\uB294\uB370 \uCDE8\uC18C\uB098 \uB0A0\uC9DC \uBCC0\uACBD\uC774 \uAC00\uB2A5\uD55C\uC9C0 \uC804\uD654\uB85C \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uC608\uC57D \uD655\uC778\uD558\uACE0 \uC9D1\uACB0 \uC7A5\uC18C\xB7\uAC00\uC774\uB4DC \uCC3E\uAE30",
+      scene: "\uD22C\uC5B4 \uBD80\uC2A4 \u2014 \uB0B4\uC77C \uB3C4\uBCF4 \uD22C\uC5B4 \uC608\uC57D\uC744 \uD655\uC778\uD55C\uB2E4",
+      art: "tour",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD22C\uC5B4 \uC548\uB0B4\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, I booked the walking tour online for two people tomorrow.", ko: "\uC548\uB155\uD558\uC138\uC694, \uB0B4\uC77C \uB450 \uBA85\uC73C\uB85C \uB3C4\uBCF4 \uD22C\uC5B4\uB97C \uC628\uB77C\uC778 \uC608\uC57D\uD588\uC5B4\uC694." },
+        { who: "B", en: "What's the booking name? I'll check.", ko: "\uC608\uC57D \uC774\uB984\uC774 \uC5B4\uB5BB\uAC8C \uB418\uC138\uC694? \uD655\uC778\uD574 \uBCFC\uAC8C\uC694." },
+        { who: "A", en: "It is under Chun. We also asked for an English-speaking guide.", ko: "\uCC9C\uC774\uB77C\uACE0 \uD588\uC5B4\uC694. \uC601\uC5B4 \uAC00\uB2A5\uD55C \uAC00\uC774\uB4DC\uB3C4 \uC694\uCCAD\uD588\uC5B4\uC694." },
+        { who: "B", en: "I see it here. The group meets in front of the old post office at nine.", ko: "\uC5EC\uAE30 \uC788\uB124\uC694. \uADF8\uB8F9\uC740 9\uC2DC\uC5D0 \uC61B \uC6B0\uCCB4\uAD6D \uC55E\uC5D0\uC11C \uB9CC\uB098\uC694." },
+        { who: "A", en: "How will I recognize the guide?", ko: "\uAC00\uC774\uB4DC\uB294 \uC5B4\uB5BB\uAC8C \uC54C\uC544\uBCFC \uC218 \uC788\uB098\uC694?" },
+        { who: "B", en: "She'll be holding a yellow flag and wearing a name badge.", ko: "\uB178\uB780 \uAE43\uBC1C\uC744 \uB4E4\uACE0 \uC774\uB984\uD45C\uB97C \uB2EC\uACE0 \uC788\uC744 \uAC70\uC608\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "book ~ for two people",
+          body: '\uC608\uC57D\uD560 \uB54C \uC778\uC6D0\uC744 \uBD99\uC785\uB2C8\uB2E4. "I booked the tour for two people." \uC790\uB9AC\uB294 for, \uB0A0\uC9DC\uB294 for tomorrow.'
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "in front of the post office",
+          body: "\uAC74\uBB3C \uC55E\uC740 in front of, \uB9DE\uC740\uD3B8\uC740 across from, \uBAA8\uD241\uC774\uB294 at the corner of \uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How will I recognize ~?",
+          body: '\uC0AC\uB78C\uC744 \uCC3E\uB294 \uBC29\uBC95\uC744 \uBB3C\uC744 \uB54C \uC501\uB2C8\uB2E4. "How will I recognize the guide?"'
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "She'll be holding ~",
+          body: `\uBBF8\uB798\uC758 \uC9C4\uD589 \uC911\uC778 \uBAA8\uC2B5\uC744 \uADF8\uB9B4 \uB54C will be + -ing. "She'll be holding a yellow flag."`
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I booked the tour ___ two people."',
+          options: ["for", "of", "to", "by"],
+          answer: 0,
+          why: "\uC778\uC6D0\uC740 for + \uC22B\uC790\uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "The group meets ___ front of the post office."',
+          options: ["in", "on", "at", "to"],
+          answer: 0,
+          why: "in front of = ~ \uC55E\uC5D0."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uD615\uD0DC: "She'll ___ holding a flag."`,
+          options: ["be", "is", "been", "being"],
+          answer: 0,
+          why: "will be + -ing \uD615\uD0DC\uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Book a walking tour for tomorrow morning and ask where the group meets and how you will find the guide.",
+        qKo: "\uB0B4\uC77C \uC624\uC804 \uB3C4\uBCF4 \uD22C\uC5B4\uB97C \uC608\uC57D\uD558\uACE0, \uC5B4\uB514\uC11C \uBAA8\uC774\uB294\uC9C0\uC640 \uAC00\uC774\uB4DC\uB97C \uC5B4\uB5BB\uAC8C \uCC3E\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ],
+  "tour-taxi": [
+    {
+      title: "\uB80C\uD130\uCE74 \uBC18\uB0A9\uD558\uBA70 \uAE30\uB984\uACFC \uD760\uC9D1 \uD655\uC778\uD558\uAE30",
+      scene: "\uB80C\uD130\uCE74 \uBC18\uB0A9\uC7A5 \u2014 \uC6D4\uC694\uC77C\uC5D0 \uBE4C\uB9B0 \uCC28\uB97C \uB3CC\uB824\uC900\uB2E4",
+      art: "taxi",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uB80C\uD130\uCE74 \uC9C1\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, I'm returning the car I picked up on Monday.", ko: "\uC548\uB155\uD558\uC138\uC694, \uC6D4\uC694\uC77C\uC5D0 \uBC1B\uC740 \uCC28\uB97C \uBC18\uB0A9\uD558\uB7EC \uC654\uC5B4\uC694." },
+        { who: "B", en: "Could I have the keys and the contract? Did you fill the tank?", ko: "\uD0A4\uC640 \uACC4\uC57D\uC11C \uC8FC\uC2DC\uACA0\uC5B4\uC694? \uAE30\uB984\uC740 \uCC44\uC6B0\uC168\uB098\uC694?" },
+        { who: "A", en: "I filled it up this morning, but I don't have the receipt.", ko: "\uC624\uB298 \uC544\uCE68\uC5D0 \uAC00\uB4DD \uCC44\uC6E0\uB294\uB370 \uC601\uC218\uC99D\uC740 \uC5C6\uC5B4\uC694." },
+        { who: "B", en: "That's fine. There's a small scratch on the back door \u2014 did you notice it?", ko: "\uAD1C\uCC2E\uC544\uC694. \uB4B7\uBB38\uC5D0 \uC791\uC740 \uD760\uC9D1\uC774 \uC788\uB294\uB370, \uC54C\uACE0 \uACC4\uC168\uB098\uC694?" },
+        { who: "A", en: "I didn't. It was already there when I picked the car up.", ko: "\uBAB0\uB790\uC5B4\uC694. \uCC28\uB97C \uBC1B\uC744 \uB54C\uBD80\uD130 \uC788\uC5C8\uC5B4\uC694." },
+        { who: "B", en: "I'll check the photos from Monday. Do you need a ride to the terminal?", ko: "\uC6D4\uC694\uC77C \uC0AC\uC9C4\uC744 \uD655\uC778\uD574 \uBCFC\uAC8C\uC694. \uD130\uBBF8\uB110\uAE4C\uC9C0 \uD0DC\uC6CC \uB4DC\uB9B4\uAE4C\uC694?" }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "fill the tank / fill it up",
+          body: "\uAE30\uB984\uC744 \uAC00\uB4DD \uCC44\uC6B0\uB2E4\uB294 fill the tank \uB610\uB294 fill it up. \uB300\uBA85\uC0AC\uB294 fill it up \uCC98\uB7FC \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC2DC\uC81C",
+          title: "It was already there",
+          body: '\uB0B4\uAC00 \uD558\uC9C0 \uC54A\uC740 \uC77C\uC744 \uD574\uBA85\uD560 \uB54C \uACFC\uAC70\uD615\uACFC already \uB97C \uC501\uB2C8\uB2E4. "It was already there when I picked it up."'
+        },
+        {
+          tag: "\uBA85\uC0AC",
+          title: "a small scratch",
+          body: "\uCC28\uC758 \uD760\uC9D1\uC740 scratch, \uCC0C\uADF8\uB7EC\uC9C4 \uACF3\uC740 dent. \uC791\uC740 \uD760\uC9D1\uC740 a small scratch \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "Do you need a ride to ~?",
+          body: '\uD0DC\uC6CC \uC8FC\uACA0\uB2E4\uACE0 \uC81C\uC548\uD560 \uB54C \uC501\uB2C8\uB2E4. "Do you need a ride to the terminal?"'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Did you fill ___?"',
+          options: ["it up", "up it", "it on", "it in"],
+          answer: 0,
+          why: "fill it up = \uAE30\uB984\uC744 \uAC00\uB4DD \uCC44\uC6B0\uB2E4. \uB300\uBA85\uC0AC\uAC00 \uC0AC\uC774\uC5D0 \uC635\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uCC28\uB97C \uBC1B\uC744 \uB54C\uBD80\uD130 \uC788\uC5C8\uC5B4\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["It was already there when I picked it up.", "It is already there when I pick up it.", "It was already there when I picked up it.", "It already was there when I pick it up."],
+          answer: 0,
+          why: "\uACFC\uAC70 \uC2DC\uC810\uC758 \uC0C1\uD0DC\uB294 was, pick up \uC758 \uB300\uBA85\uC0AC\uB294 \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "There's a small ___ on the back door."`,
+          options: ["scratch", "scratches", "scratching", "scratched"],
+          answer: 0,
+          why: "a small \uB4A4\uC5D0\uB294 \uB2E8\uC218 \uBA85\uC0AC scratch \uAC00 \uC635\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You are returning a rental car and the staff says there is a new dent. Explain that it was already there and ask what happens next.",
+        qKo: "\uB80C\uD130\uCE74\uB97C \uBC18\uB0A9\uD558\uB294\uB370 \uC9C1\uC6D0\uC774 \uC0C8 \uCC0C\uADF8\uB7EC\uC9C4 \uACF3\uC774 \uC788\uB2E4\uACE0 \uD569\uB2C8\uB2E4. \uC6D0\uB798 \uC788\uB358 \uAC83\uC774\uB77C\uACE0 \uC124\uBA85\uD558\uACE0 \uC55E\uC73C\uB85C \uC5B4\uB5BB\uAC8C \uB418\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uD0DD\uC2DC \uC694\uAE08\uC774 \uC608\uC0C1\uACFC \uB2E4\uB97C \uB54C \uD655\uC778\uD558\uAE30",
+      scene: "\uD0DD\uC2DC \uC548 \u2014 \uC571 \uC608\uC0C1 \uC694\uAE08\uACFC \uBBF8\uD130\uAE30\uAC00 \uB2E4\uB974\uB2E4",
+      art: "taxi",
+      roles: { a: "\uC2B9\uAC1D(\uB098)", b: "\uD0DD\uC2DC \uAE30\uC0AC" },
+      dialog: [
+        { who: "A", en: "Excuse me, the meter says eighteen, but the app quoted twelve.", ko: "\uC800\uAE30\uC694, \uBBF8\uD130\uAE30\uC5D0 18\uC774\uB77C\uACE0 \uB098\uC624\uB294\uB370 \uC571\uC5D0\uC11C\uB294 12\uB77C\uACE0 \uD588\uC5B4\uC694." },
+        { who: "B", en: "There was a road closure, so I took the highway. There's a toll too.", ko: "\uB3C4\uB85C\uAC00 \uB9C9\uD600\uC11C \uACE0\uC18D\uB3C4\uB85C\uB85C \uAC14\uC5B4\uC694. \uD1B5\uD589\uB8CC\uB3C4 \uC788\uC5B4\uC694." },
+        { who: "A", en: "I understand, but could you show me the toll receipt?", ko: "\uC774\uD574\uD574\uC694, \uADF8\uB7F0\uB370 \uD1B5\uD589\uB8CC \uC601\uC218\uC99D\uC744 \uBCF4\uC5EC \uC8FC\uC2DC\uACA0\uC5B4\uC694?" },
+        { who: "B", en: "Here it is. I'll take three dollars off for the detour.", ko: "\uC5EC\uAE30\uC694. \uC6B0\uD68C\uD55C \uAC83 \uB54C\uBB38\uC5D0 3\uB2EC\uB7EC\uB294 \uBE7C \uB4DC\uB9B4\uAC8C\uC694." },
+        { who: "A", en: "That's fair. Can I pay by card?", ko: "\uADF8\uAC8C \uACF5\uC815\uD558\uB124\uC694. \uCE74\uB4DC\uB85C \uACC4\uC0B0\uD574\uB3C4 \uB418\uB098\uC694?" },
+        { who: "B", en: "The card reader is slow today, but it should work.", ko: "\uC624\uB298 \uCE74\uB4DC \uB2E8\uB9D0\uAE30\uAC00 \uB290\uB9B0\uB370, \uB420 \uAC70\uC608\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "the meter says ~",
+          body: '\uBBF8\uD130\uAE30\uC5D0 \uCC0D\uD78C \uAE08\uC561\uC744 \uB9D0\uD560 \uB54C says \uB97C \uC501\uB2C8\uB2E4. "The meter says eighteen."'
+        },
+        {
+          tag: "\uBA85\uC0AC",
+          title: "a road closure / a toll",
+          body: "\uB3C4\uB85C \uD1B5\uC81C\uB294 road closure, \uD1B5\uD589\uB8CC\uB294 toll. \uACE0\uC18D\uB3C4\uB85C\uB294 the highway \uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "That's fair",
+          body: "\uC0C1\uB300\uC758 \uC124\uBA85\uC774\uB098 \uC81C\uC548\uC774 \uD569\uB9AC\uC801\uC774\uB77C\uACE0 \uC778\uC815\uD560 \uB54C \uC501\uB2C8\uB2E4. \uD56D\uC758\uB97C \uB9C8\uBB34\uB9AC\uD558\uB294 \uC88B\uC740 \uD55C\uB9C8\uB514\uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "pay by card / in cash",
+          body: '\uACB0\uC81C \uC218\uB2E8\uC740 by card \uB610\uB294 in cash. "Can I pay by card?"'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "The meter ___ eighteen."',
+          options: ["says", "tells", "speaks", "talks"],
+          answer: 0,
+          why: "\uACC4\uAE30\xB7\uD45C\uC9C0\uD310\uC5D0 \uC801\uD78C \uB0B4\uC6A9\uC740 says \uB85C \uD45C\uD604\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "Can I pay ___ card?"',
+          options: ["by", "with the", "in", "on"],
+          answer: 0,
+          why: "\uACB0\uC81C \uC218\uB2E8\uC740 by card \uC785\uB2C8\uB2E4. \uD604\uAE08\uC740 in cash."
+        },
+        {
+          q: '"3\uB2EC\uB7EC\uB294 \uBE7C \uB4DC\uB9B4\uAC8C\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["I'll take three dollars off.", "I'll take off three dollars it.", "I'll cut three dollars down off.", "I'll give three dollars off it."],
+          answer: 0,
+          why: "\uAC00\uACA9\uC5D0\uC11C \uBE7C\uB294 \uAC83\uC740 take + \uAE08\uC561 + off \uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Your taxi driver took a long way around and the fare is much higher than usual. Ask about the fare politely and agree on a fair price.",
+        qKo: "\uD0DD\uC2DC \uAE30\uC0AC\uAC00 \uBA40\uB9AC \uB3CC\uC544\uAC00\uC11C \uC694\uAE08\uC774 \uD3C9\uC18C\uBCF4\uB2E4 \uD6E8\uC52C \uB9CE\uC774 \uB098\uC654\uC2B5\uB2C8\uB2E4. \uC815\uC911\uD788 \uC694\uAE08\uC5D0 \uB300\uD574 \uBB3B\uACE0 \uD569\uB9AC\uC801\uC778 \uAE08\uC561\uC73C\uB85C \uC815\uD558\uC138\uC694."
+      }
+    }
+  ],
+  "tour-pharmacy": [
+    {
+      title: "\uC54C\uB808\uB974\uAE30 \uBC18\uC751 \uC124\uBA85\uD558\uACE0 \uC57D \uBCF5\uC6A9\uBC95 \uBB3B\uAE30",
+      scene: "\uC57D\uAD6D \u2014 \uC2E4\uC218\uB85C \uB545\uCF69\uC774 \uB4E0 \uC74C\uC2DD\uC744 \uBA39\uC5B4 \uC785\uC220\uC774 \uBD80\uC5C8\uB2E4",
+      art: "pharmacy",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uC57D\uC0AC" },
+      dialog: [
+        { who: "A", en: "Hi, I ate something with peanuts by mistake and my lips are swelling.", ko: "\uC548\uB155\uD558\uC138\uC694, \uC2E4\uC218\uB85C \uB545\uCF69\uC774 \uB4E0 \uAC78 \uBA39\uC5C8\uB294\uB370 \uC785\uC220\uC774 \uBD80\uC5C8\uC5B4\uC694." },
+        { who: "B", en: "How long ago? Do you have trouble breathing?", ko: "\uC5BC\uB9C8\uB098 \uC9C0\uB0AC\uB098\uC694? \uC228\uC26C\uAE30 \uD798\uB4DC\uC2E0\uAC00\uC694?" },
+        { who: "A", en: "About twenty minutes ago, and no, I can breathe fine.", ko: "20\uBD84\uCBE4 \uC804\uC774\uACE0, \uC228\uC740 \uAD1C\uCC2E\uC544\uC694." },
+        { who: "B", en: "Take one of these tablets now. If your throat feels tight, go to the hospital immediately.", ko: "\uC774 \uC57D\uC744 \uC9C0\uAE08 \uD55C \uC54C \uB4DC\uC138\uC694. \uBAA9\uC774 \uC870\uC5EC \uC624\uBA74 \uBC14\uB85C \uBCD1\uC6D0\uC5D0 \uAC00\uC138\uC694." },
+        { who: "A", en: "How often can I take them?", ko: "\uC5BC\uB9C8\uB098 \uC790\uC8FC \uBA39\uC5B4\uB3C4 \uB418\uB098\uC694?" },
+        { who: "B", en: "One every six hours, and don't drive after the first one.", ko: "6\uC2DC\uAC04\uB9C8\uB2E4 \uD55C \uC54C\uC774\uACE0, \uCCAB \uC54C \uB4A4\uC5D0\uB294 \uC6B4\uC804\uD558\uC9C0 \uB9C8\uC138\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "by mistake",
+          body: '\uC2E4\uC218\uB85C. "I ate it by mistake." \uACE0\uC758\uAC00 \uC544\uB2C8\uC5C8\uC74C\uC744 \uBD84\uBA85\uD788 \uD569\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "How long ago?",
+          body: '\uC5BC\uB9C8\uB098 \uC9C0\uB0AC\uB294\uC9C0 \uBB3B\uB294 \uC9E7\uC740 \uC9C8\uBB38\uC785\uB2C8\uB2E4. \uB2F5\uC740 "About twenty minutes ago." \uCC98\uB7FC ago \uB85C \uB2EB\uC2B5\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uBD80\uC0AC",
+          title: "immediately",
+          body: "\uC989\uC2DC. \uC751\uAE09 \uC0C1\uD669\uC5D0\uC11C\uB294 right away \uBCF4\uB2E4 immediately \uAC00 \uB354 \uB2E8\uD638\uD558\uAC8C \uB4E4\uB9BD\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "one every six hours",
+          body: '\uBCF5\uC6A9 \uAC04\uACA9\uC740 every + \uC2DC\uAC04. "One every six hours." \uD558\uB8E8 \uBA87 \uBC88\uC778\uC9C0\uB85C\uB3C4 \uB9D0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.'
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "I ate it ___ mistake."',
+          options: ["by", "in", "on", "with"],
+          answer: 0,
+          why: "by mistake = \uC2E4\uC218\uB85C."
+        },
+        {
+          q: '"\uC5BC\uB9C8\uB098 \uC9C0\uB0AC\uB098\uC694?" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["How long ago?", "How long before?", "How much ago?", "How ago long?"],
+          answer: 0,
+          why: "\uC9C0\uB09C \uC2DC\uAC04\uC744 \uBB3C\uC744 \uB54C How long ago \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Take one ___ six hours."',
+          options: ["every", "each", "all", "per of"],
+          answer: 0,
+          why: "\uAC04\uACA9\uC740 every + \uC2DC\uAC04\uC785\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You are allergic to seafood and the restaurant served you a dish with shrimp. Explain the problem at a pharmacy and ask what you should take.",
+        qKo: "\uD574\uC0B0\uBB3C \uC54C\uB808\uB974\uAE30\uAC00 \uC788\uB294\uB370 \uC2DD\uB2F9\uC5D0\uC11C \uC0C8\uC6B0\uAC00 \uB4E0 \uC74C\uC2DD\uC774 \uB098\uC654\uC2B5\uB2C8\uB2E4. \uC57D\uAD6D\uC5D0\uC11C \uC0C1\uD669\uC744 \uC124\uBA85\uD558\uACE0 \uBB34\uC2A8 \uC57D\uC744 \uBA39\uC5B4\uC57C \uD558\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uD0DD\uC2DC\uC5D0 \uB450\uACE0 \uB0B4\uB9B0 \uD734\uB300\uD3F0 \uCC3E\uAE30",
+      scene: "\uAD00\uAD11\uC548\uB0B4\uC18C \u2014 \uD55C \uC2DC\uAC04 \uC804 \uD0DD\uC2DC\uC5D0 \uD734\uB300\uD3F0\uC744 \uB450\uACE0 \uB0B4\uB838\uB2E4",
+      art: "phone",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uC548\uB0B4\uC18C \uC9C1\uC6D0" },
+      dialog: [
+        { who: "A", en: "Hi, I left my phone in a taxi about an hour ago. What should I do?", ko: "\uC548\uB155\uD558\uC138\uC694, \uD55C \uC2DC\uAC04 \uC804\uCBE4 \uD0DD\uC2DC\uC5D0 \uD734\uB300\uD3F0\uC744 \uB450\uACE0 \uB0B4\uB838\uC5B4\uC694. \uC5B4\uB5BB\uAC8C \uD574\uC57C \uD558\uB098\uC694?" },
+        { who: "B", en: "Do you have the receipt or the taxi number?", ko: "\uC601\uC218\uC99D\uC774\uB098 \uD0DD\uC2DC \uBC88\uD638\uAC00 \uC788\uB098\uC694?" },
+        { who: "A", en: "I have the receipt, but I can't read the driver's name.", ko: "\uC601\uC218\uC99D\uC740 \uC788\uB294\uB370 \uAE30\uC0AC\uB2D8 \uC774\uB984\uC744 \uBABB \uC77D\uACA0\uC5B4\uC694." },
+        { who: "B", en: "We can call the company with this number. Meanwhile, try the lost and found at the station.", ko: "\uC774 \uBC88\uD638\uB85C \uD68C\uC0AC\uB97C \uD638\uCD9C\uD574 \uBCFC \uC218 \uC788\uC5B4\uC694. \uADF8\uB3D9\uC548 \uC5ED \uBD84\uC2E4\uBB3C \uBCF4\uAD00\uC18C\uB3C4 \uD655\uC778\uD574 \uBCF4\uC138\uC694." },
+        { who: "A", en: "Could you write down the phone number for me?", ko: "\uC804\uD654\uBC88\uD638\uB97C \uC801\uC5B4 \uC8FC\uC2DC\uACA0\uC5B4\uC694?" },
+        { who: "B", en: "Sure. If it's handed in, they'll call you within a day.", ko: "\uB124. \uC811\uC218\uB418\uBA74 \uD558\uB8E8 \uC548\uC5D0 \uC5F0\uB77D\uC774 \uAC08 \uAC70\uC608\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD328\uD134",
+          title: "I left my phone in a taxi",
+          body: '\uB450\uACE0 \uB0B4\uB838\uB2E4\uB294 left A in B. "I left my umbrella on the bus." \uC783\uC5B4\uBC84\uB838\uB2E4\uB294 lost \uC640 \uAD6C\uBD84\uD569\uB2C8\uB2E4.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "What should I do?",
+          body: "\uB9C9\uB9C9\uD560 \uB54C \uC870\uC5B8\uC744 \uAD6C\uD558\uB294 \uAE30\uBCF8 \uBB38\uC7A5\uC785\uB2C8\uB2E4. Could you tell me what to do? \uB85C \uB354 \uACF5\uC190\uD558\uAC8C \uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uAD6C\uB3D9\uC0AC",
+          title: "write down",
+          body: "\uC801\uC5B4 \uB450\uB2E4\uB294 write down. \uB300\uBA85\uC0AC\uB294 write it down \uCC98\uB7FC \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uAD6C\uB3D9\uC0AC",
+          title: "hand in",
+          body: `\uBD84\uC2E4\uBB3C\uC744 \uC811\uC218\xB7\uC81C\uCD9C\uD558\uB2E4\uB294 hand in. "If it's handed in, they'll call you."`
+        }
+      ],
+      quiz: [
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "I left my phone ___ a taxi."',
+          options: ["in", "on", "at", "to"],
+          answer: 0,
+          why: "\uD0DD\uC2DC\xB7\uCC28 \uC548\uC5D0 \uB450\uACE0 \uB0B4\uB9B0 \uAC83\uC740 in \uC744 \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "Could you write ___ for me?"',
+          options: ["it down", "down it", "it off", "it out down"],
+          answer: 0,
+          why: "write down \uC758 \uB300\uBA85\uC0AC\uB294 \uC0AC\uC774\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uBD84\uC2E4\uBB3C\uC774 \uC811\uC218\uB418\uBA74 \uC5F0\uB77D\uC774 \uAC08 \uAC70\uC608\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["If it's handed in, they'll call you.", "If it hands in, they call you.", "If it's hand in, they'll call you.", "If it handed, they call you."],
+          answer: 0,
+          why: "\uC218\uB3D9\uD0DC be handed in \uACFC \uBBF8\uB798 will \uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "You left your bag on a bus. Explain what happened at the lost and found and ask what you need to do to get it back.",
+        qKo: "\uBC84\uC2A4\uC5D0 \uAC00\uBC29\uC744 \uB450\uACE0 \uB0B4\uB838\uC2B5\uB2C8\uB2E4. \uBD84\uC2E4\uBB3C \uBCF4\uAD00\uC18C\uC5D0\uC11C \uC0C1\uD669\uC744 \uC124\uBA85\uD558\uACE0 \uCC3E\uC73C\uB824\uBA74 \uBB34\uC5C7\uC744 \uD574\uC57C \uD558\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ],
+  "tour-smalltalk": [
+    {
+      title: "\uC2DC\uC7A5\uC5D0\uC11C \uB9D0 \uAC78\uACE0 \uC74C\uC2DD \uCD94\uCC9C \uBC1B\uAE30",
+      scene: "\uC8FC\uB9D0 \uC2DC\uC7A5 \u2014 \uC606\uC5D0\uC11C \uC7A5\uC744 \uBCF4\uB294 \uD604\uC9C0\uC778\uC5D0\uAC8C \uB9D0\uC744 \uAC74\uB2E4",
+      art: "street",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD604\uC9C0\uC778" },
+      dialog: [
+        { who: "A", en: "Sorry to bother you \u2014 is this your first time at this market too?", ko: "\uC2E4\uB840\uC9C0\uB9CC, \uC5EC\uAE30 \uC2DC\uC7A5\uC5D0 \uCC98\uC74C \uC624\uC2E0 \uAC74\uAC00\uC694?" },
+        { who: "B", en: "No, I come every Saturday. Are you visiting?", ko: "\uC544\uB2C8\uC694, \uD1A0\uC694\uC77C\uB9C8\uB2E4 \uC640\uC694. \uC5EC\uD589 \uC624\uC168\uC5B4\uC694?" },
+        { who: "A", en: "I am, for four days. Everyone says the food here is the best in the city.", ko: "\uB124, \uB098\uD758 \uB3D9\uC548\uC694. \uB2E4\uB4E4 \uC5EC\uAE30 \uC74C\uC2DD\uC774 \uC2DC\uB0B4\uC5D0\uC11C \uC81C\uC77C \uB9DB\uC788\uB2E4\uACE0 \uD574\uC694." },
+        { who: "B", en: "It is. Try the grilled fish stall at the end \u2014 the line is long for a reason.", ko: "\uB9DE\uC544\uC694. \uB05D\uCABD \uC0DD\uC120\uAD6C\uC774 \uAC00\uAC8C\uB97C \uAC00 \uBCF4\uC138\uC694. \uC904\uC774 \uAE34 \uB370\uB294 \uC774\uC720\uAC00 \uC788\uC5B4\uC694." },
+        { who: "A", en: "Thanks. Is there anything I should avoid?", ko: "\uACE0\uB9C8\uC6CC\uC694. \uD53C\uD574\uC57C \uD560 \uAC8C \uC788\uC744\uAE4C\uC694?" },
+        { who: "B", en: "Skip the souvenirs in the middle \u2014 they cost twice as much.", ko: "\uAC00\uC6B4\uB370 \uAE30\uB150\uD488\uC740 \uAC74\uB108\uB6F0\uC138\uC694. \uB450 \uBC30\uC608\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uD45C\uD604",
+          title: "Sorry to bother you",
+          body: "\uB0AF\uC120 \uC0AC\uB78C\uC5D0\uAC8C \uB9D0\uC744 \uAC78 \uB54C \uC4F0\uB294 \uCCAB\uB9C8\uB514\uC785\uB2C8\uB2E4. Excuse me \uBCF4\uB2E4 \uBD80\uB2F4\uC774 \uC801\uC2B5\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uC804\uCE58\uC0AC",
+          title: "for four days",
+          body: `\uBA38\uBB34\uB294 \uAE30\uAC04\uC740 for + \uAE30\uAC04. "I'm here for four days."`
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "the line is long for a reason",
+          body: "\uC904\uC774 \uAE34 \uB370\uB294 \uC774\uC720\uAC00 \uC788\uB2E4\uB294 \uAD00\uC6A9\uC801\uC778 \uB9D0\uC785\uB2C8\uB2E4. \uCD94\uCC9C\uC5D0 \uC2E0\uB8B0\uB97C \uB354\uD569\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uB3D9\uC0AC",
+          title: "Skip ~ / twice as much",
+          body: '\uAC74\uB108\uB6F0\uB2E4\uB294 skip, \uB450 \uBC30\uB294 twice as much. "Skip the middle aisle \u2014 it costs twice as much."'
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "I'm here ___ four days."`,
+          options: ["for", "during", "in", "since"],
+          answer: 0,
+          why: "\uBA38\uBB34\uB294 \uAE30\uAC04\uC5D0\uB294 for \uB97C \uC501\uB2C8\uB2E4."
+        },
+        {
+          q: '"\uB450 \uBC30\uC608\uC694" \uC5D0 \uB9DE\uB294 \uB9D0\uC740?',
+          options: ["They cost twice as much.", "They cost two times much.", "They cost double much.", "They cost twice more."],
+          answer: 0,
+          why: "\uBC30\uC218\uB294 twice as much / twice as many \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+        },
+        {
+          q: '\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "___ the souvenirs in the middle."',
+          options: ["Skip", "Skipping", "To skip", "Skipped"],
+          answer: 0,
+          why: "\uBA85\uB839\uD615\uC774\uBBC0\uB85C \uB3D9\uC0AC\uC6D0\uD615 Skip \uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Ask a friendly local for a restaurant that tourists usually do not know about, and what dish you should order.",
+        qKo: "\uCE5C\uC808\uD574 \uBCF4\uC774\uB294 \uD604\uC9C0\uC778\uC5D0\uAC8C \uAD00\uAD11\uAC1D\uC774 \uC798 \uBAA8\uB974\uB294 \uC2DD\uB2F9\uACFC \uC5B4\uB5A4 \uC74C\uC2DD\uC744 \uC2DC\uCF1C\uC57C \uD558\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    },
+    {
+      title: "\uB0A0\uC528 \uC774\uC57C\uAE30\uB85C \uC2DC\uC791\uD574 \uC637 \uC0B4 \uACF3 \uBB3B\uAE30",
+      scene: "\uAC70\uB9AC \u2014 10\uC6D4\uC778\uB370 \uC608\uC0C1\uBCF4\uB2E4 \uD6E8\uC52C \uCDA5\uB2E4",
+      art: "street",
+      roles: { a: "\uC5EC\uD589\uAC1D(\uB098)", b: "\uD604\uC9C0\uC778" },
+      dialog: [
+        { who: "A", en: "It's much colder than I expected for October, isn't it?", ko: "10\uC6D4\uC778\uB370 \uC0DD\uAC01\uBCF4\uB2E4 \uD6E8\uC52C \uCDA5\uB124\uC694, \uADF8\uB807\uC8E0?" },
+        { who: "B", en: "It is \u2014 we usually get this weather in November.", ko: "\uADF8\uB7EC\uB2C8\uAE4C\uC694. \uBCF4\uD1B5 11\uC6D4\uC5D0 \uC774\uB7F0 \uB0A0\uC528\uC608\uC694." },
+        { who: "A", en: "I packed for autumn, not winter. Where can I buy a warm jacket?", ko: "\uAC00\uC744 \uC637\uB9CC \uCC59\uACA8 \uC654\uC5B4\uC694. \uB530\uB73B\uD55C \uC7AC\uD0B7\uC744 \uC5B4\uB514\uC11C \uC0B4 \uC218 \uC788\uC744\uAE4C\uC694?" },
+        { who: "B", en: "There's a market two blocks down with cheap coats.", ko: "\uB450 \uBE14\uB85D \uC544\uB798 \uC2DC\uC7A5\uC5D0 \uC2FC \uCF54\uD2B8\uAC00 \uB9CE\uC544\uC694." },
+        { who: "A", en: "Perfect. What would you do with a free afternoon like this?", ko: "\uB531\uC774\uB124\uC694. \uC774\uB7F0 \uB0A0 \uC624\uD6C4\uAC00 \uBE44\uBA74 \uBB58 \uD558\uC2DC\uACA0\uC5B4\uC694?" },
+        { who: "B", en: "I'd walk along the river and finish with coffee at the old bookshop.", ko: "\uAC15\uBCC0\uC744 \uAC77\uACE0 \uC61B \uC11C\uC810\uC5D0\uC11C \uCEE4\uD53C\uB85C \uB9C8\uBB34\uB9AC\uD558\uACA0\uC5B4\uC694." }
+      ],
+      notes: [
+        {
+          tag: "\uBE44\uAD50",
+          title: "much colder than I expected",
+          body: '\uCC28\uC774\uB97C \uAC15\uC870\uD558\uB294 much + \uBE44\uAD50\uAE09 + than. "much colder", "much busier".'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "isn't it? (\uBD80\uAC00\uC758\uBB38\uBB38)",
+          body: "\uB3D9\uC758\uB97C \uAD6C\uD558\uBA70 \uB9D0\uC744 \uAC78 \uB54C \uBD99\uC785\uB2C8\uB2E4. \uC55E\uC774 \uAE0D\uC815\uC774\uBA74 isn't it?, \uBD80\uC815\uC774\uBA74 is it? \uC785\uB2C8\uB2E4."
+        },
+        {
+          tag: "\uD45C\uD604",
+          title: "two blocks down",
+          body: '\uAC70\uB9AC\uB294 blocks, \uBC29\uD5A5\uC740 down / up. "two blocks down" = \uB450 \uBE14\uB85D \uC544\uB798\uB85C.'
+        },
+        {
+          tag: "\uD328\uD134",
+          title: "finish with ~",
+          body: `\uC77C\uACFC\uC758 \uB9C8\uBB34\uB9AC\uB97C \uB9D0\uD560 \uB54C finish with. "I'd finish with coffee."`
+        }
+      ],
+      quiz: [
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: "It's much colder ___ I expected."`,
+          options: ["than", "then", "as", "that"],
+          answer: 0,
+          why: "\uBE44\uAD50 \uB300\uC0C1\uC740 than \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: "\uBD80\uAC00\uC758\uBB38\uBB38\uC73C\uB85C \uC54C\uB9DE\uC740 \uAC83\uC740?",
+          options: ["It's cold, isn't it?", "It's cold, doesn't it?", "It's cold, is it?", "It's cold, isn't that?"],
+          answer: 0,
+          why: "\uC55E \uBB38\uC7A5\uC774 \uAE0D\uC815\uC774\uACE0 be\uB3D9\uC0AC\uC774\uBBC0\uB85C isn't it? \uC785\uB2C8\uB2E4."
+        },
+        {
+          q: `\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uC804\uCE58\uC0AC: "I'd finish ___ coffee at the bookshop."`,
+          options: ["with", "by", "to", "on"],
+          answer: 0,
+          why: "finish with ~ = ~\uB85C \uB9C8\uBB34\uB9AC\uD558\uB2E4."
+        }
+      ],
+      real: {
+        qEn: "Start a conversation with a local about the weather, then ask where you can buy something warm.",
+        qKo: "\uD604\uC9C0\uC778\uC5D0\uAC8C \uB0A0\uC528 \uC774\uC57C\uAE30\uB85C \uB9D0\uC744 \uAC78\uACE0, \uB530\uB73B\uD55C \uC637\uC744 \uC5B4\uB514\uC11C \uC0B4 \uC218 \uC788\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+      }
+    }
+  ]
+};
+
 // src/data/tutorial-tour.ts
-var TOUR_LESSONS = [
+var TOUR_BASE = [
   {
     id: "tour-airport",
     mode: "tour",
@@ -39566,6 +41998,10 @@ var TOUR_LESSONS = [
     }
   }
 ];
+var TOUR_LESSONS = TOUR_BASE.map((lesson) => ({
+  ...lesson,
+  variants: TOUR_VARIANTS[lesson.id] || []
+}));
 
 // src/data/tutorial.ts
 var TUTORIAL_MODES = [
@@ -39631,6 +42067,147 @@ function findLesson(mode, catId, opicSitId) {
 }
 function opicLessonId(typeId, sitId) {
   return "opic-" + typeId + "-" + sitId;
+}
+function meSide(roles) {
+  const isMe = (name) => name === "\uB098" || name.indexOf("(\uB098)") >= 0;
+  if (isMe(roles.a)) return "A";
+  if (isMe(roles.b)) return "B";
+  return "A";
+}
+function lessonSets(lesson) {
+  const base = {
+    title: lesson.title,
+    scene: lesson.scene,
+    art: lesson.art,
+    roles: lesson.roles,
+    dialog: lesson.dialog,
+    notes: lesson.notes,
+    quiz: lesson.quiz,
+    real: lesson.real
+  };
+  return [base, ...lesson.variants || []];
+}
+
+// src/lib/tts.ts
+var ttsAudio = null;
+var ttsToken = 0;
+var ttsMp3Fails = 0;
+var ttsMp3Off = typeof window.initialData === "undefined";
+var ttsSafety = null;
+function clearSafety() {
+  if (ttsSafety !== null) {
+    clearTimeout(ttsSafety);
+    ttsSafety = null;
+  }
+}
+function getTtsAudio() {
+  if (!ttsAudio) {
+    ttsAudio = document.createElement("audio");
+    ttsAudio.setAttribute("playsinline", "");
+    ttsAudio.setAttribute("preload", "auto");
+    ttsAudio.style.display = "none";
+    document.body.appendChild(ttsAudio);
+  }
+  return ttsAudio;
+}
+function speechBudget(text) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(2e4, 1500 + words * 700);
+}
+function speakWithSynth(text, rate, onEnd) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return false;
+  try {
+    if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = rate;
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const enVoice = voices.filter((v) => v.lang && v.lang.indexOf("en") === 0)[0];
+    if (enVoice) u.voice = enVoice;
+    if (onEnd) {
+      u.onend = () => onEnd();
+    }
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function stopSpeak() {
+  ttsToken += 1;
+  clearSafety();
+  try {
+    if ("speechSynthesis" in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+  } catch {
+  }
+  if (ttsAudio) {
+    try {
+      ttsAudio.pause();
+    } catch {
+    }
+  }
+}
+function speakText(text, rate, onError, onEnd) {
+  const r = rate || 1;
+  const t = String(text == null ? "" : text).trim();
+  if (!t) return;
+  const my = ++ttsToken;
+  clearSafety();
+  const fail = onError || (() => {
+  });
+  let finished = false;
+  const finish = () => {
+    if (finished || my !== ttsToken) return;
+    finished = true;
+    clearSafety();
+    if (onEnd) onEnd();
+  };
+  if (onEnd) {
+    ttsSafety = setTimeout(finish, speechBudget(t) + 1200);
+  }
+  if (ttsMp3Off) {
+    if (!speakWithSynth(t, r, finish)) fail();
+    return;
+  }
+  let settled = false;
+  const fallback = () => {
+    if (settled || my !== ttsToken) return;
+    settled = true;
+    ttsMp3Fails += 1;
+    if (ttsMp3Fails >= 2) ttsMp3Off = true;
+    if (!speakWithSynth(t, r, finish)) fail();
+  };
+  try {
+    const a = getTtsAudio();
+    a.onplaying = () => {
+      ttsMp3Fails = 0;
+      settled = true;
+    };
+    a.onerror = fallback;
+    a.onended = finish;
+    a.pause();
+    try {
+      a.playbackRate = r;
+    } catch {
+    }
+    a.onloadedmetadata = () => {
+      if (my !== ttsToken) return;
+      try {
+        a.playbackRate = r;
+      } catch {
+      }
+    };
+    a.src = "api/tts?q=" + encodeURIComponent(t);
+    const p = a.play();
+    if (p && typeof p.catch === "function") {
+      p.catch((err) => {
+        if (err && err.name === "AbortError") return;
+        fallback();
+      });
+    }
+  } catch {
+    fallback();
+  }
 }
 
 // src/components/SceneArt.tsx
@@ -39880,38 +42457,123 @@ function TutorialTab({
   step,
   answer,
   submitted,
-  records,
   onMode,
   onCat,
   onSit,
   onStep,
   onAnswerChange,
   onSubmit,
-  onSpeak,
-  onRemoveRecord
+  onSpeak
 }) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
   const feelLessons = mode === "feel" ? lessonsForMode("feel") : [];
   const skipCategory = mode === "feel";
+  const sets = (0, import_react10.useMemo)(() => lesson ? lessonSets(lesson) : [], [lesson]);
+  const [setIdx, setSetIdx] = (0, import_react10.useState)(0);
+  const current = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
   const [lineIdx, setLineIdx] = (0, import_react10.useState)(0);
   const [showKo, setShowKo] = (0, import_react10.useState)(false);
   const [picks, setPicks] = (0, import_react10.useState)({});
+  const [playing, setPlaying] = (0, import_react10.useState)(false);
+  const playRun = (0, import_react10.useRef)(0);
+  const safetyRef = (0, import_react10.useRef)(null);
   const lessonId = lesson ? lesson.id : "";
   (0, import_react10.useEffect)(() => {
+    setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
     setPicks({});
   }, [lessonId]);
-  const quiz = (0, import_react10.useMemo)(() => lesson ? prepareTutorialQuiz(lesson.quiz) : [], [lesson]);
+  const clearSafety2 = (0, import_react10.useCallback)(() => {
+    if (safetyRef.current !== null) {
+      clearTimeout(safetyRef.current);
+      safetyRef.current = null;
+    }
+  }, []);
+  const stopPlay = (0, import_react10.useCallback)(() => {
+    playRun.current += 1;
+    clearSafety2();
+    stopSpeak();
+    setPlaying(false);
+  }, [clearSafety2]);
+  (0, import_react10.useEffect)(
+    () => () => {
+      playRun.current += 1;
+      clearSafety2();
+      stopSpeak();
+    },
+    [clearSafety2]
+  );
+  const dialogLines = current ? current.dialog : [];
+  const mySide = current ? meSide(current.roles) : "A";
+  const playFrom = (0, import_react10.useCallback)(
+    (idx, run) => {
+      if (run !== playRun.current) return;
+      if (!current || idx >= current.dialog.length) {
+        setPlaying(false);
+        clearSafety2();
+        return;
+      }
+      setLineIdx(idx);
+      const line = current.dialog[idx];
+      clearSafety2();
+      safetyRef.current = setTimeout(() => {
+        if (run !== playRun.current) return;
+        playFrom(idx + 1, run);
+      }, speechBudget(line.en) + 1200);
+      onSpeak(line.en, 1, {
+        onEnd: () => {
+          if (run !== playRun.current) return;
+          clearSafety2();
+          playFrom(idx + 1, run);
+        },
+        onError: () => {
+          if (run === playRun.current) stopPlay();
+        }
+      });
+    },
+    [clearSafety2, current, onSpeak, stopPlay]
+  );
+  const startPlay = (0, import_react10.useCallback)(() => {
+    if (!current || !current.dialog.length) return;
+    playRun.current += 1;
+    const run = playRun.current;
+    setPlaying(true);
+    setLineIdx(0);
+    playFrom(0, run);
+  }, [current, playFrom]);
+  const quiz = (0, import_react10.useMemo)(() => current ? prepareTutorialQuiz(current.quiz) : [], [current]);
   const rightCount = quiz.filter((item, i) => picks[i] === item.answer).length;
   const answeredCount = Object.keys(picks).length;
-  const dialogDone = Boolean(lesson) && lineIdx >= (lesson ? lesson.dialog.length - 1 : 0);
+  const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
+  const switchSet = () => {
+    if (sets.length < 2) return;
+    stopPlay();
+    setSetIdx((prev) => (prev + 1) % sets.length);
+    setLineIdx(0);
+    setShowKo(false);
+    setPicks({});
+  };
   const goNextStep = () => {
+    stopPlay();
     const next = skipCategory && step === 1 ? 3 : Math.min(5, step + 1);
     onStep(next);
   };
+  const goStep = (n) => {
+    stopPlay();
+    onStep(n);
+  };
   const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
+  const setSwitch = (compact) => sets.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "set-switch" + (compact ? " is-compact" : ""), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "set-count", children: [
+      "\uB300\uD654 ",
+      Math.min(setIdx, sets.length - 1) + 1,
+      " / ",
+      sets.length
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn soft set-btn", type: "button", onClick: switchSet, children: "\u{1F504} \uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30" })
+  ] }) : null;
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("section", { id: "tab-course", children: [
     /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ol", { className: "stepper", "aria-label": "\uD559\uC2B5 \uB2E8\uACC4", children: STEP_LABELS.map((label, i) => {
       const n = i + 1;
@@ -39924,7 +42586,7 @@ function TutorialTab({
           className: "step-btn",
           "aria-current": n === step ? "step" : void 0,
           disabled: skipped || n > step,
-          onClick: () => onStep(n),
+          onClick: () => goStep(n),
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "step-num", children: skipped ? "\u2013" : n < step ? "\u2713" : n }),
             /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "step-lb", children: label })
@@ -40010,25 +42672,21 @@ function TutorialTab({
         " \u2014 \uC544\uB798 \u2018\uAC1C\uB150 \uBCF4\uAE30\u2019\uB85C \uC774\uC5B4\uC11C \uC2DC\uC791\uD558\uC138\uC694."
       ] }) : null
     ] }),
-    step === 3 && lesson && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+    step === 3 && current && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card scene-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "scene-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SceneArt, { id: lesson.art }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge scene-badge", children: lesson.catLabel })
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SceneArt, { id: current.art }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge scene-badge", children: lesson ? lesson.catLabel : "" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "scene-body", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-title", children: lesson.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-desc", children: lesson.scene }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "role-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-a", children: lesson.roles.a }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "role-chip is-b", children: lesson.roles.b })
-          ] })
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-title", children: current.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "scene-desc", children: current.scene })
         ] }),
         skipCategory && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "course-list", style: { marginTop: 10 }, children: feelLessons.map((l) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
           "button",
           {
             type: "button",
-            className: "course-pick" + (lesson.id === l.id ? " is-on" : ""),
+            className: "course-pick" + (lesson && lesson.id === l.id ? " is-on" : ""),
             onClick: () => onCat(l.id),
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { "aria-hidden": "true", children: "\u{1F4AD}" }),
@@ -40038,20 +42696,33 @@ function TutorialTab({
           },
           l.id
         )) }),
+        setSwitch(false),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "dialog-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "dialog-progress", "aria-live": "polite", children: [
-            lineIdx + 1,
+            Math.min(lineIdx, dialogLines.length - 1) + 1,
             " / ",
-            lesson.dialog.length
+            dialogLines.length
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn soft dialog-ko-btn", type: "button", onClick: () => setShowKo((v) => !v), children: showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30" })
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "dialog-tools", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+              "button",
+              {
+                className: "btn soft dialog-play-btn" + (playing ? " is-on" : ""),
+                type: "button",
+                "aria-pressed": playing,
+                onClick: () => playing ? stopPlay() : startPlay(),
+                children: playing ? "\u23F9 \uC815\uC9C0" : "\u25B6 \uC804\uCCB4 \uB4E3\uAE30"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn soft dialog-ko-btn", type: "button", onClick: () => setShowKo((v) => !v), children: showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30" })
+          ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "turn-dialog", children: lesson.dialog.slice(0, lineIdx + 1).map((line, i) => {
-          const isB = line.who === "B";
-          const name = isB ? lesson.roles.b : lesson.roles.a;
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "turn-dialog", children: dialogLines.slice(0, lineIdx + 1).map((line, i) => {
+          const isMe = line.who === mySide;
+          const name = current.roles[line.who === "B" ? "b" : "a"];
           const fresh = i === lineIdx;
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "bubble-row" + (isB ? " is-b" : " is-a") + (fresh ? " is-fresh" : ""), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "bubble-who", "aria-hidden": "true", children: name }),
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "bubble-row" + (isMe ? " is-me" : " is-you") + (fresh ? " is-fresh" : ""), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "bubble-who", children: name }),
             /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "bubble", children: [
               /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "bubble-en", children: line.en }),
               showKo ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "bubble-ko", children: line.ko }) : null,
@@ -40061,7 +42732,10 @@ function TutorialTab({
                   className: "bubble-play",
                   type: "button",
                   "aria-label": "\uC774 \uB300\uC0AC \uB4E3\uAE30",
-                  onClick: () => onSpeak(line.en, 1),
+                  onClick: () => {
+                    stopPlay();
+                    onSpeak(line.en, 1);
+                  },
                   children: "\u{1F50A}"
                 }
               )
@@ -40075,7 +42749,10 @@ function TutorialTab({
               className: "btn",
               type: "button",
               disabled: lineIdx === 0,
-              onClick: () => setLineIdx((v) => Math.max(0, v - 1)),
+              onClick: () => {
+                stopPlay();
+                setLineIdx((v) => Math.max(0, v - 1));
+              },
               children: "\u2039 Prev"
             }
           ),
@@ -40085,7 +42762,10 @@ function TutorialTab({
               className: "btn primary",
               type: "button",
               disabled: dialogDone,
-              onClick: () => setLineIdx((v) => Math.min(lesson.dialog.length - 1, v + 1)),
+              onClick: () => {
+                stopPlay();
+                setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
+              },
               children: "Next \u203A"
             }
           )
@@ -40096,7 +42776,7 @@ function TutorialTab({
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge gen", children: "\uC911\uC694 \uD45C\uD604\xB7\uBB38\uBC95" }),
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "course-scene", children: "\uBC29\uAE08 \uB300\uD654\uC5D0\uC11C \uADF8\uB300\uB85C \uAC00\uC838\uB2E4 \uC4F8 \uAC83\uB4E4" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ol", { className: "note-list", children: lesson.notes.map((note, i) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ol", { className: "note-list", children: current.notes.map((note, i) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("li", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "note-num", children: i + 1 }),
           /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("p", { className: "note-head", children: [
@@ -40109,7 +42789,7 @@ function TutorialTab({
         ] }, note.title)) })
       ] })
     ] }),
-    step === 4 && lesson && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card", children: [
+    step === 4 && current && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "course-head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge", children: "\uC5F0\uC2B5 \xB7 \uAC1D\uAD00\uC2DD" }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "course-scene", children: [
@@ -40120,6 +42800,7 @@ function TutorialTab({
           rightCount
         ] })
       ] }),
+      setSwitch(true),
       /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ol", { className: "turn-quiz-list", children: quiz.map((item, qi) => {
         const picked = picks[qi];
         const answered = picked !== void 0;
@@ -40156,73 +42837,49 @@ function TutorialTab({
         ] }, item.q);
       }) })
     ] }),
-    step === 5 && lesson && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "course-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge", children: "\uC2E4\uC804 \xB7 \uC751\uC6A9 \uC9C8\uBB38" }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "course-scene", children: lesson.title })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "exam-q", children: lesson.real.qEn }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "course-ko", children: lesson.real.qKo }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "exam-listen", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn purple", style: { flex: 1 }, type: "button", onClick: () => onSpeak(lesson.real.qEn, 1), children: "\u{1F50A} \uC9C8\uBB38 \uB4E3\uAE30" }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn", style: { padding: "8px 12px" }, type: "button", onClick: () => onSpeak(lesson.real.qEn, 0.8), children: "\u{1F422} 0.8x" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
-          "textarea",
-          {
-            className: "answer-box exam-answer",
-            value: answer,
-            onChange: (e) => onAnswerChange(e.target.value),
-            placeholder: "\uBC30\uC6B4 \uD45C\uD604\uC744 \uB123\uC5B4 \uC601\uC5B4\uB85C \uB2F5\uD574 \uBCF4\uC138\uC694. \uC81C\uCD9C\uD558\uBA74 \uAE30\uB85D\uC5D0 \uB0A8\uC544 \uD53C\uD074\uC5D0\uAC8C \uAC80\uD1A0\uB97C \uB9E1\uAE38 \uC218 \uC788\uC5B4\uC694.",
-            "aria-label": "\uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uB2F5\uBCC0"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn primary full", type: "button", onClick: onSubmit, disabled: submitted, children: submitted ? "\uC81C\uCD9C \uC644\uB8CC \u2713" : "\uB2F5\uBCC0 \uC81C\uCD9C\uD558\uACE0 \uAE30\uB85D\uC5D0 \uB0A8\uAE30\uAE30" }),
-        submitted ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "exam-result", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "exam-result-meta", children: "\u2713 \uAE30\uB85D\uC5D0 \uC800\uC7A5\uD588\uC5B4\uC694 \u2014 \uC9C8\uBB38 \xB7 \uB0B4 \uB2F5\uBCC0 \xB7 \uBAA8\uB4DC/\uCE74\uD14C\uACE0\uB9AC \xB7 \uB0A0\uC9DC\uB97C \uD568\uAED8 \uB0A8\uACBC\uC5B4\uC694." }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
-            "a",
-            {
-              className: "btn soft full",
-              style: { marginTop: 8 },
-              href: "prompt:\uC601\uC5B4\uC2A4\uD53C\uD0B9 \uD29C\uD1A0\uB9AC\uC5BC\uC5D0\uC11C \uBC29\uAE08 \uC81C\uCD9C\uD55C \uC2E4\uC804 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC774 \uAC80\uD1A0\uD574 \uC918",
-              children: "\u2728 \uD53C\uD074\uC5D0\uAC8C AI \uAC80\uD1A0\uBC1B\uAE30"
-            }
-          )
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "exam-hint", children: "\uC81C\uCD9C\uD55C \uB2F5\uBCC0\uC740 \uC544\uB798 \u2018\uB0B4 \uC2E4\uC804 \uB2F5\uBCC0 \uAE30\uB85D\u2019\uC5D0 \uC313\uC5EC\uC694." })
+    step === 5 && current && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(import_jsx_runtime15.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "course-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge", children: "\uC2E4\uC804 \xB7 \uC751\uC6A9 \uC9C8\uBB38" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "course-scene", children: current.title })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "card course-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "course-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge", children: "\uB0B4 \uC2E4\uC804 \uB2F5\uBCC0 \uAE30\uB85D" }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "course-scene", children: [
-            records.length,
-            "\uAC74 \xB7 \uCD5C\uC2E0\uC774 \uC55E"
-          ] })
-        ] }),
-        records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "course-hint", children: "\uC544\uC9C1 \uC800\uC7A5\uD55C \uB2F5\uBCC0\uC774 \uC5C6\uC5B4\uC694. \uC704\uC5D0\uC11C \uB2F5\uC744 \uC801\uACE0 \uC81C\uCD9C\uD574 \uBCF4\uC138\uC694." }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ul", { className: "tut-log", children: records.slice(0, 8).map((r) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("li", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "tut-log-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "type-badge", children: r.modeLabel }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "tut-log-date", children: dayLabel(new Date(r.at).toISOString()) }),
-            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn tut-log-del", type: "button", onClick: () => onRemoveRecord(r.id), children: "\uC0AD\uC81C" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "tut-log-q", children: r.qEn }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "tut-log-a", children: r.answer }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("p", { className: "tut-log-meta", children: [
-            r.catLabel,
-            " \xB7 ",
-            r.lessonTitle
-          ] })
-        ] }, r.id)) })
-      ] })
-    ] }),
+      setSwitch(true),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "exam-q", children: current.real.qEn }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "course-ko", children: current.real.qKo }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "exam-listen", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn purple", style: { flex: 1 }, type: "button", onClick: () => onSpeak(current.real.qEn, 1), children: "\u{1F50A} \uC9C8\uBB38 \uB4E3\uAE30" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn", style: { padding: "8px 12px" }, type: "button", onClick: () => onSpeak(current.real.qEn, 0.8), children: "\u{1F422} 0.8x" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+        "textarea",
+        {
+          className: "answer-box exam-answer",
+          value: answer,
+          onChange: (e) => onAnswerChange(e.target.value),
+          placeholder: "\uBC30\uC6B4 \uD45C\uD604\uC744 \uB123\uC5B4 \uC601\uC5B4\uB85C \uB2F5\uD574 \uBCF4\uC138\uC694. \uC81C\uCD9C\uD558\uBA74 \uAE30\uB85D\uC5D0 \uB0A8\uC544 \uD53C\uD074\uC5D0\uAC8C \uAC80\uD1A0\uB97C \uB9E1\uAE38 \uC218 \uC788\uC5B4\uC694.",
+          "aria-label": "\uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uB2F5\uBCC0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn primary full", type: "button", onClick: () => onSubmit(current.real, current.title), disabled: submitted, children: submitted ? "\uC81C\uCD9C \uC644\uB8CC \u2713" : "\uB2F5\uBCC0 \uC81C\uCD9C\uD558\uACE0 \uAE30\uB85D\uC5D0 \uB0A8\uAE30\uAE30" }),
+      submitted ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "exam-result", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "exam-result-meta", children: "\u2713 \uAE30\uB85D\uC5D0 \uC800\uC7A5\uD588\uC5B4\uC694 \u2014 \uC9C8\uBB38 \xB7 \uB0B4 \uB2F5\uBCC0 \xB7 \uBAA8\uB4DC/\uCE74\uD14C\uACE0\uB9AC \xB7 \uB0A0\uC9DC\uB97C \uD568\uAED8 \uB0A8\uACBC\uC5B4\uC694." }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+          "a",
+          {
+            className: "btn soft full",
+            style: { marginTop: 8 },
+            href: "prompt:\uC601\uC5B4\uC2A4\uD53C\uD0B9 \uD29C\uD1A0\uB9AC\uC5BC\uC5D0\uC11C \uBC29\uAE08 \uC81C\uCD9C\uD55C \uC2E4\uC804 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC774 \uAC80\uD1A0\uD574 \uC918",
+            children: "\u2728 \uD53C\uD074\uC5D0\uAC8C AI \uAC80\uD1A0\uBC1B\uAE30"
+          }
+        )
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "exam-hint", children: "\uC81C\uCD9C\uD55C \uB2F5\uBCC0\uC740 \uC0AC\uC774\uB4DC \uBA54\uB274(\u2630) \u2192 \uAE30\uB85D \u2192 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC5D0 \uC313\uC5EC\uC694." })
+    ] }) }),
     step < 5 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "course-next", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn primary full", type: "button", onClick: goNextStep, disabled: !canNext, children: step === 1 ? skipCategory ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uAC1C\uB150 \uBCF4\uAE30 \u2192" : "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uCE74\uD14C\uACE0\uB9AC \uACE0\uB974\uAE30 \u2192" : step === 2 ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uAC1C\uB150 \uBCF4\uAE30 \u2192" : step === 3 ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uC5F0\uC2B5\uD558\uAE30 \u2192" : "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uC2E4\uC804 \uBB38\uC81C \u2192" }) }) : null,
     step > 1 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "course-back", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
       "button",
       {
         className: "counter-btn",
         type: "button",
-        onClick: () => onStep(skipCategory && step === 3 ? 1 : step - 1),
+        onClick: () => goStep(skipCategory && step === 3 ? 1 : step - 1),
         children: [
           "\u2039 ",
           skipCategory && step === 3 ? "\uBAA8\uB4DC" : STEP_LABELS[step - 2],
@@ -41194,88 +43851,6 @@ function weaknessSummary(records) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ id, label: WEAK_TAG_LABEL[id], hint: WEAK_TAG_HINT[id], count }));
 }
 
-// src/lib/tts.ts
-var ttsAudio = null;
-var ttsToken = 0;
-var ttsMp3Fails = 0;
-var ttsMp3Off = typeof window.initialData === "undefined";
-function getTtsAudio() {
-  if (!ttsAudio) {
-    ttsAudio = document.createElement("audio");
-    ttsAudio.setAttribute("playsinline", "");
-    ttsAudio.setAttribute("preload", "auto");
-    ttsAudio.style.display = "none";
-    document.body.appendChild(ttsAudio);
-  }
-  return ttsAudio;
-}
-function speakWithSynth(text, rate) {
-  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return false;
-  try {
-    if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = rate;
-    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    const enVoice = voices.filter((v) => v.lang && v.lang.indexOf("en") === 0)[0];
-    if (enVoice) u.voice = enVoice;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch {
-    return false;
-  }
-}
-function speakText(text, rate, onError) {
-  const r = rate || 1;
-  const t = String(text == null ? "" : text).trim();
-  if (!t) return;
-  const my = ++ttsToken;
-  const fail = onError || (() => {
-  });
-  if (ttsMp3Off) {
-    if (!speakWithSynth(t, r)) fail();
-    return;
-  }
-  let settled = false;
-  const fallback = () => {
-    if (settled || my !== ttsToken) return;
-    settled = true;
-    ttsMp3Fails += 1;
-    if (ttsMp3Fails >= 2) ttsMp3Off = true;
-    if (!speakWithSynth(t, r)) fail();
-  };
-  try {
-    const a = getTtsAudio();
-    a.onplaying = () => {
-      ttsMp3Fails = 0;
-      settled = true;
-    };
-    a.onerror = fallback;
-    a.pause();
-    try {
-      a.playbackRate = r;
-    } catch {
-    }
-    a.onloadedmetadata = () => {
-      if (my !== ttsToken) return;
-      try {
-        a.playbackRate = r;
-      } catch {
-      }
-    };
-    a.src = "api/tts?q=" + encodeURIComponent(t);
-    const p = a.play();
-    if (p && typeof p.catch === "function") {
-      p.catch((err) => {
-        if (err && err.name === "AbortError") return;
-        fallback();
-      });
-    }
-  } catch {
-    fallback();
-  }
-}
-
 // src/App.tsx
 var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
 function readTrack(key) {
@@ -41390,7 +43965,15 @@ function App() {
     };
   }, []);
   const say = (0, import_react12.useCallback)(
-    (text, rate) => speakText(text, rate, () => notify("\uC74C\uC131\uC744 \uC7AC\uC0DD\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694.")),
+    (text, rate, opts) => speakText(
+      text,
+      rate,
+      () => {
+        notify("\uC74C\uC131\uC744 \uC7AC\uC0DD\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694.");
+        if (opts && opts.onError) opts.onError();
+      },
+      opts ? opts.onEnd : void 0
+    ),
     [notify]
   );
   const tutorialLesson = (0, import_react12.useMemo)(
@@ -41415,7 +43998,7 @@ function App() {
     patch({ tutorialStep: step });
     window.scrollTo({ top: 0, behavior: "auto" });
   };
-  const submitTutorial = () => {
+  const submitTutorial = (real, title) => {
     const text = tutAnswer.trim();
     if (!text) {
       notify("\uC601\uC5B4\uB85C \uB2F5\uC744 \uC801\uC740 \uB4A4 \uC81C\uCD9C\uD574 \uC8FC\uC138\uC694.");
@@ -41428,9 +44011,9 @@ function App() {
       mode: tutorialLesson.mode,
       modeLabel: mode ? mode.label : tutorialLesson.mode,
       catLabel: tutorialLesson.catLabel,
-      lessonTitle: tutorialLesson.title,
-      qEn: tutorialLesson.real.qEn,
-      qKo: tutorialLesson.real.qKo,
+      lessonTitle: title || tutorialLesson.title,
+      qEn: real.qEn,
+      qKo: real.qKo,
       answer: text,
       at: Date.now()
     };
@@ -41623,15 +44206,13 @@ function App() {
             step: st.tutorialStep,
             answer: tutAnswer,
             submitted: tutSubmitted,
-            records: tutorialLog,
             onMode: setTutorialMode,
             onCat: setTutorialCat,
             onSit: setTutorialSit,
             onStep: setTutorialStep,
             onAnswerChange: setTutAnswer,
             onSubmit: submitTutorial,
-            onSpeak: say,
-            onRemoveRecord: removeTutorialRecord2
+            onSpeak: say
           }
         ),
         st.view === "words" && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(WordsTab, { onSpeak: say }),
@@ -41727,6 +44308,7 @@ function mount(container) {
 }
 var api = {
   findLesson: (mode, catId, sitId) => findLesson(mode, catId, sitId),
+  lessonSets,
   tourLessons: TOUR_LESSONS,
   feelLessons: FEEL_LESSONS,
   opicLessons,

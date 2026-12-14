@@ -11,7 +11,7 @@ interface SidePanelProps {
   total: number;
   starCount: number;
   todoCount: number;
-  /** 실전 모드에서 제출한 건수 — 내 기록 요약에 보인다 */
+  /** 실전 모드에서 제출한 건수 — 기록 요약에 보인다 */
   examCount: number;
   /** 튜토리얼 5단계 실전 답변 건수 */
   tutorialCount: number;
@@ -26,7 +26,7 @@ interface SidePanelProps {
  * ① 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈)
  * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백)
  * ③ 복습: 표현 복습 — 맞힌 문제를 오래된 순서로 다시
- * ④ 내 기록: 요약 · 실전 기록 · 튜토리얼 답변
+ * ④ 기록: 요약 · 실전 기록 · 튜토리얼 답변
  * 바닥: 앱 안내 세 가지 + 변경이력
  */
 export default function SidePanel({
@@ -220,13 +220,13 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* ④ 내 기록 */}
-        <section className={`dr-sec${view === 'stats' ? ' is-now' : ''}`} aria-label="내 기록">
+        {/* ④ 기록 */}
+        <section className={`dr-sec${view === 'stats' ? ' is-now' : ''}`} aria-label="기록">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
               4
             </span>{' '}
-            내 기록
+            기록
             {view === 'stats' ? <span className="dr-here">보는 중</span> : null}
           </h3>
 

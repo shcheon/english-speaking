@@ -48,6 +48,28 @@ lessons.forEach((l) => {
   ok(!!l.title && !!l.scene && !!l.art, l.id + ' 제목·장면');
 });
 
+/* 대화 세트(다른 대화로 바꾸기) — 레슨마다 3세트, 세트마다 대화·연습·실전이 온전한지 */
+lessons.forEach((l) => {
+  const sets = api.lessonSets(l);
+  ok(sets.length >= 3, l.id + ' 대화 세트 ' + sets.length);
+  ok(new Set(sets.map((s) => s.dialog[0].en)).size === sets.length, l.id + ' 대화 세트가 서로 같음');
+  sets.forEach((s, si) => {
+    const tag = l.id + ' 세트' + (si + 1);
+    ok(s.dialog.length === 6, tag + ' 대화 ' + s.dialog.length);
+    ok(s.dialog.every((d) => (d.who === 'A' || d.who === 'B') && !!d.en && !!d.ko), tag + ' 대사');
+    ok(s.notes.length >= 3, tag + ' 설명 ' + s.notes.length);
+    ok(s.quiz.length === 3, tag + ' 퀴즈 ' + s.quiz.length);
+    s.quiz.forEach((q, i) => {
+      ok(q.options.length === 4, tag + ' 퀴즈' + i + ' 보기');
+      ok(q.answer >= 0 && q.answer < q.options.length, tag + ' 퀴즈' + i + ' 정답 범위');
+      ok(!!q.why, tag + ' 퀴즈' + i + ' 해설 없음');
+    });
+    ok(!!s.real.qEn && !!s.real.qKo, tag + ' 실전 질문');
+    ok(!!s.roles.a && !!s.roles.b && s.roles.a !== s.roles.b, tag + ' 역할명');
+    ok(!!s.title && !!s.scene && !!s.art, tag + ' 제목·장면');
+  });
+});
+
 /* 튜토리얼 퀴즈 보기 회전이 정답 위치를 흩뿌리는지 */
 const positions = new Set();
 lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));

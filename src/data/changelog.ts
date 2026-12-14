@@ -14,6 +14,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.6.1',
+    date: '2026-12-15',
+    title: '튜토리얼 대화 3세트 · 카카오톡형 말풍선 · 전체 듣기',
+    items: [
+      '[Feat] 레슨마다 대화 3세트 — 관광여행 10상황(30세트) · 느낌·경험 3레슨(9세트) · OPIC 36조합(108세트), 모두 다른 대화·중요 표현·연습 3문항·실전 질문을 새로 씀 (tutorial-tour-variants · tutorial-feel-variants · tutorial-opic-variants)',
+      '[Feat] TutorialTab 다른 대화로 바꾸기 — 개념 화면의 🔄 버튼과 대화 n / 3 표시, 누르면 개념(대화·중요 표현)·연습(3문항)·실전(응용 질문)이 한 묶음으로 바뀌고 대화 진행·고른 답은 처음으로',
+      '[Feat] TutorialTab 전체 듣기 — ▶ 를 누르면 대사 하나가 끝날 때 다음 대사로 자동 진행(speechSynthesis onend + 문장 길이 안전 타이머), ⏹ 정지·Prev/Next·다른 대화·화면 이동에서 즉시 멈춤, lib/tts.ts 에 onEnd·stopSpeak 추가',
+      '[UI] 개념 대화를 카카오톡형 말풍선으로 — 상대는 왼쪽 회색, 나는 오른쪽 파란 말풍선(흰 글자), 이름은 태그·배지 없이 말풍선 위 한 줄, 새 대사는 살짝 떠오르며 나타남',
+      '[Fix] 개념 화면에서 역할명이 칩과 말풍선 배지로 두 번 보이던 중복 제거 — 역할 태그(role-row·role-chip)를 없애고 이름 한 번만',
+      '[UI] 스텝퍼 5단계가 360~390px 폭에서도 한 줄 — 칸을 minmax(0,1fr) 로 두고 글자·번호 크기를 clamp 로 줄여 줄바꿈이 생기지 않게',
+      '[UI] 튜토리얼 실전 화면의 답변 기록 목록 제거 — 답변 입력·제출·AI 검토 링크만 남기고, 저장한 답변은 사이드 메뉴 기록 → 튜토리얼 답변에서 보고 지움',
+      '[UI] 사이드 메뉴·화면 제목 내 기록 → 기록 (SidePanel · Header · StatsTab 안내 문구 · README)',
+      '[Test] scripts/validate-data.cjs — 레슨마다 3세트·세트별 대화 6대사·설명 3개 이상·연습 3문항·실전 질문·역할명 검사, scripts/dom-run.cjs — 세트 전환(개념·연습·실전 연동)·전체 듣기 자동 진행·정지·중복 태그 제거·기록 메뉴 이름 검사(104항목)',
+      '[Docs] README·앱 소개(안내 팝업)에 카카오톡형 대화·다른 대화로 바꾸기·전체 듣기·기록 메뉴 이름 반영',
+    ],
+  },
+  {
     version: 'v2.6.0',
     date: '2026-12-15',
     title: '튜토리얼 5단계 · 단어·문장 패턴 퀴즈 · 표현 복습',

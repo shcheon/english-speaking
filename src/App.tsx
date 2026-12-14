@@ -11,14 +11,14 @@ import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
 import TutorialTab from './components/TutorialTab';
 import WordsTab from './components/WordsTab';
-import { findLesson, TUTORIAL_MODES, type TutorialModeId } from './data/tutorial';
+import { findLesson, TUTORIAL_MODES, type TutorialModeId, type TutorialQuestion } from './data/tutorial';
 import { OPIC_SITUATIONS } from './data/opic';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
 import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import * as store from './lib/storage';
-import { speakText } from './lib/tts';
+import { speakText, type SpeakOptions } from './lib/tts';
 import type {
   AppView,
   ExamFeedback,
@@ -182,7 +182,16 @@ export default function App() {
   }, []);
 
   const say = useCallback(
-    (text: string, rate: number) => speakText(text, rate, () => notify('음성을 재생하지 못했어요.')),
+    (text: string, rate: number, opts?: SpeakOptions) =>
+      speakText(
+        text,
+        rate,
+        () => {
+          notify('음성을 재생하지 못했어요.');
+          if (opts && opts.onError) opts.onError();
+        },
+        opts ? opts.onEnd : undefined,
+      ),
     [notify],
   );
 
@@ -217,7 +226,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const submitTutorial = () => {
+  const submitTutorial = (real: TutorialQuestion, title: string) => {
     const text = tutAnswer.trim();
     if (!text) {
       notify('영어로 답을 적은 뒤 제출해 주세요.');
@@ -230,9 +239,9 @@ export default function App() {
       mode: tutorialLesson.mode,
       modeLabel: mode ? mode.label : tutorialLesson.mode,
       catLabel: tutorialLesson.catLabel,
-      lessonTitle: tutorialLesson.title,
-      qEn: tutorialLesson.real.qEn,
-      qKo: tutorialLesson.real.qKo,
+      lessonTitle: title || tutorialLesson.title,
+      qEn: real.qEn,
+      qKo: real.qKo,
       answer: text,
       at: Date.now(),
     };
@@ -459,7 +468,6 @@ export default function App() {
               step={st.tutorialStep}
               answer={tutAnswer}
               submitted={tutSubmitted}
-              records={tutorialLog}
               onMode={setTutorialMode}
               onCat={setTutorialCat}
               onSit={setTutorialSit}
@@ -467,7 +475,6 @@ export default function App() {
               onAnswerChange={setTutAnswer}
               onSubmit={submitTutorial}
               onSpeak={say}
-              onRemoveRecord={removeTutorialRecord}
             />
           )}
 

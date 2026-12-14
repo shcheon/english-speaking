@@ -48,7 +48,7 @@ function masteredList(kind: 'word' | 'pattern') {
   return { rows: out, problems: list.length };
 }
 
-/** 내 기록 — 요약 · 실전 기록 · 튜토리얼 답변을 한 화면에서 세그먼트로 본다. */
+/** 기록 — 요약 · 실전 기록 · 튜토리얼 답변을 한 화면에서 세그먼트로 본다. */
 export default function StatsTab({
   onReset,
   examRecords,
@@ -82,7 +82,7 @@ export default function StatsTab({
 
   return (
     <section id="tab-stats">
-      <div className="seg-row" role="tablist" aria-label="내 기록 보기">
+      <div className="seg-row" role="tablist" aria-label="학습 기록 보기">
         {SEGMENTS.map((s) => (
           <button
             key={s.id}
@@ -280,7 +280,7 @@ export default function StatsTab({
           <a
             className="btn soft full"
             style={{ marginTop: 10 }}
-            href="prompt:영어스피킹 내 기록에 저장된 튜토리얼 실전 답변을 피클이 검토해 줘"
+            href="prompt:영어스피킹 기록에 저장된 튜토리얼 실전 답변을 피클이 검토해 줘"
           >
             ✨ 피클에게 AI 검토받기
           </a>

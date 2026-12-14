@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   categoriesForMode,
   findLesson,
+  lessonSets,
   lessonsForMode,
+  meSide,
   OPIC_SITUATIONS_NEW,
   TUTORIAL_MODES,
   type TutorialModeId,
+  type TutorialQuestion,
+  type TutorialVariant,
 } from '../data/tutorial';
 import { prepareTutorialQuiz } from '../lib/quiz';
-import { dayLabel } from '../lib/storage';
-import type { TutorialRecord } from '../lib/types';
+import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import SceneArt from './SceneArt';
 
 const STEP_LABELS = ['모드', '카테고리', '개념', '연습', '실전'];
@@ -24,20 +27,19 @@ interface TutorialTabProps {
   step: number;
   answer: string;
   submitted: boolean;
-  records: TutorialRecord[];
   onMode: (mode: TutorialModeId) => void;
   onCat: (catId: string) => void;
   onSit: (sitId: string) => void;
   onStep: (step: number) => void;
   onAnswerChange: (value: string) => void;
-  onSubmit: () => void;
-  onSpeak: (text: string, rate: number) => void;
-  onRemoveRecord: (id: string) => void;
+  onSubmit: (real: TutorialQuestion, title: string) => void;
+  onSpeak: (text: string, rate: number, opts?: SpeakOptions) => void;
 }
 
 /**
  * 튜토리얼 학습 — 모드 > 카테고리 > 개념 > 연습 > 실전 5단계.
  * 개념은 한 대사씩 넘기며 보고(Prev/Next), 끝까지 보면 중요 표현·문법 설명이 열린다.
+ * 한 레슨에 대화 세트가 여러 개면 '다른 대화로 바꾸기'로 개념·연습·실전을 통째로 바꾼다.
  */
 export default function TutorialTab({
   mode,
@@ -46,7 +48,6 @@ export default function TutorialTab({
   step,
   answer,
   submitted,
-  records,
   onMode,
   onCat,
   onSit,
@@ -54,37 +55,141 @@ export default function TutorialTab({
   onAnswerChange,
   onSubmit,
   onSpeak,
-  onRemoveRecord,
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
   const feelLessons = mode === 'feel' ? lessonsForMode('feel') : [];
   const skipCategory = mode === 'feel';
+  const sets: TutorialVariant[] = useMemo(() => (lesson ? lessonSets(lesson) : []), [lesson]);
+  const [setIdx, setSetIdx] = useState(0);
+  const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
 
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
   const [showKo, setShowKo] = useState(false);
   /* ---------- 연습: 문항별 고른 보기 ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
+  /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
+  const [playing, setPlaying] = useState(false);
+  /** 재생 세대 — 정지하거나 화면이 바뀌면 올려서 진행 중인 타이머·콜백을 무효로 만든다 */
+  const playRun = useRef(0);
+  const safetyRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const lessonId = lesson ? lesson.id : '';
   useEffect(() => {
+    setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
     setPicks({});
   }, [lessonId]);
 
-  const quiz = useMemo(() => (lesson ? prepareTutorialQuiz(lesson.quiz) : []), [lesson]);
+  const clearSafety = useCallback(() => {
+    if (safetyRef.current !== null) {
+      clearTimeout(safetyRef.current);
+      safetyRef.current = null;
+    }
+  }, []);
+
+  /** 자동 재생을 멈춘다 (정지 버튼·대사 이동·다른 대화·화면 이동) */
+  const stopPlay = useCallback(() => {
+    playRun.current += 1;
+    clearSafety();
+    stopSpeak();
+    setPlaying(false);
+  }, [clearSafety]);
+
+  /* 화면이 사라지면 읽던 음성도 멈춘다 */
+  useEffect(
+    () => () => {
+      playRun.current += 1;
+      clearSafety();
+      stopSpeak();
+    },
+    [clearSafety],
+  );
+
+  const dialogLines = current ? current.dialog : [];
+  const mySide = current ? meSide(current.roles) : 'A';
+
+  /** idx 번째 대사부터 끝까지 차례로 읽는다 — 한 대사가 끝나면 다음 대사로 넘어간다 */
+  const playFrom = useCallback(
+    (idx: number, run: number) => {
+      if (run !== playRun.current) return;
+      if (!current || idx >= current.dialog.length) {
+        setPlaying(false);
+        clearSafety();
+        return;
+      }
+      setLineIdx(idx);
+      const line = current.dialog[idx];
+      clearSafety();
+      // 끝 이벤트가 오지 않는 기기를 위해 문장 길이만큼 기다렸다가 다음으로 넘긴다.
+      safetyRef.current = setTimeout(() => {
+        if (run !== playRun.current) return;
+        playFrom(idx + 1, run);
+      }, speechBudget(line.en) + 1200);
+      onSpeak(line.en, 1, {
+        onEnd: () => {
+          if (run !== playRun.current) return;
+          clearSafety();
+          playFrom(idx + 1, run);
+        },
+        onError: () => {
+          if (run === playRun.current) stopPlay();
+        },
+      });
+    },
+    [clearSafety, current, onSpeak, stopPlay],
+  );
+
+  const startPlay = useCallback(() => {
+    if (!current || !current.dialog.length) return;
+    playRun.current += 1;
+    const run = playRun.current;
+    setPlaying(true);
+    setLineIdx(0);
+    playFrom(0, run);
+  }, [current, playFrom]);
+
+  const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
   const rightCount = quiz.filter((item, i) => picks[i] === item.answer).length;
   const answeredCount = Object.keys(picks).length;
-  const dialogDone = Boolean(lesson) && lineIdx >= (lesson ? lesson.dialog.length - 1 : 0);
+  const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
+
+  /** 대화 세트 바꾸기 — 개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로 */
+  const switchSet = () => {
+    if (sets.length < 2) return;
+    stopPlay();
+    setSetIdx((prev) => (prev + 1) % sets.length);
+    setLineIdx(0);
+    setShowKo(false);
+    setPicks({});
+  };
 
   const goNextStep = () => {
+    stopPlay();
     const next = skipCategory && step === 1 ? 3 : Math.min(5, step + 1);
     onStep(next);
   };
 
+  const goStep = (n: number) => {
+    stopPlay();
+    onStep(n);
+  };
+
   const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
+
+  const setSwitch = (compact: boolean) =>
+    sets.length > 1 ? (
+      <div className={'set-switch' + (compact ? ' is-compact' : '')}>
+        <span className="set-count">
+          대화 {Math.min(setIdx, sets.length - 1) + 1} / {sets.length}
+        </span>
+        <button className="btn soft set-btn" type="button" onClick={switchSet}>
+          🔄 다른 대화로 바꾸기
+        </button>
+      </div>
+    ) : null;
 
   return (
     <section id="tab-course">
@@ -101,7 +206,7 @@ export default function TutorialTab({
                 className="step-btn"
                 aria-current={n === step ? 'step' : undefined}
                 disabled={skipped || n > step}
-                onClick={() => onStep(n)}
+                onClick={() => goStep(n)}
               >
                 <span className="step-num">{skipped ? '–' : n < step ? '✓' : n}</span>
                 <span className="step-lb">{label}</span>
@@ -204,20 +309,16 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 3단계: 개념 ---------- */}
-      {step === 3 && lesson && (
+      {step === 3 && current && (
         <>
           <div className="card course-card scene-card">
             <div className="scene-head">
-              <SceneArt id={lesson.art} />
-              <span className="type-badge scene-badge">{lesson.catLabel}</span>
+              <SceneArt id={current.art} />
+              <span className="type-badge scene-badge">{lesson ? lesson.catLabel : ''}</span>
             </div>
             <div className="scene-body">
-              <p className="scene-title">{lesson.title}</p>
-              <p className="scene-desc">{lesson.scene}</p>
-              <div className="role-row">
-                <span className="role-chip is-a">{lesson.roles.a}</span>
-                <span className="role-chip is-b">{lesson.roles.b}</span>
-              </div>
+              <p className="scene-title">{current.title}</p>
+              <p className="scene-desc">{current.scene}</p>
             </div>
 
             {skipCategory && (
@@ -226,7 +327,7 @@ export default function TutorialTab({
                   <button
                     key={l.id}
                     type="button"
-                    className={'course-pick' + (lesson.id === l.id ? ' is-on' : '')}
+                    className={'course-pick' + (lesson && lesson.id === l.id ? ' is-on' : '')}
                     onClick={() => onCat(l.id)}
                   >
                     <span aria-hidden="true">💭</span> {l.catLabel}
@@ -235,25 +336,35 @@ export default function TutorialTab({
               </div>
             )}
 
+            {setSwitch(false)}
+
             <div className="dialog-head">
               <span className="dialog-progress" aria-live="polite">
-                {lineIdx + 1} / {lesson.dialog.length}
+                {Math.min(lineIdx, dialogLines.length - 1) + 1} / {dialogLines.length}
               </span>
-              <button className="btn soft dialog-ko-btn" type="button" onClick={() => setShowKo((v) => !v)}>
-                {showKo ? '한국어 숨기기' : '한국어 보기'}
-              </button>
+              <div className="dialog-tools">
+                <button
+                  className={'btn soft dialog-play-btn' + (playing ? ' is-on' : '')}
+                  type="button"
+                  aria-pressed={playing}
+                  onClick={() => (playing ? stopPlay() : startPlay())}
+                >
+                  {playing ? '⏹ 정지' : '▶ 전체 듣기'}
+                </button>
+                <button className="btn soft dialog-ko-btn" type="button" onClick={() => setShowKo((v) => !v)}>
+                  {showKo ? '한국어 숨기기' : '한국어 보기'}
+                </button>
+              </div>
             </div>
 
             <div className="turn-dialog">
-              {lesson.dialog.slice(0, lineIdx + 1).map((line, i) => {
-                const isB = line.who === 'B';
-                const name = isB ? lesson.roles.b : lesson.roles.a;
+              {dialogLines.slice(0, lineIdx + 1).map((line, i) => {
+                const isMe = line.who === mySide;
+                const name = current.roles[line.who === 'B' ? 'b' : 'a'];
                 const fresh = i === lineIdx;
                 return (
-                  <div key={i} className={'bubble-row' + (isB ? ' is-b' : ' is-a') + (fresh ? ' is-fresh' : '')}>
-                    <span className="bubble-who" aria-hidden="true">
-                      {name}
-                    </span>
+                  <div key={i} className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}>
+                    <span className="bubble-who">{name}</span>
                     <div className="bubble">
                       <p className="bubble-en">{line.en}</p>
                       {showKo ? <p className="bubble-ko">{line.ko}</p> : null}
@@ -261,7 +372,10 @@ export default function TutorialTab({
                         className="bubble-play"
                         type="button"
                         aria-label="이 대사 듣기"
-                        onClick={() => onSpeak(line.en, 1)}
+                        onClick={() => {
+                          stopPlay();
+                          onSpeak(line.en, 1);
+                        }}
                       >
                         🔊
                       </button>
@@ -276,7 +390,10 @@ export default function TutorialTab({
                 className="btn"
                 type="button"
                 disabled={lineIdx === 0}
-                onClick={() => setLineIdx((v) => Math.max(0, v - 1))}
+                onClick={() => {
+                  stopPlay();
+                  setLineIdx((v) => Math.max(0, v - 1));
+                }}
               >
                 ‹ Prev
               </button>
@@ -284,7 +401,10 @@ export default function TutorialTab({
                 className="btn primary"
                 type="button"
                 disabled={dialogDone}
-                onClick={() => setLineIdx((v) => Math.min(lesson.dialog.length - 1, v + 1))}
+                onClick={() => {
+                  stopPlay();
+                  setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
+                }}
               >
                 Next ›
               </button>
@@ -298,7 +418,7 @@ export default function TutorialTab({
                 <span className="course-scene">방금 대화에서 그대로 가져다 쓸 것들</span>
               </div>
               <ol className="note-list">
-                {lesson.notes.map((note, i) => (
+                {current.notes.map((note, i) => (
                   <li key={note.title}>
                     <span className="note-num">{i + 1}</span>
                     <div>
@@ -316,7 +436,7 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 4단계: 연습 ---------- */}
-      {step === 4 && lesson && (
+      {step === 4 && current && (
         <div className="card course-card">
           <div className="course-head">
             <span className="type-badge">연습 · 객관식</span>
@@ -324,6 +444,7 @@ export default function TutorialTab({
               {answeredCount}/{quiz.length} 응답 · 정답 {rightCount}
             </span>
           </div>
+          {setSwitch(true)}
 
           <ol className="turn-quiz-list">
             {quiz.map((item, qi) => {
@@ -370,22 +491,23 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 5단계: 실전 ---------- */}
-      {step === 5 && lesson && (
+      {step === 5 && current && (
         <>
           <div className="card course-card">
             <div className="course-head">
               <span className="type-badge">실전 · 응용 질문</span>
-              <span className="course-scene">{lesson.title}</span>
+              <span className="course-scene">{current.title}</span>
             </div>
+            {setSwitch(true)}
 
-            <p className="exam-q">{lesson.real.qEn}</p>
-            <p className="course-ko">{lesson.real.qKo}</p>
+            <p className="exam-q">{current.real.qEn}</p>
+            <p className="course-ko">{current.real.qKo}</p>
 
             <div className="exam-listen">
-              <button className="btn purple" style={{ flex: 1 }} type="button" onClick={() => onSpeak(lesson.real.qEn, 1)}>
+              <button className="btn purple" style={{ flex: 1 }} type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
                 🔊 질문 듣기
               </button>
-              <button className="btn" style={{ padding: '8px 12px' }} type="button" onClick={() => onSpeak(lesson.real.qEn, 0.8)}>
+              <button className="btn" style={{ padding: '8px 12px' }} type="button" onClick={() => onSpeak(current.real.qEn, 0.8)}>
                 🐢 0.8x
               </button>
             </div>
@@ -398,7 +520,7 @@ export default function TutorialTab({
               aria-label="튜토리얼 실전 답변"
             />
 
-            <button className="btn primary full" type="button" onClick={onSubmit} disabled={submitted}>
+            <button className="btn primary full" type="button" onClick={() => onSubmit(current.real, current.title)} disabled={submitted}>
               {submitted ? '제출 완료 ✓' : '답변 제출하고 기록에 남기기'}
             </button>
 
@@ -416,36 +538,10 @@ export default function TutorialTab({
                 </a>
               </div>
             ) : (
-              <p className="exam-hint">제출한 답변은 아래 ‘내 실전 답변 기록’에 쌓여요.</p>
+              <p className="exam-hint">제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요.</p>
             )}
           </div>
 
-          <div className="card course-card">
-            <div className="course-head">
-              <span className="type-badge">내 실전 답변 기록</span>
-              <span className="course-scene">{records.length}건 · 최신이 앞</span>
-            </div>
-            {records.length === 0 ? (
-              <p className="course-hint">아직 저장한 답변이 없어요. 위에서 답을 적고 제출해 보세요.</p>
-            ) : (
-              <ul className="tut-log">
-                {records.slice(0, 8).map((r) => (
-                  <li key={r.id}>
-                    <div className="tut-log-head">
-                      <span className="type-badge">{r.modeLabel}</span>
-                      <span className="tut-log-date">{dayLabel(new Date(r.at).toISOString())}</span>
-                      <button className="btn tut-log-del" type="button" onClick={() => onRemoveRecord(r.id)}>
-                        삭제
-                      </button>
-                    </div>
-                    <p className="tut-log-q">{r.qEn}</p>
-                    <p className="tut-log-a">{r.answer}</p>
-                    <p className="tut-log-meta">{r.catLabel} · {r.lessonTitle}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </>
       )}
 
@@ -471,7 +567,7 @@ export default function TutorialTab({
           <button
             className="counter-btn"
             type="button"
-            onClick={() => onStep(skipCategory && step === 3 ? 1 : step - 1)}
+            onClick={() => goStep(skipCategory && step === 3 ? 1 : step - 1)}
           >
             ‹ {skipCategory && step === 3 ? '모드' : STEP_LABELS[step - 2]} 단계로
           </button>
