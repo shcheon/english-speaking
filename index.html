@@ -7444,6 +7444,11 @@
       try {
         const a = getTtsAudio();
         a.onplaying = () => { ttsMp3Fails = 0; settled = true; };
+        // iOS 사파리는 메타데이터를 읽은 뒤 playbackRate 를 1 로 되돌리는 경우가 있어 한 번 더 지정한다.
+        a.onloadedmetadata = () => {
+          if (my !== ttsToken) return;
+          try { a.playbackRate = r; } catch (e) {}
+        };
         a.onerror = fallback;
         a.pause();
         try { a.playbackRate = r; } catch (e) {}
