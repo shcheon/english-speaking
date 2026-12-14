@@ -170,7 +170,11 @@ export default function CourseTab({
             >
               <span className="mode-ico" aria-hidden="true">🗣️</span>
               <b>상황 모드</b>
-              <i>관광·식당·쇼핑·취미·선호도 대화로 익히기</i>
+              <i>
+                {track === 'opic'
+                  ? '자기소개·주거·여가·경험·롤플레이 답변으로 익히기'
+                  : '관광·식당·쇼핑·취미·선호도 대화로 익히기'}
+              </i>
             </button>
             <button
               type="button"
@@ -179,7 +183,11 @@ export default function CourseTab({
             >
               <span className="mode-ico" aria-hidden="true">📐</span>
               <b>문법 모드</b>
-              <i>현재·과거·미래·완료·가정법 틀 잡기</i>
+              <i>
+                {track === 'opic'
+                  ? '공통 문법 + 묘사 현재진행·비교/변화'
+                  : '현재·과거·미래·완료·가정법 틀 잡기'}
+              </i>
             </button>
           </div>
 
