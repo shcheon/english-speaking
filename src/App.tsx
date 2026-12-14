@@ -68,6 +68,15 @@ interface PuzzleState {
   picked: number[];
 }
 
+/** 트랙은 세션 동안 기억한다 — 새로 고쳐도 방금 고른 트랙으로 열린다. */
+function readTrack(key: string): CourseTrack {
+  try {
+    return sessionStorage.getItem(key) === 'opic' ? 'opic' : 'daily';
+  } catch {
+    return 'daily';
+  }
+}
+
 function initialState(): AppState {
   const savedView = store.getSessionTab();
   const savedCat = store.getSessionCat();
@@ -93,11 +102,11 @@ function initialState(): AppState {
     genItem: null,
     jumpOpen: false,
     examQIdx: 0,
-    courseTrack: 'daily',
+    courseTrack: readTrack('eng_course_track'),
     courseMode: null,
     courseId: '',
     courseStep: 1,
-    examTrack: 'daily',
+    examTrack: readTrack('eng_exam_track'),
     examCatId: 'airport',
   };
 }
@@ -141,6 +150,15 @@ export default function App() {
     toastSeq.current += 1;
     setToast({ text, id: toastSeq.current });
   }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('eng_course_track', st.courseTrack);
+      sessionStorage.setItem('eng_exam_track', st.examTrack);
+    } catch {
+      /* 기억 못 해도 이번 화면은 그대로 돈다 */
+    }
+  }, [st.courseTrack, st.examTrack]);
 
   useEffect(() => {
     if (!toast) return;
@@ -550,7 +568,7 @@ export default function App() {
     } else {
       patch({
         view: 'course',
-        courseTrack: 'daily',
+        courseTrack: readTrack('eng_course_track'),
         courseMode: target.mode ?? null,
         courseId: target.id ?? '',
         courseStep: 2,
