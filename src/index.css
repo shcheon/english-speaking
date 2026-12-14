@@ -426,7 +426,7 @@ html, body {
 }
 
 /* 앱 이름 — 화면 제목 위에 작게 얹는 브랜드 줄 */
-.brand-kicker {
+.brand .brand-kicker {
   margin: 0 0 1px;
   font-size: 10.5px;
   font-weight: 800;

@@ -33,7 +33,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: 'UI 구조를 리치봉봉과 통일 — 머리 · 사이드 서랍 · 변경이력 · 안내 팝업',
     items: [
       '[UI] Header — 화면에 고정된 ☰(menu-btn) + BrandMark + brand-kicker(영어스피킹) + 화면별 제목(기습 질문·표현·복습장·내 기록) + 상태 한 줄(연속일·마스터), 기습 질문 화면에만 head-icon(랜덤)',
-      '[UI] 상단 탭(tabs·tab-btn) 제거 → SidePanel 세 칸(① 학습 ② 복습 ③ 내 기록)으로 화면 전환 일원화, view-fade 로 전환 애니메이션',
+      '[UI] 상단 탭(tabs·tab-btn) 제거 → SidePanel 네 칸(① 학습 ② 실전 ③ 복습 ④ 내 기록)으로 화면 전환 일원화, view-fade 로 전환 애니메이션',
       '[Feat] SidePanel — 왼쪽에서 미끄러지는 서랍, 화면 왼쪽 가장자리 36px 스와이프로 열기, 패널 왼쪽 스와이프·바깥 누르기·Esc 로 닫기, 닫은 뒤 ☰ 로 초점 복귀',
       '[Feat] ChangelogDialog + src/data/changelog.ts · public/changelog.json · CHANGELOG.md — 릴리즈 노트 팝업(지금 버전 표시)',
       '[Feat] InfoDialog + src/data/info.ts — 앱 소개 · 학습 방법 · 기록과 개인정보',

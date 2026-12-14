@@ -85,18 +85,19 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
   }
   if (connector) good.push('이유를 잇는 연결어를 써서 답이 자연스럽게 이어져요.');
 
-  /* ---------- ② 아쉬운 점 ---------- */
-  grammar.issues
-    .filter((i) => i.level === 'error' || i.level === 'warn')
-    .slice(0, 3)
-    .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
-  review.items
-    .filter((i) => i.level === 'warn')
-    .slice(0, 2)
-    .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
+  /* ---------- ② 아쉬운 점 ----------
+     질문 의도(핵심어)와 유형 시제를 앞세우고, 문법 지적은 두 개까지만 뒤에 붙인다. */
   if (!hit.length && keywords.length) {
     weak.push(`질문의 핵심어(${keywords.join(', ')})가 답에 없어요 — 질문이 무엇을 묻는지부터 받아서 답해야 해요.`);
   }
+  review.items
+    .filter((i) => i.level === 'warn' && (i.badge === '시제' || i.badge === '감정'))
+    .slice(0, 1)
+    .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
+  grammar.issues
+    .filter((i) => i.level === 'error' || i.level === 'warn')
+    .slice(0, 2)
+    .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
   if (review.wordCount < 8) {
     weak.push(`${review.wordCount}단어로 짧아요 — 이유나 예시를 한 문장 더 붙이면 IH 답변에 가까워져요.`);
   }
@@ -105,7 +106,9 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
   }
 
   /* ---------- ③ 보완점 ---------- */
-  if (grammar.corrected && grammar.corrected !== text) {
+  // 구두점만 붙은 경우는 '고친 문장'으로 보여 주지 않는다 — 실제로 달라졌을 때만.
+  const bare = (v: string) => v.replace(/[.!?\s]+$/g, '');
+  if (grammar.corrected && bare(grammar.corrected) !== bare(text)) {
     fix.push(`이렇게 고치면 자연스러워요: ${grammar.corrected}`);
   }
   // be동사 + 동사원형은 자동 교정이 어려워 규칙을 한 줄로 짚어 준다.
