@@ -501,15 +501,13 @@ export default function TutorialTab({
             </div>
             {setSwitch(true)}
 
-            <p className="exam-q">{current.real.qEn}</p>
-            <p className="course-ko">{current.real.qKo}</p>
-
-            <div className="exam-listen">
-              <button className="btn purple" style={{ flex: 1 }} type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
+            <div className="exam-q-row">
+              <div className="exam-q-main">
+                <p className="exam-q">{current.real.qEn}</p>
+                <p className="course-ko">{current.real.qKo}</p>
+              </div>
+              <button className="btn purple exam-play" type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
                 🔊 질문 듣기
-              </button>
-              <button className="btn" style={{ padding: '8px 12px' }} type="button" onClick={() => onSpeak(current.real.qEn, 0.8)}>
-                🐢 0.8x
               </button>
             </div>
 

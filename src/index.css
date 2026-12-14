@@ -2277,3 +2277,15 @@ html, body {
 .tr-fail { margin-top: 10px; font-size: 11.5px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
 .tr-fail p { margin: 0 0 8px; }
 .tr-fail .btn { padding: 6px 10px; font-size: 11.5px; }
+
+/* ---------- 실전 질문 한 줄 — 질문은 왼쪽, 듣기 단추는 오른쪽 ---------- */
+.exam-q-row { display: flex; align-items: flex-start; gap: 9px; }
+.exam-q-main { flex: 1 1 auto; min-width: 0; }
+.exam-q-row .exam-q { margin-top: 0; }
+.exam-play {
+  flex: none;
+  align-self: flex-start;
+  padding: 7px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
