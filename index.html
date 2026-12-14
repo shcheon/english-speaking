@@ -7383,12 +7383,29 @@
       localStorage.setItem('eng_last_date', today);
     }
 
-    function speakText(text, rate) {
-      const r = rate || 1.0;
-      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-        showToast('이 기기에서는 음성 재생이 제한돼 있어요.');
-        return;
+    // ---------- 음성 재생 ----------
+    // 미니앱(아이폰 WKWebView)에서는 window.speechSynthesis 가 무음인 경우가 많아
+    // 백엔드가 내려주는 MP3 를 <audio> 로 재생한다. 백엔드가 없는 정적 웹(GitHub Pages)에서는
+    // 예전처럼 speechSynthesis 로 폴백한다.
+    let ttsAudio = null;
+    let ttsToken = 0;
+    let ttsMp3Fails = 0;
+    // 백엔드 /api/load 의 응답이 window.initialData 로 들어오면 미니앱(MP3 사용 가능)
+    let ttsMp3Off = (typeof window.initialData === 'undefined');
+
+    function getTtsAudio() {
+      if (!ttsAudio) {
+        ttsAudio = document.createElement('audio');
+        ttsAudio.setAttribute('playsinline', '');
+        ttsAudio.setAttribute('preload', 'auto');
+        ttsAudio.style.display = 'none';
+        document.body.appendChild(ttsAudio);
       }
+      return ttsAudio;
+    }
+
+    function speakWithSynth(text, r) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
       try {
         if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -7398,8 +7415,50 @@
         const enVoice = voices.filter(v => v.lang && v.lang.indexOf('en') === 0)[0];
         if (enVoice) u.voice = enVoice;
         window.speechSynthesis.speak(u);
+        return true;
       } catch (e) {
-        showToast('음성을 재생하지 못했어요.');
+        return false;
+      }
+    }
+
+    function speakText(text, rate) {
+      const r = rate || 1.0;
+      const t = String(text == null ? '' : text).trim();
+      if (!t) return;
+      const my = ++ttsToken;
+
+      if (ttsMp3Off) {
+        if (!speakWithSynth(t, r)) showToast('음성을 재생하지 못했어요.');
+        return;
+      }
+
+      let settled = false;
+      const fallback = () => {
+        if (settled || my !== ttsToken) return;
+        settled = true;
+        ttsMp3Fails += 1;
+        if (ttsMp3Fails >= 2) ttsMp3Off = true;
+        if (!speakWithSynth(t, r)) showToast('음성을 재생하지 못했어요.');
+      };
+
+      try {
+        const a = getTtsAudio();
+        a.onplaying = () => { ttsMp3Fails = 0; settled = true; };
+        a.onerror = fallback;
+        a.pause();
+        try { a.playbackRate = r; } catch (e) {}
+        // 탭 이벤트 안에서 곧바로 src 지정 + play() 해야 iOS 오디오 차단을 피할 수 있다.
+        a.src = 'api/tts?q=' + encodeURIComponent(t);
+        const p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(err => {
+            // 빠르게 다시 탭해 앞 재생이 끊긴 경우(AbortError)는 실패로 보지 않는다.
+            if (err && err.name === 'AbortError') return;
+            fallback();
+          });
+        }
+      } catch (e) {
+        fallback();
       }
     }
 
