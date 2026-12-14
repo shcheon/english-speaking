@@ -1,12 +1,26 @@
 # 영어스피킹
 
 OPIc IH를 목표로 **기습 질문 → 영어로 답하기 → 즉시 검토 → 모범 답변 훈련**을 한 화면에서 반복하는 영어 회화 학습 웹 앱입니다.
-빌드 도구도, 서버도, 외부 라이브러리도 없이 **`index.html` 파일 하나**로 동작합니다. 휴대폰 브라우저에서 열면 앱처럼 한 화면에 맞춰 보이고, 홈 화면에 추가하면 앱처럼 실행됩니다.
+**React + TypeScript + Vite** 로 만들어졌고, GitHub Actions 가 빌드해 GitHub Pages 에 올립니다.
 
 - 6개 상황 × 50문장 = **300문장**
 - 문제 생성기 **6,041가지 조합**
 - 답변을 쓰면 바로 뜨는 **즉시 문법 검사 + 문장 검토**
 - 듣기(TTS) · 단어 블록 퍼즐 · 별표/복습장 · 학습 기록
+
+---
+
+## 기술 스택
+
+| 항목 | 버전·설정 |
+| --- | --- |
+| 프레임워크 | React 18 |
+| 언어 | TypeScript 5.6 (`strict`, `noUnusedLocals`, `noUnusedParameters`) |
+| 빌드 | Vite 5 (`base: '/english-speaking/'`) |
+| 배포 | GitHub Actions → GitHub Pages |
+| 상태 저장 | `localStorage` / `sessionStorage` (서버·로그인 없음) |
+
+부부 가계부 「리치봉봉」(`couple-budget`)과 같은 스택·같은 폴더 규칙을 씁니다.
 
 ---
 
@@ -22,6 +36,8 @@ OPIc IH를 목표로 **기습 질문 → 영어로 답하기 → 즉시 검토 �
 | 🚨 돌발·클레임 | `trouble` | 50 |
 | 💬 일상·스몰토크 | `daily` | 50 |
 | 🎯 OPIc 기습질문 | `opic` | 50 |
+
+문장 ID(`a1`~`o3`)와 내용은 이전 단일 파일 버전과 **완전히 같습니다.** 저장 기록 키도 같아서, 이미 학습한 마스터·별표·답변이 그대로 이어집니다.
 
 문장마다 다음이 함께 들어 있습니다.
 
@@ -55,7 +71,7 @@ OPIc IH를 목표로 **기습 질문 → 영어로 답하기 → 즉시 검토 �
 
 답변을 쓰고 **🔍 즉시 문법·문장 검토**를 누르면, 그 자리에서 오류를 짚고 고친 문장을 제안합니다.
 
-**문법 검사 (`checkGrammar`)** — 오류/주의로 나눠 표시
+**문법 검사 (`src/lib/grammar.ts` 의 `checkGrammar`)** — 오류/주의로 나눠 표시
 
 - 문장 첫 글자 대문자, `i` → `I`
 - 축약형 아포스트로피(`dont` → `don't`, `im` → `I'm` …)
@@ -90,7 +106,9 @@ OPIc IH를 목표로 **기습 질문 → 영어로 답하기 → 즉시 검토 �
 
 ### 5. 듣기 (TTS)
 
-Pickle 앱의 미니앱으로 열 때는 미니앱 백엔드(`api/tts`)가 실제 영어 MP3를 만들어 `<audio>`로 재생합니다. 아이폰(WKWebView)에서는 `speechSynthesis`가 무음인 경우가 많아 이 경로를 먼저 씁니다. 백엔드가 없는 정적 웹(GitHub Pages)에서는 브라우저의 Web Speech API(`speechSynthesis`)로 자동 폴백합니다. 어느 쪽이든 영어 음성을 우선 선택하고, 1.0x / 0.8x 속도를 지원합니다.
+- Pickle 앱의 미니앱으로 열 때는 미니앱 백엔드(`api/tts`)가 실제 영어 MP3를 만들어 `<audio>`로 재생합니다. 아이폰(WKWebView)에서는 `speechSynthesis`가 무음인 경우가 많아 이 경로를 먼저 씁니다.
+- 백엔드가 없는 정적 웹(GitHub Pages)에서는 브라우저의 Web Speech API(`speechSynthesis`)로 자동 폴백합니다.
+- 어느 쪽이든 영어 음성을 우선 선택하고, 1.0x / 0.8x 속도를 지원합니다.
 
 ---
 
@@ -110,30 +128,30 @@ Pickle 앱의 미니앱으로 열 때는 미니앱 백엔드(`api/tts`)가 실�
 | `eng_streak` / `eng_last_date` | 연속 학습 일수와 마지막 학습 날짜 |
 | `eng_best_combo` | 단어 퍼즐 최고 콤보 |
 
-마지막으로 보던 탭은 `sessionStorage`의 `eng_tab`에 남습니다.
+마지막으로 보던 탭·상황은 `sessionStorage`의 `eng_tab`·`eng_cat`에 남습니다.
 `내 기록 → 학습 기록 초기화`는 위 `eng_*` 학습 기록을 지웁니다.
 
 ---
 
-## 실행 방법
-
-빌드 과정이 없습니다.
+## 실행·빌드
 
 ```bash
-git clone <이 저장소>
-cd english-speaking
-open index.html          # macOS (또는 브라우저로 파일을 끌어다 놓기)
+npm install
+npm run dev       # http://localhost:5175/english-speaking/
+npm run build     # tsc && vite build  → dist/
+npm run preview   # 빌드 결과 확인
 ```
 
-로컬 서버로 띄우고 싶다면:
+`vite.config.ts` 의 `base` 가 `/english-speaking/` 로 고정되어 있어, 빌드한 `dist/` 는
+`https://shcheon.github.io/english-speaking/` 경로에서 그대로 동작합니다.
 
-```bash
-python3 -m http.server 8000
-# http://localhost:8000
-```
+### 배포
 
-GitHub Pages로 공개하려면 저장소 Settings → Pages에서 브랜치 `main`, 폴더 `/ (root)`를 지정하면 됩니다.
-(비공개 저장소의 Pages 공개는 GitHub 유료 플랜이 필요합니다.)
+`main` 브랜치에 푸시하면 `.github/workflows/deploy.yml` 이 자동으로 빌드·배포합니다.
+같은 내용이 `ci/github-pages-deploy.yml` 에도 들어 있어, 워크플로 파일을 직접 올릴 수 없을 때 복사해 붙이면 됩니다.
+
+- 저장소가 **SHA-256 객체 형식**이라 워크플로가 `git init --object-format=sha256` 로 체크아웃합니다.
+- Pages 설정의 Source 는 **GitHub Actions** 입니다.
 
 ### 참고
 
@@ -147,16 +165,40 @@ GitHub Pages로 공개하려면 저장소 Settings → Pages에서 브랜치 `ma
 
 ```
 english-speaking/
-├── index.html   # 앱 전체 (스타일 + 300문장 데이터 + 생성기 + 검토기 + 화면 로직)
-└── README.md
+├── index.html                  # Vite 진입점 (React 마운트)
+├── vite.config.ts              # base: '/english-speaking/'
+├── tsconfig.json               # strict TypeScript 설정
+├── ci/github-pages-deploy.yml  # Pages 배포 워크플로 (사본)
+├── .github/workflows/deploy.yml
+└── src/
+    ├── main.tsx                # ReactDOM 마운트
+    ├── App.tsx                 # 화면 상태·이벤트 (탭, 문제 이동, 퍼즐, 복습장, 기록)
+    ├── index.css               # 디자인 토큰(라이트/다크) + 컴포넌트 스타일
+    ├── data/
+    │   ├── situations.ts       # 300문장 (6개 상황 × 50)
+    │   └── templates.ts        # 생성기 템플릿·슬롯 풀·tail
+    ├── lib/
+    │   ├── types.ts            # 문장·생성기·검토 결과 타입
+    │   ├── generator.ts        # ALL_ITEMS, generateItem, 조합 수 계산
+    │   ├── grammar.ts          # checkGrammar, reviewAnswer
+    │   ├── text.ts             # 조사(josa)·템플릿 채우기·해시
+    │   ├── storage.ts          # localStorage/sessionStorage 키 일체
+    │   └── tts.ts              # api/tts MP3 → speechSynthesis 폴백
+    └── components/
+        ├── Header.tsx          # 제목·연속일수 배지
+        ├── LessonTab.tsx       # 기습 질문 탭
+        ├── AnswerPane.tsx      # 내 답변 + 즉시 검토 결과
+        ├── ModelPane.tsx       # 모범 답변 3단계 훈련
+        ├── Puzzle.tsx          # 단어 블록 퍼즐
+        ├── JumpPanel.tsx       # 1~50 번호 점프 그리드
+        ├── ReviewTab.tsx       # 표현·복습장
+        ├── StatsTab.tsx        # 내 기록
+        └── Toast.tsx           # 하단 알림
 ```
 
-`index.html` 안은 크게 세 부분입니다.
-
-1. `<style>` — 디자인 토큰(라이트/다크), 컴포넌트 스타일
-2. `pure engine` 구간 — `SITUATIONS`(300문장), `GEN`(생성기 템플릿·슬롯·tail), `templatePoolSize()`/`generatorTotal()`, `generateItem()`, `checkGrammar()`, `reviewAnswer()`. UI에 의존하지 않아 그대로 떼어내 테스트할 수 있습니다.
-3. 화면 로직 — 탭·상황 전환, 문제 렌더링, 퍼즐, 복습장, 통계, 저장/복원
+- 데이터(`src/data`)와 순수 로직(`src/lib`)은 화면과 분리되어 있어 그대로 테스트할 수 있습니다.
+- 화면 상태는 `App.tsx` 한 곳에서 관리하고, 각 탭은 표시만 담당합니다.
 
 ### 문장 추가·수정
 
-`SITUATIONS` 배열의 해당 상황 `items`에 같은 형식의 객체를 하나 더 넣으면 됩니다. 새 문제 생성 조합을 늘리려면 `GEN.cats.<상황>.templates`에 템플릿을 추가하거나 `pools`의 단어를 늘리면 되고, 조합 수는 앱 안에서 자동으로 다시 계산됩니다.
+`src/data/situations.ts` 의 해당 상황 `items`에 같은 형식의 객체를 하나 더 넣으면 됩니다. 새 문제 생성 조합을 늘리려면 `src/data/templates.ts` 의 `GEN.cats.<상황>.templates` 에 템플릿을 추가하거나 `pools` 의 단어를 늘리면 되고, 조합 수는 앱 안에서 자동으로 다시 계산됩니다.

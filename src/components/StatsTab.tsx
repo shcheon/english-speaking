@@ -1,0 +1,107 @@
+import { useState } from 'react';
+import { SITUATIONS } from '../data/situations';
+import { ALL_ITEMS, generatorTotal } from '../lib/generator';
+import { getBestCombo, isDone } from '../lib/storage';
+
+interface StatsTabProps {
+  onReset: () => void;
+}
+
+/** 내 기록 — 레벨, 마스터 문장·표현, 최고 콤보, 상황별 진행률, 기록 초기화 */
+export default function StatsTab({ onReset }: StatsTabProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;
+  const bestCombo = getBestCombo();
+  const pctAll = Math.round((doneCount / ALL_ITEMS.length) * 100);
+  const rank =
+    pctAll >= 80
+      ? 'IH 마스터 👑'
+      : pctAll >= 55
+        ? 'OPIc IH 근접 🔥'
+        : pctAll >= 30
+          ? '여행 프리패스 ✈️'
+          : pctAll >= 10
+            ? '말문 트임 💬'
+            : '워밍업 🌱';
+
+  return (
+    <section id="tab-stats">
+      <div
+        className="card"
+        style={{ background: 'linear-gradient(135deg,#3182F6 0%,#1B64DA 100%)', color: '#fff', border: 0 }}
+      >
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 3 }}>현재 레벨 · {rank}</div>
+        <div style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>
+          {doneCount}문장 · {doneCount}개 핵심 표현 마스터 · 목표 {ALL_ITEMS.length}문장 ({pctAll}%)
+        </div>
+        <div style={{ height: 8, background: 'rgba(255,255,255,0.24)', borderRadius: 99, overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: pctAll + '%', background: '#fff', borderRadius: 99 }} />
+        </div>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat-card">
+          <div className="stat-val">
+            {doneCount}/{ALL_ITEMS.length}
+          </div>
+          <div className="stat-lbl">마스터 문장</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-val">{doneCount}개</div>
+          <div className="stat-lbl">마스터 표현</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-val">{bestCombo}</div>
+          <div className="stat-lbl">최고 콤보 ⚡</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>상황별 마스터 진행률</h3>
+        {SITUATIONS.map((c) => {
+          const wDone = c.items.filter((it) => isDone(it.id)).length;
+          const pct = Math.round((wDone / c.items.length) * 100);
+          return (
+            <div key={c.id} className="prog-row">
+              <div className="prog-head">
+                <span>{c.label}</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {wDone}/{c.items.length} ({pct}%)
+                </span>
+              </div>
+              <div className="prog-track">
+                <div className="prog-fill" style={{ width: pct + '%' }} />
+              </div>
+            </div>
+          );
+        })}
+        <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
+          ✨ 새 문제 생성으로는 {generatorTotal().toLocaleString()}가지 조합의 문제가 나와요. 생성 문제는 마스터 숫자에 포함되지 않아요.
+        </p>
+      </div>
+
+      <div className="card" style={{ textAlign: 'center' }}>
+        <button className="btn" style={{ color: '#E11D48' }} onClick={() => setConfirmReset(true)}>
+          학습 기록 초기화
+        </button>
+        {confirmReset && (
+          <div style={{ marginTop: 10, display: 'flex', gap: 8, justifyContent: 'center' }}>
+            <button className="btn" onClick={() => setConfirmReset(false)}>
+              취소
+            </button>
+            <button
+              className="btn"
+              style={{ background: '#E11D48', borderColor: '#E11D48', color: '#fff' }}
+              onClick={() => {
+                setConfirmReset(false);
+                onReset();
+              }}
+            >
+              정말 초기화
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
