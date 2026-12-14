@@ -244,7 +244,7 @@ export default function TutorialTab({
               </button>
             </div>
 
-            <div className="dialog turn-dialog">
+            <div className="turn-dialog">
               {lesson.dialog.slice(0, lineIdx + 1).map((line, i) => {
                 const isB = line.who === 'B';
                 const name = isB ? lesson.roles.b : lesson.roles.a;

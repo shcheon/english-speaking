@@ -40046,7 +40046,7 @@ function TutorialTab({
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { className: "btn soft dialog-ko-btn", type: "button", onClick: () => setShowKo((v) => !v), children: showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "dialog turn-dialog", children: lesson.dialog.slice(0, lineIdx + 1).map((line, i) => {
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "turn-dialog", children: lesson.dialog.slice(0, lineIdx + 1).map((line, i) => {
           const isB = line.who === "B";
           const name = isB ? lesson.roles.b : lesson.roles.a;
           const fresh = i === lineIdx;
