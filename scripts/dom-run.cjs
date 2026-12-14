@@ -295,13 +295,16 @@ async function answerQuiz(card) {
   /* 5단계 실전 */
   await click(btn('다음 단계 · 실전 문제'));
   check('실전 질문 = 같은 세트', has(tourSet.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
-  check('실전 질문은 영어만', !document.querySelector('#tab-course .exam-q-row .course-ko'));
-  check('질문 듣기 단추는 오른쪽', !!document.querySelector('.exam-q-row .exam-q-acts .exam-play'));
+  check('실전 질문은 영어만', !document.querySelector('#tab-course .exam-q-block .course-ko'));
+  check('질문 도구는 우측 상단 아이콘 2개', all('.exam-q-tools .q-ico').length === 2, String(all('.exam-q-tools .q-ico').length));
+  check('듣기 아이콘 aria-label', document.querySelector('.exam-q-tools .q-play').getAttribute('aria-label') === '질문 듣기');
+  check('한국어 아이콘 = 한', text(document.querySelector('.exam-q-tools .q-ko')) === '한', text(document.querySelector('.exam-q-tools .q-ko')));
   check('천천히 듣기 제거', !has('0.8x'));
-  await click(btn('한국어 보기', document.querySelector('.exam-q-acts')));
-  check('질문 한국어 보기', text(document.querySelector('.exam-q-row')).indexOf(tourSet.real.qKo.slice(0, 12)) >= 0, text(document.querySelector('.exam-q-row')).slice(0, 60));
-  await click(btn('한국어 숨기기', document.querySelector('.exam-q-acts')));
-  check('질문 한국어 숨기기', !document.querySelector('#tab-course .exam-q-row .course-ko'));
+  await click(document.querySelector('.exam-q-tools .q-ko'));
+  check('질문 한국어 보기', text(document.querySelector('.exam-q-block')).indexOf(tourSet.real.qKo.slice(0, 12)) >= 0, text(document.querySelector('.exam-q-block')).slice(0, 60));
+  check('한국어 아이콘 켜짐 표시', !!document.querySelector('.exam-q-tools .q-ko.is-on'));
+  await click(document.querySelector('.exam-q-tools .q-ko'));
+  check('질문 한국어 숨기기', !document.querySelector('#tab-course .exam-q-block .course-ko'));
   check('답변은 기록 화면으로 안내', has('기록 → 튜토리얼 답변'), text(document.querySelector('.exam-hint')));
 
   /* ---------- 6-3. 한→영 도우미 (구글 번역) ---------- */

@@ -2281,6 +2281,19 @@ html, body {
 /* ---------- 실전 질문 한 줄 — 질문은 왼쪽, 듣기 단추는 오른쪽 ---------- */
 .exam-q-row { display: flex; align-items: flex-start; gap: 9px; }
 .exam-q-main { flex: 1 1 auto; min-width: 0; }
+.exam-q-block { margin-bottom: 2px; }
+.exam-q-tools { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 5px; }
+.q-ico {
+  width: 30px; height: 30px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); color: var(--ink-sub);
+  font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1;
+  cursor: pointer;
+}
+.q-ico.is-on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-ink); }
+.q-play { font-size: 14px; }
+.q-ico:active { transform: scale(0.96); }
 .exam-q-row .exam-q { margin-top: 0; }
 .exam-play {
   flex: none;

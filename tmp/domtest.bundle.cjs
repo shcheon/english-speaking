@@ -31700,9 +31700,9 @@ var CHANGELOG = [
       "[UI] \uC2A4\uD15D\uD37C 5\uB2E8\uACC4\uAC00 360~390px \uD3ED\uC5D0\uC11C\uB3C4 \uD55C \uC904 \u2014 \uCE78\uC744 minmax(0,1fr) \uB85C \uB450\uACE0 \uAE00\uC790\xB7\uBC88\uD638 \uD06C\uAE30\uB97C clamp \uB85C \uC904\uC5EC \uC904\uBC14\uAFC8\uC774 \uC0DD\uAE30\uC9C0 \uC54A\uAC8C",
       "[UI] \uD29C\uD1A0\uB9AC\uC5BC \uC2E4\uC804 \uD654\uBA74\uC758 \uB2F5\uBCC0 \uAE30\uB85D \uBAA9\uB85D \uC81C\uAC70 \u2014 \uB2F5\uBCC0 \uC785\uB825\xB7\uC81C\uCD9C\xB7AI \uAC80\uD1A0 \uB9C1\uD06C\uB9CC \uB0A8\uAE30\uACE0, \uC800\uC7A5\uD55C \uB2F5\uBCC0\uC740 \uC0AC\uC774\uB4DC \uBA54\uB274 \uAE30\uB85D \u2192 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC5D0\uC11C \uBCF4\uACE0 \uC9C0\uC6C0",
       "[UI] \uC0AC\uC774\uB4DC \uBA54\uB274\xB7\uD654\uBA74 \uC81C\uBAA9 \uB0B4 \uAE30\uB85D \u2192 \uAE30\uB85D (SidePanel \xB7 Header \xB7 StatsTab \uC548\uB0B4 \uBB38\uAD6C \xB7 README)",
-      "[UI] \uC2E4\uC804 \uC9C8\uBB38 \uD589 \u2014 \uCC9C\uCC9C\uD788 \uB4E3\uAE30(0.8x)\uB97C \uC5C6\uC560\uACE0 \u{1F50A} \uC9C8\uBB38 \uB4E3\uAE30 \uB2E8\uCD94\uB9CC \uC9C8\uBB38 \uC624\uB978\uCABD\uC5D0 \uBC30\uCE58",
+      "[UI] \uC2E4\uC804 \uC9C8\uBB38 \uD589 \u2014 \uCC9C\uCC9C\uD788 \uB4E3\uAE30(0.8x)\uB97C \uC5C6\uC560\uACE0 \u{1F50A} \uC9C8\uBB38 \uB4E3\uAE30 \uB2E8\uCD94\uB9CC \uC9C8\uBB38 \uC624\uB978\uCABD\uC5D0 \uBC30\uCE58, \uC9C8\uBB38\uC740 \uAE30\uBCF8 \uC601\uC5B4\uB9CC \uBCF4\uC774\uACE0 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30 \uD1A0\uAE00\uB85C \uD574\uC11D\uC744 \uCF1C\uACE0 \uB054",
       "[Feat] \uC2E4\uC804 \uB2F5\uBCC0 \uB3C4\uC6B0\uBBF8 \u2014 \u{1F310} \uD55C\u2192\uC601 \uB2E8\uC5B4\xB7\uD45C\uD604 \uB3C4\uC6B0\uBBF8(TranslateHelper): \uD55C\uAD6D\uC5B4\uB85C \uC801\uACE0 \uBC88\uC5ED\uD558\uAE30\uB97C \uB204\uB974\uBA74 \uC601\uC5B4 \uACB0\uACFC + \u{1F50A} \uB4E3\uAE30 + + \uB0B4 \uB2F5\uBCC0\uC5D0 \uB123\uAE30, \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C \uAD6C\uAE00 \uBC88\uC5ED\uC774 \uB9C9\uD788\uBA74 \uAD6C\uAE00 \uBC88\uC5ED \uD398\uC774\uC9C0\uB97C \uC0C8 \uD0ED\uC73C\uB85C \uC5EC\uB294 \uAE38\uB85C \uD3F4\uBC31",
-      "[Test] scripts/validate-data.cjs \u2014 \uB808\uC2A8\uB9C8\uB2E4 3\uC138\uD2B8\xB7\uC138\uD2B8\uBCC4 \uB300\uD654 6\uB300\uC0AC\xB7\uC124\uBA85 3\uAC1C \uC774\uC0C1\xB7\uC5F0\uC2B5 3\uBB38\uD56D\xB7\uC2E4\uC804 \uC9C8\uBB38\xB7\uC5ED\uD560\uBA85 \uAC80\uC0AC, scripts/dom-run.cjs \u2014 \uC138\uD2B8 \uC804\uD658(\uAC1C\uB150\xB7\uC5F0\uC2B5\xB7\uC2E4\uC804 \uC5F0\uB3D9)\xB7\uC804\uCCB4 \uB4E3\uAE30 \uC790\uB3D9 \uC9C4\uD589\xB7\uC815\uC9C0\xB7\uC911\uBCF5 \uD0DC\uADF8 \uC81C\uAC70\xB7\uAE30\uB85D \uBA54\uB274 \uC774\uB984\xB7\uD55C\u2192\uC601 \uB3C4\uC6B0\uBBF8 \uBC88\uC5ED/\uD3F4\uBC31 \uAC80\uC0AC(110\uD56D\uBAA9)",
+      "[Test] scripts/validate-data.cjs \u2014 \uB808\uC2A8\uB9C8\uB2E4 3\uC138\uD2B8\xB7\uC138\uD2B8\uBCC4 \uB300\uD654 6\uB300\uC0AC\xB7\uC124\uBA85 3\uAC1C \uC774\uC0C1\xB7\uC5F0\uC2B5 3\uBB38\uD56D\xB7\uC2E4\uC804 \uC9C8\uBB38\xB7\uC5ED\uD560\uBA85 \uAC80\uC0AC, scripts/dom-run.cjs \u2014 \uC138\uD2B8 \uC804\uD658(\uAC1C\uB150\xB7\uC5F0\uC2B5\xB7\uC2E4\uC804 \uC5F0\uB3D9)\xB7\uC804\uCCB4 \uB4E3\uAE30 \uC790\uB3D9 \uC9C4\uD589\xB7\uC815\uC9C0\xB7\uC911\uBCF5 \uD0DC\uADF8 \uC81C\uAC70\xB7\uAE30\uB85D \uBA54\uB274 \uC774\uB984\xB7\uD55C\u2192\uC601 \uB3C4\uC6B0\uBBF8 \uBC88\uC5ED/\uD3F4\uBC31\xB7\uC9C8\uBB38 \uD55C\uAD6D\uC5B4 \uD1A0\uAE00 \uAC80\uC0AC(115\uD56D\uBAA9)",
       "[Docs] README\xB7\uC571 \uC18C\uAC1C(\uC548\uB0B4 \uD31D\uC5C5)\uC5D0 \uCE74\uCE74\uC624\uD1A1\uD615 \uB300\uD654\xB7\uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30\xB7\uC804\uCCB4 \uB4E3\uAE30\xB7\uAE30\uB85D \uBA54\uB274 \uC774\uB984 \uBC18\uC601"
     ]
   },
@@ -42945,15 +42945,34 @@ function TutorialTab({
         /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "course-scene", children: current.title })
       ] }),
       setSwitch(true),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "exam-q-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "exam-q-main", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "exam-q", children: current.real.qEn }),
-          showQKo ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "course-ko", children: current.real.qKo }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "exam-q-block", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "exam-q-tools", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+            "button",
+            {
+              className: "q-ico q-ko" + (showQKo ? " is-on" : ""),
+              type: "button",
+              "aria-pressed": showQKo,
+              "aria-label": showQKo ? "\uC9C8\uBB38 \uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uC9C8\uBB38 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
+              title: showQKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
+              onClick: () => setShowQKo((v) => !v),
+              children: "\uD55C"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+            "button",
+            {
+              className: "q-ico q-play",
+              type: "button",
+              "aria-label": "\uC9C8\uBB38 \uB4E3\uAE30",
+              title: "\uC9C8\uBB38 \uB4E3\uAE30",
+              onClick: () => onSpeak(current.real.qEn, 1),
+              children: "\u{1F50A}"
+            }
+          )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "exam-q-acts", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "btn purple exam-play", type: "button", onClick: () => onSpeak(current.real.qEn, 1), children: "\u{1F50A} \uC9C8\uBB38 \uB4E3\uAE30" }),
-          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "btn soft exam-ko", type: "button", "aria-pressed": showQKo, onClick: () => setShowQKo((v) => !v), children: showQKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30" })
-        ] })
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "exam-q", children: current.real.qEn }),
+        showQKo ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "course-ko", children: current.real.qKo }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(TranslateHelper, { onSpeak, onInsert: (en) => onAnswerChange(answer.trim() ? answer.replace(/\s+$/, "") + " " + en : en) }),
       /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(

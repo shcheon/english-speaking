@@ -505,19 +505,30 @@ export default function TutorialTab({
             </div>
             {setSwitch(true)}
 
-            <div className="exam-q-row">
-              <div className="exam-q-main">
-                <p className="exam-q">{current.real.qEn}</p>
-                {showQKo ? <p className="course-ko">{current.real.qKo}</p> : null}
-              </div>
-              <div className="exam-q-acts">
-                <button className="btn purple exam-play" type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
-                  🔊 질문 듣기
+            <div className="exam-q-block">
+              <div className="exam-q-tools">
+                <button
+                  className={'q-ico q-ko' + (showQKo ? ' is-on' : '')}
+                  type="button"
+                  aria-pressed={showQKo}
+                  aria-label={showQKo ? '질문 한국어 숨기기' : '질문 한국어 보기'}
+                  title={showQKo ? '한국어 숨기기' : '한국어 보기'}
+                  onClick={() => setShowQKo((v) => !v)}
+                >
+                  한
                 </button>
-                <button className="btn soft exam-ko" type="button" aria-pressed={showQKo} onClick={() => setShowQKo((v) => !v)}>
-                  {showQKo ? '한국어 숨기기' : '한국어 보기'}
+                <button
+                  className="q-ico q-play"
+                  type="button"
+                  aria-label="질문 듣기"
+                  title="질문 듣기"
+                  onClick={() => onSpeak(current.real.qEn, 1)}
+                >
+                  🔊
                 </button>
               </div>
+              <p className="exam-q">{current.real.qEn}</p>
+              {showQKo ? <p className="course-ko">{current.real.qKo}</p> : null}
             </div>
 
             <TranslateHelper onSpeak={onSpeak} onInsert={(en) => onAnswerChange(answer.trim() ? answer.replace(/\s+$/, '') + ' ' + en : en)} />
