@@ -1,21 +1,29 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import ChangelogDialog from './components/ChangelogDialog';
+import ExamLogTab from './components/ExamLogTab';
+import ExamTab from './components/ExamTab';
 import Header from './components/Header';
+import InfoDialog from './components/InfoDialog';
 import LessonTab from './components/LessonTab';
+import LoadingScreen from './components/LoadingScreen';
 import ReviewTab from './components/ReviewTab';
+import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
 import { SITUATIONS } from './data/situations';
+import type { InfoKind } from './data/info';
 import { ALL_ITEMS, generateItem, typeLabel } from './lib/generator';
+import { gradeAnswer } from './lib/exam';
 import { checkGrammar, reviewAnswer } from './lib/grammar';
 import * as store from './lib/storage';
 import { speakText } from './lib/tts';
-import type { CheckResult, LessonItem, PuzzleWord } from './lib/types';
+import type { AppView, CheckResult, ExamFeedback, ExamRecord, LessonItem, PuzzleWord, SituationCategory } from './lib/types';
 
-type Tab = 'lesson' | 'review' | 'stats';
 type Mode = 'answer' | 'model';
 
 interface AppState {
-  tab: Tab;
+  /** 지금 보고 있는 화면 — 사이드 서랍에서 고른다 */
+  view: AppView;
   catId: string;
   qIdx: number;
   qMasked: boolean;
@@ -30,6 +38,8 @@ interface AppState {
   /** 생성 문제를 보고 있으면 그 문제, 아니면 null */
   genItem: LessonItem | null;
   jumpOpen: boolean;
+  /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
+  examQIdx: number;
 }
 
 interface PuzzleState {
@@ -39,10 +49,13 @@ interface PuzzleState {
 }
 
 function initialState(): AppState {
-  const savedTab = store.getSessionTab();
+  const savedView = store.getSessionTab();
   const savedCat = store.getSessionCat();
   return {
-    tab: savedTab === 'review' || savedTab === 'stats' ? savedTab : 'lesson',
+    view:
+      savedView === 'review' || savedView === 'stats' || savedView === 'exam' || savedView === 'examlog'
+        ? savedView
+        : 'lesson',
     catId: SITUATIONS.some((c) => c.id === savedCat) ? savedCat : 'airport',
     qIdx: 0,
     qMasked: false,
@@ -55,6 +68,7 @@ function initialState(): AppState {
     genType: 'all',
     genItem: null,
     jumpOpen: false,
+    examQIdx: 0,
   };
 }
 
@@ -69,6 +83,22 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const toastSeq = useRef(0);
 
+  /** 실전 모드 — 입력 · 제출 결과 · 쌓인 기록 */
+  const [examAnswer, setExamAnswer] = useState('');
+  const [examSubmitted, setExamSubmitted] = useState(false);
+  const [examFeedback, setExamFeedback] = useState<ExamFeedback | null>(null);
+  const [examLog, setExamLog] = useState<ExamRecord[]>(() => store.loadExamLog());
+
+  /** 서랍·팝업 — 리치봉봉과 같은 배치 */
+  const [sideOpen, setSideOpen] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const [infoKind, setInfoKind] = useState<InfoKind | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+
+  /** 첫 그림이 빈 카드로 깜빡이지 않게 글꼴 준비를 잠깐 기다린다. */
+  const [showBoot, setShowBoot] = useState(true);
+  const [bootLeaving, setBootLeaving] = useState(false);
+
   const patch = useCallback((p: Partial<AppState>) => setSt((s) => ({ ...s, ...p })), []);
 
   const notify = useCallback((text: string) => {
@@ -81,6 +111,58 @@ export default function App() {
     const t = window.setTimeout(() => setToast(null), 1900);
     return () => window.clearTimeout(t);
   }, [toast]);
+
+  useEffect(() => {
+    let alive = true;
+    const hide = () => {
+      if (!alive) return;
+      setBootLeaving(true);
+      window.setTimeout(() => {
+        if (alive) setShowBoot(false);
+      }, 260);
+    };
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    const min = new Promise<void>((resolve) => window.setTimeout(resolve, 260));
+    const max = new Promise<void>((resolve) => window.setTimeout(resolve, 900));
+    void Promise.race([Promise.all([fonts, min]).then(() => undefined), max]).then(hide);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /** 왼쪽 가장자리에서 오른쪽으로 쓸면(스와이프) 사이드 서랍을 연다 — 리치봉봉과 같은 제스처. */
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    const onStart = (event: TouchEvent) => {
+      if (document.body.classList.contains('is-locked')) {
+        tracking = false;
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) return;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      tracking = startX <= 36;
+    };
+    const onEnd = (event: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      const horizontal = Math.abs(dx) > Math.abs(dy) * 1.3;
+      if (horizontal && dx >= 52) setSideOpen(true);
+    };
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd);
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, []);
 
   const say = useCallback(
     (text: string, rate: number) => speakText(text, rate, () => notify('음성을 재생하지 못했어요.')),
@@ -100,6 +182,21 @@ export default function App() {
   useEffect(() => {
     setAnswer(store.getAnswer(item.id));
   }, [item.id]);
+
+  /* ---------- 실전 모드의 지금 질문 ---------- */
+
+  const examQIdx = st.examQIdx < cat.items.length ? st.examQIdx : 0;
+  const examItem = useMemo<LessonItem>(
+    () => ({ ...cat.items[examQIdx], catId: cat.id, catLabel: cat.label }),
+    [cat, examQIdx],
+  );
+
+  /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
+  useEffect(() => {
+    setExamAnswer(store.getExamAnswer(examItem.id));
+    setExamSubmitted(false);
+    setExamFeedback(null);
+  }, [examItem.id]);
 
   /* ---------- 단어 블록 퍼즐 ---------- */
 
@@ -259,7 +356,7 @@ export default function App() {
       nextCatId = g.catId;
       patch({ genItem: g, catId: g.catId });
     }
-    patch({ tab: 'lesson', mode: 'model', step: 3, revealed: false, jumpOpen: false });
+    patch({ view: 'lesson', mode: 'model', step: 3, revealed: false, jumpOpen: false });
     store.setSessionTab('lesson');
     store.setSessionCat(nextCatId);
   };
@@ -274,86 +371,258 @@ export default function App() {
     force();
   };
 
-  const setTab = (tab: Tab) => {
-    patch({ tab });
-    store.setSessionTab(tab);
+  /* ---------- 실전 모드 ---------- */
+
+  /** 아직 마스터하지 않은 문장 중에서 하나 — 다 했으면 전체에서 */
+  const pickExamIdx = (c: SituationCategory): number => {
+    const pending = c.items.map((it, i) => (store.isDone(it.id) ? -1 : i)).filter((i) => i >= 0);
+    const pool = pending.length ? pending : c.items.map((_, i) => i);
+    return pool[Math.floor(Math.random() * pool.length)] ?? 0;
   };
+
+  const selectExamCat = (catId: string) => {
+    const target = SITUATIONS.find((c) => c.id === catId) || SITUATIONS[0];
+    patch({ catId, examQIdx: pickExamIdx(target) });
+    store.setSessionCat(catId);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const anotherExamQuestion = () => {
+    const next = pickExamIdx(cat);
+    patch({ examQIdx: next === examQIdx && cat.items.length > 1 ? (next + 1) % cat.items.length : next });
+  };
+
+  const nextExamQuestion = () => {
+    patch({ examQIdx: (examQIdx + 1) % cat.items.length });
+  };
+
+  const submitExam = () => {
+    const text = examAnswer.trim();
+    if (!text) {
+      notify('영어로 답을 적은 뒤 제출해 주세요.');
+      return;
+    }
+    const feedback = gradeAnswer(text, examItem);
+    const record: ExamRecord = {
+      id: 'ex_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      itemId: examItem.id,
+      catId: examItem.catId,
+      catLabel: examItem.catLabel,
+      qEn: examItem.qEn,
+      qKo: examItem.qKo,
+      answer: text,
+      at: feedback.at,
+      feedback,
+      modelEn: examItem.en,
+      modelKo: examItem.ko,
+    };
+    store.saveExamRecord(record);
+    store.saveExamAnswer(examItem, text);
+    setExamLog(store.loadExamLog());
+    setExamFeedback(feedback);
+    setExamSubmitted(true);
+    if (!store.isDone(examItem.id)) {
+      store.setDone(examItem.id, true);
+      store.bumpStreak();
+    }
+    force();
+    notify('제출했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
+  };
+
+  const removeExamRecord = (id: string) => {
+    store.removeExamRecord(id);
+    setExamLog(store.loadExamLog());
+    notify('실전 기록 한 건을 지웠어요.');
+  };
+
+  /* ---------- 화면 전환 · 사이드 서랍 ---------- */
+
+  const selectView = useCallback(
+    (view: AppView) => {
+      // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
+      if (view === 'exam' && st.view !== 'exam') {
+        patch({ view, examQIdx: pickExamIdx(cat) });
+      } else {
+        patch({ view });
+      }
+      store.setSessionTab(view);
+      setSideOpen(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patch, st.view, cat],
+  );
+
+  const openReview = useCallback(
+    (filter: string) => {
+      patch({ filter, reviewLimit: 40, view: 'review' });
+      store.setSessionTab('review');
+      setSideOpen(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [patch],
+  );
+
+  const closeSide = useCallback(() => {
+    setSideOpen(false);
+    menuBtnRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  /** 서랍에서 새 문제를 만들면 그 문제를 보여 주려고 학습 화면으로 간다. */
+  const generateFromMenu = useCallback(() => {
+    setSideOpen(false);
+    patch({ view: 'lesson' });
+    store.setSessionTab('lesson');
+    generateNew();
+  }, [patch]);
+
+  /* ---------- 머리에 보이는 지표 ---------- */
+
+  const streak = store.getStreak();
+  const doneCount = ALL_ITEMS.filter((it) => store.isDone(it.id)).length;
+  const starCount = ALL_ITEMS.filter((it) => store.isStar(it.id)).length;
+  const todoCount = ALL_ITEMS.length - doneCount;
+
+  if (showBoot) return <LoadingScreen leaving={bootLeaving} />;
 
   return (
     <>
       <div className="app">
-        <Header />
+        <Header
+          view={st.view}
+          streak={streak}
+          done={doneCount}
+          total={ALL_ITEMS.length}
+          menuBtnRef={menuBtnRef}
+          menuOpen={sideOpen}
+          onOpenMenu={() => setSideOpen(true)}
+          onRandom={() => {
+            if (st.view !== 'lesson') selectView('lesson');
+            randomQuestion();
+          }}
+        />
 
-        <nav className="tabs">
-          {(
-            [
-              ['lesson', '기습 질문'],
-              ['review', '표현·복습장'],
-              ['stats', '내 기록'],
-            ] as const
-          ).map(([id, label]) => (
-            <button key={id} className={'tab-btn' + (st.tab === id ? ' active' : '')} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </nav>
+        <div className="view-fade" key={st.view}>
+          {st.view === 'lesson' && (
+            <LessonTab
+              cat={cat}
+              item={item}
+              qIdx={qIdx}
+              qMasked={st.qMasked}
+              mode={st.mode}
+              step={st.step}
+              revealed={st.revealed}
+              jumpOpen={st.jumpOpen}
+              genType={st.genType}
+              combo={combo}
+              puzzleWords={puzzle.words}
+              puzzlePicked={puzzle.picked}
+              answer={answer}
+              feedback={store.getFeedback(item.id)}
+              check={check}
+              onSelectCat={selectCat}
+              onRandom={randomQuestion}
+              onGenerate={generateNew}
+              onSetGenType={(t) => patch({ genType: t })}
+              onToggleJump={() => patch({ jumpOpen: !st.jumpOpen })}
+              onJump={jumpTo}
+              onPrev={prevQuestion}
+              onNext={nextQuestion}
+              onToggleMask={() => patch({ qMasked: !st.qMasked })}
+              onSpeak={say}
+              onSetMode={(mode) => patch({ mode })}
+              onSetStep={(step) => patch({ step, revealed: false })}
+              onToggleReveal={() => patch({ revealed: !st.revealed })}
+              onAnswerChange={changeAnswer}
+              onCheck={runCheck}
+              onApplyFix={applyFix}
+              onPick={pickWord}
+              onUnpick={unpickWord}
+              onResetPuzzle={resetPuzzle}
+              onStar={toggleStar}
+              onDone={toggleDone}
+            />
+          )}
 
-        {st.tab === 'lesson' && (
-          <LessonTab
-            cat={cat}
-            item={item}
-            qIdx={qIdx}
-            qMasked={st.qMasked}
-            mode={st.mode}
-            step={st.step}
-            revealed={st.revealed}
-            jumpOpen={st.jumpOpen}
-            genType={st.genType}
-            combo={combo}
-            puzzleWords={puzzle.words}
-            puzzlePicked={puzzle.picked}
-            answer={answer}
-            feedback={store.getFeedback(item.id)}
-            check={check}
-            onSelectCat={selectCat}
-            onRandom={randomQuestion}
-            onGenerate={generateNew}
-            onSetGenType={(t) => patch({ genType: t })}
-            onToggleJump={() => patch({ jumpOpen: !st.jumpOpen })}
-            onJump={jumpTo}
-            onPrev={prevQuestion}
-            onNext={nextQuestion}
-            onToggleMask={() => patch({ qMasked: !st.qMasked })}
-            onSpeak={say}
-            onSetMode={(mode) => patch({ mode })}
-            onSetStep={(step) => patch({ step, revealed: false })}
-            onToggleReveal={() => patch({ revealed: !st.revealed })}
-            onAnswerChange={changeAnswer}
-            onCheck={runCheck}
-            onApplyFix={applyFix}
-            onPick={pickWord}
-            onUnpick={unpickWord}
-            onResetPuzzle={resetPuzzle}
-            onStar={toggleStar}
-            onDone={toggleDone}
-          />
-        )}
+          {st.view === 'exam' && (
+            <ExamTab
+              cat={cat}
+              item={examItem}
+              index={examQIdx + 1}
+              answer={examAnswer}
+              submitted={examSubmitted}
+              feedback={examFeedback}
+              onSelectCat={selectExamCat}
+              onAnother={anotherExamQuestion}
+              onSpeak={say}
+              onAnswerChange={(value) => {
+                setExamAnswer(value);
+                store.saveExamAnswer(examItem, value);
+              }}
+              onSubmit={submitExam}
+              onRetry={() => setExamSubmitted(false)}
+              onNext={nextExamQuestion}
+            />
+          )}
 
-        {st.tab === 'review' && (
-          <ReviewTab
-            filter={st.filter}
-            reviewCat={st.reviewCat}
-            reviewLimit={st.reviewLimit}
-            onFilter={(filter) => patch({ filter, reviewLimit: 40 })}
-            onReviewCat={(reviewCat) => patch({ reviewCat, reviewLimit: 40 })}
-            onMore={() => patch({ reviewLimit: st.reviewLimit + 40 })}
-            onSpeak={say}
-            onJumpTo={practice}
-          />
-        )}
+          {st.view === 'examlog' && (
+            <ExamLogTab
+              records={examLog}
+              onSpeak={say}
+              onRemove={removeExamRecord}
+              onStartExam={() => selectView('exam')}
+            />
+          )}
 
-        {st.tab === 'stats' && <StatsTab onReset={resetAll} />}
+          {st.view === 'review' && (
+            <ReviewTab
+              filter={st.filter}
+              reviewCat={st.reviewCat}
+              reviewLimit={st.reviewLimit}
+              onFilter={(filter) => patch({ filter, reviewLimit: 40 })}
+              onReviewCat={(reviewCat) => patch({ reviewCat, reviewLimit: 40 })}
+              onMore={() => patch({ reviewLimit: st.reviewLimit + 40 })}
+              onSpeak={say}
+              onJumpTo={practice}
+            />
+          )}
+
+          {st.view === 'stats' && (
+            <StatsTab
+              onReset={resetAll}
+              examCount={examLog.length}
+              onOpenExamLog={() => selectView('examlog')}
+            />
+          )}
+        </div>
       </div>
+
+      {sideOpen ? (
+        <SidePanel
+          view={st.view}
+          streak={streak}
+          done={doneCount}
+          total={ALL_ITEMS.length}
+          starCount={starCount}
+          todoCount={todoCount}
+          examCount={examLog.length}
+          onClose={closeSide}
+          onSelectView={selectView}
+          onReviewFilter={openReview}
+          onGenerate={generateFromMenu}
+          onOpenChangelog={() => {
+            setSideOpen(false);
+            setChangelogOpen(true);
+          }}
+          onOpenInfo={(kind) => {
+            setSideOpen(false);
+            setInfoKind(kind);
+          }}
+        />
+      ) : null}
+
+      {changelogOpen ? <ChangelogDialog onClose={() => setChangelogOpen(false)} /> : null}
+      {infoKind ? <InfoDialog initial={infoKind} onClose={() => setInfoKind(null)} /> : null}
 
       <Toast text={toast ? toast.text : null} />
     </>

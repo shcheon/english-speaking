@@ -1,0 +1,89 @@
+/**
+ * 앱이 보여 주는 변경이력. public/changelog.json · CHANGELOG.md 와 같은 내용이다.
+ * (화면은 네트워크 없이 이 값을 쓰고, JSON은 밖에서 읽어 가기 좋게 둔 사본)
+ * 리치봉봉과 같은 규칙 — [Feat] [Fix] [UI] [Style] [Refactor] [Infra] [Docs] 태그 + 실제 모듈·컴포넌트 기준 한 줄.
+ */
+
+export interface ChangelogEntry {
+  version: string;
+  /** YYYY-MM-DD */
+  date: string;
+  title: string;
+  items: string[];
+}
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: 'v2.2.0',
+    date: '2026-12-14',
+    title: '실전 모드 — 상황별 출제 · 답변 제출 · 3단 피드백 · 실전 기록',
+    items: [
+      '[Feat] ExamTab 실전 모드 — 상황을 고르면 그 상황의 질문 하나가 나오고, 🔊 질문 듣기·🐢 0.8x 와 답변 입력칸·답변 제출만 남겨 학습 도구를 숨김',
+      '[Feat] lib/exam.ts gradeAnswer — 기존 checkGrammar·reviewAnswer 결과를 ① 잘한 점 ② 아쉬운 점 ③ 보완점 세 묶음으로 나눠 생성, 질문 핵심어·연결어·답변 길이·유형별 시제까지 확인',
+      '[Feat] 제출 결과 — 모범 답변과 비교(en·ko), 단어·오류·주의 요약, 다시 쓰기·다음 질문·피클 정밀 첨삭 연결',
+      '[Feat] ExamLogTab 실전 기록 — 제출 답변과 피드백을 최근 40건 localStorage(eng_exam_log)에 저장, 문항별 마지막 답변(eng_exam_ans_*), 사이드 메뉴 실전 기록과 내 기록 카드에서 열기, 한 건 삭제',
+      '[UI] SidePanel 네 칸(① 학습 ② 실전 ③ 복습 ④ 내 기록) — 실전 모드·실전 기록 항목과 제출 건수 표시',
+      '[Feat] 실전에서 답한 문장은 마스터·연속 학습일에도 반영, 학습 기록 초기화는 실전 기록까지 함께 지움',
+      '[Docs] src/data/info.ts 앱 소개·학습 방법에 실전 모드 안내 추가',
+    ],
+  },
+  {
+    version: 'v2.1.0',
+    date: '2026-12-14',
+    title: 'UI 구조를 리치봉봉과 통일 — 머리 · 사이드 서랍 · 변경이력 · 안내 팝업',
+    items: [
+      '[UI] Header — 화면에 고정된 ☰(menu-btn) + BrandMark + brand-kicker(영어스피킹) + 화면별 제목(기습 질문·표현·복습장·내 기록) + 상태 한 줄(연속일·마스터), 기습 질문 화면에만 head-icon(랜덤)',
+      '[UI] 상단 탭(tabs·tab-btn) 제거 → SidePanel 세 칸(① 학습 ② 복습 ③ 내 기록)으로 화면 전환 일원화, view-fade 로 전환 애니메이션',
+      '[Feat] SidePanel — 왼쪽에서 미끄러지는 서랍, 화면 왼쪽 가장자리 36px 스와이프로 열기, 패널 왼쪽 스와이프·바깥 누르기·Esc 로 닫기, 닫은 뒤 ☰ 로 초점 복귀',
+      '[Feat] ChangelogDialog + src/data/changelog.ts · public/changelog.json · CHANGELOG.md — 릴리즈 노트 팝업(지금 버전 표시)',
+      '[Feat] InfoDialog + src/data/info.ts — 앱 소개 · 학습 방법 · 기록과 개인정보',
+      '[Feat] LoadingScreen — 글꼴 준비를 기다리는 부트 화면(최소 260ms·최대 900ms), boot.is-leaving 페이드',
+      '[Style] head-icon · dr-quick · dr-me · dr-stack 골격을 토스 팔레트(#3182F6·#F2F4F6·흰 라운드 카드)로 옮김 — 핑크·보라 테마는 쓰지 않음',
+      '[Fix] safe-area — 머리 padding-top · 서랍 상하 · 토스트 · 앱 아래 여백에 env(safe-area-inset-*) 적용',
+      '[Infra] lib/version.ts APP_VERSION 신설, package.json 2.1.0',
+      '[Docs] README UI 구조 절 추가',
+    ],
+  },
+  {
+    version: 'v2.0.0',
+    date: '2026-12-14',
+    title: 'React · TypeScript · Vite 전환',
+    items: [
+      '[Infra] React 18 · TypeScript 5.6(strict) · Vite 5 구성, base /english-speaking/',
+      '[Refactor] 단일 index.html → src 모듈 분리 — App.tsx, components(LessonTab·AnswerPane·ModelPane·Puzzle·JumpPanel·ReviewTab·StatsTab·Toast), data(situations·templates), lib(generator·grammar·tts·storage·text·types)',
+      '[Feat] 300문장(a1~o3)·6,041조합 생성기·문법·문장 검토·퍼즐·복습장·기록을 그대로 이전, localStorage 키(eng_done_ 등) 유지',
+      '[Infra] ci/github-pages-deploy.yml — SHA-256 저장소 수동 체크아웃 후 tsc && vite build → GitHub Pages 배포',
+    ],
+  },
+  {
+    version: 'v1.2.0',
+    date: '2026-12-14',
+    title: '아이폰 음성 듣기 — MP3 재생과 0.8x 유지',
+    items: [
+      '[Feat] 미니앱 백엔드 app.py api/tts — 구글 TTS MP3 를 190자 단위로 나눠 받아 캐시, Range 요청에 206 응답',
+      '[Fix] WKWebView 에서 speechSynthesis 가 무음인 문제 — audio 로 MP3 우선 재생, 2회 실패하면 speechSynthesis 로 폴백',
+      '[Fix] iOS 재생속도 — loadedmetadata 에서 playbackRate 재지정, AbortError 는 실패로 세지 않음',
+    ],
+  },
+  {
+    version: 'v1.1.0',
+    date: '2026-12-14',
+    title: '이름 변경 — 오늘의 영어 회화 · IH → 영어스피킹',
+    items: [
+      '[Style] 앱 이름·index.html title·피클 미니앱 이름을 영어스피킹으로 통일',
+    ],
+  },
+  {
+    version: 'v1.0.0',
+    date: '2026-12-14',
+    title: '첫 배포 — 300문장 · 문제 생성기 · 즉시 검토기',
+    items: [
+      '[Feat] 6개 상황(공항·교통, 호텔·숙소, 식당·카페, 돌발·클레임, 일상·스몰토크, OPIc 기습질문) × 50문장 = 300문장 — qEn·qKo·모범 답변·vocab·tip·type·pattern',
+      '[Feat] 문제 생성기 6,041조합 — 문장 템플릿 × 슬롯 단어 × 마무리 문장, 최근 40개 중복 회피, 한국어 조사 처리',
+      '[Feat] 즉시 검토 — 대문자·아포스트로피·같은 단어 반복·공백·관사(a/an) 검사 + 유형별 문장 검토, 고친 문장 원클릭 반영',
+      '[Feat] 모범 답변 3단계(듣기·단어 블록 퍼즐·표현 팁), 별표 복습장, 내 기록(레벨·마스터·최고 콤보), 답변 초안 자동 저장, 연속 학습일',
+      '[Feat] 듣기(TTS)와 0.8x 느리게 듣기',
+      '[Infra] shcheon/english-speaking 첫 커밋, 피클 미니앱 c9e490c5 단일 HTML',
+    ],
+  },
+];

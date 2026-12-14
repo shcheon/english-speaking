@@ -5,10 +5,13 @@ import { getBestCombo, isDone } from '../lib/storage';
 
 interface StatsTabProps {
   onReset: () => void;
+  /** 실전 기록에 쌓인 제출 건수 */
+  examCount: number;
+  onOpenExamLog: () => void;
 }
 
 /** 내 기록 — 레벨, 마스터 문장·표현, 최고 콤보, 상황별 진행률, 기록 초기화 */
-export default function StatsTab({ onReset }: StatsTabProps) {
+export default function StatsTab({ onReset, examCount, onOpenExamLog }: StatsTabProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;
   const bestCombo = getBestCombo();
@@ -37,6 +40,18 @@ export default function StatsTab({ onReset }: StatsTabProps) {
         <div style={{ height: 8, background: 'rgba(255,255,255,0.24)', borderRadius: 99, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: pctAll + '%', background: '#fff', borderRadius: 99 }} />
         </div>
+      </div>
+
+      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong style={{ fontSize: 14 }}>실전 기록 {examCount}건</strong>
+          <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
+            제출한 답변과 ① 잘한 점 ② 아쉬운 점 ③ 보완점을 다시 볼 수 있어요.
+          </p>
+        </div>
+        <button className="btn soft" style={{ flexShrink: 0 }} onClick={onOpenExamLog}>
+          보기
+        </button>
       </div>
 
       <div className="stat-grid">

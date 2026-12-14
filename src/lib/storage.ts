@@ -1,4 +1,4 @@
-import type { LessonItem } from './types';
+import type { ExamRecord, LessonItem } from './types';
 
 /* ==================== localStorage / sessionStorage ====================
    기존 단일 파일 앱과 같은 키를 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
@@ -8,6 +8,8 @@ const K_DONE = 'eng_done_';
 const K_STAR = 'eng_star_';
 const K_ANS = 'eng_ans_';
 const K_FEEDBACK = 'eng_feedback_';
+const K_EXAM_ANS = 'eng_exam_ans_';
+const K_EXAM_LOG = 'eng_exam_log';
 
 export const isDone = (id: string): boolean => localStorage.getItem(K_DONE + id) === '1';
 export const isStar = (id: string): boolean => localStorage.getItem(K_STAR + id) === '1';
@@ -107,6 +109,39 @@ export function saveAnswer(item: LessonItem, value: string): void {
 /** 피클이 남겨 둔 교정 노트 (없으면 빈 문자열) */
 export const getFeedback = (id: string): string => localStorage.getItem(K_FEEDBACK + id) || '';
 
+/* ---------- 실전 모드: 문항별 마지막 답변 · 제출 기록 ---------- */
+
+export const getExamAnswer = (id: string): string => localStorage.getItem(K_EXAM_ANS + id) || '';
+
+/** 실전 답변을 남긴다. 피클 정밀 첨삭 링크가 읽는 초안 키도 함께 갱신한다. */
+export function saveExamAnswer(item: LessonItem, value: string): void {
+  localStorage.setItem(K_EXAM_ANS + item.id, value);
+  localStorage.setItem('eng_draft_id', item.id);
+  localStorage.setItem('eng_draft_q', item.qEn);
+  localStorage.setItem('eng_draft_a', value);
+}
+
+/** 제출 기록 — 최신이 앞. 40건까지만 남긴다. */
+export function loadExamLog(): ExamRecord[] {
+  try {
+    const raw = localStorage.getItem(K_EXAM_LOG);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? (arr as ExamRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveExamRecord(record: ExamRecord): void {
+  const list = loadExamLog().filter((x) => x.id !== record.id);
+  list.unshift(record);
+  localStorage.setItem(K_EXAM_LOG, JSON.stringify(list.slice(0, 40)));
+}
+
+export function removeExamRecord(id: string): void {
+  localStorage.setItem(K_EXAM_LOG, JSON.stringify(loadExamLog().filter((x) => x.id !== id)));
+}
+
 /* ---------- 탭·상황 기억 (세션) ---------- */
 
 export const getSessionTab = (): string => sessionStorage.getItem('eng_tab') || 'lesson';
@@ -123,6 +158,8 @@ export function resetProgress(): void {
       k.indexOf(K_STAR) === 0 ||
       k.indexOf(K_ANS) === 0 ||
       k.indexOf(K_FEEDBACK) === 0 ||
+      k.indexOf(K_EXAM_ANS) === 0 ||
+      k === K_EXAM_LOG ||
       k === 'eng_gen_saved' ||
       k === 'eng_gen_recent' ||
       k === 'eng_streak' ||

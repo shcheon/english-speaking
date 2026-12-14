@@ -1,3 +1,6 @@
+/** 화면 — 리치봉봉처럼 사이드 서랍에서 고르는 화면들 */
+export type AppView = 'lesson' | 'exam' | 'examlog' | 'review' | 'stats';
+
 /** 질문 유형 — 실전 요청 · 과거 경험 · 미래·계획 · 느낌·감정 · 현재·묘사 */
 export type QuestionType = 'req' | 'past' | 'future' | 'feel' | 'now';
 
@@ -66,6 +69,34 @@ export interface ReviewResult {
 export interface CheckResult {
   grammar: GrammarResult;
   review: ReviewResult;
+}
+
+/** 실전 모드 채점 결과 — ① 잘한 점 ② 아쉬운 점 ③ 보완점 */
+export interface ExamFeedback {
+  good: string[];
+  weak: string[];
+  fix: string[];
+  wordCount: number;
+  errorCount: number;
+  warnCount: number;
+  /** 고친 문장 — 그대로 쓸 수 있게 함께 둔다 */
+  corrected: string;
+  at: number;
+}
+
+/** 실전 모드에서 제출한 답변 한 건 — 기록 화면이 이걸 다시 보여 준다. */
+export interface ExamRecord {
+  id: string;
+  itemId: string;
+  catId: string;
+  catLabel: string;
+  qEn: string;
+  qKo: string;
+  answer: string;
+  at: number;
+  feedback: ExamFeedback;
+  modelEn: string;
+  modelKo: string;
 }
 
 /** 단어 블록 퍼즐의 한 조각 — 원래 문장에서의 위치(i)를 함께 들고 다닌다. */
