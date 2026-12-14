@@ -124,7 +124,8 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
   if (beIssue) {
     fix.push('be동사 뒤에는 동사원형 대신 -ing 를 쓰세요 — I am going to ~ / I was waiting for ~ 처럼요.');
   }
-  if (item.pattern) {
+  const patternUsed = review.items.some((i) => i.badge === '패턴' && i.level === 'ok');
+  if (item.pattern && !patternUsed) {
     fix.push(`핵심 패턴을 그대로 넣어 보세요: ${item.pattern}`);
   }
   if (!connector) {
@@ -134,7 +135,7 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
     fix.push('모범 답변에서 동사·형용사 하나씩만 골라 내 답 뒤에 붙여 보세요.');
   }
   if (item.vocab) {
-    fix.push(`표현 챙기기 — ${item.vocab}`);
+    fix.push(`표현 챙기기 — ${item.vocab.split(' / ').slice(0, 2).join(' / ')}`);
   }
   if (!fix.length) {
     fix.push('지금 답을 소리 내어 두 번 읽고, 모범 답변과 바꿔 말해 보세요.');
