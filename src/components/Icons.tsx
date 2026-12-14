@@ -61,20 +61,6 @@ export function IconChevron({ className }: IconProps) {
   );
 }
 
-/** 머리 오른쪽의 🎲 — 랜덤 기습 질문 */
-export function IconDice({ className }: IconProps) {
-  return (
-    <Svg className={className}>
-      <rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4" />
-      <circle cx="9.1" cy="9.1" r="1.15" fill="currentColor" stroke="none" />
-      <circle cx="14.9" cy="14.9" r="1.15" fill="currentColor" stroke="none" />
-      <circle cx="14.9" cy="9.1" r="1.15" fill="currentColor" stroke="none" />
-      <circle cx="9.1" cy="14.9" r="1.15" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
-    </Svg>
-  );
-}
-
 /** 서랍·머리에 쓰는 앱 그림 — 말풍선과 소리 파형 (영어로 말하기) */
 export function BrandMark({ className }: IconProps) {
   return (

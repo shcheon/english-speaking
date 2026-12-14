@@ -17,15 +17,13 @@ interface SidePanelProps {
   onSelectView: (view: AppView) => void;
   /** 복습장을 특정 필터로 열기 */
   onReviewFilter: (filter: string) => void;
-  /** 새 문제를 하나 만들어 기습 질문 화면으로 */
-  onGenerate: () => void;
   onOpenChangelog: () => void;
   onOpenInfo: (kind: InfoKind) => void;
 }
 
 /**
  * 왼쪽에서 미끄러지는 서랍 — 리치봉봉과 같은 칸 구조.
- * ① 학습: 기습 질문 화면 · 새 문제 만들기
+ * ① 학습: 4단계 학습 화면
  * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백) · 실전 기록
  * ③ 복습: 표현·복습장 · 복습 필요만
  * ④ 내 기록: 연속 학습일·마스터 지표 화면
@@ -42,7 +40,6 @@ export default function SidePanel({
   onClose,
   onSelectView,
   onReviewFilter,
-  onGenerate,
   onOpenChangelog,
   onOpenInfo,
 }: SidePanelProps) {
@@ -114,13 +111,13 @@ export default function SidePanel({
         </div>
 
         {/* ① 학습 */}
-        <section className={`dr-sec${view === 'lesson' ? ' is-now' : ''}`} aria-label="학습">
+        <section className={`dr-sec${view === 'course' ? ' is-now' : ''}`} aria-label="학습">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
               1
             </span>{' '}
             학습
-            {view === 'lesson' ? <span className="dr-here">보는 중</span> : null}
+            {view === 'course' ? <span className="dr-here">보는 중</span> : null}
           </h3>
 
           <button
@@ -132,35 +129,6 @@ export default function SidePanel({
             <span>
               <b className="dr-quick-title">4단계 학습</b>
               <i className="dr-quick-sub">상황·문법 → 대화 → 연습 → 실전</i>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'lesson' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'lesson' ? 'page' : undefined}
-            onClick={() => onSelectView('lesson')}
-          >
-            <span>
-              <b className="dr-quick-title">기습 질문</b>
-              <i className="dr-quick-sub">6개 상황 300문장 · 듣고 답하기</i>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className="dr-quick"
-            type="button"
-            onClick={() => {
-              onGenerate();
-            }}
-          >
-            <span>
-              <b className="dr-quick-title">새 문제 만들기</b>
-              <i className="dr-quick-sub">6,041가지 조합 · 즉석 생성</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />

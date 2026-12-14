@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { SITUATIONS } from '../data/situations';
-import { ALL_ITEMS, generatorTotal } from '../lib/generator';
+import { ALL_ITEMS } from '../lib/items';
 import type { WeaknessSummary } from '../lib/exam';
 import { getBestCombo, isDone } from '../lib/storage';
 import type { WeakTagId } from '../lib/types';
@@ -119,9 +119,6 @@ export default function StatsTab({ onReset, examCount, onOpenExamLog, weak, onPr
             </div>
           );
         })}
-        <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-          ✨ 새 문제 생성으로는 {generatorTotal().toLocaleString()}가지 조합의 문제가 나와요. 생성 문제는 마스터 숫자에 포함되지 않아요.
-        </p>
       </div>
 
       <div className="card" style={{ textAlign: 'center' }}>

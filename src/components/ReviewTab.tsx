@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { SITUATIONS } from '../data/situations';
-import { ALL_ITEMS, typeLabel } from '../lib/generator';
-import { isDone, isStar, loadGenSaved } from '../lib/storage';
-import type { LessonItem } from '../lib/types';
+import { ALL_ITEMS, typeLabel } from '../lib/items';
+import { isDone, isStar } from '../lib/storage';
 
 interface ReviewTabProps {
   filter: string;
@@ -22,14 +21,10 @@ const FILTERS = [
   { id: 'done', label: '마스터 ✓' },
 ];
 
-/** 표현·복습장 — 300문장 + 별표한 생성 문제를 골라 다시 연습한다. */
+/** 표현·복습장 — 300문장에서 별표·복습 필요·마스터한 문장을 골라 다시 연습한다. */
 export default function ReviewTab({ filter, reviewCat, reviewLimit, onFilter, onReviewCat, onMore, onSpeak, onJumpTo }: ReviewTabProps) {
   const list = useMemo(() => {
-    const all: LessonItem[] = ALL_ITEMS.slice();
-    loadGenSaved().forEach((g) => {
-      if (!all.some((x) => x.id === g.id)) all.push(g);
-    });
-    return all.filter((it) => {
+    return ALL_ITEMS.filter((it) => {
       if (reviewCat !== 'all' && it.catId !== reviewCat) return false;
       if (filter === 'star') return isStar(it.id);
       if (filter === 'todo') return !isDone(it.id);

@@ -24,47 +24,6 @@ export function setStar(id: string, on: boolean): void {
   else localStorage.removeItem(K_STAR + id);
 }
 
-/* ---------- 생성 문제 보관함 (별표·마스터한 문제만) ---------- */
-
-export function loadGenSaved(): LessonItem[] {
-  try {
-    const raw = localStorage.getItem('eng_gen_saved');
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? (arr as LessonItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveGenSaved(list: LessonItem[]): void {
-  localStorage.setItem('eng_gen_saved', JSON.stringify(list.slice(0, 60)));
-}
-
-/** 별표를 누르거나 마스터한 생성 문제를 복습장에 남긴다. */
-export function rememberGenItem(item: LessonItem): void {
-  const list = loadGenSaved().filter((x) => x.id !== item.id);
-  if (isDone(item.id) || isStar(item.id)) list.unshift(item);
-  saveGenSaved(list);
-}
-
-/* ---------- 최근 생성 조합 (중복 방지) ---------- */
-
-export function getGenRecent(): string[] {
-  try {
-    const raw = localStorage.getItem('eng_gen_recent');
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? (arr as string[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function pushGenRecent(sig: string): void {
-  const list = getGenRecent();
-  list.unshift(sig);
-  localStorage.setItem('eng_gen_recent', JSON.stringify(list.slice(0, 40)));
-}
-
 /* ---------- 연속 학습일 ---------- */
 
 export function todayKey(): string {
@@ -142,12 +101,10 @@ export function removeExamRecord(id: string): void {
   localStorage.setItem(K_EXAM_LOG, JSON.stringify(loadExamLog().filter((x) => x.id !== id)));
 }
 
-/* ---------- 탭·상황 기억 (세션) ---------- */
+/* ---------- 탭 기억 (세션) ---------- */
 
-export const getSessionTab = (): string => sessionStorage.getItem('eng_tab') || 'lesson';
-export const getSessionCat = (): string => sessionStorage.getItem('eng_cat') || 'airport';
+export const getSessionTab = (): string => sessionStorage.getItem('eng_tab') || 'course';
 export const setSessionTab = (tab: string): void => sessionStorage.setItem('eng_tab', tab);
-export const setSessionCat = (catId: string): void => sessionStorage.setItem('eng_cat', catId);
 
 /* ---------- 학습 기록 초기화 ---------- */
 

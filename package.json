@@ -1,7 +1,7 @@
 {
   "name": "english-speaking",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.5.1",
   "type": "module",
   "description": "영어스피킹 — OPIc IH 기습 질문 300문장 + 문제 생성기 + 즉시 문법·문장 검토 (React + TypeScript + Vite)",
   "scripts": {

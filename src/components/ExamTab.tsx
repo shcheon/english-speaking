@@ -9,6 +9,8 @@ interface ExamTabProps {
   onSetTrack: (track: CourseTrack) => void;
   cat: SituationCategory;
   item: LessonItem;
+  /** 상황 목록에서 고른 질문이 아니라 복습장에서 가져온 문장 */
+  custom?: boolean;
   /** 지금 상황에서 몇 번째 질문인지 (1부터) */
   index: number;
   answer: string;
@@ -23,6 +25,9 @@ interface ExamTabProps {
   /** 다시 쓰기 — 결과를 접고 입력칸으로 돌아간다 */
   onRetry: () => void;
   onNext: () => void;
+  /** 복습장에 담기(별표) — 별표한 문장은 복습장에서 다시 연습한다 */
+  starred: boolean;
+  onToggleStar: () => void;
   /** 음성 입력·타이머 안내를 토스트로 알린다 */
   onNotice: (text: string) => void;
 }
@@ -56,6 +61,7 @@ export default function ExamTab({
   onSetTrack,
   cat,
   item,
+  custom = false,
   index,
   answer,
   submitted,
@@ -67,6 +73,8 @@ export default function ExamTab({
   onSubmit,
   onRetry,
   onNext,
+  starred,
+  onToggleStar,
   onNotice,
 }: ExamTabProps) {
   const Mic = speechClass();
@@ -190,7 +198,7 @@ export default function ExamTab({
 
       <div className="card exam-card">
         <div className="exam-top">
-          <span className="type-badge">실전 · {cat.label}</span>
+          <span className="type-badge">실전 · {item.catLabel}</span>
           <button className="btn" style={{ padding: '5px 10px', fontSize: 11.5 }} onClick={onAnother}>
             다른 질문
           </button>
@@ -286,6 +294,13 @@ export default function ExamTab({
               {feedback.wordCount}단어 · 오류 {feedback.errorCount} · 주의 {feedback.warnCount} · 기록에 저장했어요
             </div>
 
+            <div className="exam-save">
+              <button className={starred ? 'btn soft is-on' : 'btn soft'} type="button" onClick={onToggleStar}>
+                {starred ? '★ 복습장에 담김' : '☆ 복습장에 담기'}
+              </button>
+              <span className="exam-save-note">✓ 이 문장은 마스터로 기록됐어요</span>
+            </div>
+
             <div className="exam-actions">
               <button className="btn" onClick={onRetry}>
                 다시 쓰기
@@ -305,7 +320,9 @@ export default function ExamTab({
           </div>
         ) : (
           <p className="exam-hint">
-            질문 {index}/{cat.items.length} · 제출한 답변과 피드백은 사이드 메뉴(☰) → 실전 기록에 쌓여요.
+            {custom
+              ? '복습장에서 가져온 문장이에요 · 제출한 답변과 피드백은 사이드 메뉴(☰) → 실전 기록에 쌓여요.'
+              : `질문 ${index}/${cat.items.length} · 제출한 답변과 피드백은 사이드 메뉴(☰) → 실전 기록에 쌓여요.`}
           </p>
         )}
       </div>

@@ -1,14 +1,8 @@
 /** 화면 — 리치봉봉처럼 사이드 서랍에서 고르는 화면들 */
-export type AppView = 'course' | 'lesson' | 'exam' | 'examlog' | 'review' | 'stats';
+export type AppView = 'course' | 'exam' | 'examlog' | 'review' | 'stats';
 
 /** 질문 유형 — 실전 요청 · 과거 경험 · 미래·계획 · 느낌·감정 · 현재·묘사 */
 export type QuestionType = 'req' | 'past' | 'future' | 'feel' | 'now';
-
-/** 생성기 슬롯에 들어가는 단어 (영어/한국어 쌍) */
-export interface SlotWord {
-  en: string;
-  ko: string;
-}
 
 /** 원본 300문장의 한 항목 */
 export interface Sentence {
@@ -39,11 +33,6 @@ export interface LessonItem extends Sentence {
 /** 원본 300문장에 상황 정보를 붙인 것 */
 export interface CuratedItem extends LessonItem {
   gen?: false;
-}
-
-/** 생성기가 만든 문제 */
-export interface GeneratedItem extends LessonItem {
-  gen: true;
 }
 
 export interface GrammarIssue {
@@ -102,42 +91,4 @@ export interface ExamRecord {
   feedback: ExamFeedback;
   modelEn: string;
   modelKo: string;
-}
-
-/** 단어 블록 퍼즐의 한 조각 — 원래 문장에서의 위치(i)를 함께 들고 다닌다. */
-export interface PuzzleWord {
-  w: string;
-  i: number;
-}
-
-/* ---------- 문제 생성기 데이터 ---------- */
-
-export interface GenTemplate {
-  id: string;
-  type: QuestionType;
-  pattern?: string;
-  q: string;
-  qKo: string;
-  a: string;
-  aKo: string;
-  slots?: Record<string, string>;
-  vocab: string[];
-  tips: string[];
-}
-
-export interface GenCategory {
-  pools: Record<string, SlotWord[]>;
-  tails?: SlotWord[];
-  templates: GenTemplate[];
-}
-
-export interface GenTypeInfo {
-  label: string;
-  short: string;
-}
-
-export interface GenData {
-  types: Record<QuestionType, GenTypeInfo>;
-  cats: Record<string, GenCategory>;
-  otherTails?: Partial<Record<QuestionType, SlotWord[]>>;
 }

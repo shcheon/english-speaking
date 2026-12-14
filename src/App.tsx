@@ -5,7 +5,6 @@ import ExamLogTab from './components/ExamLogTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
 import InfoDialog from './components/InfoDialog';
-import LessonTab from './components/LessonTab';
 import LoadingScreen from './components/LoadingScreen';
 import ReviewTab from './components/ReviewTab';
 import SidePanel from './components/SidePanel';
@@ -15,43 +14,25 @@ import { courseExamItem, grammarForTrack, situationsForTrack, type CourseTrack }
 import { OPIC_SITUATIONS } from './data/opic';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
-import { ALL_ITEMS, generateItem, typeLabel } from './lib/generator';
+import { ALL_ITEMS } from './lib/items';
 import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
-import { checkGrammar, reviewAnswer } from './lib/grammar';
 import * as store from './lib/storage';
 import { speakText } from './lib/tts';
 import type {
   AppView,
-  CheckResult,
   ExamFeedback,
   ExamRecord,
   LessonItem,
-  PuzzleWord,
   SituationCategory,
   WeakTagId,
 } from './lib/types';
 
-type Mode = 'answer' | 'model';
-
 interface AppState {
   /** 지금 보고 있는 화면 — 사이드 서랍에서 고른다 */
   view: AppView;
-  catId: string;
-  qIdx: number;
-  qMasked: boolean;
-  mode: Mode;
-  /** 모범 답변 훈련 단계 — 1. 듣기 · 2. 맞추기 · 3. 표현 팁 */
-  step: number;
-  revealed: boolean;
   filter: string;
   reviewCat: string;
   reviewLimit: number;
-  genType: string;
-  /** 생성 문제를 보고 있으면 그 문제, 아니면 null */
-  genItem: LessonItem | null;
-  jumpOpen: boolean;
-  /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
-  examQIdx: number;
   /** 학습 모드 4단계 — 고른 트랙·모드·코스·단계 */
   courseTrack: CourseTrack;
   courseMode: CourseMode;
@@ -60,12 +41,10 @@ interface AppState {
   /** 실전 모드 — 트랙과 지금 고른 상황(OPIc은 유형 묶음) */
   examTrack: CourseTrack;
   examCatId: string;
-}
-
-interface PuzzleState {
-  itemId: string;
-  words: PuzzleWord[];
-  picked: number[];
+  /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
+  examQIdx: number;
+  /** 상황 목록 대신 따로 띄운 문제 — 복습장에서 가져온 문장. 다음 질문으로 넘어가면 지운다. */
+  examItem: LessonItem | null;
 }
 
 /** 트랙은 세션 동안 기억한다 — 새로 고쳐도 방금 고른 트랙으로 열린다. */
@@ -77,37 +56,23 @@ function readTrack(key: string): CourseTrack {
   }
 }
 
+const VIEWS: AppView[] = ['course', 'exam', 'examlog', 'review', 'stats'];
+
 function initialState(): AppState {
   const savedView = store.getSessionTab();
-  const savedCat = store.getSessionCat();
   return {
-    view:
-      savedView === 'review' ||
-      savedView === 'stats' ||
-      savedView === 'exam' ||
-      savedView === 'examlog' ||
-      savedView === 'course'
-        ? savedView
-        : 'lesson',
-    catId: SITUATIONS.some((c) => c.id === savedCat) ? savedCat : 'airport',
-    qIdx: 0,
-    qMasked: false,
-    mode: 'answer',
-    step: 1,
-    revealed: false,
+    view: VIEWS.some((v) => v === savedView) ? (savedView as AppView) : 'course',
     filter: 'all',
     reviewCat: 'all',
     reviewLimit: 40,
-    genType: 'all',
-    genItem: null,
-    jumpOpen: false,
-    examQIdx: 0,
     courseTrack: readTrack('eng_course_track'),
     courseMode: null,
     courseId: '',
     courseStep: 1,
     examTrack: readTrack('eng_exam_track'),
     examCatId: 'airport',
+    examQIdx: 0,
+    examItem: null,
   };
 }
 
@@ -115,10 +80,6 @@ export default function App() {
   const [st, setSt] = useState<AppState>(initialState);
   /** localStorage 를 직접 읽어 그리는 값(별표·마스터·연속일수)을 다시 계산시키는 신호 */
   const [, force] = useReducer((n: number) => n + 1, 0);
-  const [answer, setAnswer] = useState('');
-  const [check, setCheck] = useState<CheckResult | null>(null);
-  const [combo, setCombo] = useState(0);
-  const [puzzle, setPuzzle] = useState<PuzzleState>({ itemId: '', words: [], picked: [] });
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const toastSeq = useRef(0);
 
@@ -223,20 +184,6 @@ export default function App() {
     [notify],
   );
 
-  /* ---------- 지금 보고 있는 상황과 문제 ---------- */
-
-  const cat = useMemo(() => SITUATIONS.find((c) => c.id === st.catId) || SITUATIONS[0], [st.catId]);
-  const qIdx = st.qIdx < cat.items.length ? st.qIdx : 0;
-  const item = useMemo<LessonItem>(
-    () => st.genItem ?? { ...cat.items[qIdx], catId: cat.id, catLabel: cat.label },
-    [st.genItem, cat, qIdx],
-  );
-
-  /* 답변 초안은 문제마다 따로 저장한다 (eng_ans_<id>) */
-  useEffect(() => {
-    setAnswer(store.getAnswer(item.id));
-  }, [item.id]);
-
   /* ---------- 학습 모드(4단계)의 지금 코스 ---------- */
 
   const courseLesson =
@@ -270,8 +217,8 @@ export default function App() {
   );
   const examQIdx = st.examQIdx < examCat.items.length ? st.examQIdx : 0;
   const examItem = useMemo<LessonItem>(
-    () => ({ ...examCat.items[examQIdx], catId: examCat.id, catLabel: examCat.label }),
-    [examCat, examQIdx],
+    () => st.examItem ?? { ...examCat.items[examQIdx], catId: examCat.id, catLabel: examCat.label },
+    [st.examItem, examCat, examQIdx],
   );
 
   /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
@@ -280,179 +227,6 @@ export default function App() {
     setExamSubmitted(false);
     setExamFeedback(null);
   }, [examItem.id]);
-
-  /* ---------- 단어 블록 퍼즐 ---------- */
-
-  const initPuzzle = useCallback((it: LessonItem) => {
-    const indexed: PuzzleWord[] = it.en.split(/\s+/).map((w, i) => ({ w, i }));
-    for (let i = indexed.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = indexed[i];
-      indexed[i] = indexed[j];
-      indexed[j] = tmp;
-    }
-    setPuzzle({ itemId: it.id, words: indexed, picked: [] });
-  }, []);
-
-  /* 2단계로 들어가면 그 문제의 단어를 새로 섞는다 */
-  useEffect(() => {
-    if (st.mode === 'model' && st.step === 2 && puzzle.itemId !== item.id) initPuzzle(item);
-  }, [st.mode, st.step, puzzle.itemId, item, initPuzzle]);
-
-  const evaluatePuzzle = (picked: number[], words: PuzzleWord[], it: LessonItem) => {
-    const target = it.en.split(/\s+/);
-    if (picked.length !== target.length) return;
-    const built = picked.map((i) => words[i].w).join(' ');
-    if (built === it.en) {
-      const next = combo + 1;
-      setCombo(next);
-      store.saveBestCombo(next);
-      if (!store.isDone(it.id)) {
-        store.setDone(it.id, true);
-        store.bumpStreak();
-      }
-      if (it.gen) store.rememberGenItem(it);
-      patch({ revealed: true });
-      notify('🎉 정답! ' + next + ' 콤보 달성!');
-      say(it.en, 1);
-      force();
-    } else {
-      setCombo(0);
-      notify('단어 순서를 다시 맞춰 볼까요?');
-    }
-  };
-
-  const pickWord = (idx: number) => {
-    const picked = [...puzzle.picked, idx];
-    setPuzzle((p) => ({ ...p, picked }));
-    evaluatePuzzle(picked, puzzle.words, item);
-  };
-
-  const unpickWord = (pos: number) => {
-    setPuzzle((p) => ({ ...p, picked: p.picked.filter((_, i) => i !== pos) }));
-  };
-
-  const resetPuzzle = () => {
-    initPuzzle(item);
-    patch({ revealed: false });
-  };
-
-  /* ---------- 질문 이동 ---------- */
-
-  const selectCat = (catId: string) => {
-    patch({ catId, qIdx: 0, revealed: false, genItem: null, jumpOpen: false });
-    store.setSessionCat(catId);
-  };
-
-  const randomQuestion = () => {
-    const pick = ALL_ITEMS[Math.floor(Math.random() * ALL_ITEMS.length)];
-    const target = SITUATIONS.find((c) => c.id === pick.catId) || SITUATIONS[0];
-    patch({
-      genItem: null,
-      catId: pick.catId,
-      qIdx: Math.max(0, target.items.findIndex((x) => x.id === pick.id)),
-      revealed: false,
-      qMasked: true,
-    });
-    store.setSessionCat(pick.catId);
-    say(pick.qEn, 1);
-    notify('⚡ 랜덤 기습 질문! 소리로 듣고 답해 보세요');
-  };
-
-  const generateNew = () => {
-    const res = generateItem(st.catId, st.genType, store.getGenRecent());
-    store.pushGenRecent(res.sig);
-    patch({ genItem: res.item, revealed: false, qMasked: false, mode: 'answer', step: 1 });
-    setCheck(null);
-    if (res.item.pattern) notify(typeLabel(res.item.type) + ' · ' + res.item.pattern);
-    else notify(typeLabel(res.item.type) + ' 문제를 만들었어요');
-    say(res.item.qEn, 1);
-  };
-
-  const jumpTo = (idx: number) => {
-    patch({ genItem: null, qIdx: idx, revealed: false, jumpOpen: false });
-  };
-
-  const prevQuestion = () => {
-    patch({ genItem: null, qIdx: (qIdx - 1 + cat.items.length) % cat.items.length, revealed: false });
-  };
-
-  const nextQuestion = () => {
-    patch({ genItem: null, qIdx: (qIdx + 1) % cat.items.length, revealed: false });
-  };
-
-  /* ---------- 답변·검토 ---------- */
-
-  const changeAnswer = (value: string) => {
-    setAnswer(value);
-    store.saveAnswer(item, value);
-  };
-
-  const runCheck = () => {
-    setCheck({ grammar: checkGrammar(answer), review: reviewAnswer(answer, item) });
-  };
-
-  const applyFix = (corrected: string) => {
-    setAnswer(corrected);
-    store.saveAnswer(item, corrected);
-    setCheck({ grammar: checkGrammar(corrected), review: reviewAnswer(corrected, item) });
-    notify('수정 문장을 반영했어요.');
-  };
-
-  /* ---------- 별표 · 마스터 ---------- */
-
-  const toggleStar = () => {
-    const on = !store.isStar(item.id);
-    store.setStar(item.id, on);
-    if (item.gen) store.rememberGenItem(item);
-    notify(on ? '복습장에 별표로 저장했어요.' : '별표를 해제했어요.');
-    force();
-  };
-
-  const toggleDone = () => {
-    const on = !store.isDone(item.id);
-    store.setDone(item.id, on);
-    if (on) {
-      store.bumpStreak();
-      notify('마스터 완료!');
-    }
-    if (item.gen) store.rememberGenItem(item);
-    force();
-  };
-
-  /* ---------- 복습장에서 연습하기 ---------- */
-
-  const practice = (id: string) => {
-    const curated = ALL_ITEMS.find((x) => x.id === id);
-    let nextCatId = st.catId;
-    if (curated) {
-      nextCatId = curated.catId;
-      const target = SITUATIONS.find((c) => c.id === curated.catId) || SITUATIONS[0];
-      patch({
-        genItem: null,
-        catId: curated.catId,
-        qIdx: Math.max(0, target.items.findIndex((x) => x.id === id)),
-      });
-    } else {
-      const g = store.loadGenSaved().find((x) => x.id === id);
-      if (!g) return;
-      nextCatId = g.catId;
-      patch({ genItem: g, catId: g.catId });
-    }
-    patch({ view: 'lesson', mode: 'model', step: 3, revealed: false, jumpOpen: false });
-    store.setSessionTab('lesson');
-    store.setSessionCat(nextCatId);
-  };
-
-  /* ---------- 기록 초기화 ---------- */
-
-  const resetAll = () => {
-    store.resetProgress();
-    setAnswer('');
-    setCheck(null);
-    notify('학습 기록을 초기화했어요.');
-    force();
-  };
 
   /* ---------- 학습 모드(4단계) ---------- */
 
@@ -498,7 +272,7 @@ export default function App() {
 
   const selectExamCat = (catId: string) => {
     const target = examCats.find((c) => c.id === catId) || examCats[0];
-    patch({ examCatId: target.id, examQIdx: pickExamIdx(target) });
+    patch({ examCatId: target.id, examQIdx: pickExamIdx(target), examItem: null });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -506,17 +280,20 @@ export default function App() {
     if (st.examTrack === track) return;
     const cats = track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
     const first = cats[0];
-    patch({ examTrack: track, examCatId: first.id, examQIdx: pickExamIdx(first) });
+    patch({ examTrack: track, examCatId: first.id, examQIdx: pickExamIdx(first), examItem: null });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const anotherExamQuestion = () => {
     const next = pickExamIdx(examCat);
-    patch({ examQIdx: next === examQIdx && examCat.items.length > 1 ? (next + 1) % examCat.items.length : next });
+    patch({
+      examItem: null,
+      examQIdx: next === examQIdx && examCat.items.length > 1 ? (next + 1) % examCat.items.length : next,
+    });
   };
 
   const nextExamQuestion = () => {
-    patch({ examQIdx: (examQIdx + 1) % examCat.items.length });
+    patch({ examItem: null, examQIdx: (examQIdx + 1) % examCat.items.length });
   };
 
   const submitExam = () => {
@@ -563,6 +340,7 @@ export default function App() {
         examTrack: target.track ?? 'daily',
         examCatId: c.id,
         examQIdx: pickExamIdx(c),
+        examItem: null,
       });
       store.setSessionTab('exam');
     } else {
@@ -579,10 +357,37 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const toggleStar = () => {
+    const on = !store.isStar(examItem.id);
+    store.setStar(examItem.id, on);
+    notify(on ? '복습장에 별표로 저장했어요.' : '별표를 해제했어요.');
+    force();
+  };
+
   const removeExamRecord = (id: string) => {
     store.removeExamRecord(id);
     setExamLog(store.loadExamLog());
     notify('실전 기록 한 건을 지웠어요.');
+  };
+
+  /* ---------- 복습장에서 연습하기 ---------- */
+
+  /** 복습장의 문장(300문장이든 저장한 생성 문제든)을 실전 모드에 띄워 그대로 답하게 한다 */
+  const practice = (id: string) => {
+    const target = ALL_ITEMS.find((x) => x.id === id);
+    if (!target) return;
+    patch({ view: 'exam', examItem: target });
+    store.setSessionTab('exam');
+    setSideOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  /* ---------- 기록 초기화 ---------- */
+
+  const resetAll = () => {
+    store.resetProgress();
+    notify('학습 기록을 초기화했어요.');
+    force();
   };
 
   /* ---------- 화면 전환 · 사이드 서랍 ---------- */
@@ -591,7 +396,7 @@ export default function App() {
     (view: AppView) => {
       // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
       if (view === 'exam' && st.view !== 'exam') {
-        patch({ view, examQIdx: pickExamIdx(examCat) });
+        patch({ view, examQIdx: pickExamIdx(examCat), examItem: null });
       } else {
         patch({ view });
       }
@@ -618,14 +423,6 @@ export default function App() {
     menuBtnRef.current?.focus({ preventScroll: true });
   }, []);
 
-  /** 서랍에서 새 문제를 만들면 그 문제를 보여 주려고 학습 화면으로 간다. */
-  const generateFromMenu = useCallback(() => {
-    setSideOpen(false);
-    patch({ view: 'lesson' });
-    store.setSessionTab('lesson');
-    generateNew();
-  }, [patch]);
-
   /* ---------- 머리에 보이는 지표 ---------- */
 
   const streak = store.getStreak();
@@ -646,10 +443,6 @@ export default function App() {
           menuBtnRef={menuBtnRef}
           menuOpen={sideOpen}
           onOpenMenu={() => setSideOpen(true)}
-          onRandom={() => {
-            if (st.view !== 'lesson') selectView('lesson');
-            randomQuestion();
-          }}
         />
 
         <div className="view-fade" key={st.view}>
@@ -673,47 +466,6 @@ export default function App() {
             />
           )}
 
-          {st.view === 'lesson' && (
-            <LessonTab
-              cat={cat}
-              item={item}
-              qIdx={qIdx}
-              qMasked={st.qMasked}
-              mode={st.mode}
-              step={st.step}
-              revealed={st.revealed}
-              jumpOpen={st.jumpOpen}
-              genType={st.genType}
-              combo={combo}
-              puzzleWords={puzzle.words}
-              puzzlePicked={puzzle.picked}
-              answer={answer}
-              feedback={store.getFeedback(item.id)}
-              check={check}
-              onSelectCat={selectCat}
-              onRandom={randomQuestion}
-              onGenerate={generateNew}
-              onSetGenType={(t) => patch({ genType: t })}
-              onToggleJump={() => patch({ jumpOpen: !st.jumpOpen })}
-              onJump={jumpTo}
-              onPrev={prevQuestion}
-              onNext={nextQuestion}
-              onToggleMask={() => patch({ qMasked: !st.qMasked })}
-              onSpeak={say}
-              onSetMode={(mode) => patch({ mode })}
-              onSetStep={(step) => patch({ step, revealed: false })}
-              onToggleReveal={() => patch({ revealed: !st.revealed })}
-              onAnswerChange={changeAnswer}
-              onCheck={runCheck}
-              onApplyFix={applyFix}
-              onPick={pickWord}
-              onUnpick={unpickWord}
-              onResetPuzzle={resetPuzzle}
-              onStar={toggleStar}
-              onDone={toggleDone}
-            />
-          )}
-
           {st.view === 'exam' && (
             <ExamTab
               cats={examCats}
@@ -721,6 +473,7 @@ export default function App() {
               onSetTrack={setExamTrack}
               cat={examCat}
               item={examItem}
+              custom={st.examItem !== null}
               index={examQIdx + 1}
               answer={examAnswer}
               submitted={examSubmitted}
@@ -735,6 +488,8 @@ export default function App() {
               onSubmit={submitExam}
               onRetry={() => setExamSubmitted(false)}
               onNext={nextExamQuestion}
+              starred={store.isStar(examItem.id)}
+              onToggleStar={toggleStar}
               onNotice={notify}
             />
           )}
@@ -785,7 +540,6 @@ export default function App() {
           onClose={closeSide}
           onSelectView={selectView}
           onReviewFilter={openReview}
-          onGenerate={generateFromMenu}
           onOpenChangelog={() => {
             setSideOpen(false);
             setChangelogOpen(true);

@@ -14,6 +14,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.5.1',
+    date: '2026-12-15',
+    title: '학습 메뉴 정리 — 기습 질문·새 문제 만들기 제거',
+    items: [
+      '[Refactor] AppView 에서 lesson 제거 — 사이드 서랍 ① 학습은 4단계 학습(CourseTab) 하나로 정리, 첫 화면도 4단계 학습',
+      '[Refactor] LessonTab·AnswerPane·ModelPane·Puzzle·JumpPanel 삭제, 기습 질문 화면의 상태·이동(상황 선택·번호 이동·이전/다음·가리기·모범 답변 훈련)을 App 에서 제거',
+      '[Refactor] 문제 생성기 제거 — data/templates.ts·lib/generator.ts·lib/text.ts 삭제, 6,041조합 생성·유형 칩·최근 조합 기억(eng_gen_recent) 중단',
+      '[Refactor] lib/items.ts 신설 — ALL_ITEMS·typeLabel·TYPE_LABELS 만 남겨 복습장·내 기록이 그대로 쓰게 함, 복습장은 새로 만든 문제 합치기를 그만두고 300문장만 다룸',
+      '[UI] Header — 기습 질문 화면에만 있던 🎲 랜덤 단추 제거, 화면 제목 목록에서 기습 질문 제거',
+      '[UI] ExamTab — 복습장에서 가져온 문장을 그대로 띄우는 자리(custom)와, 제출 뒤 ★ 복습장에 담기 단추 추가(별표를 남기던 화면이 사라져 옮겨 옴)',
+      '[Fix] 복습장 연습하기 — 기습 질문 화면 대신 실전 모드에 그 문장을 띄워 답하고 채점받게 연결(모든 300문장, OPIc 50문장 포함)',
+      '[Fix] 실전 모드 다른 질문·다음 질문이 학습 화면의 상황(currentCat)을 보던 것을 실전 트랙의 상황(examCat)으로 바로잡음',
+      '[Docs] 앱 소개·학습 방법·README 를 4단계 학습 · 실전 모드 · 복습장 흐름으로 고침',
+      '[Infra] 이전에 만들었던 생성 문제 저장 키(eng_gen_saved·eng_gen_recent)는 더 읽지 않음 — 학습 기록 초기화에서 함께 지움',
+    ],
+  },
+  {
     version: 'v2.5.0',
     date: '2026-12-14',
     title: '트랙 분리 — 일상·여행 / OPIc 시험 대비',
