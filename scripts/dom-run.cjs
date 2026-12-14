@@ -45,6 +45,12 @@ function setTextarea(el, value) {
   el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
 }
 
+function setInput(el, value) {
+  const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set;
+  setter.call(el, value);
+  el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+}
+
 async function click(el) {
   if (!el) throw new Error('요소를 찾지 못했습니다');
   el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -290,6 +296,41 @@ async function answerQuiz(card) {
   await click(btn('다음 단계 · 실전 문제'));
   check('실전 질문 = 같은 세트', has(tourSet.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
   check('답변은 기록 화면으로 안내', has('기록 → 튜토리얼 답변'), text(document.querySelector('.exam-hint')));
+
+  /* ---------- 6-3. 한→영 도우미 (구글 번역) ---------- */
+  const trCalls = [];
+  const okFetch = async (url) => {
+    trCalls.push(String(url));
+    return { ok: true, json: async () => [[['Could I change rooms?', '방을 바꿀 수 있을까요?', null, null]], null, 'ko'] };
+  };
+  global.fetch = okFetch;
+  dom.window.fetch = okFetch;
+  await click(btn('한→영 단어·표현 도우미'));
+  check('도우미 펼침', !!document.querySelector('.tr-body'));
+  setInput(document.querySelector('.tr-input'), '방을 바꿀 수 있을까요?');
+  await wait();
+  await click(btn('번역하기'));
+  await sleep(60);
+  check('구글 번역 호출', trCalls.length === 1 && trCalls[0].indexOf('translate.googleapis.com') > 0, trCalls[0] || 'none');
+  check('번역 결과 표시', has('Could I change rooms?'), text(document.querySelector('.tr-result')));
+  check('번역 결과 듣기·넣기 버튼', has('듣기') && has('내 답변에 넣기'), text(document.querySelector('.tr-acts')));
+  await click(btn('내 답변에 넣기'));
+  await wait();
+  check('답변에 번역 넣기', (document.querySelector('.exam-answer').value || '').indexOf('Could I change rooms?') >= 0, document.querySelector('.exam-answer').value);
+
+  const badFetch = async () => {
+    throw new Error('network');
+  };
+  global.fetch = badFetch;
+  dom.window.fetch = badFetch;
+  setInput(document.querySelector('.tr-input'), '따로 계산해 주세요');
+  await wait();
+  await click(btn('번역하기'));
+  await sleep(60);
+  const trLink = Array.from(document.querySelectorAll('.tr-fail a')).find((a) => (a.getAttribute('href') || '').indexOf('translate.google.com') > 0);
+  check('번역 실패 → 구글 번역 새 탭 안내', !!trLink, trLink ? trLink.getAttribute('href').slice(0, 60) : text(document.querySelector('.tr-fail')));
+  delete global.fetch;
+  delete dom.window.fetch;
   setTextarea(document.querySelector('.exam-answer'), 'I have a reservation under the name Kim, and could I get a quiet room?');
   await wait();
   await click(btn('답변 제출하고 기록에 남기기'));

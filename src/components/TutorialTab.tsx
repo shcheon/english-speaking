@@ -14,6 +14,7 @@ import {
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import SceneArt from './SceneArt';
+import TranslateHelper from './TranslateHelper';
 
 const STEP_LABELS = ['모드', '카테고리', '개념', '연습', '실전'];
 
@@ -511,6 +512,8 @@ export default function TutorialTab({
                 🐢 0.8x
               </button>
             </div>
+
+            <TranslateHelper onSpeak={onSpeak} onInsert={(en) => onAnswerChange(answer.trim() ? answer.replace(/\s+$/, '') + ' ' + en : en)} />
 
             <textarea
               className="answer-box exam-answer"
