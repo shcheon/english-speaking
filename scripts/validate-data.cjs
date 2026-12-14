@@ -1,0 +1,61 @@
+/* 데이터 자체를 검사한다 — 72단어/45패턴, 144·135문항, 대화 6대사, 보기 4개, 빈칸 대상 존재 */
+const { JSDOM } = require('jsdom');
+const dom = new JSDOM('<!DOCTYPE html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/' });
+global.window = dom.window;
+global.document = dom.window.document;
+global.navigator = dom.window.navigator;
+global.localStorage = dom.window.localStorage;
+global.SpeechSynthesisUtterance = undefined;
+const { api } = require('../tmp/domtest.bundle.cjs');
+const errors = [];
+const ok = (cond, msg) => { if (!cond) errors.push(msg); };
+
+const words = api.wordQuestions('all');
+const patterns = api.patternQuestions('all');
+ok(api.wordQuestions('opic').length > 0 && api.wordQuestions('daily').length > 0, '단어 트랙 분리');
+ok(words.length === 2 * new Set(words.map((q) => q.term)).size, '단어 문항 = 단어 × 2 (' + words.length + ')');
+ok(patterns.length === 3 * new Set(patterns.map((q) => q.term)).size, '패턴 문항 = 패턴 × 3 (' + patterns.length + ')');
+
+[...words, ...patterns].forEach((q) => {
+  ok(q.options.length === 4, q.qid + ' 보기 개수 ' + q.options.length);
+  ok(new Set(q.options).size === 4, q.qid + ' 보기 중복');
+  ok(q.options[q.answer] === q.answerText, q.qid + ' 정답 인덱스 불일치');
+  ok(q.qid === q.qid && !!q.exEn && !!q.exKo && !!q.note, q.qid + ' 해설 누락');
+  if (q.label === '예문 빈칸에 들어갈 단어' || q.label === '예문 빈칸 채우기') {
+    ok(q.prompt.indexOf('____') >= 0, q.qid + ' 빈칸 표시 없음');
+    ok(q.exEn.toLowerCase().indexOf(q.answerText.toLowerCase()) >= 0, q.qid + ' 예문에 정답 없음');
+  }
+});
+
+const lessons = [...api.tourLessons, ...api.feelLessons, ...api.opicLessons()];
+ok(api.tourLessons.length === 10, '관광 레슨 10 (' + api.tourLessons.length + ')');
+ok(api.feelLessons.length === 3, '느낌 레슨 3');
+ok(api.opicLessons().length === 36, 'OPIC 레슨 36 (' + api.opicLessons().length + ')');
+ok(new Set(lessons.map((l) => l.id)).size === lessons.length, '레슨 id 중복');
+lessons.forEach((l) => {
+  ok(l.dialog.length === 6, l.id + ' 대화 ' + l.dialog.length);
+  ok(l.dialog.every((d) => d.who === 'A' || d.who === 'B'), l.id + ' 화자');
+  ok(l.dialog.every((d) => d.en && d.ko), l.id + ' 대사 해석 누락');
+  ok(l.notes.length >= 3, l.id + ' 설명 ' + l.notes.length);
+  ok(l.quiz.length === 3, l.id + ' 퀴즈 ' + l.quiz.length);
+  l.quiz.forEach((q, i) => {
+    ok(q.options.length === 4, l.id + ' 퀴즈' + i + ' 보기');
+    ok(q.answer >= 0 && q.answer < q.options.length, l.id + ' 퀴즈' + i + ' 정답 범위');
+    ok(!!q.why, l.id + ' 퀴즈' + i + ' 해설 없음');
+  });
+  ok(!!l.real.qEn && !!l.real.qKo, l.id + ' 실전 질문');
+  ok(!!l.roles.a && !!l.roles.b && l.roles.a !== l.roles.b, l.id + ' 역할명');
+  ok(!!l.title && !!l.scene && !!l.art, l.id + ' 제목·장면');
+});
+
+/* 튜토리얼 퀴즈 보기 회전이 정답 위치를 흩뿌리는지 */
+const positions = new Set();
+lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));
+ok(positions.size >= 3, '튜토리얼 정답 위치 분포 ' + [...positions].join(','));
+
+if (errors.length) {
+  console.log('데이터 오류 ' + errors.length + '건');
+  errors.slice(0, 30).forEach((e) => console.log(' -', e));
+  process.exit(1);
+}
+console.log('데이터 검증 통과 — 단어 ' + words.length / 2 + '개/' + words.length + '문항 · 패턴 ' + patterns.length / 3 + '개/' + patterns.length + '문항 · 레슨 ' + lessons.length + '개');

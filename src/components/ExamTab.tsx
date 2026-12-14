@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CourseTrack } from '../data/course';
+import type { CourseTrack } from '../lib/types';
 import type { ExamFeedback, LessonItem, SituationCategory } from '../lib/types';
 
 interface ExamTabProps {

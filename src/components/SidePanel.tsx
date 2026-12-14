@@ -11,22 +11,22 @@ interface SidePanelProps {
   total: number;
   starCount: number;
   todoCount: number;
-  /** 실전 기록에 쌓인 제출 건수 */
+  /** 실전 모드에서 제출한 건수 — 내 기록 요약에 보인다 */
   examCount: number;
+  /** 튜토리얼 5단계 실전 답변 건수 */
+  tutorialCount: number;
   onClose: () => void;
   onSelectView: (view: AppView) => void;
-  /** 복습장을 특정 필터로 열기 */
-  onReviewFilter: (filter: string) => void;
   onOpenChangelog: () => void;
   onOpenInfo: (kind: InfoKind) => void;
 }
 
 /**
  * 왼쪽에서 미끄러지는 서랍 — 리치봉봉과 같은 칸 구조.
- * ① 학습: 4단계 학습 화면
- * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백) · 실전 기록
- * ③ 복습: 표현·복습장 · 복습 필요만
- * ④ 내 기록: 연속 학습일·마스터 지표 화면
+ * ① 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈)
+ * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백)
+ * ③ 복습: 표현 복습 — 맞힌 문제를 오래된 순서로 다시
+ * ④ 내 기록: 요약 · 실전 기록 · 튜토리얼 답변
  * 바닥: 앱 안내 세 가지 + 변경이력
  */
 export default function SidePanel({
@@ -37,9 +37,9 @@ export default function SidePanel({
   starCount,
   todoCount,
   examCount,
+  tutorialCount,
   onClose,
   onSelectView,
-  onReviewFilter,
   onOpenChangelog,
   onOpenInfo,
 }: SidePanelProps) {
@@ -73,6 +73,8 @@ export default function SidePanel({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [requestClose]);
+
+  const learningNow = view === 'course' || view === 'words' || view === 'patterns';
 
   return (
     <div className={`drawer-wrap${open ? ' is-open' : ''}`}>
@@ -111,13 +113,13 @@ export default function SidePanel({
         </div>
 
         {/* ① 학습 */}
-        <section className={`dr-sec${view === 'course' ? ' is-now' : ''}`} aria-label="학습">
+        <section className={`dr-sec${learningNow ? ' is-now' : ''}`} aria-label="학습">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
               1
             </span>{' '}
             학습
-            {view === 'course' ? <span className="dr-here">보는 중</span> : null}
+            {learningNow ? <span className="dr-here">보는 중</span> : null}
           </h3>
 
           <button
@@ -127,8 +129,36 @@ export default function SidePanel({
             onClick={() => onSelectView('course')}
           >
             <span>
-              <b className="dr-quick-title">4단계 학습</b>
-              <i className="dr-quick-sub">상황·문법 → 대화 → 연습 → 실전</i>
+              <b className="dr-quick-title">튜토리얼 학습</b>
+              <i className="dr-quick-sub">모드 → 카테고리 → 개념 → 연습 → 실전</i>
+            </span>
+            <span className="chev" aria-hidden="true">
+              <IconChevron />
+            </span>
+          </button>
+          <button
+            className={view === 'words' ? 'dr-quick is-on' : 'dr-quick'}
+            type="button"
+            aria-current={view === 'words' ? 'page' : undefined}
+            onClick={() => onSelectView('words')}
+          >
+            <span>
+              <b className="dr-quick-title">단어</b>
+              <i className="dr-quick-sub">OPIc 빈출 · 일상 필수 어휘 4지선다</i>
+            </span>
+            <span className="chev" aria-hidden="true">
+              <IconChevron />
+            </span>
+          </button>
+          <button
+            className={view === 'patterns' ? 'dr-quick is-on' : 'dr-quick'}
+            type="button"
+            aria-current={view === 'patterns' ? 'page' : undefined}
+            onClick={() => onSelectView('patterns')}
+          >
+            <span>
+              <b className="dr-quick-title">문장 패턴</b>
+              <i className="dr-quick-sub">뜻·패턴·빈칸 3유형 4지선다</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -137,7 +167,7 @@ export default function SidePanel({
         </section>
 
         {/* ② 실전 */}
-        <section className={`dr-sec${view === 'exam' || view === 'examlog' ? ' is-now' : ''}`} aria-label="실전">
+        <section className={`dr-sec${view === 'exam' ? ' is-now' : ''}`} aria-label="실전">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
               2
@@ -155,20 +185,6 @@ export default function SidePanel({
             <span>
               <b className="dr-quick-title">실전 모드</b>
               <i className="dr-quick-sub">상황 고르기 · 답변 제출 · 3단 피드백</i>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'examlog' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'examlog' ? 'page' : undefined}
-            onClick={() => onSelectView('examlog')}
-          >
-            <span>
-              <b className="dr-quick-title">실전 기록</b>
-              <i className="dr-quick-sub">제출한 답변 {examCount}건 · 피드백 다시 보기</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -193,19 +209,10 @@ export default function SidePanel({
             onClick={() => onSelectView('review')}
           >
             <span>
-              <b className="dr-quick-title">표현·복습장</b>
+              <b className="dr-quick-title">표현 복습</b>
               <i className="dr-quick-sub">
-                별표 {starCount} · 마스터 {done}/{total}
+                오래된 순서로 다시 풀기 · 별표 {starCount} · 마스터 {done}/{total}
               </i>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button className="dr-quick" type="button" onClick={() => onReviewFilter('todo')}>
-            <span>
-              <b className="dr-quick-title">복습 필요만</b>
-              <i className="dr-quick-sub">아직 마스터하지 않은 {todoCount}문장</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -230,7 +237,7 @@ export default function SidePanel({
             <span className="dr-m-txt">
               <span className="dr-m-name">연속 {streak}일째</span>
               <span className="dr-m-mail">
-                마스터 {done}/{total} · 목표 {total}문장
+                실전 {examCount}건 · 튜토리얼 답변 {tutorialCount}건 · 남은 문장 {todoCount}
               </span>
             </span>
             <span className="chev" aria-hidden="true">

@@ -191,22 +191,24 @@ export const WEAK_TAG_HINT: Record<WeakTagId, string> = {
   length: '10단어 이상으로, 이유를 한 문장 더 붙여 보세요.',
   detail: 'because·especially 로 이유나 예를 붙여 보세요.',
   intent: '질문의 핵심어를 먼저 받아서 답하는 연습을 해 보세요.',
-  phrase: '상황별 핵심 표현을 익히고 그대로 써 보세요.',
+  phrase: '문장 패턴에서 핵심 표현을 골라 그대로 써 보세요.',
 };
 
-/** 약점 태그를 누르면 이어서 연습할 곳 */
-export const WEAK_TARGET: Record<
-  WeakTagId,
-  { view: 'course' | 'exam'; mode?: 'situation' | 'grammar'; id?: string; track?: 'daily' | 'opic'; catId?: string }
-> = {
-  tense: { view: 'course', mode: 'grammar', id: 'past' },
-  article: { view: 'course', mode: 'grammar', id: 'present' },
-  spelling: { view: 'course', mode: 'grammar', id: 'present' },
-  form: { view: 'course', mode: 'grammar', id: 'present' },
-  length: { view: 'course', mode: 'situation', id: 'hobby' },
-  detail: { view: 'course', mode: 'situation', id: 'tour' },
+/** 약점 태그를 누르면 이어서 연습할 곳 — 튜토리얼 레슨 · 문장 패턴 · 실전 모드 */
+export type WeakTarget =
+  | { view: 'exam'; track?: 'daily' | 'opic'; catId?: string }
+  | { view: 'patterns' }
+  | { view: 'course'; mode: 'tour' | 'feel' | 'opic'; catId?: string; sitId?: string; step?: number };
+
+export const WEAK_TARGET: Record<WeakTagId, WeakTarget> = {
+  tense: { view: 'course', mode: 'opic', catId: 'past', sitId: 'travel', step: 3 },
+  article: { view: 'course', mode: 'opic', catId: 'desc', sitId: 'home', step: 3 },
+  spelling: { view: 'course', mode: 'tour', catId: 'airport', step: 3 },
+  form: { view: 'course', mode: 'tour', catId: 'hotel', step: 3 },
+  length: { view: 'course', mode: 'feel', catId: 'feel-good', step: 3 },
+  detail: { view: 'course', mode: 'tour', catId: 'restaurant', step: 3 },
   intent: { view: 'exam', track: 'opic', catId: 'opic-intro' },
-  phrase: { view: 'course', mode: 'situation', id: 'food' },
+  phrase: { view: 'patterns' },
 };
 
 /** 이 피드백에서 걸린 약점 태그 — 저장된 tags가 없으면 문구에서 되짚는다. */

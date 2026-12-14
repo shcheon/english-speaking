@@ -16,11 +16,12 @@ interface HeaderProps {
 }
 
 const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
-  course: { title: '학습 모드', sub: '상황·문법 고르기 → 대화·개념 → 연습 → 실전' },
+  course: { title: '튜토리얼 학습', sub: '모드 → 카테고리 → 개념 → 연습 → 실전' },
+  words: { title: '단어', sub: 'OPIc 빈출·일상 필수 어휘 4지선다 — 맞힌 문제는 다시 나오지 않아요' },
+  patterns: { title: '문장 패턴', sub: '뜻→패턴 · 패턴→뜻 · 예문 빈칸 4지선다' },
   exam: { title: '실전 모드', sub: '상황을 고르면 질문이 나와요 · 제출하면 세 가지로 채점' },
-  examlog: { title: '실전 기록', sub: '제출한 답변과 피드백 다시 보기' },
-  review: { title: '표현·복습장', sub: '별표 · 복습 필요 · 마스터한 표현' },
-  stats: { title: '내 기록', sub: '연속 학습일과 상황별 마스터 지표' },
+  review: { title: '표현 복습', sub: '맞힌 문제를 마지막 학습일이 오래된 순서로 다시 풀기' },
+  stats: { title: '내 기록', sub: '요약 · 실전 기록 · 튜토리얼 답변' },
 };
 
 /**

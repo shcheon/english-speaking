@@ -1,0 +1,178 @@
+/**
+ * 튜토리얼 학습 — 모드 > 카테고리 > 개념 > 연습 > 실전 5단계.
+ *
+ * · 모드: 관광여행 / 느낌·경험 말하기 / OPIC 시험
+ * · 카테고리: 관광여행은 10가지 상황, OPIC은 질문 유형 × 상황, 느낌·경험은 카테고리 없이 바로 개념
+ * · 개념: 역할명이 붙은 대화를 한 대사씩(Prev/Next) 보고, 끝나면 중요 표현·문법 설명이 열린다
+ * · 연습: 표현·패턴·시제·관사를 묻는 객관식 3~4문항
+ * · 실전: 응용 질문에 주관식으로 답하고 localStorage 에 쌓아 두었다가 피클에게 검토를 맡긴다
+ *
+ * 콘텐츠는 파일을 나눠 둔다 — 관광여행(tutorial-tour) · 느낌·경험(tutorial-feel) · OPIC(tutorial-opic).
+ */
+
+import { FEEL_LESSONS } from './tutorial-feel';
+import { OPIC_SITUATIONS_NEW, OPIC_TYPES, opicLessons } from './tutorial-opic';
+import { TOUR_LESSONS } from './tutorial-tour';
+
+export type TutorialModeId = 'tour' | 'feel' | 'opic';
+
+export interface TutorialMode {
+  id: TutorialModeId;
+  label: string;
+  icon: string;
+  sub: string;
+  /** 카테고리 단계를 건너뛰는 모드 (느낌·경험) */
+  skipCategory: boolean;
+}
+
+export interface TutorialCategory {
+  id: string;
+  label: string;
+  icon: string;
+  sub: string;
+}
+
+export interface TutorialLine {
+  /** 'A' = 첫 역할(보통 나) · 'B' = 상대 역할 */
+  who: 'A' | 'B';
+  en: string;
+  ko: string;
+}
+
+/** 개념 단계 끝에 열리는 중요 표현·문법 설명 한 칸 */
+export interface TutorialNote {
+  /** 표현 · 패턴 · 시제 · 관사 · 어휘 중 하나 */
+  tag: string;
+  title: string;
+  body: string;
+}
+
+export interface TutorialQuiz {
+  q: string;
+  options: string[];
+  /** 정답 번호 (0부터) */
+  answer: number;
+  why: string;
+}
+
+export interface TutorialQuestion {
+  qEn: string;
+  qKo: string;
+}
+
+/** 배경 일러스트 키 — SceneArt 가 이 키로 SVG 장면을 그린다 */
+export type SceneArtId =
+  | 'airport'
+  | 'hotel'
+  | 'restaurant'
+  | 'cafe'
+  | 'transit'
+  | 'shopping'
+  | 'tour'
+  | 'taxi'
+  | 'pharmacy'
+  | 'street'
+  | 'talk'
+  | 'memory'
+  | 'change'
+  | 'room'
+  | 'desk'
+  | 'hobby'
+  | 'travel'
+  | 'phone';
+
+export interface TutorialLesson {
+  id: string;
+  mode: TutorialModeId;
+  /** 관광여행 = 카테고리 id, OPIC = 유형 id, 느낌·경험 = 'feel' */
+  catId: string;
+  catLabel: string;
+  title: string;
+  /** 어떤 장면인지 한 줄 */
+  scene: string;
+  art: SceneArtId;
+  /** 대화에 나오는 두 역할의 이름 — A 와 B 대신 그대로 보여 준다 */
+  roles: { a: string; b: string };
+  dialog: TutorialLine[];
+  notes: TutorialNote[];
+  quiz: TutorialQuiz[];
+  /** 5단계 실전 응용 질문 */
+  real: TutorialQuestion;
+}
+
+export const TUTORIAL_MODES: TutorialMode[] = [
+  {
+    id: 'tour',
+    label: '관광여행',
+    icon: '✈️',
+    sub: '공항·호텔·식당·길 찾기까지 여행에서 만나는 상황 대화',
+    skipCategory: false,
+  },
+  {
+    id: 'feel',
+    label: '느낌·경험 말하기',
+    icon: '💭',
+    sub: '좋았던 일·아쉬웠던 일을 감정과 이유까지 붙여 말하기',
+    skipCategory: true,
+  },
+  {
+    id: 'opic',
+    label: 'OPIC 시험',
+    icon: '🎯',
+    sub: 'IH 빈출 질문 유형 × 상황으로 답변 구조 잡기',
+    skipCategory: false,
+  },
+];
+
+/** 관광여행 10가지 상황 — 여행에서 접할 법한 순서대로 */
+export const TOUR_CATEGORIES: TutorialCategory[] = [
+  { id: 'airport', label: '공항·수하물', icon: '✈️', sub: '체크인 · 초과 수하물 · 탑승구 변경' },
+  { id: 'hotel', label: '호텔 체크인·요청', icon: '🏨', sub: '체크인 · 방 요청 · 늦은 체크아웃' },
+  { id: 'restaurant', label: '식당 주문·계산', icon: '🍽️', sub: '주문 · 알레르기 · 따로 계산' },
+  { id: 'cafe', label: '카페·디저트', icon: '☕', sub: '커스텀 주문 · 포장 · 자리' },
+  { id: 'transit', label: '길 찾기·교통', icon: '🚇', sub: '노선 · 환승 · 교통권' },
+  { id: 'shopping', label: '쇼핑·환불·면세', icon: '🛍️', sub: '사이즈 · 교환 · 택스 리펀' },
+  { id: 'tour', label: '투어·티켓 예매', icon: '🎟️', sub: '예약 · 집결 장소 · 우천 취소' },
+  { id: 'taxi', label: '택시·렌터카', icon: '🚕', sub: '목적지 · 요금 · 카드 결제' },
+  { id: 'emergency', label: '응급·분실·약국', icon: '🆘', sub: '분실 신고 · 약국 · 증상 설명' },
+  { id: 'smalltalk', label: '현지인 스몰토크', icon: '💬', sub: '첫인상 · 추천 · 날씨 이야기' },
+];
+
+export const OPIC_TYPE_CATEGORIES: TutorialCategory[] = OPIC_TYPES.map((t) => ({
+  id: t.id,
+  label: t.label,
+  icon: t.icon,
+  sub: t.sub,
+}));
+
+export { OPIC_SITUATIONS_NEW };
+
+/** 모드에 따른 카테고리 목록 — 느낌·경험은 카테고리가 없다 */
+export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
+  if (mode === 'tour') return TOUR_CATEGORIES;
+  if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
+  return [];
+}
+
+/** 한 모드의 모든 레슨 */
+export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
+  if (mode === 'tour') return TOUR_LESSONS;
+  if (mode === 'feel') return FEEL_LESSONS;
+  return opicLessons();
+}
+
+/** 모드·카테고리로 고른 레슨 — 없으면 그 모드의 첫 레슨 */
+export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId: string): TutorialLesson | null {
+  if (!mode) return null;
+  const list = lessonsForMode(mode);
+  if (!list.length) return null;
+  if (mode === 'opic') {
+    return list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
+  }
+  if (mode === 'feel') return list.find((l) => l.id === catId) ?? list[0];
+  return list.find((l) => l.catId === catId) ?? list[0];
+}
+
+export function opicLessonId(typeId: string, sitId: string): string {
+  return 'opic-' + typeId + '-' + sitId;
+}

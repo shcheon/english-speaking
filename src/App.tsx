@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import ChangelogDialog from './components/ChangelogDialog';
-import CourseTab, { type CourseMode, type CourseStep } from './components/CourseTab';
-import ExamLogTab from './components/ExamLogTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
 import InfoDialog from './components/InfoDialog';
 import LoadingScreen from './components/LoadingScreen';
+import PatternsTab from './components/PatternsTab';
 import ReviewTab from './components/ReviewTab';
 import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
-import { courseExamItem, grammarForTrack, situationsForTrack, type CourseTrack } from './data/course';
+import TutorialTab from './components/TutorialTab';
+import WordsTab from './components/WordsTab';
+import { findLesson, TUTORIAL_MODES, type TutorialModeId } from './data/tutorial';
 import { OPIC_SITUATIONS } from './data/opic';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
@@ -24,22 +25,20 @@ import type {
   ExamRecord,
   LessonItem,
   SituationCategory,
+  TutorialRecord,
   WeakTagId,
 } from './lib/types';
 
 interface AppState {
   /** 지금 보고 있는 화면 — 사이드 서랍에서 고른다 */
   view: AppView;
-  filter: string;
-  reviewCat: string;
-  reviewLimit: number;
-  /** 학습 모드 4단계 — 고른 트랙·모드·코스·단계 */
-  courseTrack: CourseTrack;
-  courseMode: CourseMode;
-  courseId: string;
-  courseStep: CourseStep;
+  /** 튜토리얼 학습 5단계 — 모드·카테고리·OPIC 상황·단계 */
+  tutorialMode: TutorialModeId | null;
+  tutorialCat: string;
+  tutorialSit: string;
+  tutorialStep: number;
   /** 실전 모드 — 트랙과 지금 고른 상황(OPIc은 유형 묶음) */
-  examTrack: CourseTrack;
+  examTrack: 'daily' | 'opic';
   examCatId: string;
   /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
   examQIdx: number;
@@ -48,7 +47,7 @@ interface AppState {
 }
 
 /** 트랙은 세션 동안 기억한다 — 새로 고쳐도 방금 고른 트랙으로 열린다. */
-function readTrack(key: string): CourseTrack {
+function readTrack(key: string): 'daily' | 'opic' {
   try {
     return sessionStorage.getItem(key) === 'opic' ? 'opic' : 'daily';
   } catch {
@@ -56,24 +55,28 @@ function readTrack(key: string): CourseTrack {
   }
 }
 
-const VIEWS: AppView[] = ['course', 'exam', 'examlog', 'review', 'stats'];
+const VIEWS: AppView[] = ['course', 'words', 'patterns', 'exam', 'review', 'stats'];
 
 function initialState(): AppState {
   const savedView = store.getSessionTab();
   return {
     view: VIEWS.some((v) => v === savedView) ? (savedView as AppView) : 'course',
-    filter: 'all',
-    reviewCat: 'all',
-    reviewLimit: 40,
-    courseTrack: readTrack('eng_course_track'),
-    courseMode: null,
-    courseId: '',
-    courseStep: 1,
+    tutorialMode: null,
+    tutorialCat: 'airport',
+    tutorialSit: 'home',
+    tutorialStep: 1,
     examTrack: readTrack('eng_exam_track'),
     examCatId: 'airport',
     examQIdx: 0,
     examItem: null,
   };
+}
+
+/** 모드를 고르면 그 모드의 첫 카테고리·레슨으로 맞춘다 */
+function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
+  if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
+  return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 3 };
 }
 
 export default function App() {
@@ -83,10 +86,10 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const toastSeq = useRef(0);
 
-  /** 학습 모드 4단계 — 4단계 응용 문제의 입력·채점 */
-  const [courseAnswer, setCourseAnswer] = useState('');
-  const [courseSubmitted, setCourseSubmitted] = useState(false);
-  const [courseFeedback, setCourseFeedback] = useState<ExamFeedback | null>(null);
+  /** 튜토리얼 5단계 실전 — 입력 · 제출 여부 · 쌓인 답변 */
+  const [tutAnswer, setTutAnswer] = useState('');
+  const [tutSubmitted, setTutSubmitted] = useState(false);
+  const [tutorialLog, setTutorialLog] = useState<TutorialRecord[]>(() => store.loadTutorialLog());
 
   /** 실전 모드 — 입력 · 제출 결과 · 쌓인 기록 */
   const [examAnswer, setExamAnswer] = useState('');
@@ -114,12 +117,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem('eng_course_track', st.courseTrack);
       sessionStorage.setItem('eng_exam_track', st.examTrack);
     } catch {
       /* 기억 못 해도 이번 화면은 그대로 돈다 */
     }
-  }, [st.courseTrack, st.examTrack]);
+  }, [st.examTrack]);
 
   useEffect(() => {
     if (!toast) return;
@@ -184,26 +186,68 @@ export default function App() {
     [notify],
   );
 
-  /* ---------- 학습 모드(4단계)의 지금 코스 ---------- */
+  /* ---------- 튜토리얼 학습의 지금 레슨 ---------- */
 
-  const courseLesson =
-    st.courseMode === 'situation'
-      ? situationsForTrack(st.courseTrack).find((s) => s.id === st.courseId) ?? null
-      : st.courseMode === 'grammar'
-        ? grammarForTrack(st.courseTrack).find((g) => g.id === st.courseId) ?? null
-        : null;
-
-  const courseItem = useMemo<LessonItem | null>(
-    () => (courseLesson ? courseExamItem(courseLesson.label, courseLesson.exam, courseLesson.phrases) : null),
-    [courseLesson],
+  const tutorialLesson = useMemo(
+    () => findLesson(st.tutorialMode, st.tutorialCat, st.tutorialSit),
+    [st.tutorialMode, st.tutorialCat, st.tutorialSit],
   );
 
-  /* 코스를 바꾸면 4단계 답변은 새로 시작한다 */
+  /* 레슨을 바꾸면 5단계 답변은 새로 시작한다 */
   useEffect(() => {
-    setCourseAnswer('');
-    setCourseSubmitted(false);
-    setCourseFeedback(null);
-  }, [courseItem?.id]);
+    setTutAnswer('');
+    setTutSubmitted(false);
+  }, [tutorialLesson?.id]);
+
+  const setTutorialMode = (mode: TutorialModeId) => {
+    if (st.tutorialMode === mode) return;
+    patch({ tutorialMode: mode, ...defaultsForMode(mode) });
+  };
+
+  const setTutorialCat = (catId: string) => {
+    patch({ tutorialCat: catId });
+  };
+
+  const setTutorialSit = (sitId: string) => {
+    patch({ tutorialSit: sitId });
+  };
+
+  const setTutorialStep = (step: number) => {
+    patch({ tutorialStep: step });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const submitTutorial = () => {
+    const text = tutAnswer.trim();
+    if (!text) {
+      notify('영어로 답을 적은 뒤 제출해 주세요.');
+      return;
+    }
+    if (!tutorialLesson) return;
+    const mode = TUTORIAL_MODES.find((m) => m.id === tutorialLesson.mode);
+    const record: TutorialRecord = {
+      id: 'tut_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      mode: tutorialLesson.mode,
+      modeLabel: mode ? mode.label : tutorialLesson.mode,
+      catLabel: tutorialLesson.catLabel,
+      lessonTitle: tutorialLesson.title,
+      qEn: tutorialLesson.real.qEn,
+      qKo: tutorialLesson.real.qKo,
+      answer: text,
+      at: Date.now(),
+    };
+    store.saveTutorialRecord(record);
+    setTutorialLog(store.loadTutorialLog());
+    setTutSubmitted(true);
+    force();
+    notify('답변을 기록에 저장했어요. ✨ 피클에게 검토를 맡길 수 있어요.');
+  };
+
+  const removeTutorialRecord = (id: string) => {
+    store.removeTutorialRecord(id);
+    setTutorialLog(store.loadTutorialLog());
+    notify('튜토리얼 답변 한 건을 지웠어요.');
+  };
 
   /* ---------- 실전 모드의 지금 질문 ---------- */
 
@@ -228,39 +272,6 @@ export default function App() {
     setExamFeedback(null);
   }, [examItem.id]);
 
-  /* ---------- 학습 모드(4단계) ---------- */
-
-  const setCourseTrack = (track: CourseTrack) => {
-    if (st.courseTrack === track) return;
-    patch({ courseTrack: track, courseId: '', courseStep: 1 });
-  };
-
-  const setCourseMode = (mode: 'situation' | 'grammar') => {
-    if (st.courseMode === mode) return;
-    patch({ courseMode: mode, courseId: '', courseStep: 1 });
-  };
-
-  const selectCourse = (id: string) => {
-    patch({ courseId: id, courseStep: 1 });
-  };
-
-  const setCourseStep = (step: CourseStep) => {
-    patch({ courseStep: step });
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const submitCourse = () => {
-    const text = courseAnswer.trim();
-    if (!text) {
-      notify('영어로 답을 적은 뒤 제출해 주세요.');
-      return;
-    }
-    if (!courseItem) return;
-    setCourseFeedback(gradeAnswer(text, courseItem));
-    setCourseSubmitted(true);
-    notify('채점했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
-  };
-
   /* ---------- 실전 모드 ---------- */
 
   /** 아직 마스터하지 않은 문장 중에서 하나 — 다 했으면 전체에서 */
@@ -276,7 +287,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const setExamTrack = (track: CourseTrack) => {
+  const setExamTrack = (track: 'daily' | 'opic') => {
     if (st.examTrack === track) return;
     const cats = track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
     const first = cats[0];
@@ -329,7 +340,7 @@ export default function App() {
     notify('제출했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
   };
 
-  /** 약점 태그를 누르면 그 약점을 바로 연습할 곳으로 — 학습 모드 코스 2단계나 실전 모드 */
+  /** 약점 태그를 누르면 그 약점을 바로 연습할 곳으로 — 튜토리얼 레슨·문장 패턴·실전 모드 */
   const practiceWeak = (id: WeakTagId) => {
     const target = WEAK_TARGET[id];
     if (target.view === 'exam') {
@@ -343,13 +354,16 @@ export default function App() {
         examItem: null,
       });
       store.setSessionTab('exam');
+    } else if (target.view === 'patterns') {
+      patch({ view: 'patterns' });
+      store.setSessionTab('patterns');
     } else {
       patch({
         view: 'course',
-        courseTrack: readTrack('eng_course_track'),
-        courseMode: target.mode ?? null,
-        courseId: target.id ?? '',
-        courseStep: 2,
+        tutorialMode: target.mode,
+        tutorialCat: target.catId ?? 'airport',
+        tutorialSit: target.sitId ?? 'home',
+        tutorialStep: target.step ?? 3,
       });
       store.setSessionTab('course');
     }
@@ -370,9 +384,9 @@ export default function App() {
     notify('실전 기록 한 건을 지웠어요.');
   };
 
-  /* ---------- 복습장에서 연습하기 ---------- */
+  /* ---------- 별표 문장에서 연습하기 ---------- */
 
-  /** 복습장의 문장(300문장이든 저장한 생성 문제든)을 실전 모드에 띄워 그대로 답하게 한다 */
+  /** 복습장의 문장을 실전 모드에 띄워 그대로 답하게 한다 */
   const practice = (id: string) => {
     const target = ALL_ITEMS.find((x) => x.id === id);
     if (!target) return;
@@ -386,6 +400,7 @@ export default function App() {
 
   const resetAll = () => {
     store.resetProgress();
+    setTutorialLog([]);
     notify('학습 기록을 초기화했어요.');
     force();
   };
@@ -406,16 +421,6 @@ export default function App() {
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [patch, st.view, examCat],
-  );
-
-  const openReview = useCallback(
-    (filter: string) => {
-      patch({ filter, reviewLimit: 40, view: 'review' });
-      store.setSessionTab('review');
-      setSideOpen(false);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    [patch],
   );
 
   const closeSide = useCallback(() => {
@@ -447,24 +452,28 @@ export default function App() {
 
         <div className="view-fade" key={st.view}>
           {st.view === 'course' && (
-            <CourseTab
-              track={st.courseTrack}
-              onSetTrack={setCourseTrack}
-              mode={st.courseMode}
-              id={st.courseId}
-              step={st.courseStep}
-              answer={courseAnswer}
-              submitted={courseSubmitted}
-              feedback={courseFeedback}
-              onSetMode={setCourseMode}
-              onSelect={selectCourse}
-              onStep={setCourseStep}
+            <TutorialTab
+              mode={st.tutorialMode}
+              catId={st.tutorialCat}
+              sitId={st.tutorialSit}
+              step={st.tutorialStep}
+              answer={tutAnswer}
+              submitted={tutSubmitted}
+              records={tutorialLog}
+              onMode={setTutorialMode}
+              onCat={setTutorialCat}
+              onSit={setTutorialSit}
+              onStep={setTutorialStep}
+              onAnswerChange={setTutAnswer}
+              onSubmit={submitTutorial}
               onSpeak={say}
-              onAnswerChange={setCourseAnswer}
-              onSubmit={submitCourse}
-              onRetry={() => setCourseSubmitted(false)}
+              onRemoveRecord={removeTutorialRecord}
             />
           )}
+
+          {st.view === 'words' && <WordsTab onSpeak={say} />}
+
+          {st.view === 'patterns' && <PatternsTab onSpeak={say} />}
 
           {st.view === 'exam' && (
             <ExamTab
@@ -494,35 +503,26 @@ export default function App() {
             />
           )}
 
-          {st.view === 'examlog' && (
-            <ExamLogTab
-              records={examLog}
-              onSpeak={say}
-              onRemove={removeExamRecord}
-              onStartExam={() => selectView('exam')}
-            />
-          )}
-
           {st.view === 'review' && (
             <ReviewTab
-              filter={st.filter}
-              reviewCat={st.reviewCat}
-              reviewLimit={st.reviewLimit}
-              onFilter={(filter) => patch({ filter, reviewLimit: 40 })}
-              onReviewCat={(reviewCat) => patch({ reviewCat, reviewLimit: 40 })}
-              onMore={() => patch({ reviewLimit: st.reviewLimit + 40 })}
               onSpeak={say}
               onJumpTo={practice}
+              onGoWords={() => selectView('words')}
+              onGoPatterns={() => selectView('patterns')}
             />
           )}
 
           {st.view === 'stats' && (
             <StatsTab
               onReset={resetAll}
-              examCount={examLog.length}
-              onOpenExamLog={() => selectView('examlog')}
+              examRecords={examLog}
+              onSpeak={say}
+              onRemoveExam={removeExamRecord}
+              onStartExam={() => selectView('exam')}
               weak={weakness}
               onPracticeWeak={practiceWeak}
+              tutorialRecords={tutorialLog}
+              onRemoveTutorial={removeTutorialRecord}
             />
           )}
         </div>
@@ -537,9 +537,9 @@ export default function App() {
           starCount={starCount}
           todoCount={todoCount}
           examCount={examLog.length}
+          tutorialCount={tutorialLog.length}
           onClose={closeSide}
           onSelectView={selectView}
-          onReviewFilter={openReview}
           onOpenChangelog={() => {
             setSideOpen(false);
             setChangelogOpen(true);
