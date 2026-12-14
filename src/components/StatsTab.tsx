@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { SITUATIONS } from '../data/situations';
 import { ALL_ITEMS, generatorTotal } from '../lib/generator';
+import type { WeaknessSummary } from '../lib/exam';
 import { getBestCombo, isDone } from '../lib/storage';
+import type { WeakTagId } from '../lib/types';
 
 interface StatsTabProps {
   onReset: () => void;
   /** 실전 기록에 쌓인 제출 건수 */
   examCount: number;
   onOpenExamLog: () => void;
+  /** 실전 기록에서 센 약점 태그 (많은 순) */
+  weak: WeaknessSummary[];
+  onPracticeWeak: (id: WeakTagId) => void;
 }
 
 /** 내 기록 — 레벨, 마스터 문장·표현, 최고 콤보, 상황별 진행률, 기록 초기화 */
-export default function StatsTab({ onReset, examCount, onOpenExamLog }: StatsTabProps) {
+export default function StatsTab({ onReset, examCount, onOpenExamLog, weak, onPracticeWeak }: StatsTabProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;
   const bestCombo = getBestCombo();
@@ -52,6 +57,30 @@ export default function StatsTab({ onReset, examCount, onOpenExamLog }: StatsTab
         <button className="btn soft" style={{ flexShrink: 0 }} onClick={onOpenExamLog}>
           보기
         </button>
+      </div>
+
+      <div className="card">
+        <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>자주 틀리는 약점</h3>
+        {weak.length === 0 ? (
+          <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
+            실전 모드에서 답변을 제출하면 틀린 유형이 여기에 쌓여요.
+          </p>
+        ) : (
+          <>
+            <p style={{ margin: '0 0 9px', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
+              실전 기록 {examCount}건에서 걸린 유형이에요. 누르면 그 약점을 바로 연습해요.
+            </p>
+            <div className="weak-list">
+              {weak.slice(0, 4).map((tag) => (
+                <button key={tag.id} className="weak-tag" type="button" onClick={() => onPracticeWeak(tag.id)}>
+                  <b>{tag.label}</b>
+                  <span className="weak-count">{tag.count}회</span>
+                  <i>{tag.hint}</i>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="stat-grid">

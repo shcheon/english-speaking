@@ -124,6 +124,20 @@ export default function SidePanel({
           </h3>
 
           <button
+            className={view === 'course' ? 'dr-quick is-on' : 'dr-quick'}
+            type="button"
+            aria-current={view === 'course' ? 'page' : undefined}
+            onClick={() => onSelectView('course')}
+          >
+            <span>
+              <b className="dr-quick-title">4단계 학습</b>
+              <i className="dr-quick-sub">상황·문법 → 대화 → 연습 → 실전</i>
+            </span>
+            <span className="chev" aria-hidden="true">
+              <IconChevron />
+            </span>
+          </button>
+          <button
             className={view === 'lesson' ? 'dr-quick is-on' : 'dr-quick'}
             type="button"
             aria-current={view === 'lesson' ? 'page' : undefined}

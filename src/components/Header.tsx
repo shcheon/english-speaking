@@ -17,6 +17,7 @@ interface HeaderProps {
 }
 
 const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
+  course: { title: '학습 모드', sub: '상황·문법 고르기 → 대화·개념 → 연습 → 실전' },
   lesson: { title: '기습 질문', sub: '6개 상황 · 300문장 · 랜덤 기습 질문' },
   exam: { title: '실전 모드', sub: '상황을 고르면 질문이 나와요 · 제출하면 세 가지로 채점' },
   examlog: { title: '실전 기록', sub: '제출한 답변과 피드백 다시 보기' },

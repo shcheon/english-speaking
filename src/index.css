@@ -1523,3 +1523,366 @@ html, body {
 .log-detail[open] summary {
   margin-bottom: 6px;
 }
+
+/* ==========================================================================
+   학습 모드 — 4단계 스텝퍼 · 상황 대화 · 문법 개념 · 연습
+   ========================================================================== */
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.step-unit { min-width: 0; }
+
+.step-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.step-btn:disabled { cursor: default; opacity: 0.55; }
+
+.step-unit.is-now .step-btn { background: var(--blue-soft); color: var(--blue-ink); }
+.step-unit.is-done .step-btn { color: var(--green); }
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  font-size: 10.5px;
+  flex: none;
+}
+
+.step-unit.is-now .step-num { background: var(--blue); color: #ffffff; }
+.step-unit.is-done .step-num { background: var(--green-soft); color: var(--green); }
+
+.course-card { padding: 16px; }
+
+.course-h {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.course-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mode-card {
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 16px;
+  padding: 13px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: inherit;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.mode-card b { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+
+.mode-card i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.mode-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
+
+.mode-ico { font-size: 20px; line-height: 1.1; }
+
+.course-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.course-pick {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-sub);
+  cursor: pointer;
+}
+
+.course-pick.is-on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-ink); }
+
+.course-hint { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+
+.course-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.course-scene { font-size: 11px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+
+/* ---------- 2단계: 대화 ---------- */
+.dialog { display: flex; flex-direction: column; gap: 9px; }
+
+.bubble-row { display: flex; gap: 7px; align-items: flex-start; }
+.bubble-row.is-b { flex-direction: row-reverse; }
+
+.bubble-who {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--ink-sub);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 2px;
+}
+
+.is-a .bubble-who { background: var(--blue-soft); color: var(--blue-ink); }
+.is-b .bubble-who { background: var(--purple-soft); color: var(--purple); }
+
+.bubble {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  padding: 10px 40px 10px 12px;
+  max-width: 86%;
+  min-width: 0;
+}
+
+.is-b .bubble { background: var(--purple-soft); }
+
+.bubble-en { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.bubble-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+
+.bubble-play {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.08);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---------- 2단계: 문법 개념 ---------- */
+.grammar-point {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.grammar-form {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-radius: 10px;
+  padding: 8px 11px;
+  line-height: 1.45;
+}
+
+.grammar-ex { display: flex; flex-direction: column; gap: 8px; }
+
+.grammar-row {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 10px 40px 10px 12px;
+}
+
+.grammar-en { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.grammar-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+
+/* ---------- 3단계: 연습 ---------- */
+.practice-ko { margin: 0 0 4px; font-size: 12px; color: var(--ink-muted); }
+.practice-ok { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green); line-height: 1.45; }
+
+.course-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.phrase-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.phrase-box h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 800; }
+
+.phrase-box ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.phrase-box li {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 11px;
+  padding: 8px 36px 8px 11px;
+}
+
+.phrase-box b { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.phrase-box span { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 1px; word-break: keep-all; }
+.phrase-box .bubble-play { top: 8px; }
+
+.course-next { margin-top: 2px; }
+.course-back { display: flex; justify-content: center; margin-top: 6px; }
+
+.course-ko { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+
+/* ==========================================================================
+   실전 입력 도우미 — 음성 입력 · 제한 시간 타이머 / 약점 태그
+   ========================================================================== */
+
+.answer-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+
+.mic-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.mic-btn.is-on {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.mic-note {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+.timer-chip {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.timer-chip.is-on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+
+/* ---------- 내 기록: 자주 틀리는 약점 ---------- */
+.weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weak-tag {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 7px;
+}
+
+.weak-tag:active { background: var(--blue-soft); border-color: var(--blue); }
+
+.weak-tag b {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.weak-count {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-tag i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

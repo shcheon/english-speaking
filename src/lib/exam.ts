@@ -1,5 +1,5 @@
 import { checkGrammar, reviewAnswer } from './grammar';
-import type { ExamFeedback, LessonItem, QuestionType } from './types';
+import type { ExamFeedback, ExamRecord, LessonItem, QuestionType, WeakTagId } from './types';
 
 /* ==================== 실전 모드 채점 ====================
    기존 즉시 문법 검사(checkGrammar)와 문장 검토(reviewAnswer)를 그대로 돌린 뒤,
@@ -64,7 +64,10 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
   const keywords = questionKeywords(item.qEn);
   const hit = keywords.filter((k) => lower.indexOf(k) >= 0);
   const connector = CONNECTOR.test(text);
-  const typeWarn = review.items.some((i) => i.badge === '시제' || i.badge === '감정');
+  // 시제·감정·요청 표현 중 하나라도 아쉬우면 '유형에 맞는 표현'이라고 말하지 않는다.
+  const typeWarn = review.items.some(
+    (i) => (i.badge === '시제' || i.badge === '감정' || i.badge === '표현') && i.level !== 'ok',
+  );
 
   /* ---------- ① 잘한 점 ---------- */
   good.push(`질문에 영어로 끝까지 답했어요 — ${review.wordCount}단어.`);
@@ -94,6 +97,10 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
     .filter((i) => i.level === 'warn' && (i.badge === '시제' || i.badge === '감정'))
     .slice(0, 1)
     .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
+  review.items
+    .filter((i) => i.level === 'tip' && i.badge === '표현')
+    .slice(0, 1)
+    .forEach((i) => weak.push(`[${i.badge}] ${i.title} — ${i.detail}`));
   grammar.issues
     .filter((i) => i.level === 'error' || i.level === 'warn')
     .slice(0, 2)
@@ -109,7 +116,8 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
   // 구두점만 붙은 경우는 '고친 문장'으로 보여 주지 않는다 — 실제로 달라졌을 때만.
   const bare = (v: string) => v.replace(/[.!?\s]+$/g, '');
   if (grammar.corrected && bare(grammar.corrected) !== bare(text)) {
-    fix.push(`이렇게 고치면 자연스러워요: ${grammar.corrected}`);
+    const label = grammar.errorCount > 0 ? '고친 문장(대문자·철자만 반영)' : '이렇게 고치면 자연스러워요';
+    fix.push(`${label}: ${grammar.corrected}`);
   }
   // be동사 + 동사원형은 자동 교정이 어려워 규칙을 한 줄로 짚어 준다.
   const beIssue = grammar.issues.find((i) => i.badge === '시제' && /\b(am|is|are|was|were)\b/.test(i.title));
@@ -132,6 +140,20 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
     fix.push('지금 답을 소리 내어 두 번 읽고, 모범 답변과 바꿔 말해 보세요.');
   }
 
+  const tagSet: WeakTagId[] = [];
+  const addTag = (id: WeakTagId, hit: boolean) => {
+    if (hit && tagSet.indexOf(id) < 0) tagSet.push(id);
+  };
+  const badges = grammar.issues.map((i) => i.badge);
+  addTag('tense', badges.indexOf('시제') >= 0 || review.items.some((i) => i.badge === '시제' && i.level !== 'ok'));
+  addTag('article', badges.indexOf('관사') >= 0);
+  addTag('spelling', badges.indexOf('철자') >= 0 || badges.indexOf('축약') >= 0);
+  addTag('form', badges.indexOf('형식') >= 0 || badges.indexOf('수일치') >= 0 || badges.indexOf('중복') >= 0);
+  addTag('length', review.wordCount < 8);
+  addTag('detail', !connector);
+  addTag('intent', hit.length === 0 && keywords.length > 0);
+  addTag('phrase', review.items.some((i) => i.badge === '표현' || i.badge === '패턴'));
+
   return {
     good: good.slice(0, 4),
     weak: weak.slice(0, 4),
@@ -140,6 +162,83 @@ export function gradeAnswer(answer: string, item: LessonItem): ExamFeedback {
     errorCount: grammar.errorCount,
     warnCount: grammar.warnCount,
     corrected: grammar.corrected,
+    tags: tagSet,
     at: Date.now(),
   };
+}
+
+/* ==================== 약점 태그 ====================
+   피드백에서 걸린 유형을 짧은 태그로 남겨, 실전 기록 전체에서 몇 번 걸렸는지 센다.
+   각 태그는 바로 이어서 연습할 곳(학습 모드의 코스나 실전 모드)으로 연결된다. */
+
+export const WEAK_TAG_LABEL: Record<WeakTagId, string> = {
+  tense: '시제',
+  article: '관사',
+  spelling: '철자·축약',
+  form: '문장 형식',
+  length: '단문',
+  detail: '구체성',
+  intent: '질문 의도',
+  phrase: '핵심 표현',
+};
+
+export const WEAK_TAG_HINT: Record<WeakTagId, string> = {
+  tense: '과거·미래·완료 시제를 골라 다시 잡아 보세요.',
+  article: 'a/an과 기본 문장 틀을 짧게 정리해 보세요.',
+  spelling: '문장 첫 글자·아포스트로피를 한 번만 더 확인해 보세요.',
+  form: '구두점·수일치 같은 형식을 정리해 보세요.',
+  length: '10단어 이상으로, 이유를 한 문장 더 붙여 보세요.',
+  detail: 'because·especially 로 이유나 예를 붙여 보세요.',
+  intent: '질문의 핵심어를 먼저 받아서 답하는 연습을 해 보세요.',
+  phrase: '상황별 핵심 표현을 익히고 그대로 써 보세요.',
+};
+
+/** 약점 태그를 누르면 이어서 연습할 곳 */
+export const WEAK_TARGET: Record<WeakTagId, { view: 'course' | 'exam'; mode?: 'situation' | 'grammar'; id?: string }> = {
+  tense: { view: 'course', mode: 'grammar', id: 'past' },
+  article: { view: 'course', mode: 'grammar', id: 'present' },
+  spelling: { view: 'course', mode: 'grammar', id: 'present' },
+  form: { view: 'course', mode: 'grammar', id: 'present' },
+  length: { view: 'course', mode: 'situation', id: 'hobby' },
+  detail: { view: 'course', mode: 'situation', id: 'tour' },
+  intent: { view: 'exam' },
+  phrase: { view: 'course', mode: 'situation', id: 'food' },
+};
+
+/** 이 피드백에서 걸린 약점 태그 — 저장된 tags가 없으면 문구에서 되짚는다. */
+export function feedbackTags(feedback: ExamFeedback | null | undefined): WeakTagId[] {
+  if (!feedback) return [];
+  if (feedback.tags && feedback.tags.length) return feedback.tags;
+  const text = [...(feedback.weak ?? []), ...(feedback.fix ?? [])].join(' ');
+  const tags: WeakTagId[] = [];
+  const add = (id: WeakTagId, hit: boolean) => {
+    if (hit && tags.indexOf(id) < 0) tags.push(id);
+  };
+  add('tense', /\[시제\]/.test(text));
+  add('article', /\[관사\]/.test(text));
+  add('spelling', /\[철자\]|\[축약\]/.test(text));
+  add('form', /\[형식\]|\[수일치\]/.test(text));
+  add('length', /짧아요/.test(text));
+  add('detail', /연결어/.test(text));
+  add('intent', /핵심어/.test(text));
+  add('phrase', /\[표현\]|\[패턴\]/.test(text));
+  return tags;
+}
+
+export interface WeaknessSummary {
+  id: WeakTagId;
+  label: string;
+  hint: string;
+  count: number;
+}
+
+/** 실전 기록 전체에서 약점 태그를 세어 많은 순으로 — 0회는 빼고. */
+export function weaknessSummary(records: ExamRecord[]): WeaknessSummary[] {
+  const counts = new Map<WeakTagId, number>();
+  records.forEach((record) => {
+    feedbackTags(record.feedback).forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
+  });
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, count]) => ({ id, label: WEAK_TAG_LABEL[id], hint: WEAK_TAG_HINT[id], count }));
 }

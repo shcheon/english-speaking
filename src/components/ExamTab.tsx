@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { SITUATIONS } from '../data/situations';
 import type { ExamFeedback, LessonItem, SituationCategory } from '../lib/types';
 
@@ -18,6 +19,26 @@ interface ExamTabProps {
   /** 다시 쓰기 — 결과를 접고 입력칸으로 돌아간다 */
   onRetry: () => void;
   onNext: () => void;
+  /** 음성 입력·타이머 안내를 토스트로 알린다 */
+  onNotice: (text: string) => void;
+}
+
+/** 음성 입력 — 사파리 등 SpeechRecognition 이 있는 브라우저에서만 */
+type SpeechRec = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+function speechClass(): (new () => SpeechRec) | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
 /**
@@ -39,7 +60,100 @@ export default function ExamTab({
   onSubmit,
   onRetry,
   onNext,
+  onNotice,
 }: ExamTabProps) {
+  const Mic = speechClass();
+  const [listening, setListening] = useState(false);
+  /** 0 = 끔, 45 · 60 = 제한 시간(초) */
+  const [limit, setLimit] = useState(0);
+  const [remain, setRemain] = useState(0);
+  const recRef = useRef<SpeechRec | null>(null);
+  const warnedRef = useRef(false);
+
+  const stopMic = () => {
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* 이미 끝난 인식은 그냥 둔다 */
+    }
+    recRef.current = null;
+    setListening(false);
+  };
+
+  useEffect(() => () => stopMic(), []);
+
+  /* 문항이 바뀌면 인식을 멈추고 타이머를 새로 건다 */
+  useEffect(() => {
+    stopMic();
+    warnedRef.current = false;
+    setRemain(limit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id, limit]);
+
+  /* 제한 시간이 있으면 1초씩 줄인다 — 0이 되면 한 번만 알리고 멈춘다 */
+  useEffect(() => {
+    if (!limit || submitted) return;
+    if (remain <= 0) {
+      if (!warnedRef.current) {
+        warnedRef.current = true;
+        onNotice('시간이 다 됐어요. 그래도 답변은 그대로 제출할 수 있어요.');
+      }
+      return;
+    }
+    const t = window.setTimeout(() => setRemain((r) => Math.max(0, r - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [limit, remain, submitted, onNotice]);
+
+  useEffect(() => {
+    if (submitted) stopMic();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitted]);
+
+  const cycleTimer = () => {
+    const next = limit === 0 ? 45 : limit === 45 ? 60 : 0;
+    setLimit(next);
+    setRemain(next);
+    warnedRef.current = false;
+  };
+
+  const toggleMic = () => {
+    if (!Mic) return;
+    if (listening) {
+      stopMic();
+      return;
+    }
+    const rec = new Mic();
+    rec.lang = 'en-US';
+    rec.interimResults = true;
+    rec.continuous = false;
+    const base = answer.trim();
+    rec.onresult = (event) => {
+      let said = '';
+      for (let i = 0; i < event.results.length; i += 1) {
+        said += ' ' + event.results[i][0].transcript;
+      }
+      const merged = (base ? base + ' ' : '') + said.trim();
+      onAnswerChange(merged.replace(/\s+/g, ' ').trim());
+    };
+    rec.onerror = (event) => {
+      setListening(false);
+      onNotice(
+        event && event.error === 'not-allowed'
+          ? '마이크 권한이 필요해요. 주소창 옆 마이크를 허용해 주세요.'
+          : '음성 입력을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+      );
+    };
+    rec.onend = () => setListening(false);
+    try {
+      rec.start();
+      recRef.current = rec;
+      setListening(true);
+      onNotice('듣고 있어요. 영어로 말해 보세요.');
+    } catch {
+      onNotice('음성 입력을 시작하지 못했어요.');
+    }
+  };
+
   return (
     <section id="tab-exam">
       <div className="strip" style={{ marginBottom: 9 }}>
@@ -75,6 +189,24 @@ export default function ExamTab({
           placeholder="듣고 바로 영어로 답해 보세요. 제출하면 세 가지로 나눠 채점해 드려요."
           aria-label="실전 답변"
         />
+
+        <div className="answer-tools">
+          {Mic ? (
+            <button
+              className={'mic-btn' + (listening ? ' is-on' : '')}
+              type="button"
+              aria-pressed={listening}
+              onClick={toggleMic}
+            >
+              {listening ? '● 듣는 중 · 멈추기' : '🎙 말해서 적기'}
+            </button>
+          ) : (
+            <span className="mic-note">🎙 음성 입력은 웹(사파리)에서</span>
+          )}
+          <button className={'timer-chip' + (limit ? ' is-on' : '')} type="button" onClick={cycleTimer}>
+            {limit ? `⏱ ${remain}초 / ${limit}초` : '⏱ 타이머 끔'}
+          </button>
+        </div>
 
         <button className="btn primary full" onClick={onSubmit} disabled={submitted}>
           {submitted ? '제출 완료 ✓' : '답변 제출'}

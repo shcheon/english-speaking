@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import ChangelogDialog from './components/ChangelogDialog';
+import CourseTab, { type CourseMode, type CourseStep } from './components/CourseTab';
 import ExamLogTab from './components/ExamLogTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
@@ -10,14 +11,24 @@ import ReviewTab from './components/ReviewTab';
 import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
+import { COURSE_GRAMMAR, COURSE_SITUATIONS, courseExamItem } from './data/course';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS, generateItem, typeLabel } from './lib/generator';
-import { gradeAnswer } from './lib/exam';
+import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import { checkGrammar, reviewAnswer } from './lib/grammar';
 import * as store from './lib/storage';
 import { speakText } from './lib/tts';
-import type { AppView, CheckResult, ExamFeedback, ExamRecord, LessonItem, PuzzleWord, SituationCategory } from './lib/types';
+import type {
+  AppView,
+  CheckResult,
+  ExamFeedback,
+  ExamRecord,
+  LessonItem,
+  PuzzleWord,
+  SituationCategory,
+  WeakTagId,
+} from './lib/types';
 
 type Mode = 'answer' | 'model';
 
@@ -40,6 +51,10 @@ interface AppState {
   jumpOpen: boolean;
   /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
   examQIdx: number;
+  /** 학습 모드 4단계 — 고른 모드·코스·단계 */
+  courseMode: CourseMode;
+  courseId: string;
+  courseStep: CourseStep;
 }
 
 interface PuzzleState {
@@ -53,7 +68,11 @@ function initialState(): AppState {
   const savedCat = store.getSessionCat();
   return {
     view:
-      savedView === 'review' || savedView === 'stats' || savedView === 'exam' || savedView === 'examlog'
+      savedView === 'review' ||
+      savedView === 'stats' ||
+      savedView === 'exam' ||
+      savedView === 'examlog' ||
+      savedView === 'course'
         ? savedView
         : 'lesson',
     catId: SITUATIONS.some((c) => c.id === savedCat) ? savedCat : 'airport',
@@ -69,6 +88,9 @@ function initialState(): AppState {
     genItem: null,
     jumpOpen: false,
     examQIdx: 0,
+    courseMode: null,
+    courseId: '',
+    courseStep: 1,
   };
 }
 
@@ -83,11 +105,17 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const toastSeq = useRef(0);
 
+  /** 학습 모드 4단계 — 4단계 응용 문제의 입력·채점 */
+  const [courseAnswer, setCourseAnswer] = useState('');
+  const [courseSubmitted, setCourseSubmitted] = useState(false);
+  const [courseFeedback, setCourseFeedback] = useState<ExamFeedback | null>(null);
+
   /** 실전 모드 — 입력 · 제출 결과 · 쌓인 기록 */
   const [examAnswer, setExamAnswer] = useState('');
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [examFeedback, setExamFeedback] = useState<ExamFeedback | null>(null);
   const [examLog, setExamLog] = useState<ExamRecord[]>(() => store.loadExamLog());
+  const weakness = useMemo(() => weaknessSummary(examLog), [examLog]);
 
   /** 서랍·팝업 — 리치봉봉과 같은 배치 */
   const [sideOpen, setSideOpen] = useState(false);
@@ -182,6 +210,27 @@ export default function App() {
   useEffect(() => {
     setAnswer(store.getAnswer(item.id));
   }, [item.id]);
+
+  /* ---------- 학습 모드(4단계)의 지금 코스 ---------- */
+
+  const courseLesson =
+    st.courseMode === 'situation'
+      ? COURSE_SITUATIONS.find((s) => s.id === st.courseId) ?? null
+      : st.courseMode === 'grammar'
+        ? COURSE_GRAMMAR.find((g) => g.id === st.courseId) ?? null
+        : null;
+
+  const courseItem = useMemo<LessonItem | null>(
+    () => (courseLesson ? courseExamItem(courseLesson.label, courseLesson.exam, courseLesson.phrases) : null),
+    [courseLesson],
+  );
+
+  /* 코스를 바꾸면 4단계 답변은 새로 시작한다 */
+  useEffect(() => {
+    setCourseAnswer('');
+    setCourseSubmitted(false);
+    setCourseFeedback(null);
+  }, [courseItem?.id]);
 
   /* ---------- 실전 모드의 지금 질문 ---------- */
 
@@ -371,6 +420,34 @@ export default function App() {
     force();
   };
 
+  /* ---------- 학습 모드(4단계) ---------- */
+
+  const setCourseMode = (mode: 'situation' | 'grammar') => {
+    if (st.courseMode === mode) return;
+    patch({ courseMode: mode, courseId: '', courseStep: 1 });
+  };
+
+  const selectCourse = (id: string) => {
+    patch({ courseId: id, courseStep: 1 });
+  };
+
+  const setCourseStep = (step: CourseStep) => {
+    patch({ courseStep: step });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const submitCourse = () => {
+    const text = courseAnswer.trim();
+    if (!text) {
+      notify('영어로 답을 적은 뒤 제출해 주세요.');
+      return;
+    }
+    if (!courseItem) return;
+    setCourseFeedback(gradeAnswer(text, courseItem));
+    setCourseSubmitted(true);
+    notify('채점했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
+  };
+
   /* ---------- 실전 모드 ---------- */
 
   /** 아직 마스터하지 않은 문장 중에서 하나 — 다 했으면 전체에서 */
@@ -427,6 +504,19 @@ export default function App() {
     }
     force();
     notify('제출했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
+  };
+
+  /** 약점 태그를 누르면 그 약점을 바로 연습할 곳으로 — 학습 모드 코스 2단계나 실전 모드 */
+  const practiceWeak = (id: WeakTagId) => {
+    const target = WEAK_TARGET[id];
+    if (target.view === 'exam') {
+      selectView('exam');
+      return;
+    }
+    patch({ view: 'course', courseMode: target.mode ?? null, courseId: target.id ?? '', courseStep: 2 });
+    store.setSessionTab('course');
+    setSideOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const removeExamRecord = (id: string) => {
@@ -503,6 +593,24 @@ export default function App() {
         />
 
         <div className="view-fade" key={st.view}>
+          {st.view === 'course' && (
+            <CourseTab
+              mode={st.courseMode}
+              id={st.courseId}
+              step={st.courseStep}
+              answer={courseAnswer}
+              submitted={courseSubmitted}
+              feedback={courseFeedback}
+              onSetMode={setCourseMode}
+              onSelect={selectCourse}
+              onStep={setCourseStep}
+              onSpeak={say}
+              onAnswerChange={setCourseAnswer}
+              onSubmit={submitCourse}
+              onRetry={() => setCourseSubmitted(false)}
+            />
+          )}
+
           {st.view === 'lesson' && (
             <LessonTab
               cat={cat}
@@ -562,6 +670,7 @@ export default function App() {
               onSubmit={submitExam}
               onRetry={() => setExamSubmitted(false)}
               onNext={nextExamQuestion}
+              onNotice={notify}
             />
           )}
 
@@ -592,6 +701,8 @@ export default function App() {
               onReset={resetAll}
               examCount={examLog.length}
               onOpenExamLog={() => selectView('examlog')}
+              weak={weakness}
+              onPracticeWeak={practiceWeak}
             />
           )}
         </div>
