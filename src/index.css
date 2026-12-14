@@ -2199,7 +2199,7 @@ html, body {
 .turn-dialog .is-me .bubble-ko { color: rgba(255, 255, 255, 0.84); }
 .turn-dialog .is-me .bubble-play { background: rgba(255, 255, 255, 0.22); color: #ffffff; box-shadow: none; }
 .turn-dialog .bubble-row.is-fresh.is-you .bubble { box-shadow: 0 0 0 2px var(--blue); }
-.turn-dialog .bubble-row.is-fresh.is-me .bubble { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--blue); }
+.turn-dialog .bubble-row.is-fresh.is-me .bubble { box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.32), 0 2px 10px rgba(27, 100, 218, 0.28); }
 .turn-dialog .bubble-row.is-fresh { animation: bubble-in 0.18s ease-out; }
 @keyframes bubble-in {
   from { opacity: 0; transform: translateY(5px); }

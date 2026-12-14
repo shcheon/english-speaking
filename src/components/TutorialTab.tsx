@@ -131,7 +131,7 @@ export default function TutorialTab({
       safetyRef.current = setTimeout(() => {
         if (run !== playRun.current) return;
         playFrom(idx + 1, run);
-      }, speechBudget(line.en) + 1200);
+      }, speechBudget(line.en) + 900);
       onSpeak(line.en, 1, {
         onEnd: () => {
           if (run !== playRun.current) return;

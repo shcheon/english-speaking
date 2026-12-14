@@ -40,10 +40,10 @@ function getTtsAudio(): HTMLAudioElement {
   return ttsAudio;
 }
 
-/** 문장을 다 읽는 데 걸릴 만한 시간 — 끝 이벤트가 없을 때의 안전장치 */
+/** 문장을 다 읽는 데 걸릴 만한 시간 — 끝 이벤트가 없을 때의 안전장치 (보통은 onend 가 먼저 온다) */
 export function speechBudget(text: string): number {
   const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(20000, 1500 + words * 700);
+  return Math.min(15000, 900 + words * 420);
 }
 
 function speakWithSynth(text: string, rate: number, onEnd?: () => void): boolean {
