@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { COURSE_GRAMMAR, COURSE_SITUATIONS, type CourseExam, type CoursePhrase } from '../data/course';
+import {
+  grammarForTrack,
+  situationsForTrack,
+  type CourseExam,
+  type CoursePhrase,
+  type CourseTrack,
+} from '../data/course';
 import type { ExamFeedback } from '../lib/types';
 
 export type CourseMode = 'situation' | 'grammar' | null;
 export type CourseStep = 1 | 2 | 3 | 4;
 
 interface CourseTabProps {
+  /** 일상·여행 / OPIc 시험 */
+  track: CourseTrack;
+  onSetTrack: (track: CourseTrack) => void;
   mode: CourseMode;
   /** 고른 상황·문법의 id (없으면 '') */
   id: string;
@@ -37,6 +46,8 @@ function shuffle<T>(items: T[]): T[] {
 
 /** 학습 모드 — ① 상황/문법 고르기 ② 대화·개념 ③ 연습 ④ 응용 실전 */
 export default function CourseTab({
+  track,
+  onSetTrack,
   mode,
   id,
   step,
@@ -51,8 +62,10 @@ export default function CourseTab({
   onSubmit,
   onRetry,
 }: CourseTabProps) {
-  const situation = mode === 'situation' ? COURSE_SITUATIONS.find((s) => s.id === id) ?? null : null;
-  const grammar = mode === 'grammar' ? COURSE_GRAMMAR.find((g) => g.id === id) ?? null : null;
+  const situations = situationsForTrack(track);
+  const grammars = grammarForTrack(track);
+  const situation = mode === 'situation' ? situations.find((s) => s.id === id) ?? null : null;
+  const grammar = mode === 'grammar' ? grammars.find((g) => g.id === id) ?? null : null;
 
   const lesson = situation || grammar;
   const exam: CourseExam | null = lesson ? lesson.exam : null;
@@ -128,7 +141,26 @@ export default function CourseTab({
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">무엇으로 연습할까요?</h2>
-          <p className="course-sub">상황을 골라 대화로 익히거나, 문법을 골라 틀을 먼저 잡고 갈 수 있어요.</p>
+          <p className="course-sub">먼저 트랙을 고르고, 상황 대화나 문법 중 하나로 시작하세요.</p>
+
+          <div className="track-cards">
+            <button
+              type="button"
+              className={'track-card' + (track === 'daily' ? ' is-on' : '')}
+              onClick={() => onSetTrack('daily')}
+            >
+              <b>일상·여행</b>
+              <i>관광 · 식당 · 쇼핑 · 취미 · 선호도</i>
+            </button>
+            <button
+              type="button"
+              className={'track-card' + (track === 'opic' ? ' is-on' : '')}
+              onClick={() => onSetTrack('opic')}
+            >
+              <b>OPIc 시험</b>
+              <i>자기소개 · 주거 · 여가 · 경험 · 롤플레이</i>
+            </button>
+          </div>
 
           <div className="mode-cards">
             <button
@@ -153,7 +185,7 @@ export default function CourseTab({
 
           {mode === 'situation' && (
             <div className="course-list">
-              {COURSE_SITUATIONS.map((s) => (
+              {situations.map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -168,7 +200,7 @@ export default function CourseTab({
 
           {mode === 'grammar' && (
             <div className="course-list">
-              {COURSE_GRAMMAR.map((g) => (
+              {grammars.map((g) => (
                 <button
                   key={g.id}
                   type="button"

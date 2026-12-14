@@ -11,7 +11,8 @@ import ReviewTab from './components/ReviewTab';
 import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
-import { COURSE_GRAMMAR, COURSE_SITUATIONS, courseExamItem } from './data/course';
+import { courseExamItem, grammarForTrack, situationsForTrack, type CourseTrack } from './data/course';
+import { OPIC_SITUATIONS } from './data/opic';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS, generateItem, typeLabel } from './lib/generator';
@@ -51,10 +52,14 @@ interface AppState {
   jumpOpen: boolean;
   /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
   examQIdx: number;
-  /** 학습 모드 4단계 — 고른 모드·코스·단계 */
+  /** 학습 모드 4단계 — 고른 트랙·모드·코스·단계 */
+  courseTrack: CourseTrack;
   courseMode: CourseMode;
   courseId: string;
   courseStep: CourseStep;
+  /** 실전 모드 — 트랙과 지금 고른 상황(OPIc은 유형 묶음) */
+  examTrack: CourseTrack;
+  examCatId: string;
 }
 
 interface PuzzleState {
@@ -88,9 +93,12 @@ function initialState(): AppState {
     genItem: null,
     jumpOpen: false,
     examQIdx: 0,
+    courseTrack: 'daily',
     courseMode: null,
     courseId: '',
     courseStep: 1,
+    examTrack: 'daily',
+    examCatId: 'airport',
   };
 }
 
@@ -215,9 +223,9 @@ export default function App() {
 
   const courseLesson =
     st.courseMode === 'situation'
-      ? COURSE_SITUATIONS.find((s) => s.id === st.courseId) ?? null
+      ? situationsForTrack(st.courseTrack).find((s) => s.id === st.courseId) ?? null
       : st.courseMode === 'grammar'
-        ? COURSE_GRAMMAR.find((g) => g.id === st.courseId) ?? null
+        ? grammarForTrack(st.courseTrack).find((g) => g.id === st.courseId) ?? null
         : null;
 
   const courseItem = useMemo<LessonItem | null>(
@@ -234,10 +242,18 @@ export default function App() {
 
   /* ---------- 실전 모드의 지금 질문 ---------- */
 
-  const examQIdx = st.examQIdx < cat.items.length ? st.examQIdx : 0;
+  const examCats = useMemo<SituationCategory[]>(
+    () => (st.examTrack === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic')),
+    [st.examTrack],
+  );
+  const examCat = useMemo(
+    () => examCats.find((c) => c.id === st.examCatId) ?? examCats[0],
+    [examCats, st.examCatId],
+  );
+  const examQIdx = st.examQIdx < examCat.items.length ? st.examQIdx : 0;
   const examItem = useMemo<LessonItem>(
-    () => ({ ...cat.items[examQIdx], catId: cat.id, catLabel: cat.label }),
-    [cat, examQIdx],
+    () => ({ ...examCat.items[examQIdx], catId: examCat.id, catLabel: examCat.label }),
+    [examCat, examQIdx],
   );
 
   /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
@@ -422,6 +438,11 @@ export default function App() {
 
   /* ---------- 학습 모드(4단계) ---------- */
 
+  const setCourseTrack = (track: CourseTrack) => {
+    if (st.courseTrack === track) return;
+    patch({ courseTrack: track, courseId: '', courseStep: 1 });
+  };
+
   const setCourseMode = (mode: 'situation' | 'grammar') => {
     if (st.courseMode === mode) return;
     patch({ courseMode: mode, courseId: '', courseStep: 1 });
@@ -458,19 +479,26 @@ export default function App() {
   };
 
   const selectExamCat = (catId: string) => {
-    const target = SITUATIONS.find((c) => c.id === catId) || SITUATIONS[0];
-    patch({ catId, examQIdx: pickExamIdx(target) });
-    store.setSessionCat(catId);
+    const target = examCats.find((c) => c.id === catId) || examCats[0];
+    patch({ examCatId: target.id, examQIdx: pickExamIdx(target) });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const setExamTrack = (track: CourseTrack) => {
+    if (st.examTrack === track) return;
+    const cats = track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
+    const first = cats[0];
+    patch({ examTrack: track, examCatId: first.id, examQIdx: pickExamIdx(first) });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const anotherExamQuestion = () => {
-    const next = pickExamIdx(cat);
-    patch({ examQIdx: next === examQIdx && cat.items.length > 1 ? (next + 1) % cat.items.length : next });
+    const next = pickExamIdx(examCat);
+    patch({ examQIdx: next === examQIdx && examCat.items.length > 1 ? (next + 1) % examCat.items.length : next });
   };
 
   const nextExamQuestion = () => {
-    patch({ examQIdx: (examQIdx + 1) % cat.items.length });
+    patch({ examQIdx: (examQIdx + 1) % examCat.items.length });
   };
 
   const submitExam = () => {
@@ -510,11 +538,25 @@ export default function App() {
   const practiceWeak = (id: WeakTagId) => {
     const target = WEAK_TARGET[id];
     if (target.view === 'exam') {
-      selectView('exam');
-      return;
+      const cats = target.track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
+      const c = cats.find((x) => x.id === target.catId) ?? cats[0];
+      patch({
+        view: 'exam',
+        examTrack: target.track ?? 'daily',
+        examCatId: c.id,
+        examQIdx: pickExamIdx(c),
+      });
+      store.setSessionTab('exam');
+    } else {
+      patch({
+        view: 'course',
+        courseTrack: 'daily',
+        courseMode: target.mode ?? null,
+        courseId: target.id ?? '',
+        courseStep: 2,
+      });
+      store.setSessionTab('course');
     }
-    patch({ view: 'course', courseMode: target.mode ?? null, courseId: target.id ?? '', courseStep: 2 });
-    store.setSessionTab('course');
     setSideOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -531,7 +573,7 @@ export default function App() {
     (view: AppView) => {
       // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
       if (view === 'exam' && st.view !== 'exam') {
-        patch({ view, examQIdx: pickExamIdx(cat) });
+        patch({ view, examQIdx: pickExamIdx(examCat) });
       } else {
         patch({ view });
       }
@@ -540,7 +582,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [patch, st.view, cat],
+    [patch, st.view, examCat],
   );
 
   const openReview = useCallback(
@@ -595,6 +637,8 @@ export default function App() {
         <div className="view-fade" key={st.view}>
           {st.view === 'course' && (
             <CourseTab
+              track={st.courseTrack}
+              onSetTrack={setCourseTrack}
               mode={st.courseMode}
               id={st.courseId}
               step={st.courseStep}
@@ -654,7 +698,10 @@ export default function App() {
 
           {st.view === 'exam' && (
             <ExamTab
-              cat={cat}
+              cats={examCats}
+              track={st.examTrack}
+              onSetTrack={setExamTrack}
+              cat={examCat}
               item={examItem}
               index={examQIdx + 1}
               answer={examAnswer}

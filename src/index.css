@@ -1886,3 +1886,68 @@ html, body {
   white-space: nowrap;
   min-width: 0;
 }
+
+/* ==========================================================================
+   트랙 — 일상·여행 / OPIc 시험
+   ========================================================================== */
+
+.track-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.track-card {
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.track-card b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+.track-card i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+
+.track-card.is-on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.track-card.is-on b { color: var(--blue-ink); }
+
+.track-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.track-chip {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.track-chip.is-on {
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}

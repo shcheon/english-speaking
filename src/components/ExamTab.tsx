@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { SITUATIONS } from '../data/situations';
+import type { CourseTrack } from '../data/course';
 import type { ExamFeedback, LessonItem, SituationCategory } from '../lib/types';
 
 interface ExamTabProps {
+  /** 이 트랙에서 고를 수 있는 상황·유형 묶음 */
+  cats: SituationCategory[];
+  track: CourseTrack;
+  onSetTrack: (track: CourseTrack) => void;
   cat: SituationCategory;
   item: LessonItem;
   /** 지금 상황에서 몇 번째 질문인지 (1부터) */
@@ -47,6 +51,9 @@ function speechClass(): (new () => SpeechRec) | null {
  * 집중을 위해 모범 답변 훈련·단어 퍼즐 같은 학습 도구는 이 화면에 두지 않는다.
  */
 export default function ExamTab({
+  cats,
+  track,
+  onSetTrack,
   cat,
   item,
   index,
@@ -156,8 +163,25 @@ export default function ExamTab({
 
   return (
     <section id="tab-exam">
+      <div className="track-row" role="group" aria-label="문제 트랙">
+        <button
+          type="button"
+          className={'track-chip' + (track === 'daily' ? ' is-on' : '')}
+          onClick={() => onSetTrack('daily')}
+        >
+          일상·여행
+        </button>
+        <button
+          type="button"
+          className={'track-chip' + (track === 'opic' ? ' is-on' : '')}
+          onClick={() => onSetTrack('opic')}
+        >
+          OPIc 시험
+        </button>
+      </div>
+
       <div className="strip" style={{ marginBottom: 9 }}>
-        {SITUATIONS.map((c) => (
+        {cats.map((c) => (
           <button key={c.id} className={'chip' + (c.id === cat.id ? ' active' : '')} onClick={() => onSelectCat(c.id)}>
             {c.label}
           </button>

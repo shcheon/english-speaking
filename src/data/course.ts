@@ -28,7 +28,12 @@ export interface CourseExam {
   type: QuestionType;
 }
 
+/** 트랙 — 일상·여행용과 OPIc 시험 대비용 */
+export type CourseTrack = 'daily' | 'opic';
+
 export interface CourseSituation {
+  /** 이 코스가 속한 트랙 */
+  track: CourseTrack;
   id: string;
   label: string;
   icon: string;
@@ -42,6 +47,8 @@ export interface CourseSituation {
 }
 
 export interface CourseGrammar {
+  /** both = 두 트랙 모두, opic = OPIc 트랙에만 */
+  track: 'both' | 'opic';
   id: string;
   label: string;
   point: string;
@@ -54,6 +61,7 @@ export interface CourseGrammar {
 
 export const COURSE_SITUATIONS: CourseSituation[] = [
   {
+    track: 'daily',
     id: 'tour',
     label: '관광',
     icon: '🗺️',
@@ -100,6 +108,7 @@ export const COURSE_SITUATIONS: CourseSituation[] = [
     },
   },
   {
+    track: 'daily',
     id: 'food',
     label: '식당',
     icon: '🍽️',
@@ -146,6 +155,7 @@ export const COURSE_SITUATIONS: CourseSituation[] = [
     },
   },
   {
+    track: 'daily',
     id: 'shopping',
     label: '쇼핑',
     icon: '🛍️',
@@ -192,6 +202,7 @@ export const COURSE_SITUATIONS: CourseSituation[] = [
     },
   },
   {
+    track: 'daily',
     id: 'hobby',
     label: '취미',
     icon: '🎧',
@@ -238,6 +249,7 @@ export const COURSE_SITUATIONS: CourseSituation[] = [
     },
   },
   {
+    track: 'daily',
     id: 'prefer',
     label: '선호도',
     icon: '❤️',
@@ -287,6 +299,7 @@ export const COURSE_SITUATIONS: CourseSituation[] = [
 
 export const COURSE_GRAMMAR: CourseGrammar[] = [
   {
+    track: 'both',
     id: 'present',
     label: '현재시제',
     point: '지금의 상태나 습관을 말할 때 씁니다. be동사는 am/is/are, 일반동사는 주어에 따라 -s를 붙입니다.',
@@ -316,6 +329,7 @@ export const COURSE_GRAMMAR: CourseGrammar[] = [
     },
   },
   {
+    track: 'both',
     id: 'past',
     label: '과거시제',
     point: '이미 끝난 일을 말할 때 씁니다. 규칙동사는 -ed, 불규칙동사는 went·saw·had처럼 모양이 바뀝니다.',
@@ -345,6 +359,7 @@ export const COURSE_GRAMMAR: CourseGrammar[] = [
     },
   },
   {
+    track: 'both',
     id: 'future',
     label: '미래시제',
     point: '앞으로의 계획은 be going to, 그 자리에서 정한 일이나 예측은 will을 씁니다.',
@@ -374,6 +389,7 @@ export const COURSE_GRAMMAR: CourseGrammar[] = [
     },
   },
   {
+    track: 'both',
     id: 'perfect',
     label: '현재완료',
     point: '과거에 시작해 지금까지 이어지는 일은 have + p.p.로 말합니다. for(기간), since(시점)와 자주 씁니다.',
@@ -403,6 +419,7 @@ export const COURSE_GRAMMAR: CourseGrammar[] = [
     },
   },
   {
+    track: 'both',
     id: 'conditional',
     label: '가정법',
     point: '사실과 반대인 상황을 상상할 때 If + 과거형, 그 결과는 would + 동사원형으로 씁니다.',
@@ -448,4 +465,290 @@ export function courseExamItem(catLabel: string, exam: CourseExam, phases: Cours
     catId: 'course',
     catLabel,
   };
+}
+
+/* ==================== OPIc 트랙 — 상황 코스 ==================== */
+
+export const COURSE_OPIC_SITUATIONS: CourseSituation[] = [
+  {
+    track: 'opic',
+    id: 'opic-intro',
+    label: '자기소개',
+    icon: '🙋',
+    scene: 'OPIc 첫 문제 — 면접관 질문(A)에 지원자 답변(B)으로 이어지는 자기소개',
+    dialog: [
+      { who: 'A', en: 'Tell me a little about yourself.', ko: '자기소개를 조금 해 주세요.' },
+      {
+        who: 'B',
+        en: "I'm a product manager at a small software company in Seoul, and I've been there for about four years. In my free time I like hiking and taking photos, so I usually spend my weekends outdoors.",
+        ko: '서울의 작은 소프트웨어 회사에서 4년쯤 일하는 프로덕트 매니저예요. 시간이 나면 등산과 사진 찍기를 좋아해서 주말은 주로 야외에서 보내요.',
+      },
+      { who: 'A', en: 'What do you do in your free time?', ko: '시간이 날 때 무엇을 하나요?' },
+      {
+        who: 'B',
+        en: "These days I go bouldering after work. I started about a year ago, and now I go three times a week because it clears my head after a long day.",
+        ko: '요즘은 퇴근 후에 볼더링을 해요. 1년쯤 전에 시작했고, 긴 하루 뒤 머리가 맑아져서 지금은 주 3회 가요.',
+      },
+    ],
+    phrases: [
+      { en: "I'm a ~ and I've been there for ~", ko: '~에서 ~동안 일하고 있어요' },
+      { en: 'In my free time I like ~', ko: '시간이 나면 ~를 좋아해요' },
+      { en: 'because it clears my head', ko: '머리가 맑아지거든요' },
+    ],
+    practice: {
+      en: "I'm a product manager at a small software company in Seoul, and I've been there for about four years.",
+      ko: '서울의 작은 소프트웨어 회사에서 4년쯤 일하는 프로덕트 매니저예요.',
+    },
+    exam: {
+      qEn: 'Tell me a little about yourself.',
+      qKo: '자기소개를 조금 해 주세요.',
+      modelEn:
+        "I'm a product manager at a small software company in Seoul, and I've been there for about four years. In my free time I like hiking and taking photos, so I usually spend my weekends outdoors.",
+      modelKo:
+        '서울의 작은 소프트웨어 회사에서 4년쯤 일하는 프로덕트 매니저예요. 시간이 나면 등산과 사진 찍기를 좋아해서 주말은 주로 야외에서 보내요.',
+      pattern: "I'm a ~ and I've been there for ~",
+      type: 'now',
+    },
+  },
+  {
+    track: 'opic',
+    id: 'opic-home',
+    label: '주거·동네',
+    icon: '🏠',
+    scene: 'OPIc 빈출 — 집·동네 묘사 질문에 디테일로 답하기',
+    dialog: [
+      { who: 'A', en: 'Describe the place where you live. What does it look like?', ko: '사는 곳을 묘사해 주세요. 어떻게 생겼나요?' },
+      {
+        who: 'B',
+        en: "I live in a small apartment on the fifth floor. It's not big, but the living room gets a lot of sunlight in the afternoon, and there's a small balcony where I keep a few plants.",
+        ko: '5층의 작은 아파트에 살아요. 넓지는 않지만 거실에 오후 햇빛이 잘 들고, 작은 식물 몇 개를 키우는 베란다가 있어요.',
+      },
+      { who: 'A', en: 'What do you like most about your neighborhood?', ko: '동네에서 가장 마음에 드는 점은 무엇인가요?' },
+      {
+        who: 'B',
+        en: "What I like most is that everything is close. There's a market, a gym, and a park within ten minutes on foot, so I hardly ever need to take the subway on weekends.",
+        ko: '가장 좋은 건 모든 게 가깝다는 점이에요. 시장, 헬스장, 공원이 걸어서 10분 안에 있어서 주말에는 지하철을 거의 안 타요.',
+      },
+    ],
+    phrases: [
+      { en: "There's ~ by the window", ko: '창가에 ~가 있어요' },
+      { en: 'within ten minutes on foot', ko: '걸어서 10분 안에' },
+      { en: 'What I like most is that ~', ko: '가장 마음에 드는 건 ~라는 점이에요' },
+    ],
+    practice: {
+      en: "There's a market, a gym, and a park within ten minutes on foot, so I hardly ever need to take the subway on weekends.",
+      ko: '시장, 헬스장, 공원이 걸어서 10분 안에 있어서 주말에는 지하철을 거의 안 타요.',
+    },
+    exam: {
+      qEn: 'Describe the place where you live. What does it look like?',
+      qKo: '사는 곳을 묘사해 주세요. 어떻게 생겼나요?',
+      modelEn:
+        "I live in a small apartment on the fifth floor. It's not big, but the living room gets a lot of sunlight in the afternoon, and there's a small balcony where I keep a few plants.",
+      modelKo:
+        '5층의 작은 아파트에 살아요. 넓지는 않지만 거실에 오후 햇빛이 잘 들고, 작은 식물 몇 개를 키우는 베란다가 있어요.',
+      pattern: "I live in ~ and there's ~",
+      type: 'now',
+    },
+  },
+  {
+    track: 'opic',
+    id: 'opic-leisure',
+    label: '여가·루틴',
+    icon: '🎧',
+    scene: 'OPIc 빈출 — 여가·주말 루틴을 빈도와 이유로 말하기',
+    dialog: [
+      { who: 'A', en: 'What do you usually do on weekends?', ko: '주말에 보통 무엇을 하나요?' },
+      {
+        who: 'B',
+        en: 'On Saturdays I sleep in a little, then meet friends for lunch and walk around a nearby park. Sundays are quieter — I do laundry, plan the week, and watch a movie at home.',
+        ko: '토요일에는 조금 늦게 일어나 친구들과 점심을 먹고 근처 공원을 걸어요. 일요일은 조용하게 빨래하고 한 주를 계획하고 집에서 영화를 봐요.',
+      },
+      { who: 'A', en: 'How often do you exercise, and what do you do?', ko: '운동은 얼마나 자주 하고, 무엇을 하나요?' },
+      {
+        who: 'B',
+        en: 'I work out about four times a week. I mostly lift weights at a gym near my office, and I sometimes jog along the river on weekends when the weather is nice.',
+        ko: '일주일에 네 번쯤 운동해요. 주로 회사 근처 헬스장에서 근력 운동을 하고, 날씨가 좋은 주말에는 강변에서 조깅을 해요.',
+      },
+    ],
+    phrases: [
+      { en: 'On Saturdays I ~, and Sundays are ~', ko: '토요일에는 ~하고, 일요일은 ~해요' },
+      { en: 'I work out about ~ times a week', ko: '일주일에 ~번 운동해요' },
+      { en: 'when the weather is nice', ko: '날씨가 좋을 때' },
+    ],
+    practice: {
+      en: 'I work out about four times a week. I mostly lift weights at a gym near my office.',
+      ko: '일주일에 네 번쯤 운동해요. 주로 회사 근처 헬스장에서 근력 운동을 해요.',
+    },
+    exam: {
+      qEn: 'What do you usually do in your free time?',
+      qKo: '시간이 날 때 보통 무엇을 하나요?',
+      modelEn:
+        'I usually go bouldering after work. I started about a year ago, and now I go three times a week because it clears my head after a long day at the office.',
+      modelKo: '퇴근 후에 보통 볼더링을 해요. 1년쯤 전에 시작했고, 긴 하루를 보낸 뒤 머리가 맑아져서 지금은 주 3회 가요.',
+      pattern: 'I usually ~ because ~',
+      type: 'now',
+    },
+  },
+  {
+    track: 'opic',
+    id: 'opic-experience',
+    label: '기억에 남는 경험',
+    icon: '🕰',
+    scene: 'OPIc 빈출 — 과거 경험을 시간 순서와 감정으로 말하기',
+    dialog: [
+      { who: 'A', en: 'Tell me about the most memorable trip you have taken.', ko: '가장 기억에 남는 여행에 대해 말해 주세요.' },
+      {
+        who: 'B',
+        en: 'The most memorable trip was a week in Kyoto three years ago. I went with my wife, and we walked through the old streets every morning. What made it special was that we had no plan at all.',
+        ko: '3년 전 교토에서 보낸 일주일이 가장 기억에 남아요. 아내와 함께 매일 아침 옛 거리를 걸었는데, 계획이 전혀 없었다는 게 특별했어요.',
+      },
+      { who: 'A', en: 'Why was it so special to you?', ko: '왜 그렇게 특별했나요?' },
+      {
+        who: 'B',
+        en: 'We usually plan everything, so that trip taught me how relaxing it can be to just wander. I still remember one rainy afternoon in a tiny tea shop.',
+        ko: '우리는 보통 모든 걸 계획하는데, 그 여행 덕분에 그냥 걷는 게 얼마나 편안한지 배웠어요. 작은 찻집에서 보낸 비 오는 오후가 아직도 기억나요.',
+      },
+    ],
+    phrases: [
+      { en: 'The most memorable ~ was ~', ko: '가장 기억에 남는 ~는 ~였어요' },
+      { en: 'What made it special was ~', ko: '특별했던 건 ~였어요' },
+      { en: 'that trip taught me ~', ko: '그 여행으로 ~를 배웠어요' },
+    ],
+    practice: {
+      en: 'What made it special was that we had no plan at all.',
+      ko: '계획이 전혀 없었다는 게 특별했어요.',
+    },
+    exam: {
+      qEn: 'Tell me about the most memorable trip you have taken.',
+      qKo: '가장 기억에 남는 여행에 대해 말해 주세요.',
+      modelEn:
+        'The most memorable trip was a week in Kyoto three years ago. I went with my wife, and we walked through the old streets every morning. What made it special was that we had no plan at all.',
+      modelKo:
+        '3년 전 교토에서 보낸 일주일이 가장 기억에 남아요. 아내와 함께 매일 아침 옛 거리를 걸었는데, 계획이 전혀 없었다는 게 특별했어요.',
+      pattern: 'The most memorable ~ was ~ and what made it special was ~',
+      type: 'past',
+    },
+  },
+  {
+    track: 'opic',
+    id: 'opic-roleplay',
+    label: '롤플레이',
+    icon: '📞',
+    scene: 'OPIc 롤플레이 — 문제 상황에서 정중하게 요청하기',
+    dialog: [
+      {
+        who: 'A',
+        en: 'You are staying at a hotel and the room is too noisy. Call the front desk and ask for help.',
+        ko: '호텔 방이 너무 시끄러워요. 프런트에 전화해 도움을 요청하세요.',
+      },
+      {
+        who: 'B',
+        en: "Hi, this is room 502. The room next door is really noisy, so I can't sleep. Could you ask them to keep it down, or move me to another room if that's possible?",
+        ko: '안녕하세요, 502호인데요. 옆방이 너무 시끄러워서 잠을 못 자겠어요. 조용히 해 달라고 전해 주시거나, 가능하면 다른 방으로 옮겨 주실 수 있을까요?',
+      },
+      {
+        who: 'A',
+        en: "I'm sorry about that. I'll send someone up in five minutes.",
+        ko: '죄송합니다. 5분 안에 직원을 올려 보내겠습니다.',
+      },
+      {
+        who: 'B',
+        en: 'Thank you, I appreciate it. If it gets loud again, could I call you back and change rooms?',
+        ko: '감사합니다. 다시 시끄러우면 다시 전화해서 방을 바꿀 수 있을까요?',
+      },
+    ],
+    phrases: [
+      { en: 'Could you ~, or ~ if that’s possible?', ko: '~해 주시거나, 가능하면 ~해 주실 수 있나요?' },
+      { en: 'I appreciate it', ko: '감사합니다' },
+      { en: 'could I call you back?', ko: '다시 전화드려도 될까요?' },
+    ],
+    practice: {
+      en: "Could you ask them to keep it down, or move me to another room if that's possible?",
+      ko: '조용히 해 달라고 전해 주시거나, 가능하면 다른 방으로 옮겨 주실 수 있을까요?',
+    },
+    exam: {
+      qEn: 'Call a restaurant to change your reservation from 6 p.m. to 7 p.m.',
+      qKo: '레스토랑에 전화해 6시 예약을 7시로 바꿔 달라고 하세요.',
+      modelEn:
+        "Hello, I have a reservation for four people at six tonight under the name Kim. Something came up at work — could we move it to seven instead?",
+      modelKo: '안녕하세요, 오늘 6시에 네 명 예약했는데 김이라고 합니다. 회사에 일이 생겨서 7시로 옮길 수 있을까요?',
+      pattern: 'I have a reservation ~ Could we ~?',
+      type: 'req',
+    },
+  },
+];
+
+/* ==================== OPIc 트랙 — 문법 코스 ==================== */
+
+export const COURSE_OPIC_GRAMMAR: CourseGrammar[] = [
+  {
+    track: 'opic',
+    id: 'desc',
+    label: '묘사 현재진행',
+    point: '사진·집·동네를 묘사할 때는 There is/are, be located, 현재진행형을 섞어 씁니다. 지금 보이는 것을 그대로 옮기듯 말하면 됩니다.',
+    form: "There is/are + 명사 · It's located + 장소 · I'm currently ~ing",
+    examples: [
+      { en: 'There is a small table by the window, and a plant is sitting on it.', ko: '창가에 작은 탁자가 있고 그 위에 화분이 놓여 있어요.' },
+      { en: 'The kitchen is located next to the living room.', ko: '주방은 거실 옆에 있어요.' },
+      { en: "I'm looking at a photo of my neighborhood — people are walking along the river.", ko: '동네 사진을 보고 있어요 — 사람들이 강변을 걷고 있어요.' },
+    ],
+    phrases: [
+      { en: 'There is/are ~ by/near ~', ko: '~ 옆에/~ 근처에 ~가 있어요' },
+      { en: "It's located ~", ko: '~에 위치해 있어요' },
+      { en: "people are ~ing", ko: '사람들이 ~하고 있어요' },
+    ],
+    practice: {
+      en: 'There is a small table by the window, and a plant is sitting on it.',
+      ko: '창가에 작은 탁자가 있고 그 위에 화분이 놓여 있어요.',
+    },
+    exam: {
+      qEn: 'Describe your room in detail. What is in it?',
+      qKo: '당신의 방을 자세히 묘사해 주세요. 무엇이 있나요?',
+      modelEn:
+        "My room is small and simple. There's a desk by the window, a bookshelf full of novels, and a bed with a gray blanket. I keep it tidy because I sleep better in a clean room.",
+      modelKo: '제 방은 작고 단순해요. 창가에 책상, 소설이 가득한 책장, 회색 담요를 덮은 침대가 있어요. 깨끗한 방에서 잠이 잘 오기 때문에 정리정돈을 해 둬요.',
+      pattern: "There's ~ and I keep it tidy because ~",
+      type: 'now',
+    },
+  },
+  {
+    track: 'opic',
+    id: 'compare',
+    label: '비교·변화',
+    point: '과거와 지금을 비교할 때는 used to + 동사원형, more ~ than, has become ~을 씁니다. 달라진 점과 그 느낌을 함께 말하면 좋습니다.',
+    form: 'used to + 동사원형 · more ~ than ~ · has become ~',
+    examples: [
+      { en: 'I used to walk to school, but now I take the bus.', ko: '예전에는 걸어서 학교에 갔는데 지금은 버스를 타요.' },
+      { en: 'My neighborhood is much busier than it was ten years ago.', ko: '우리 동네는 10년 전보다 훨씬 번화해졌어요.' },
+      { en: "The city has become more convenient, though it's less quiet.", ko: '도시는 더 편리해졌지만 덜 조용해졌어요.' },
+    ],
+    phrases: [
+      { en: 'I used to ~, but now ~', ko: '예전에는 ~했는데 지금은 ~해요' },
+      { en: 'much busier than ~', ko: '~보다 훨씬 번화한' },
+      { en: 'has become more ~', ko: '더 ~해졌어요' },
+    ],
+    practice: {
+      en: 'My neighborhood is much busier than it was ten years ago.',
+      ko: '우리 동네는 10년 전보다 훨씬 번화해졌어요.',
+    },
+    exam: {
+      qEn: 'How has your hometown changed over the years?',
+      qKo: '고향이 세월이 지나며 어떻게 변했나요?',
+      modelEn:
+        "My hometown has changed a lot. When I was a kid there were mostly small shops, but now there are big apartments and cafés everywhere. It's more convenient, though it feels a little less familiar.",
+      modelKo: '고향은 많이 변했어요. 어릴 때는 작은 가게가 대부분이었는데 지금은 큰 아파트와 카페가 곳곳에 있어요. 편리해졌지만 조금 낯설게 느껴져요.',
+      pattern: 'When I was a kid ~, but now ~',
+      type: 'past',
+    },
+  },
+];
+
+/** 트랙에 맞는 상황 코스 */
+export function situationsForTrack(track: CourseTrack): CourseSituation[] {
+  return track === 'opic' ? COURSE_OPIC_SITUATIONS : COURSE_SITUATIONS;
+}
+
+/** 트랙에 맞는 문법 코스 — 공통 5개 + OPIc 전용 2개 */
+export function grammarForTrack(track: CourseTrack): CourseGrammar[] {
+  return track === 'opic' ? [...COURSE_GRAMMAR, ...COURSE_OPIC_GRAMMAR] : COURSE_GRAMMAR;
 }

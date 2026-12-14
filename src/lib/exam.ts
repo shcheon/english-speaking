@@ -195,14 +195,17 @@ export const WEAK_TAG_HINT: Record<WeakTagId, string> = {
 };
 
 /** 약점 태그를 누르면 이어서 연습할 곳 */
-export const WEAK_TARGET: Record<WeakTagId, { view: 'course' | 'exam'; mode?: 'situation' | 'grammar'; id?: string }> = {
+export const WEAK_TARGET: Record<
+  WeakTagId,
+  { view: 'course' | 'exam'; mode?: 'situation' | 'grammar'; id?: string; track?: 'daily' | 'opic'; catId?: string }
+> = {
   tense: { view: 'course', mode: 'grammar', id: 'past' },
   article: { view: 'course', mode: 'grammar', id: 'present' },
   spelling: { view: 'course', mode: 'grammar', id: 'present' },
   form: { view: 'course', mode: 'grammar', id: 'present' },
   length: { view: 'course', mode: 'situation', id: 'hobby' },
   detail: { view: 'course', mode: 'situation', id: 'tour' },
-  intent: { view: 'exam' },
+  intent: { view: 'exam', track: 'opic', catId: 'opic-intro' },
   phrase: { view: 'course', mode: 'situation', id: 'food' },
 };
 
