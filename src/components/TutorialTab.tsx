@@ -68,6 +68,8 @@ export default function TutorialTab({
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
   const [showKo, setShowKo] = useState(false);
+  /* ---------- 실전: 질문 한국어 보기 ---------- */
+  const [showQKo, setShowQKo] = useState(false);
   /* ---------- 연습: 문항별 고른 보기 ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
   /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
@@ -81,6 +83,7 @@ export default function TutorialTab({
     setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
+    setShowQKo(false);
     setPicks({});
   }, [lessonId]);
 
@@ -164,6 +167,7 @@ export default function TutorialTab({
     setSetIdx((prev) => (prev + 1) % sets.length);
     setLineIdx(0);
     setShowKo(false);
+    setShowQKo(false);
     setPicks({});
   };
 
@@ -504,11 +508,16 @@ export default function TutorialTab({
             <div className="exam-q-row">
               <div className="exam-q-main">
                 <p className="exam-q">{current.real.qEn}</p>
-                <p className="course-ko">{current.real.qKo}</p>
+                {showQKo ? <p className="course-ko">{current.real.qKo}</p> : null}
               </div>
-              <button className="btn purple exam-play" type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
-                🔊 질문 듣기
-              </button>
+              <div className="exam-q-acts">
+                <button className="btn purple exam-play" type="button" onClick={() => onSpeak(current.real.qEn, 1)}>
+                  🔊 질문 듣기
+                </button>
+                <button className="btn soft exam-ko" type="button" aria-pressed={showQKo} onClick={() => setShowQKo((v) => !v)}>
+                  {showQKo ? '한국어 숨기기' : '한국어 보기'}
+                </button>
+              </div>
             </div>
 
             <TranslateHelper onSpeak={onSpeak} onInsert={(en) => onAnswerChange(answer.trim() ? answer.replace(/\s+$/, '') + ' ' + en : en)} />

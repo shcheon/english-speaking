@@ -2289,3 +2289,5 @@ html, body {
   font-size: 12px;
   white-space: nowrap;
 }
+.exam-q-acts { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.exam-ko { padding: 6px 10px; font-size: 11.5px; white-space: nowrap; }
