@@ -942,6 +942,18 @@ async function answerQuiz(card) {
   delete global.fetch;
   delete dom.window.fetch;
 
+  /* 비로그인으로 만든 내 노래가 로그인할 때 계정 칸으로 함께 이사한다 (v3.1.0) */
+  storageApi.setUserScope(null);
+  ls.setItem('eng_custom_songs', JSON.stringify([
+    { id: 'custom-song-guest', title: 'Guest Song', lyrics: '[Verse 1]\nHello there', lines: [{ en: 'Hello there', ko: '안녕' }], createdAt: 1, updatedAt: 1, pending: 0 },
+  ]));
+  storageApi.setUserScope(USER_ME.id);
+  storageApi.copyGuestProgress();
+  const movedSongs = JSON.parse(ls.getItem('u_u-test-1_eng_custom_songs') || '[]');
+  check('비로그인에 만든 내 노래가 계정으로 이사한다', movedSongs.length === 1 && movedSongs[0].title === 'Guest Song', JSON.stringify(movedSongs).slice(0, 80));
+  ls.removeItem('eng_custom_songs');
+  storageApi.setUserScope(USER_B.id);
+
   /* ---------- 15. v3.0.0 — 개념 화면 CSS: 말풍선 해설 = 파란 설명 · 큰 글자 ---------- */
   const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
