@@ -1,5 +1,5 @@
 import { PATTERNS, PATTERN_FILTERS } from '../src/data/patterns';
-import { FEEL_CATEGORIES, TUTORIAL_MODES, TOUR_CATEGORIES } from '../src/data/tutorial';
+import { FEEL_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, TOUR_CATEGORIES } from '../src/data/tutorial';
 import { FEEL_LESSONS } from '../src/data/tutorial-feel';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES, opicLessons } from '../src/data/tutorial-opic';
 import { TOUR_LESSONS } from '../src/data/tutorial-tour';
@@ -11,6 +11,8 @@ const out = {
   PATTERNS,
   PATTERN_FILTERS,
   TUTORIAL_MODES,
+  TUTORIAL_SOON_MODES,
+  TUTORIAL_SOON_NOTE,
   TOUR_CATEGORIES,
   FEEL_CATEGORIES,
   OPIC_TYPES,

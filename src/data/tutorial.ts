@@ -139,6 +139,28 @@ export const TUTORIAL_MODES: TutorialMode[] = [
   },
 ];
 
+/**
+ * 아직 콘텐츠가 없는 학습 방식 — 메뉴만 먼저 열어 둔다.
+ * 고르면 다음 단계로 넘어가지 않고 준비 중 안내만 보여 준다.
+ */
+export interface TutorialSoonMode {
+  id: string;
+  label: string;
+  icon: string;
+  sub: string;
+}
+
+/** 튜토리얼 모드 화면 아래에 놓는 ‘다른 재미로 배우기’ 4개 — 콘텐츠 준비 중 */
+export const TUTORIAL_SOON_MODES: TutorialSoonMode[] = [
+  { id: 'movie', label: '영화로 배우기', icon: '🎬', sub: '영화 장면의 대사를 따라 말하며 익히기' },
+  { id: 'song', label: '노래로 배우기', icon: '🎵', sub: '가사를 한 줄씩 따라 부르며 표현 익히기' },
+  { id: 'animation', label: '애니메이션으로 배우기', icon: '🎨', sub: '짧은 애니메이션 장면으로 듣고 말하기' },
+  { id: 'story', label: '동화로 배우기', icon: '📖', sub: '동화를 따라 읽으며 문장과 어휘 익히기' },
+];
+
+/** 준비 중 메뉴를 눌렀을 때 보여 주는 안내 */
+export const TUTORIAL_SOON_NOTE = '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.';
+
 /** 관광여행 10가지 상황 — 여행에서 접할 법한 순서대로 */
 export const TOUR_CATEGORIES: TutorialCategory[] = [
   { id: 'airport', label: '공항·수하물', icon: '✈️', sub: '체크인 · 초과 수하물 · 탑승구 변경' },

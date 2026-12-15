@@ -79,6 +79,19 @@ const positions = new Set();
 lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));
 ok(positions.size >= 3, '튜토리얼 정답 위치 분포 ' + [...positions].join(','));
 
+/* 준비 중 메뉴 — 영화 · 노래 · 애니메이션 · 동화 4개 (콘텐츠 없이 메뉴만) */
+const soon = api.tutorialSoonModes;
+ok(soon.length === 4, '준비 중 메뉴 ' + soon.length);
+ok(new Set(soon.map((m) => m.id)).size === 4, '준비 중 메뉴 id 중복');
+ok(new Set(soon.map((m) => m.label)).size === 4, '준비 중 메뉴 이름 중복');
+ok(soon.every((m) => !!m.icon && !!m.label && !!m.sub), '준비 중 메뉴 내용 누락');
+ok(
+  ['영화로 배우기', '노래로 배우기', '애니메이션으로 배우기', '동화로 배우기'].every((t) => soon.some((m) => m.label === t)),
+  '준비 중 메뉴 이름 ' + soon.map((m) => m.label).join(','),
+);
+ok(api.tutorialSoonNote === '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.', '준비 중 안내 문구');
+ok(!soon.some((m) => api.tutorialModes.some((x) => x.id === m.id)), '준비 중 메뉴가 실제 모드와 겹침');
+
 if (errors.length) {
   console.log('데이터 오류 ' + errors.length + '건');
   errors.slice(0, 30).forEach((e) => console.log(' -', e));

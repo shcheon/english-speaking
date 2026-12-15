@@ -181,8 +181,31 @@ async function answerQuiz(card) {
   /* ---------- 2. 튜토리얼 학습 — 첫 화면에서 한 번 더 ---------- */
   await goTo('튜토리얼 학습');
   check('스텝퍼 5단계', all('.stepper .step-unit').length === 5, String(all('.stepper .step-unit').length));
-  check('모드 카드 3개', all('.mode-card').length === 3, String(all('.mode-card').length));
+  check('모드 카드 3개', all('#tab-course .mode-cards:not(.mode-cards-soon) .mode-card').length === 3, String(all('#tab-course .mode-cards:not(.mode-cards-soon) .mode-card').length));
   check('모드 이름', has('관광여행') && has('느낌·경험 말하기') && has('OPIC 시험'));
+
+  /* 준비 중 메뉴 4개 — 영화 · 노래 · 애니메이션 · 동화 (v2.9.2) */
+  const soonCards = all('#tab-course .mode-cards-soon .mode-card');
+  check('준비 중 메뉴 4개', soonCards.length === 4, String(soonCards.length));
+  check(
+    '준비 중 메뉴 이름',
+    ['영화로 배우기', '노래로 배우기', '애니메이션으로 배우기', '동화로 배우기'].every((t) => soonCards.some((b) => text(b).indexOf(t) >= 0)),
+    soonCards.map(text).join(' / '),
+  );
+  check('준비 중 메뉴 아이콘', ['🎬', '🎵', '🎨', '📖'].every((ic, i) => soonCards[i] && text(soonCards[i]).indexOf(ic) >= 0), soonCards.map((b) => text(b.querySelector('.mode-ico'))).join(','));
+  check('준비 중 배지 4개', soonCards.every((b) => b.querySelector('.mode-soon-badge') && text(b.querySelector('.mode-soon-badge')) === '준비 중'), soonCards.map((b) => text(b.querySelector('.mode-soon-badge'))).join(','));
+  check('준비 중 안내는 누르기 전에는 없다', text(document.querySelector('#tab-course .mode-soon-note')) === '', text(document.querySelector('#tab-course .mode-soon-note')));
+  await click(soonCards[0]);
+  check('준비 중 카드 → 다음 단계로 안 감', !!document.querySelector('#tab-course .mode-cards-soon') && !!document.querySelector('#tab-course .stepper'), text(document.querySelector('#tab-course .stepper')));
+  check('준비 중 카드 → 모드 선택 안 됨', !!document.querySelector('#tab-course .course-next .btn').disabled, String(document.querySelector('#tab-course .course-next .btn').disabled));
+  check(
+    '준비 중 카드 → 안내 문구',
+    text(document.querySelector('#tab-course .mode-soon-note')).indexOf('콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.') >= 0,
+    text(document.querySelector('#tab-course .mode-soon-note')),
+  );
+  check('준비 중 카드 → 누른 카드만 표시', soonCards[0].classList.contains('is-soon-on') && !soonCards.slice(1).some((b) => b.classList.contains('is-soon-on')), soonCards.map((b) => b.className).join(' | '));
+  await click(soonCards[3]);
+  check('다른 준비 중 카드 → 그 이름으로 안내', text(document.querySelector('#tab-course .mode-soon-note')).indexOf('동화로 배우기') >= 0 && soonCards[3].classList.contains('is-soon-on') && !soonCards[0].classList.contains('is-soon-on'), text(document.querySelector('#tab-course .mode-soon-note')));
 
   /* ---------- 2-1. 사이드 서랍 구성 ---------- */
   let drawer = await openMenu();
@@ -659,6 +682,7 @@ async function answerQuiz(card) {
   await goTo('실전 모드');
   check('실전 모드 스텝퍼 3단계', all('#tab-exam .step-unit').length === 3, String(all('#tab-exam .step-unit').length));
   check('실전 모드 1단계 = 모드 카드 3개', all('#tab-exam .mode-card').length === 3, String(all('#tab-exam .mode-card').length));
+  check('실전 모드에는 준비 중 메뉴 없음', !document.querySelector('#tab-exam .mode-cards-soon') && !document.querySelector('#tab-exam .mode-soon'), 'mode-soon');
   check('모드 화면 설명 문구 없음', !document.querySelector('#tab-exam .course-sub') && !has('모드를 고르면 그 모드에 맞는'), text(document.querySelector('#tab-exam .course-card')).slice(0, 60));
   await click(document.querySelector('#tab-exam .mode-card'));
   check('모드 → 카테고리 10개', all('#tab-exam .cat-card').length === 10, String(all('#tab-exam .cat-card').length));
