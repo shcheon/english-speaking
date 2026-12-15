@@ -561,16 +561,15 @@ html, body {
   animation: viewIn 0.26s ease-out both;
 }
 
+/* v3.2.0 — 화면 전환은 투명도만 바꾼다.
+   transform 을 애니메이션하면(fill both 로 끝난 뒤에도 값이 남아) 이 상자가 fixed 요소의
+   기준 상자가 되어, 오른쪽 아래 + 단추와 팝업이 화면이 아니라 상자 아래쪽에 붙는다. */
 @keyframes viewIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
-  /* 끝난 뒤에는 transform 을 남기지 않는다 — 남으면 화면 상자를 기준으로 fixed 되는
-     요소(오른쪽 아래 + 단추 · 팝업)가 화면이 아니라 그 상자 아래쪽에 붙는다 (v3.2.0) */
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
