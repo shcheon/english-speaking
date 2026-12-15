@@ -149,21 +149,63 @@ async function answerQuiz(card) {
   mount(document.getElementById('root'));
   await sleep(1400);
 
-  /* ---------- 1. 첫 화면 ---------- */
+  /* ---------- 1. 첫 화면 — 대시보드 ---------- */
   check('앱 제목', has('영어스피킹'));
-  check('첫 화면 = 튜토리얼 학습', text(document.querySelector('.title-row h1')) === '튜토리얼 학습', text(document.querySelector('.title-row h1')));
+  check('첫 화면 = 대시보드', text(document.querySelector('.title-row h1')) === '대시보드', text(document.querySelector('.title-row h1')));
+  check('대시보드 오늘 카드', !!document.querySelector('#tab-dashboard .dash-hero'), 'dash-hero');
+  check('연속 학습일 배지', /\d+일 연속/.test(text(document.querySelector('#tab-dashboard .dash-streak'))), text(document.querySelector('#tab-dashboard .dash-streak')));
+  check('오늘 현황 칸 4개', all('#tab-dashboard .dash-chip').length === 4, String(all('#tab-dashboard .dash-chip').length));
+  check('오늘 현황 = 단어·패턴·튜토리얼·실전', ['단어', '패턴', '튜토리얼', '실전'].every((t) => text(document.querySelector('#tab-dashboard .dash-today')).indexOf(t) >= 0), text(document.querySelector('#tab-dashboard .dash-today')));
+  check('오늘은 아직 시작 전', has('오늘은 아직 시작 전이에요'), text(document.querySelector('#tab-dashboard .dash-hero')).slice(0, 90));
+  check('복습 알림 카드', !!document.querySelector('#tab-dashboard .dash-review') && has('표현 복습 바로 시작'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 90));
+  check('복습 대기 0개 안내', has('복습할 표현 0개') && has('오늘 복습할 표현이 없어요'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 90));
+  check('빠른 시작 4개', all('#tab-dashboard .dash-q').length === 4, String(all('#tab-dashboard .dash-q').length));
+  check('빠른 시작 이름', ['튜토리얼 학습', '단어 퀴즈', '문장 패턴', '실전 모드'].every((t) => all('#tab-dashboard .dash-q').some((b) => text(b).indexOf(t) >= 0)), all('#tab-dashboard .dash-q').map(text).join(' / '));
+  check('전체 진도 단어 0/72 · 패턴 0/45', has('0/72') && has('0/45'), text(document.querySelector('#tab-dashboard .dash-prog')));
+  check('로그인 전 상대방 안내', has('⚙️ 설정에서 구글 로그인하면 다른 사람 진도도 같이 볼 수 있어요'), text(document.querySelector('#tab-dashboard .dash-friends')).slice(0, 120));
+
+  /* 복습 알림 → 표현 복습 화면 */
+  await click(document.querySelector('#tab-dashboard .dash-review'));
+  check('복습 알림 → 표현 복습', text(document.querySelector('.title-row h1')) === '표현 복습', text(document.querySelector('.title-row h1')));
+  await goTo('대시보드');
+  check('서랍 → 다시 대시보드', text(document.querySelector('.title-row h1')) === '대시보드', text(document.querySelector('.title-row h1')));
+
+  /* 빠른 시작 → 각 화면 */
+  await click(btn('단어 퀴즈', document.querySelector('#tab-dashboard')));
+  check('빠른 시작 → 단어', text(document.querySelector('.title-row h1')) === '단어', text(document.querySelector('.title-row h1')));
+  await goTo('대시보드');
+  await click(btn('실전 모드', document.querySelector('#tab-dashboard')));
+  check('빠른 시작 → 실전 모드', text(document.querySelector('.title-row h1')) === '실전 모드', text(document.querySelector('.title-row h1')));
+  await goTo('대시보드');
+
+  /* ---------- 2. 튜토리얼 학습 — 첫 화면에서 한 번 더 ---------- */
+  await goTo('튜토리얼 학습');
   check('스텝퍼 5단계', all('.stepper .step-unit').length === 5, String(all('.stepper .step-unit').length));
   check('모드 카드 3개', all('.mode-card').length === 3, String(all('.mode-card').length));
   check('모드 이름', has('관광여행') && has('느낌·경험 말하기') && has('OPIC 시험'));
 
-  /* ---------- 2. 사이드 서랍 구성 ---------- */
+  /* ---------- 2-1. 사이드 서랍 구성 ---------- */
   let drawer = await openMenu();
-  check('학습 3메뉴', all('.dr-quick-title').map(text).join(',').indexOf('튜토리얼 학습,단어,문장 패턴,실전 모드') === 0, all('.dr-quick-title').map(text).join(','));
+  check('맨 위 = 대시보드', all('.dr-quick-title').map(text).join(',').indexOf('🏠 대시보드,튜토리얼 학습,단어,문장 패턴,실전 모드') === 0, all('.dr-quick-title').map(text).join(','));
   check('복습 필요만 제거', text(drawer).indexOf('복습 필요만') < 0);
   check('실전 기록 메뉴 제거', text(drawer).indexOf('실전 기록') < 0, text(drawer).slice(-160));
   check('표현 복습 메뉴', text(drawer).indexOf('표현 복습') >= 0);
   check('설정 메뉴가 서랍에 있다', all('.dr-quick-title').map(text).some((t) => t.indexOf('설정') >= 0), all('.dr-quick-title').map(text).join(','));
   check('계정 칸은 서랍에서 빠졌다', !drawer.querySelector('.dr-account'), text(drawer).slice(0, 60));
+
+  /* 학습 방법(안내) — v2.9.0 구조로 리뉴얼 */
+  await click(btn('학습 방법', drawer));
+  await wait();
+  const guideText = text(document.querySelector('.info-body'));
+  check('학습 방법 — 대시보드 안내', guideText.indexOf('앱을 열면 — 🏠 대시보드') >= 0, guideText.slice(0, 90));
+  check('학습 방법 — 빠른 시작 4개', guideText.indexOf('빠른 시작 4개') >= 0 && guideText.indexOf('🎤 실전 모드') >= 0);
+  check('학습 방법 — 5단계 · 퀴즈 · 실전 3단계 · 복습 · 기록/설정', ['튜토리얼 학습 5단계', '단어 & 🧩 문장 패턴', '실전 모드 3단계', '표현 복습', '기록'].every((t) => guideText.indexOf(t) >= 0), guideText.slice(0, 200));
+  check('학습 방법 — 예전 0.8x 안내 제거', guideText.indexOf('0.8x') < 0);
+  check('학습 방법 — 다른 안내 탭', all('.info-dialog .info-tab').length === 3, String(all('.info-dialog .info-tab').length));
+  await click(document.querySelector('.info-dialog .icon-btn'));
+  await wait();
+  drawer = await openMenu();
+  await click(drawer.querySelector('.drawer-backdrop'));
   await click(drawer.querySelector('.drawer-backdrop'));
 
   /* ---------- 3. 단어 퀴즈 ---------- */
@@ -474,6 +516,22 @@ async function answerQuiz(card) {
   check('로그인 전 다른 사람 기록 → 안내', !!document.querySelector('#tab-stats .others-guest') && has('구글 로그인 후 다른 사람의 기록을 볼 수 있어요'), text(document.querySelector('#tab-stats .others-guest')).slice(0, 90));
   check('로그인 전 다른 사람 기록 → 로그인 단추', !!btn('Google로 로그인', document.querySelector('#tab-stats .others-guest')));
 
+  /* ---------- 9-1. 대시보드 — 오늘 쌓인 기록이 숫자로 보인다 ---------- */
+  const sum = api.dashboardSummary();
+  await goTo('대시보드');
+  await sleep(80);
+  check('오늘 합계 = 단어+패턴+답변', sum.today.total > 0 && has('오늘 ' + sum.today.total + '문제 풀었어요'), sum.today.total + ' / ' + text(document.querySelector('#tab-dashboard .dash-hero')).slice(0, 60));
+  check('오늘 단어·패턴 수', has('단어 ' + sum.today.words) && has('패턴 ' + sum.today.patterns), text(document.querySelector('#tab-dashboard .dash-today')));
+  check('복습 대기 수', has('복습할 표현 ' + sum.due.total + '개'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 80));
+  check('전체 진도 반영', has(sum.words.done + '/72') && has(sum.patterns.done + '/45'), text(document.querySelector('#tab-dashboard .dash-prog')));
+  check('진도 막대 폭', (() => {
+    const rows = all('#tab-dashboard .dash-prog-row');
+    if (rows.length !== 2) return false;
+    const w0 = rows[0].querySelector('.dash-fill').style.width;
+    const w1 = rows[1].querySelector('.dash-fill').style.width;
+    return w0 === Math.round((sum.words.done / 72) * 100) + '%' && w1 === Math.round((sum.patterns.done / 45) * 100) + '%';
+  })(), all('#tab-dashboard .dash-fill').map((f) => f.style.width).join(','));
+
   /* ---------- 10. 초기화 (단어 화면에서 그 종류만) ---------- */
   await goTo('단어');
   await click(btn('맞힌 단어 문제 초기화'));
@@ -548,6 +606,16 @@ async function answerQuiz(card) {
   await wait();
   check('사람을 누르면 최근 답변', has('최근 튜토리얼 답변') && has('went hiking'), text(document.querySelector('.others-detail')).slice(0, 130));
   check('펼치면 레벨·요약', has('현재 레벨 · OPIc IH 근접') && has('맞힌 단어'), text(document.querySelector('.others-detail')).slice(0, 130));
+
+  /* 대시보드 — 함께 배우는 사람 카드 → 기록 → 다른 사람 기록 */
+  await goTo('대시보드');
+  await sleep(140);
+  check('대시보드에 정세린 님', has('정세린') && has('단어 31'), text(document.querySelector('#tab-dashboard .dash-friends')).slice(0, 130));
+  check('상대방 최근 학습 한 줄', has('최근 2026-12-15') && has('🔥 7일'), text(document.querySelector('#tab-dashboard .dash-friend')).slice(0, 130));
+  await click(document.querySelector('#tab-dashboard .dash-friends'));
+  await sleep(120);
+  check('상대방 → 기록 열림', text(document.querySelector('.title-row h1')) === '기록', text(document.querySelector('.title-row h1')));
+  check('다른 사람 기록 세그먼트가 열려 있다', text(document.querySelector('#tab-stats .seg-btn[aria-selected="true"]')) === '👥 다른 사람 기록', text(document.querySelector('#tab-stats .seg-btn[aria-selected="true"]')));
 
   await goTo('설정');
   await click(btn('로그아웃', document.querySelector('#tab-settings .dr-account')));

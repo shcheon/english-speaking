@@ -5,6 +5,7 @@ import { FEEL_LESSONS } from '../src/data/tutorial-feel';
 import { opicLessons, OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/tutorial-opic';
 import { TOUR_LESSONS } from '../src/data/tutorial-tour';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
+import { dashboardSummary } from '../src/lib/dashboard';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
 
@@ -29,6 +30,7 @@ export const api = {
   solvedQuestions,
   wordQuestions,
   patternQuestions,
+  dashboardSummary,
 };
 
 /** 시험이 가짜 계정 서버를 끼우고, 저장 공간이 사람별로 나뉘는지 들여다보는 통로 */

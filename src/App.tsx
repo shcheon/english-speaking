@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import ChangelogDialog from './components/ChangelogDialog';
+import DashboardTab from './components/DashboardTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
 import InfoDialog from './components/InfoDialog';
@@ -9,6 +10,7 @@ import ReviewTab from './components/ReviewTab';
 import SettingsTab from './components/SettingsTab';
 import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
+import type { StatsSegment } from './components/StatsTab';
 import Toast from './components/Toast';
 import TutorialTab from './components/TutorialTab';
 import WordsTab from './components/WordsTab';
@@ -61,12 +63,13 @@ interface AppState {
   examItem: LessonItem | null;
 }
 
-const VIEWS: AppView[] = ['course', 'words', 'patterns', 'exam', 'review', 'stats', 'settings'];
+const VIEWS: AppView[] = ['dashboard', 'course', 'words', 'patterns', 'exam', 'review', 'stats', 'settings'];
 
 function initialState(): AppState {
   const savedView = store.getSessionTab();
   return {
-    view: VIEWS.some((v) => v === savedView) ? (savedView as AppView) : 'course',
+    // 앱을 열면 대시보드가 첫 화면 — 이번 판에서 다른 화면을 보고 있었으면 그 화면
+    view: VIEWS.some((v) => v === savedView) ? (savedView as AppView) : 'dashboard',
     tutorialMode: null,
     tutorialCat: 'airport',
     tutorialSit: 'home',
@@ -110,6 +113,8 @@ export default function App() {
   const [sideOpen, setSideOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [infoKind, setInfoKind] = useState<InfoKind | null>(null);
+  /** 기록 화면이 처음 열릴 세그먼트 — 대시보드의 상대방 현황이 ‘다른 사람 기록’으로 바로 보낸다 */
+  const [statsSeg, setStatsSeg] = useState<StatsSegment>('summary');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   /** 첫 그림이 빈 카드로 깜빡이지 않게 글꼴 준비를 잠깐 기다린다. */
@@ -574,6 +579,8 @@ export default function App() {
       } else {
         patch({ view });
       }
+      // 기록은 늘 요약부터 — 다른 사람 기록으로 열린 상태가 남지 않게
+      if (view === 'stats') setStatsSeg('summary');
       store.setSessionTab(view);
       setSideOpen(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -581,6 +588,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [patch, st.view],
   );
+
+  /** 대시보드의 상대방 현상을 누르면 기록 → 👥 다른 사람 기록을 바로 연다 */
+  const openOthers = useCallback(() => {
+    setStatsSeg('others');
+    patch({ view: 'stats' });
+    store.setSessionTab('stats');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [patch]);
 
   const closeSide = useCallback(() => {
     setSideOpen(false);
@@ -610,6 +625,17 @@ export default function App() {
         />
 
         <div className="view-fade" key={st.view}>
+          {st.view === 'dashboard' && (
+            <DashboardTab
+              user={cloudUser}
+              onQuickStart={selectView}
+              onStartReview={() => selectView('review')}
+              onOpenOthers={openOthers}
+              onOpenSettings={() => selectView('settings')}
+              onLogin={loginWithGoogle}
+            />
+          )}
+
           {st.view === 'course' && (
             <TutorialTab
               mode={st.tutorialMode}
@@ -684,6 +710,8 @@ export default function App() {
 
           {st.view === 'stats' && (
             <StatsTab
+              key={'stats-' + statsSeg}
+              initialSegment={statsSeg}
               onReset={resetAll}
               examRecords={examLog}
               onSpeak={say}

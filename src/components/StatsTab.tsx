@@ -32,6 +32,8 @@ interface StatsTabProps {
   onLogin: () => void;
   cloudNote: string | null;
   cloudLoading: boolean;
+  /** 처음 열 때 보여 줄 세그먼트 — 대시보드에서 ‘다른 사람 기록’으로 바로 올 때 쓴다 */
+  initialSegment?: StatsSegment;
 }
 
 const SEGMENTS = [
@@ -42,6 +44,9 @@ const SEGMENTS = [
 ] as const;
 
 type Segment = (typeof SEGMENTS)[number]['id'];
+
+/** 기록 화면의 세그먼트 — App 이 ‘다른 사람 기록’으로 바로 열 때도 같은 이름을 쓴다 */
+export type StatsSegment = Segment;
 
 /** 맞힌 문제를 최근에 맞힌 순서로 — 같은 단어/패턴은 하나로 묶는다 */
 function masteredList(kind: 'word' | 'pattern') {
@@ -76,8 +81,9 @@ export default function StatsTab({
   onLogin,
   cloudNote,
   cloudLoading,
+  initialSegment,
 }: StatsTabProps) {
-  const [segment, setSegment] = useState<Segment>('summary');
+  const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
   const [confirmReset, setConfirmReset] = useState(false);
 
   const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;

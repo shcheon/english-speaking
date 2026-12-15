@@ -2478,3 +2478,120 @@ html, body {
   .share-knob { background: #F2F4F6; }
   .others-sum > div { background: var(--surface-alt); }
 }
+
+/* ====================================================================
+   대시보드 — 앱을 열면 처음 보이는 화면 (v2.9.0)
+   ① 오늘의 현황 & 연속 학습일 ② 복습 알림 ③ 빠른 시작 ④ 전체 진도 · 상대방
+   390px 폭에서 위에서부터 한눈에 들어오게: 여백은 12px, 글씨는 11~20px.
+   ==================================================================== */
+
+/* ① 오늘의 현황 — 파란 그라데이션 카드 하나로 오늘을 요약한다 */
+.dash-hero {
+  background: linear-gradient(135deg, #3182F6 0%, #1B64DA 100%);
+  border: 0;
+  color: #FFFFFF;
+  padding: 16px 17px 15px;
+}
+.dash-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-hero-date { font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.82); }
+.dash-streak {
+  flex: none; font-size: 11.5px; font-weight: 800; color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-streak.is-hot { background: rgba(255, 255, 255, 0.28); }
+.dash-hero-title {
+  margin: 11px 0 9px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35;
+  word-break: keep-all;
+}
+.dash-hero-title b { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.dash-today { display: flex; flex-wrap: wrap; gap: 6px; }
+.dash-chip {
+  font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 9px;
+}
+.dash-chip b { font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.dash-hero-note { margin: 11px 0 0; font-size: 11.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.82); word-break: keep-all; }
+
+/* ② 복습 알림 — 카드 전체가 ‘표현 복습 바로 시작 →’ 단추 */
+.dash-review {
+  display: flex; flex-direction: column; gap: 11px; width: 100%; text-align: left;
+  font-family: inherit; color: inherit; cursor: pointer;
+}
+.dash-review:active { transform: scale(0.995); }
+.dash-review-row { display: flex; align-items: center; gap: 11px; }
+.dash-review-ico {
+  flex: none; width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--blue-soft); font-size: 18px; line-height: 1;
+}
+.dash-review-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dash-review-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+.dash-review-title span { color: var(--blue-ink); font-variant-numeric: tabular-nums; }
+.dash-review-sub { font-style: normal; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
+.dash-review-go {
+  display: block; text-align: center; font-size: 12.5px; font-weight: 800;
+  background: var(--blue-soft); color: var(--blue-ink); border-radius: 12px; padding: 10px;
+}
+
+/* ③ 빠른 시작 — 2 × 2 */
+.dash-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.dash-q {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 13px 12px; box-shadow: var(--shadow); text-align: left; cursor: pointer;
+  font-family: inherit; color: inherit;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.dash-q:active { transform: scale(0.985); }
+.dash-q-ico { font-size: 18px; line-height: 1.2; }
+.dash-q b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+.dash-q i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+
+/* ④ 전체 진도 · 상대방 현황 */
+.dash-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dash-card-head > span { font-size: 11px; font-weight: 700; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.dash-card-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+.dash-prog-row + .dash-prog-row { margin-top: 12px; }
+.dash-prog-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+.dash-prog-num { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.dash-prog-num b { font-size: 14px; font-weight: 800; color: var(--blue-ink); }
+.dash-track {
+  height: 8px; margin-top: 6px; border-radius: 99px; overflow: hidden;
+  background: var(--surface-alt); border: 1px solid var(--border);
+}
+.dash-fill { display: block; height: 100%; background: var(--blue); border-radius: 99px; }
+.dash-fill.is-purple { background: var(--purple); }
+
+.dash-friends {
+  display: flex; flex-direction: column; width: 100%; text-align: left;
+  font-family: inherit; color: inherit; cursor: pointer;
+}
+.dash-friend-list { display: flex; flex-direction: column; gap: 10px; }
+.dash-friend { display: flex; gap: 9px; align-items: flex-start; }
+.dash-friend-av {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+  background: var(--blue-soft); color: var(--blue-ink); display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 800;
+}
+.dash-friend-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dash-friend-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.dash-friend-name { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+.dash-friend-name em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); margin-left: 5px; }
+.dash-friend-sub { font-size: 11px; font-weight: 600; color: var(--ink-sub); }
+.dash-friend-latest {
+  font-size: 11px; color: var(--ink-muted); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dash-friend-note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.dash-friend-err { margin-top: 8px; font-size: 11.5px; color: var(--red); line-height: 1.45; word-break: keep-all; }
+
+.dash-guest { cursor: default; }
+.dash-guest-note { margin: 0 0 10px; font-size: 12px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
+.dash-guest-acts { display: flex; gap: 8px; }
+.dash-guest-acts .btn { flex: 1 1 0; padding: 9px 10px; font-size: 12.5px; }
+
+@media (prefers-color-scheme: dark) {
+  .dash-review-ico { background: var(--blue-soft); }
+  .dash-fill { background: var(--blue); }
+  .dash-fill.is-purple { background: var(--purple); }
+}

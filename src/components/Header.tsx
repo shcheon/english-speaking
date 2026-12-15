@@ -16,6 +16,7 @@ interface HeaderProps {
 }
 
 const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
+  dashboard: { title: '대시보드', sub: '오늘 현황 · 복습 알림 · 빠른 시작 · 전체 진도' },
   course: { title: '튜토리얼 학습', sub: '모드 → 카테고리 → 개념 → 연습 → 실전' },
   words: { title: '단어', sub: 'OPIc 빈출·일상 필수 어휘 4지선다 — 맞힌 문제는 다시 나오지 않아요' },
   patterns: { title: '문장 패턴', sub: '뜻→패턴 · 패턴→뜻 · 예문 빈칸 4지선다' },

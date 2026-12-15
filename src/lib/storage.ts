@@ -289,7 +289,8 @@ export function removeTutorialRecord(id: string): void {
 
 /* ---------- 탭 기억 (세션) ---------- */
 
-export const getSessionTab = (): string => sessionStorage.getItem('eng_tab') || 'course';
+/** 이번 판에서 마지막으로 보던 화면 — 처음 열면 대시보드부터. */
+export const getSessionTab = (): string => sessionStorage.getItem('eng_tab') || 'dashboard';
 export const setSessionTab = (tab: string): void => sessionStorage.setItem('eng_tab', tab);
 
 /* ---------- 학습 기록 초기화 ---------- */

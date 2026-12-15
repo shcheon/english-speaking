@@ -23,11 +23,12 @@ interface SidePanelProps {
 
 /**
  * 왼쪽에서 미끄러지는 서랍 — 리치봉봉과 같은 칸 구조.
- * ① 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈)
- * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백)
- * ③ 복습: 표현 복습 — 맞힌 문제를 오래된 순서로 다시
- * ④ 기록: 요약 · 실전 기록 · 튜토리얼 답변 · 다른 사람 기록
- * ⑤ 설정: 구글 로그인 · 내 기록 공유 · 앱 정보
+ * ① 대시보드: 오늘 현황 · 복습 알림 · 빠른 시작 · 전체 진도
+ * ② 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈)
+ * ③ 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백)
+ * ④ 복습: 표현 복습 — 맞힌 문제를 오래된 순서로 다시
+ * ⑤ 기록: 요약 · 실전 기록 · 튜토리얼 답변 · 다른 사람 기록
+ * ⑥ 설정: 구글 로그인 · 내 기록 공유 · 앱 정보
  * 바닥: 앱 안내 세 가지 + 변경이력
  */
 export default function SidePanel({
@@ -113,11 +114,37 @@ export default function SidePanel({
           </button>
         </div>
 
-        {/* ① 학습 */}
-        <section className={`dr-sec${learningNow ? ' is-now' : ''}`} aria-label="학습">
+        {/* ① 대시보드 — 앱을 열면 처음 보는 화면 */}
+        <section className={`dr-sec${view === 'dashboard' ? ' is-now' : ''}`} aria-label="대시보드">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
               1
+            </span>{' '}
+            대시보드
+            {view === 'dashboard' ? <span className="dr-here">보는 중</span> : null}
+          </h3>
+
+          <button
+            className={view === 'dashboard' ? 'dr-quick is-on' : 'dr-quick'}
+            type="button"
+            aria-current={view === 'dashboard' ? 'page' : undefined}
+            onClick={() => onSelectView('dashboard')}
+          >
+            <span>
+              <b className="dr-quick-title">🏠 대시보드</b>
+              <i className="dr-quick-sub">오늘 현황 · 복습 알림 · 빠른 시작 · 전체 진도</i>
+            </span>
+            <span className="chev" aria-hidden="true">
+              <IconChevron />
+            </span>
+          </button>
+        </section>
+
+        {/* ② 학습 */}
+        <section className={`dr-sec${learningNow ? ' is-now' : ''}`} aria-label="학습">
+          <h3 className="dr-label">
+            <span className="dr-num" aria-hidden="true">
+              2
             </span>{' '}
             학습
             {learningNow ? <span className="dr-here">보는 중</span> : null}
@@ -167,11 +194,11 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* ② 실전 */}
+        {/* ③ 실전 */}
         <section className={`dr-sec${view === 'exam' ? ' is-now' : ''}`} aria-label="실전">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
-              2
+              3
             </span>{' '}
             실전
             {view === 'exam' ? <span className="dr-here">보는 중</span> : null}
@@ -193,11 +220,11 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* ③ 복습 */}
+        {/* ④ 복습 */}
         <section className={`dr-sec${view === 'review' ? ' is-now' : ''}`} aria-label="복습">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
-              3
+              4
             </span>{' '}
             복습
             {view === 'review' ? <span className="dr-here">보는 중</span> : null}
@@ -221,11 +248,11 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* ④ 기록 */}
+        {/* ⑤ 기록 */}
         <section className={`dr-sec${view === 'stats' ? ' is-now' : ''}`} aria-label="기록">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
-              4
+              5
             </span>{' '}
             기록
             {view === 'stats' ? <span className="dr-here">보는 중</span> : null}
@@ -247,11 +274,11 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* ⑤ 설정 — 구글 로그인 · 내 기록 공유 */}
+        {/* ⑥ 설정 — 구글 로그인 · 내 기록 공유 */}
         <section className={`dr-sec${view === 'settings' ? ' is-now' : ''}`} aria-label="설정">
           <h3 className="dr-label">
             <span className="dr-num" aria-hidden="true">
-              5
+              6
             </span>{' '}
             설정
             {view === 'settings' ? <span className="dr-here">보는 중</span> : null}
