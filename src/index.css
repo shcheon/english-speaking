@@ -2928,6 +2928,8 @@ html, body {
   font-size: 17.5px;
   line-height: 1.5;
   letter-spacing: -0.01em;
+  /* 커진 글자가 오른쪽 위 🔊 버튼 밑으로 들어가지 않게 */
+  padding-right: 30px;
 }
 .turn-dialog .bubble.is-ko-open .bubble-ko {
   font-size: 16px;
