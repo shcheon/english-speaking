@@ -818,6 +818,13 @@ async function answerQuiz(card) {
   check('등록 계정이면 노래 카테고리로', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('등록 계정이면 노래 레슨이 보관함에 있다', api.songLessons.length === 1, String(api.songLessons.length));
 
+  /* ---------- 15. v3.0.0 — 개념 화면 CSS: 말풍선 해설 = 파란 설명 · 큰 글자 ---------- */
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
+  check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
+  check('CSS — 학습 포인트 13.5px · line-height 1.6', /\.bubble-note\s*\{[^}]*font-size:\s*13\.5px[^}]*line-height:\s*1\.6/i.test(css), 'bubble-note size');
+  check('CSS — 펼친 말풍선 한글 15px', /\.bubble\.is-ko-open\s+\.bubble-ko\s*\{[^}]*font-size:\s*15px/i.test(css), 'bubble-ko size');
+  check('CSS — 하단 중요 표현 카드 스타일은 화면에서 쓰지 않음', !document.querySelector('.notes-card'), 'notes-card');
+
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
   if (failed.length) {
