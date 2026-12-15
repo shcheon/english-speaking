@@ -3010,7 +3010,9 @@ html, body {
 /* 카테고리 화면 오른쪽 아래 동그란 + (FAB) — 단계 버튼·콘텐츠를 가리지 않는 자리 */
 .fab-add {
   position: fixed;
-  right: calc(16px + env(safe-area-inset-right));
+  /* 넓은 화면에서는 앱 폭(540px) 오른쪽 끝에 맞추고, 휴대폰에서는 화면 오른쪽 16px */
+  right: max(16px, calc((100vw - 540px) / 2 + 14px));
+  right: max(calc(16px + env(safe-area-inset-right)), calc((100vw - 540px) / 2 + 14px));
   bottom: calc(86px + env(safe-area-inset-bottom));
   z-index: 40;
   width: 56px;

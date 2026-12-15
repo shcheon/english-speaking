@@ -898,10 +898,9 @@ export default function TutorialTab({
           mode={mode}
           onClose={() => setAddOpen(false)}
           onSubmit={(draft) => {
+            /* 팝업만 닫고, 진행은 위쪽 진행 바가 보여 준다 (v3.2.0) */
             setAddOpen(false);
             onAddItem(draft);
-            const shown = (draft.title || '').trim() || '새 ' + itemNoun(mode);
-            setSongNote(`“${shown}” 를 만드는 중이에요 — 위쪽 진행 바를 봐 주세요.`);
           }}
         />
       ) : null}
