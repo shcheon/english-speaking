@@ -299,12 +299,19 @@ export default function App() {
 
   /* ---------- 등록된 계정끼리 내 다이얼로그 공유 (v3.2.0) ---------- */
 
-  /* 로그인 + 등록 계정일 때만 es_shared_songs 를 본다. 미등록·비로그인은 RLS 가 막으므로 비운다. */
+  /* 로그인 + 등록 계정일 때만 es_shared_songs 를 본다. 미등록·비로그인은 RLS 가 막으므로 비운다.
+     cloudLoading 이 끝난 뒤에 한 번 더 도는 이유: 로그인 직후에는 계정의 progress(내 노래)를 막 받은
+     참이라, 그 곡까지 공유 표에 올리려면 진행 기록을 다 읽은 뒤여야 한다 (v3.2.0). */
   useEffect(() => {
     let alive = true;
     if (!cloudUser || !contentState.privateAllowed) {
       setSharedSongs([]);
       setSharedNote(null);
+      return () => {
+        alive = false;
+      };
+    }
+    if (cloudLoading) {
       return () => {
         alive = false;
       };
@@ -321,7 +328,7 @@ export default function App() {
     return () => {
       alive = false;
     };
-  }, [cloudUser, contentState.privateAllowed]);
+  }, [cloudUser, contentState.privateAllowed, cloudLoading]);
 
   /** 내 항목을 공유 표에도 올린다 (만들기 · 다시 해석 · 제목 수정) */
   const pushToShared = useCallback(

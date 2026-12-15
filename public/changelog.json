@@ -16,7 +16,7 @@
         "[UI] 추가 단추를 카테고리 화면 오른쪽 아래 동그란 + (FAB · #3182F6 · safe-area · 단계 버튼 위)로 옮겼다 — 모든 모드에서 같은 자리",
         "[UI] 추가를 누르면 팝업이 바로 닫히고 해석은 백그라운드로 — 헤더 아래 얇은 진행 바 + ‘✨ “<제목>” 해석 붙이는 중... (12/40)’ + %, 끝나면 ‘✅ … 만들었어요 [열기]’ 안내 뒤 자동으로 정리된다 (App 진행 바)",
         "[Fix] es_shared_songs 가 아직 없어도(shared_songs.sql 미실행 · 404/PGRST205/42P01) 앱이 깨지지 않고 로컬·계정 기록 동작을 그대로 지키며 안내 한 줄만 남긴다",
-        "[Test] scripts/dom-run.cjs 399항목 — 공유 노래·다이얼로그 로드, 남의 항목 도구 숨김, 미등록(공개 행만) 차단, SQL 미실행 폴백, 모든 모드 FAB · 화자 파싱, ✏️ 제목 수정, 백그라운드 진행 바·완료 안내",
+        "[Test] scripts/dom-run.cjs 402항목 — 공유 노래·다이얼로그 로드, 남의 항목 도구 숨김, 미등록(공개 행만) 차단, SQL 미실행 폴백, 모든 모드 FAB · 화자 파싱, ✏️ 제목 수정, 백그라운드 진행 바·완료 안내",
         "[Test] tools/mini-english-dom-run.cjs 276항목 — 같은 흐름을 미니앱에서(FAB · 즉시 닫힘 · 상단 진행 바 · ✏️ · 모든 모드)",
         "[Infra] 버전 v3.2.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
       ]

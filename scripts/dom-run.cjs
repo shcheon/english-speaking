@@ -1146,6 +1146,37 @@ async function answerQuiz(card) {
   await sharedApi.sync();
   check('SQL 을 실행하면 다시 공유가 보인다', sharedApi.entries().length === 2, String(sharedApi.entries().length));
 
+  /* 로그인 상태가 바뀌면 앱이 스스로 공유 표를 다시 읽고, 계정에 있던 내 항목도 올린다 */
+  await goTo('설정');
+  await click(btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
+  await sleep(140);
+  check('로그아웃하면 공유 항목이 사라진다', sharedApi.entries().length === 0, String(sharedApi.entries().length));
+  /* 계정 progress 에만 있던 내 항목 — 로그인하면 앱이 공유 표로도 올린다 */
+  fakeRows.set(USER_ME.id, {
+    user_id: USER_ME.id,
+    email: USER_ME.email,
+    display_name: USER_ME.name,
+    avatar_url: '',
+    stats: {},
+    progress: {
+      eng_custom_songs: [
+        { id: 'custom-song-acct', title: 'Account Song', mode: 'tour', lyrics: '', createdAt: 1, updatedAt: 2, pending: 0, lines: [{ en: 'Hello from my account', ko: '계정에서 왔어요', speaker: 'Me' }] },
+      ],
+    },
+    share_enabled: true,
+    updated_at: new Date().toISOString(),
+  });
+  signInAs(USER_ME);
+  await sleep(300);
+  check('다시 로그인하면 앱이 공유 표를 스스로 읽는다', sharedApi.entries().length === 5, String(sharedApi.entries().length));
+  check(
+    '로그인한 계정의 progress 에 있던 내 항목도 함께 올라간다',
+    Array.from(fakeShared.values()).some((row) => row.owner_id === USER_ME.id && row.title === 'Account Song'),
+    Array.from(fakeShared.values()).map((r) => r.owner_id + ':' + r.title).join(','),
+  );
+  signInAs(USER_B);
+  await sleep(200);
+
   /* ---------- 15. v3.0.0 — 개념 화면 CSS: 말풍선 해설 = 파란 설명 · 큰 글자 ---------- */
   const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
