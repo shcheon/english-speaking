@@ -7,13 +7,20 @@
  * `es_allowed_users` 에 등록된 구글 계정으로 로그인했을 때만 내려온다.
  */
 
-export type ContentKind = 'words' | 'patterns' | 'situations' | 'opic_situations' | 'lesson';
+export type ContentKind =
+  | 'words'
+  | 'patterns'
+  | 'situations'
+  | 'opic_situations'
+  | 'lesson'
+  /** v3.5.0 — 이미 있는 레슨에 '다른 대화' 세트만 더하는 행 (레슨 본문은 건드리지 않는다) */
+  | 'lesson_variants';
 
 export interface ContentRow {
   /** 행 id — 'words' · 'patterns' · 'situations' · 'opic_situations' 또는 레슨 id */
   id: string;
   kind: ContentKind;
-  /** 레슨이면 'tour' | 'feel' | 'opic' | 'song' */
+  /** 레슨이면 'tour' | 'feel' | 'opic' | 'song' | 'movie' | 'anime' | 'fairytale' */
   mode: string | null;
   /** 레슨이면 카테고리 id */
   category: string | null;

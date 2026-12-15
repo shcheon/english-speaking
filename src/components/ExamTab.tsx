@@ -3,8 +3,11 @@ import { FEEL_CATEGORIES, TOUR_CATEGORIES, TUTORIAL_MODES, categoriesForMode } f
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
-/** 실전 모드가 다루는 모드 — 기본 콘텐츠가 있는 세 모드(관광 · 느낌 · OPIC). 노래와 내 다이얼로그 모드는 뺀다 */
-const EXAM_MODES = TUTORIAL_MODES.filter((m) => m.builtin && m.id !== 'song');
+/**
+ * 실전 모드가 다루는 모드 — 질문 은행이 있는 세 모드(관광 · 느낌 · OPIC).
+ * 노래 · 영화 · 애니메이션 · 동화는 튜토리얼 학습에서만 다룬다 (v3.5.0)
+ */
+const EXAM_MODES = TUTORIAL_MODES.filter((m) => ['tour', 'feel', 'opic'].indexOf(m.id) >= 0);
 
 const STEP_LABELS = ['모드', '카테고리', '실전'];
 
@@ -66,8 +69,22 @@ export default function ExamTab({
   onOpenSettings,
   promptText,
 }: ExamTabProps) {
-  const categories = mode === 'opic' ? categoriesForMode('opic') : mode === 'feel' ? FEEL_CATEGORIES : TOUR_CATEGORIES;
-  const heading = mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : mode === 'opic' ? '어떤 질문 유형으로 연습할까요?' : '어떤 상황으로 연습할까요?';
+  const categories =
+    mode === 'opic'
+      ? categoriesForMode('opic')
+      : mode === 'feel'
+        ? FEEL_CATEGORIES
+        : mode === 'tour'
+          ? TOUR_CATEGORIES
+          : categoriesForMode(mode);
+  const heading =
+    mode === 'feel'
+      ? '어떤 느낌 흐름으로 연습할까요?'
+      : mode === 'opic'
+        ? '어떤 질문 유형으로 연습할까요?'
+        : mode === 'tour'
+          ? '어떤 상황으로 연습할까요?'
+          : '어떤 장면으로 연습할까요?';
 
   return (
     <section id="tab-exam">

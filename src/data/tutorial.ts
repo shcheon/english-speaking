@@ -194,31 +194,31 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     id: 'movie',
     label: '영화',
     icon: '🎬',
-    sub: '영화 장면의 대사를 따라 말하며 익히기',
+    sub: '영화 장르별 오리지널 장면의 대사를 따라 말하며 익히기',
     skipCategory: false,
-    builtin: false,
+    builtin: true,
   },
   {
     id: 'anime',
     label: '애니메이션',
     icon: '🎨',
-    sub: '짧은 애니메이션 장면으로 듣고 말하기',
+    sub: '판타지·학원물 오리지널 장면으로 듣고 말하기',
     skipCategory: false,
-    builtin: false,
+    builtin: true,
   },
   {
     id: 'fairytale',
     label: '동화',
     icon: '📖',
-    sub: '동화를 따라 읽으며 문장과 어휘 익히기',
+    sub: '이솝·안데르센 퍼블릭 도메인 동화를 따라 읽으며 익히기',
     skipCategory: false,
-    builtin: false,
+    builtin: true,
   },
 ];
 
 /**
- * 기본 콘텐츠가 아직 없는 학습 방식 — 메뉴는 열려 있고, 내가 추가한 다이얼로그로 바로 학습한다.
- * (v3.2.0 부터 '준비 중'으로 막지 않고 2단계 카테고리로 들어간다)
+ * 기본 콘텐츠가 아직 없는 학습 방식 — v3.5.0 부터 모든 모드에 기본 콘텐츠가 있어 빈 목록이다.
+ * (화면·시험이 이 값을 그대로 읽으므로 이름표는 남겨 둔다)
  */
 export interface TutorialSoonMode {
   id: string;
@@ -267,6 +267,37 @@ export const FEEL_CATEGORIES: TutorialCategory[] = [
   { id: 'feel-switch', label: '주제 전환', icon: '🔁', sub: '내 이야기에서 상대 이야기로 자연스럽게 넘기기' },
 ];
 
+/**
+ * 🎬 영화 5가지 장르 — 실제 작품 대사가 아니라 장르별 오리지널 장면 대화 (v3.5.0).
+ * 장면 하나가 레슨 하나이고, 레슨마다 '다른 대화' 세트가 붙는다.
+ */
+export const MOVIE_CATEGORIES: TutorialCategory[] = [
+  { id: 'mv-airport', label: '공항 재회', icon: '✈️', sub: '로맨스 · 몇 년 만의 마주침' },
+  { id: 'mv-courtroom', label: '법정·수사', icon: '⚖️', sub: '추리 · 증언과 반전' },
+  { id: 'mv-space', label: '우주선·SF', icon: '🚀', sub: '위기 · 마지막 카운트다운' },
+  { id: 'mv-cafe', label: '카페 첫 만남', icon: '☕', sub: '로맨틱 코미디 · 주문 한 번' },
+  { id: 'mv-office', label: '회사 프레젠테이션', icon: '💼', sub: '드라마 · 발표와 질의응답' },
+];
+
+/** ✨ 애니메이션 · 판타지 · 학원물 5가지 장면 — 오리지널 대화 (v3.5.0) */
+export const ANIME_CATEGORIES: TutorialCategory[] = [
+  { id: 'an-magic-school', label: '마법 학교 입학', icon: '🏫', sub: '판타지 · 첫 수업과 마법 시험' },
+  { id: 'an-guild', label: '길드 모험 출발', icon: '⚔️', sub: '모험 · 파티 결성과 첫 의뢰' },
+  { id: 'an-festival', label: '축제 불꽃놀이', icon: '🎆', sub: '학원물 · 여름 축제의 밤' },
+  { id: 'an-hideout', label: '비밀 아지트 작전', icon: '🕵️', sub: '추리 · 작전 회의' },
+  { id: 'an-sports', label: '학원 스포츠 결승', icon: '⚽', sub: '스포츠 · 결승전 작전 타임' },
+];
+
+/** 📖 동화 6편 — 퍼블릭 도메인 이야기(이솝 우화 · 안데르센) 대화로 다시 쓴 것 (v3.5.0) */
+export const FAIRYTALE_CATEGORIES: TutorialCategory[] = [
+  { id: 'ft-hare-tortoise', label: '토끼와 거북이', icon: '🐢', sub: '이솝 · 느려도 멈추지 않는 쪽이 이긴다' },
+  { id: 'ft-fox-grapes', label: '여우와 포도', icon: '🍇', sub: '이솝 · 못 먹는 포도는 시다' },
+  { id: 'ft-ugly-duckling', label: '미운 오리 새끼', icon: '🦢', sub: '안데르센 · 있는 그대로의 나' },
+  { id: 'ft-emperors-clothes', label: '벌거벗은 임금님', icon: '👑', sub: '안데르센 · 아이가 말한 진실' },
+  { id: 'ft-ant-grasshopper', label: '개미와 베짱이', icon: '🐜', sub: '이솝 · 여름에 준비하는 겨울' },
+  { id: 'ft-lion-mouse', label: '사자와 생쥐', icon: '🦁', sub: '이솝 · 작은 친절이 큰 도움으로' },
+];
+
 export const OPIC_TYPE_CATEGORIES: TutorialCategory[] = OPIC_TYPES.map((t) => ({
   id: t.id,
   label: t.label,
@@ -306,6 +337,9 @@ function builtinCategories(mode: TutorialModeId | null): TutorialCategory[] {
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
   if (mode === 'feel') return FEEL_CATEGORIES;
+  if (mode === 'movie') return MOVIE_CATEGORIES;
+  if (mode === 'anime') return ANIME_CATEGORIES;
+  if (mode === 'fairytale') return FAIRYTALE_CATEGORIES;
   if (mode === 'song') return lessonsOf('song').length ? SONG_CATEGORIES : [];
   return [];
 }

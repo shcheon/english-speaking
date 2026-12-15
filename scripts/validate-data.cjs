@@ -27,14 +27,27 @@ ok(patterns.length === 3 * new Set(patterns.map((q) => q.term)).size, '패턴 �
   }
 });
 
-const lessons = [...api.tourLessons, ...api.feelLessons, ...api.opicLessons(), ...api.songLessons];
+const lessons = [
+  ...api.tourLessons,
+  ...api.feelLessons,
+  ...api.opicLessons(),
+  ...api.songLessons,
+  ...api.movieLessons(),
+  ...api.animeLessons(),
+  ...api.fairytaleLessons(),
+];
 ok(api.tourLessons.length === 10, '관광 레슨 10 (' + api.tourLessons.length + ')');
 ok(api.feelLessons.length === 3, '느낌 레슨 3');
 ok(api.opicLessons().length === 36, 'OPIC 레슨 36 (' + api.opicLessons().length + ')');
 ok(api.songLessons.length === 1, '노래 레슨 1 (' + api.songLessons.length + ')');
+ok(api.movieLessons().length === 5, '영화 레슨 5 (' + api.movieLessons().length + ')');
+ok(api.animeLessons().length === 5, '애니메이션 레슨 5 (' + api.animeLessons().length + ')');
+ok(api.fairytaleLessons().length === 6, '동화 레슨 6 (' + api.fairytaleLessons().length + ')');
 ok(new Set(lessons.map((l) => l.id)).size === lessons.length, '레슨 id 중복');
 /** 노래 모드 — 가사가 길어 대사 수·세트 수 규칙이 다르다 (구간 라벨 + 줄마다 손으로 쓴 note) */
 const songIds = new Set(api.songLessons.map((l) => l.id));
+/** 영화·애니메이션·동화 — 장면마다 기본 1 + 다른 대화 2 = 3세트 */
+const sceneModeIds = new Set([...api.movieLessons(), ...api.animeLessons(), ...api.fairytaleLessons()].map((l) => l.id));
 
 lessons.forEach((l) => {
   ok(songIds.has(l.id) ? l.dialog.length >= 12 : l.dialog.length === 6, l.id + ' 대화 ' + l.dialog.length);
@@ -55,7 +68,9 @@ lessons.forEach((l) => {
 /* 대화 세트(다른 대화로 바꾸기) — 레슨마다 10세트, 세트마다 대화·연습·실전이 온전한지 */
 lessons.forEach((l) => {
   const sets = api.lessonSets(l);
-  ok(songIds.has(l.id) ? sets.length >= 1 : sets.length >= 10, l.id + ' 대화 세트 ' + sets.length);
+  /* v3.5.0 — 영화·애니메이션·동화는 장면마다 3세트, 나머지는 10세트 이상 */
+  const want = songIds.has(l.id) ? 1 : sceneModeIds.has(l.id) ? 3 : 10;
+  ok(sets.length >= want, l.id + ' 대화 세트 ' + sets.length + ' (최소 ' + want + ')');
   ok(new Set(sets.map((s) => s.dialog[0].en)).size === sets.length, l.id + ' 대화 세트 첫 대사가 서로 같음');
   ok(new Set(sets.map((s) => s.real.qEn)).size === sets.length, l.id + ' 실전 질문이 서로 같음');
   sets.forEach((s, si) => {
@@ -123,26 +138,26 @@ const positions = new Set();
 lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));
 ok(positions.size >= 3, '튜토리얼 정답 위치 분포 ' + [...positions].join(','));
 
-/* 준비 중 메뉴 — 영화 · 애니메이션 · 동화 3개 (노래는 v2.10.0 부터 정식 모드) */
+/* 준비 중 메뉴 — v3.5.0 부터 모든 모드에 기본 콘텐츠가 있어 빈 목록이다 */
 const soon = api.tutorialSoonModes;
-ok(soon.length === 3, '준비 중 메뉴 ' + soon.length);
-ok(new Set(soon.map((m) => m.id)).size === 3, '준비 중 메뉴 id 중복');
-ok(new Set(soon.map((m) => m.label)).size === 3, '준비 중 메뉴 이름 중복');
-ok(soon.every((m) => !!m.icon && !!m.label && !!m.sub), '준비 중 메뉴 내용 누락');
-ok(
-  ['영화', '애니메이션', '동화'].every((t) => soon.some((m) => m.label === t)),
-  '준비 중 메뉴 이름 ' + soon.map((m) => m.label).join(','),
-);
-ok(!soon.some((m) => m.label === '노래'), '노래는 준비 중이 아니라 정식 모드');
+ok(soon.length === 0, '준비 중 메뉴 없음 ' + soon.map((m) => m.label).join(','));
 ok(api.tutorialModes.some((m) => m.id === 'song' && m.label === '노래'), '노래 모드 활성');
-/* v3.2.0 — 영화 · 애니메이션 · 동화도 정식 모드(기본 콘텐츠만 없음). 모두 2단계 카테고리로 들어간다 */
+/* v3.5.0 — 영화·애니메이션·동화까지 7개 모드 모두 기본 콘텐츠를 갖는다 */
 ok(api.tutorialModes.length === 7, '튜토리얼 모드 7 (' + api.tutorialModes.length + ')');
-ok(api.tutorialModes.filter((m) => m.builtin).length === 4, '기본 콘텐츠 있는 모드 4');
-ok(api.tutorialModes.filter((m) => !m.builtin).length === 3, '내 다이얼로그로만 채우는 모드 3');
+ok(api.tutorialModes.filter((m) => m.builtin).length === 7, '기본 콘텐츠 있는 모드 7');
 ok(api.tutorialModes.every((m) => m.skipCategory === false), '모든 모드가 카테고리 단계를 거친다');
 ok(api.tutorialSoonNote === '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.', '준비 중 안내 문구');
 ok(!soon.some((m) => m.label.indexOf('배우기') >= 0), '준비 중 메뉴 이름에 ‘배우기’ 없음 ' + soon.map((m) => m.label).join(','));
-ok(soon.every((m) => api.tutorialModes.some((x) => x.id === m.id)), '기본 콘텐츠 없는 메뉴가 실제 모드와 같은 id');
+/* v3.5.0 — 새 모드의 카테고리 이름표 */
+ok(api.movieCategories.length === 5, '영화 카테고리 5 (' + api.movieCategories.length + ')');
+ok(api.animeCategories.length === 5, '애니메이션 카테고리 5 (' + api.animeCategories.length + ')');
+ok(api.fairytaleCategories.length === 6, '동화 카테고리 6 (' + api.fairytaleCategories.length + ')');
+[...api.movieCategories, ...api.animeCategories, ...api.fairytaleCategories].forEach((c) => {
+  ok(!!c.id && !!c.label && !!c.icon && !!c.sub, '새 모드 카테고리 내용 누락 ' + c.id);
+});
+api.movieCategories.forEach((c) => ok(api.movieLessons().some((l) => l.catId === c.id), '영화 카테고리에 레슨 없음 ' + c.id));
+api.animeCategories.forEach((c) => ok(api.animeLessons().some((l) => l.catId === c.id), '애니메이션 카테고리에 레슨 없음 ' + c.id));
+api.fairytaleCategories.forEach((c) => ok(api.fairytaleLessons().some((l) => l.catId === c.id), '동화 카테고리에 레슨 없음 ' + c.id));
 
 if (errors.length) {
   console.log('데이터 오류 ' + errors.length + '건');

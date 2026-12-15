@@ -16,7 +16,7 @@ import { OPIC_SITUATIONS, setOpicSituations } from '../data/opic';
 import { PATTERNS, setPatterns, type PatternEntry } from '../data/patterns';
 import { SITUATIONS, setSituations } from '../data/situations';
 import { WORDS, setWords, type WordEntry } from '../data/words';
-import type { TutorialLesson, TutorialModeId } from '../data/tutorial';
+import type { TutorialLesson, TutorialModeId, TutorialVariant } from '../data/tutorial';
 import { refreshItems } from './items';
 import { supabase } from './supabase';
 import type { SituationCategory } from './types';
@@ -134,8 +134,17 @@ function payloadOf<T>(row: ContentRow): T | null {
 }
 
 /**
+ * 'lesson_variants' 행의 payload — 레슨을 다시 올리지 않고 '다른 대화' 세트만 더한다 (v3.5.0).
+ * { items: [{ catId, variants: [...] }] } — 같은 모드·카테고리의 레슨 뒤에 그대로 붙는다.
+ */
+export interface LessonVariantsPayload {
+  items?: { catId?: string; lessonId?: string; variants?: TutorialVariant[] }[];
+}
+
+/**
  * 받은 행들을 화면 데이터 자리에 채운다.
  * 레슨은 sort_order(받은 순서)를 지켜 모드별로 나눠 넣는다.
+ * v3.5.0 — 'lesson_variants' 행은 레슨을 다 모은 뒤에 붙인다(행 순서와 상관없이).
  */
 export function applyContentRows(rows: ContentRow[]): void {
   const lessons: Record<string, TutorialLesson[]> = {
@@ -165,8 +174,27 @@ export function applyContentRows(rows: ContentRow[]): void {
     } else if (row.kind === 'lesson') {
       const lesson = payload as unknown as TutorialLesson;
       const mode = (lesson.mode || row.mode) as TutorialModeId | null;
-      if (mode && lessons[mode]) lessons[mode].push(lesson);
+      /* 레슨은 복사해 둔다 — 보강 세트를 붙여도 원본 payload(캐시·재적용)는 그대로 */
+      if (mode && lessons[mode]) lessons[mode].push({ ...lesson, variants: [...(lesson.variants || [])] });
     }
+  });
+
+  /* v3.5.0 — 보강 '다른 대화' 세트를 레슨 뒤에 붙인다 */
+  rows.forEach((row) => {
+    if (row.kind !== 'lesson_variants') return;
+    const payload = payloadOf<LessonVariantsPayload>(row);
+    const mode = row.mode as TutorialModeId | null;
+    if (!payload || !Array.isArray(payload.items) || !mode || !lessons[mode]) return;
+    payload.items.forEach((item) => {
+      const variants = Array.isArray(item.variants) ? item.variants : [];
+      if (!item.catId || !variants.length) return;
+      lessons[mode].forEach((lesson) => {
+        if (lesson.catId !== item.catId) return;
+        /* lessonId 가 있으면 그 레슨에만 (OPIc 은 카테고리 하나에 레슨이 6개다) */
+        if (item.lessonId && lesson.id !== item.lessonId) return;
+        lesson.variants = [...(lesson.variants || []), ...variants];
+      });
+    });
   });
 
   (Object.keys(lessons) as TutorialModeId[]).forEach((mode) => setLessons(mode, lessons[mode]));

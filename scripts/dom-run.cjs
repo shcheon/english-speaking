@@ -208,45 +208,49 @@ async function answerQuiz(card) {
   check('모드 이름', has('관광여행') && has('느낌·경험 말하기') && has('OPIC 시험') && has('노래'));
   check('구분 제목·구분선 없음', text(document.querySelector('#tab-course .course-card')).indexOf('다른 방법으로도') < 0 && !document.querySelector('#tab-course .mode-soon') && !document.querySelector('#tab-course .mode-soon-h'), text(document.querySelector('#tab-course .course-card')).slice(0, 80));
 
-  /* v3.2.0 — 영화 · 애니메이션 · 동화도 눌러서 2단계(카테고리)로 들어간다 (기본 콘텐츠 없이 내 다이얼로그로) */
+  /* v3.5.0 — 영화 · 애니메이션 · 동화도 기본 콘텐츠를 갖는다 (내 다이얼로그 배지·준비 중 안내 없음) */
   const userOnlyCards = all('#tab-course .mode-card.is-user-only');
-  check('내 다이얼로그 모드 3개 (영화·애니메이션·동화)', userOnlyCards.length === 3 && all('#tab-course .mode-card.is-soon').length === 0, String(userOnlyCards.length));
+  check('내 다이얼로그 배지 없음 — 7개 모두 기본 콘텐츠', userOnlyCards.length === 0 && all('#tab-course .mode-card.is-soon').length === 0, String(userOnlyCards.length));
   check(
-    '내 다이얼로그 모드 이름',
-    ['영화', '애니메이션', '동화'].every((t, i) => userOnlyCards[i] && text(userOnlyCards[i].querySelector('b')) === t),
-    userOnlyCards.map((b) => text(b.querySelector('b'))).join(' / '),
-  );
-  check(
-    '내 다이얼로그 모드 아이콘',
-    ['🎬', '🎨', '📖'].every((ic, i) => userOnlyCards[i] && text(userOnlyCards[i]).indexOf(ic) >= 0),
-    userOnlyCards.map((b) => text(b.querySelector('.mode-ico'))).join(','),
-  );
-  check(
-    '기본 콘텐츠 없는 모드 = 내 다이얼로그 배지',
-    userOnlyCards.every((b) => b.querySelector('.mode-soon-badge') && text(b.querySelector('.mode-soon-badge')) === '내 다이얼로그'),
-    userOnlyCards.map((b) => text(b.querySelector('.mode-soon-badge'))).join(','),
+    '모드 이름 7개 (영화·애니메이션·동화 포함)',
+    ['관광여행', '느낌·경험 말하기', 'OPIC 시험', '노래', '영화', '애니메이션', '동화'].every((t) => has(t)),
+    all('#tab-course .mode-card b').map(text).join(' / '),
   );
   check('모드 화면 안내는 고르기 전에는 없다', text(document.querySelector('#tab-course .mode-soon-note')) === '', text(document.querySelector('#tab-course .mode-soon-note')));
 
-  await click(userOnlyCards[0]);
+  await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
   check('영화 모드 → 2단계 카테고리로 들어간다', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
-  check('영화 카테고리 — 빈 목록 안내', has('아직 영화 다이얼로그가 없어요'), text(document.querySelector('#tab-course .course-hint')));
+  check('영화 카테고리 — 장르 5개', all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
+  check('영화 카테고리 — 공항 재회 카드', has('공항 재회') && has('법정·수사') && has('우주선·SF') && has('카페 첫 만남') && has('회사 프레젠테이션'), text(document.querySelector('#tab-course .cat-grid')).slice(0, 120));
   check(
     '영화 카테고리 — 오른쪽 아래 + 내 다이얼로그 추가',
     !!document.querySelector('#tab-course .fab-add[aria-label="내 다이얼로그 추가"]'),
     'fab-add',
   );
-  check('영화 카테고리 — 다음 단계는 아직 잠김(항목 없음)', document.querySelector('#tab-course .course-btn-next').disabled === true, String(document.querySelector('#tab-course .course-btn-next').disabled));
+  check('영화 카테고리 — 카테고리를 고르면 다음 단계가 열린다', document.querySelector('#tab-course .course-btn-next').disabled === false, String(document.querySelector('#tab-course .course-btn-next').disabled));
+  await click(all('#tab-course .cat-card')[0]);
+  check('영화 장르를 고르면 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('영화 기본 대화 — 6대사', has('1 / 6'), text(document.querySelector('#tab-course .dialog-progress')));
+  const movieLine1 = text(document.querySelector('#tab-course .turn-dialog .bubble-en'));
+  check('영화 대화 — 다른 대화로 바꾸기 버튼', !!document.querySelector('#tab-course .q-ico.set-btn'), 'set-btn');
+  await click(document.querySelector('#tab-course .q-ico.set-btn'));
+  await wait();
+  const movieLine2 = text(document.querySelector('#tab-course .turn-dialog .bubble-en'));
+  check('영화 대화 — 다른 대화로 바뀐다', !!movieLine2 && movieLine2 !== movieLine1, movieLine1.slice(0, 40) + ' → ' + movieLine2.slice(0, 40));
 
   await click(all('.stepper .step-btn')[0]);
   check(
-    '모드 화면 — 기본 콘텐츠 준비 중 안내',
-    text(document.querySelector('#tab-course .mode-soon-note')).indexOf('콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.') >= 0 &&
-      text(document.querySelector('#tab-course .mode-soon-note')).indexOf('내 다이얼로그를 추가하면 바로 학습') >= 0,
+    '모드 화면 — 준비 중 안내 없음',
+    text(document.querySelector('#tab-course .mode-soon-note')) === '',
     text(document.querySelector('#tab-course .mode-soon-note')),
   );
-  await click(all('#tab-course .mode-card.is-user-only')[2]);
-  check('동화 모드 → 2단계 카테고리', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리' && has('아직 동화 다이얼로그가 없어요'), text(document.querySelector('#tab-course .course-hint')));
+  await click(btn('동화', document.querySelector('#tab-course .mode-cards')));
+  check('동화 모드 → 2단계 카테고리 (동화 6편)', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리' && all('#tab-course .cat-card').length === 6, String(all('#tab-course .cat-card').length));
+  check('동화 카테고리 이름', has('토끼와 거북이') && has('여우와 포도') && has('미운 오리 새끼') && has('벌거벗은 임금님') && has('개미와 베짱이') && has('사자와 생쥐'), text(document.querySelector('#tab-course .cat-grid')).slice(0, 120));
+  await click(all('.stepper .step-btn')[0]);
+  await click(btn('애니메이션', document.querySelector('#tab-course .mode-cards')));
+  check('애니메이션 모드 → 2단계 카테고리 (장면 5개)', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리' && all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
+  check('애니메이션 카테고리 이름', has('마법 학교 입학') && has('길드 모험 출발') && has('축제 불꽃놀이') && has('비밀 아지트 작전') && has('학원 스포츠 결승'), text(document.querySelector('#tab-course .cat-grid')).slice(0, 120));
   await click(all('.stepper .step-btn')[0]);
   await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
   await click(all('.stepper .step-btn')[0]);
@@ -452,7 +456,7 @@ async function answerQuiz(card) {
 
   /* ---------- 6-1. 다른 대화로 바꾸기 — 무작위 · 개수는 숨김 · 개념·연습·실전이 함께 바뀐다 ---------- */
   const hotelSets = api.lessonSets(hotelLesson);
-  check('대화 세트 10개', hotelSets.length === 10, String(hotelSets.length));
+  check('대화 세트 12개 (기본 10 + v3.5.0 보강 2)', hotelSets.length === 12, String(hotelSets.length));
   const sceneNow = () => text(document.querySelector('.scene-title'));
   const setIndexOf = (title) => hotelSets.findIndex((s) => s.title.replace(/\s+/g, ' ').trim() === title);
   check('전체 대화 개수는 보이지 않는다', !document.querySelector('.set-count') && !/대화\s*\d+\s*\/\s*\d+/.test(text(document.querySelector('.set-switch'))), text(document.querySelector('.set-switch')));
@@ -1084,7 +1088,9 @@ async function answerQuiz(card) {
   delete dom.window.fetch;
 
   /* ---------- 14. v3.0.0 — 학습 콘텐츠를 DB 에서 · 노래는 등록된 계정만 ---------- */
-  check('콘텐츠 = DB 행 54개 (단어·패턴·300문장·OPIc·레슨 50)', contentApi.rows.length === 54, String(contentApi.rows.length));
+  check('콘텐츠 = DB 행 73개 (단어·패턴·300문장·OPIc·보강 3·레슨 66)', contentApi.rows.length === 73, String(contentApi.rows.length));
+  check('v3.5.0 보강 행 3개 (lesson_variants)', contentApi.rows.filter((r) => r.kind === 'lesson_variants').length === 3, String(contentApi.rows.filter((r) => r.kind === 'lesson_variants').length));
+  check('새 모드 레슨 16개 (영화 5 · 애니 5 · 동화 6)', contentApi.rows.filter((r) => r.kind === 'lesson' && ['movie', 'anime', 'fairytale'].indexOf(r.mode) >= 0).length === 16, String(contentApi.rows.filter((r) => r.kind === 'lesson' && ['movie', 'anime', 'fairytale'].indexOf(r.mode) >= 0).length));
   check('노래 콘텐츠만 비공개(is_private)', contentApi.rows.filter((r) => r.is_private).length === 1 && contentApi.rows.find((r) => r.is_private).mode === 'song', String(contentApi.rows.filter((r) => r.is_private).length));
   check('공개 콘텐츠에 노래 가사 없음', !JSON.stringify(contentApi.publicRows).includes('Bohemian'), 'public');
   check('콘텐츠 상태 = 지금 노래까지 볼 수 있음(시험은 전체 행 주입)', contentApi.state().privateAllowed === true, JSON.stringify(contentApi.state()));
@@ -1331,8 +1337,8 @@ async function answerQuiz(card) {
   const airportWithDialog = api.findLesson('tour', 'airport', 'home');
   const airportSets = api.lessonSets(airportWithDialog);
   check(
-    '공항 카테고리에 내 다이얼로그가 다른 대화로 붙는다',
-    airportSets.length === 11 && airportSets[airportSets.length - 1].title === '호텔 체크인 대화',
+    '공항 카테고리에 내 다이얼로그가 다른 대화로 붙는다 (보강 2 + 내 1)',
+    airportSets.length === 13 && airportSets[airportSets.length - 1].title === '호텔 체크인 대화',
     String(airportSets.length) + ' / ' + (airportSets[airportSets.length - 1] || {}).title,
   );
   await click(btn('열기', document.querySelector('.job-bar.is-done')));
@@ -1352,26 +1358,47 @@ async function answerQuiz(card) {
   check('관광여행 다이얼로그도 공유 표에 mode=tour 로 올라간다', !!fakeShared.get(tourSaved.id) && fakeShared.get(tourSaved.id).mode === 'tour', JSON.stringify(fakeShared.get(tourSaved.id) || {}).slice(0, 80));
   check('관광여행 다이얼로그는 노래 모드 목록에 없다', !api.songLessons.some((l) => l.id === tourSaved.id), String(api.songLessons.length));
 
-  /* 영화 모드 — 기본 콘텐츠 없이 내 다이얼로그로만 */
+  /* 영화 모드 — v3.5.0 부터 기본 장르 5개 + 내 다이얼로그 */
   await goTo('튜토리얼 학습');
   await click(all('#tab-course .stepper .step-btn')[0]);
   await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
-  check('영화 모드 → 카테고리 (내 다이얼로그만)', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리' && has('아직 영화 다이얼로그가 없어요'), text(document.querySelector('#tab-course .course-hint')));
+  check(
+    '영화 모드 → 카테고리 (기본 장르 5 + 내 다이얼로그)',
+    text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리' && all('#tab-course .cat-card').length === 5,
+    String(all('#tab-course .cat-card').length),
+  );
   await openFab('이 카테고리에 다이얼로그');
+  check('영화 다이얼로그 팝업 — 지금 장르가 기본', !!document.querySelector('#songCat') && document.querySelector('#songCat').value === 'mv-airport', document.querySelector('#songCat') ? document.querySelector('#songCat').value : 'none');
   setInput(document.querySelector('#songTitle'), '영화 장면 1');
   setTextarea(document.querySelector('#songLyrics'), 'Alice: I never thought I would see you here.\nBob: Neither did I. How have you been?\nAlice: Busy, but good.');
   await wait();
+  const movieCalls = [];
+  const okMovieFetch = async (url) => {
+    const asked = String(url);
+    movieCalls.push(asked);
+    const q = new URL(asked).searchParams.get('q') || '';
+    await sleep(20);
+    return { ok: true, json: async () => [[['KO:' + q, q, null, null]], null, 'en'] };
+  };
+  global.fetch = okMovieFetch;
+  dom.window.fetch = okMovieFetch;
   await click(btn('다이얼로그 · 해석 만들기', songModal()));
   await sleep(300);
-  const movieWrap = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('영화 장면 1') >= 0);
-  check('영화 모드에 내 다이얼로그 카드가 뜬다', !!movieWrap, text(document.querySelector('#tab-course .cat-grid')).slice(0, 80));
   const movieSaved = JSON.parse(ls.getItem(songKey) || '[]').find((s) => s.title === '영화 장면 1');
-  check('영화 다이얼로그 = mode movie', !!movieSaved && movieSaved.mode === 'movie', String(movieSaved && movieSaved.mode));
+  check('영화 다이얼로그 = mode movie · 공항 재회 장르', !!movieSaved && movieSaved.mode === 'movie' && movieSaved.catId === 'mv-airport', JSON.stringify({ mode: movieSaved && movieSaved.mode, catId: movieSaved && movieSaved.catId }));
   check('영화 다이얼로그는 관광 목록에 없다', !api.tourLessons.some((l) => l.id === movieSaved.id), 'tour');
-  await click(movieWrap.querySelector('.cat-card'));
-  check('영화 다이얼로그 개념 — Alice / Bob 말풍선', text(document.querySelector('.turn-dialog .bubble-who')) === 'Alice', text(document.querySelector('.turn-dialog .bubble-who')));
+  check('영화 기본 장르 카드 수는 그대로 5', all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
+  const movieLesson = api.findLesson('movie', 'mv-airport', '');
+  const movieLessonSets = api.lessonSets(movieLesson);
+  check(
+    '공항 재회 장르에 내 다이얼로그가 다른 대화로 붙는다',
+    movieLessonSets.length === 4 && movieLessonSets[movieLessonSets.length - 1].dialog[0].en.indexOf('never thought') >= 0,
+    String(movieLessonSets.length) + ' / ' + (movieLessonSets[movieLessonSets.length - 1] || {}).dialog[0].en.slice(0, 40),
+  );
+  await click(all('#tab-course .cat-card')[0]);
+  check('영화 장르 → 다이얼로그 화면', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')));
   await click(btn('다음 단계'));
-  check('영화 다이얼로그도 연습 문항', all('#tab-course .turn-quiz').length >= 1 && has('이 대사의 뜻으로 알맞은 것은?'), text(document.querySelector('#tab-course .turn-quiz')).slice(0, 60));
+  check('영화 기본 대화도 연습 문항', all('#tab-course .turn-quiz').length >= 1, text(document.querySelector('#tab-course .turn-quiz')).slice(0, 60));
   delete global.fetch;
   delete dom.window.fetch;
 

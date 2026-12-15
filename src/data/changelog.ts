@@ -14,6 +14,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.5.0',
+    date: '2026-12-15',
+    title: "📚 튜토리얼 카테고리별 다이얼로그 대폭 추가 — 동화 6편 · 영화 5장르 · 애니 5장면 · 관광/느낌/OPIc 보강",
+    items: [
+      "[Feat] 📖 동화 모드 — 퍼블릭 도메인 6편(토끼와 거북이 · 여우와 포도 · 미운 오리 새끼 · 벌거벗은 임금님 · 개미와 베짱이 · 사자와 생쥐)을 대화로 다시 써서 18세트. 편마다 6대사 · 중요 표현 3 · 연습 3문항 · 실전 질문 (content/tutorial-fairytale · tutorial-fairytale-2)",
+      "[Feat] 🎬 영화 모드 — 장르 5가지 오리지널 장면(공항 재회 · 법정 수사 · 우주선 위기 · 카페 첫 만남 · 회사 발표) 15세트. 실제 작품 대사는 옮기지 않고 새로 썼다 (content/tutorial-movie)",
+      "[Feat] ✨ 애니메이션 모드 — 판타지 · 학원물 5장면(마법 학교 입학 · 길드 모험 · 축제 불꽃놀이 · 비밀 아지트 · 스포츠 결승) 15세트 (content/tutorial-anime)",
+      "[Feat] 관광 · 느낌 · OPIc '다른 대화' 보강 — 관광 10상황 × 2세트 · 느낌 3흐름 × 2세트 · OPIc 36조합 × 1세트 = 62세트 추가. 관광 12세트 · 느낌 12세트 · OPIc 11세트가 되어 🔄 다른 대화로 바꿔 볼 폭이 넓어졌다 (content/tutorial-tour-v350 · tutorial-opic-v350)",
+      "[Feat] 세 모드가 기본 콘텐츠를 갖는다 — 모드 카드의 '내 다이얼로그' 배지와 '콘텐츠 준비 중' 안내가 사라지고, 장르(영화 5) · 장면(애니메이션 5) · 편(동화 6) 카테고리로 바로 들어간다. 실전 모드는 질문 은행이 있는 관광 · 느낌 · OPIc 세 모드만 (data/tutorial · TutorialTab · ExamTab)",
+      "[Feat] 'lesson_variants' 행 — 이미 있는 레슨의 payload 를 다시 올리지 않고 '다른 대화' 세트만 더하는 콘텐츠 행. lib/contentStore 가 레슨 복사본에 이어 붙여 학습 화면이 그대로 읽는다",
+      "[Infra] supabase/seed_v350_tutorials.sql — 이 파일 하나(보강 3행 + 새 모드 레슨 16행, on conflict do update)만 SQL Editor 에 붙여 넣으면 새 모드와 보강 대화가 DB 에 들어간다. 새로 설치할 때는 seed_content_4.sql(영화 · 애니메이션 · 동화)까지 실행",
+      "[Test] 데이터 검증 601세트 · scripts/dom-run.cjs 501항목 · tools/mini-english-dom-run.cjs 349항목 — 새 모드 카테고리 · 다른 대화 전환 · 보강 세트 수 확인",
+      "[Infra] 버전 v3.5.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화",
+    ],
+  },
+  {
     version: 'v3.4.1',
     date: '2026-12-15',
     title: "🔧 Gemini 모델 자동 폴백 · 내 키로 쓸 수 있는 모델 불러오기 · Google 오류 표시",

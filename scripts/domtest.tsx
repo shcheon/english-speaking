@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from '../src/App';
 import { buildContentRows } from '../content/rows';
-import { findLesson, lessonSets, lessonsForMode, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, type TutorialModeId } from '../src/data/tutorial';
+import { findLesson, lessonSets, lessonsForMode, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, MOVIE_CATEGORIES, ANIME_CATEGORIES, FAIRYTALE_CATEGORIES, type TutorialModeId } from '../src/data/tutorial';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/opic-meta';
 import { lineNote } from '../src/lib/line-note';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
@@ -40,11 +40,17 @@ export const api = {
   tourLessons: lessonsForMode('tour'),
   feelLessons: lessonsForMode('feel'),
   opicLessons: () => lessonsForMode('opic'),
+  movieLessons: () => lessonsForMode('movie'),
+  animeLessons: () => lessonsForMode('anime'),
+  fairytaleLessons: () => lessonsForMode('fairytale'),
   /** 노래는 콘텐츠가 늦게 도착하고 내가 추가한 곡도 붙으므로 그때그때 읽는다 */
   get songLessons() {
     return lessonsForMode('song');
   },
   songCategories: SONG_CATEGORIES,
+  movieCategories: MOVIE_CATEGORIES,
+  animeCategories: ANIME_CATEGORIES,
+  fairytaleCategories: FAIRYTALE_CATEGORIES,
   lineNote,
   opicTypes: OPIC_TYPES,
   opicSits: OPIC_SITUATIONS_NEW,

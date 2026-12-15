@@ -114,6 +114,17 @@ const parts = [
     rows: opicLessons.slice(18),
   },
   {
+    file: 'supabase/seed_content_4.sql',
+    title: 'v3.5.0 — 영화 · 애니메이션 · 동화 레슨',
+    note: '새로 생긴 세 모드의 장면 레슨입니다 (v3.5.0 부터)',
+    rows: rows.filter(
+      (row) =>
+        !row.is_private &&
+        row.kind === 'lesson' &&
+        ['movie', 'anime', 'fairytale'].indexOf(String(row.mode)) >= 0,
+    ),
+  },
+  {
     file: 'supabase/seed_content_private.sql',
     title: '노래 1곡 — 등록된 계정만',
     note: '저작권 콘텐츠라 저장소에는 올리지 않습니다 (DB 에만)',
@@ -132,7 +143,7 @@ writeFileSync(
  * 레슨(50행, 1MB 남짓)은 그대로 두고 가벼운 4행만 다시 올리고 싶을 때 쓴다.
  * seed_content_1~3 과 같은 on conflict (id) do update 라 몇 번을 실행해도 된다.
  */
-const quickRows = rows.filter((row) => !row.is_private && row.kind !== 'lesson');
+const quickRows = rows.filter((row) => !row.is_private && row.kind !== 'lesson' && row.kind !== 'lesson_variants');
 const quickSql = toSql(
   quickRows,
   'v3.3.0 빠른 갱신 — 단어 ' + (quickRows.find((row) => row.kind === 'words')?.payload?.items?.length ?? 0) +
@@ -141,6 +152,25 @@ const quickSql = toSql(
   '레슨은 건드리지 않는다. Supabase SQL Editor 에 이 파일만 붙여 넣고 RUN 하면 단어·패턴·상황이 바로 갱신된다.',
 );
 writeFileSync(path.join(ROOT, 'supabase/seed_v330_expand.sql'), quickSql);
+
+/*
+ * v3.5.0 — 이미 DB 가 있는 사람이 "이 파일만" 붙여 넣으면 되는 증분 파일.
+ *   · 보강 '다른 대화' 행 3개(관광·느낌·OPIc)
+ *   · 새 모드(영화·애니메이션·동화) 레슨 16개
+ * 기존 레슨(관광·느낌·OPIc·노래)의 payload 는 건드리지 않는다.
+ */
+const v350Rows = rows.filter(
+  (row) =>
+    !row.is_private &&
+    (row.kind === 'lesson_variants' ||
+      (row.kind === 'lesson' && ['movie', 'anime', 'fairytale'].indexOf(String(row.mode)) >= 0)),
+);
+const v350Sql = toSql(
+  v350Rows,
+  'v3.5.0 튜토리얼 — 보강 대화 세트 · 영화 · 애니메이션 · 동화',
+  '이 파일만 붙여 넣으면 새 모드와 보강 대화가 바로 DB 에 들어간다. 기존 레슨 본문은 그대로 둔다.',
+);
+writeFileSync(path.join(ROOT, 'supabase/seed_v350_tutorials.sql'), v350Sql);
 
 let report = '';
 parts.forEach((part) => {
