@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import AccountBox from './AccountBox';
 import { APP_VERSION } from '../lib/version';
+import { API_KEY_URL, GEMINI_MODELS, clearApiKey, getApiKey, getModel, setApiKey, setModel } from '../lib/aiReview';
+import { resetSolved } from '../lib/storage';
+import { currentTheme, setTheme, type ThemeId } from '../lib/theme';
 import type { CloudUser } from '../lib/cloud';
 import type { ContentState } from '../lib/contentStore';
 
@@ -22,7 +26,8 @@ interface SettingsTabProps {
  * 설정 — 사이드 메뉴 ⚙️ 설정으로 들어온다.
  * ① 계정: 구글 로그인 / 로그아웃 · 지금 로그인한 계정
  * ② 내 기록 공유: 로그인한 사람만 켜고 끌 수 있다 (공유를 켜야 다른 사람이 내 요약을 본다)
- * ③ 앱 정보: 버전 한 줄
+ * ③ AI 검토 연결: 무료 Gemini API 키 · 모델 (v3.4.0 — 키는 이 기기 localStorage 에만 둔다)
+ * ④ 음성 안내 · 콘텐츠 · 앱 정보
  */
 export default function SettingsTab({
   user,
@@ -35,6 +40,16 @@ export default function SettingsTab({
   content,
   onReloadContent,
 }: SettingsTabProps) {
+  /** AI 검토 연결  키는 입력칸에 있다가 저장을 눌러야 localStorage 로 간다 */
+  const [apiKey, setApiKeyInput] = useState(() => getApiKey());
+  const [model, setModelId] = useState(() => getModel());
+  const [keySaved, setKeySaved] = useState(false);
+  /** 맞힌 문제 초기화 — 한 번 더 눌러야 지운다 (v3.4.0: 단어/패턴 화면에서 설정으로 옮겼다) */
+  const [resetAsk, setResetAsk] = useState<'word' | 'pattern' | null>(null);
+  /** 화면 테마 — 고른 값은 localStorage(eng_theme)에 남는다 */
+  const [theme, setThemeId] = useState<ThemeId>(() => currentTheme());
+  const connected = apiKey.trim().length > 0;
+
   return (
     <section id="tab-settings">
       <div className="card course-card settings-card">
@@ -79,6 +94,157 @@ export default function SettingsTab({
                 : '꺼짐 · 내 기록은 나만 볼 수 있어요.'}
         </p>
         {cloudNote ? <p className="share-err">{cloudNote}</p> : null}
+      </div>
+
+      <div className="card course-card settings-card theme-card">
+        <div className="course-head">
+          <span className="type-badge">화면</span>
+          <span className="course-scene">테마 · 밝기</span>
+        </div>
+        <p className="share-note">앱 전체(머리 · 카드 · 말풍선 · 입력창 · 팝업)에 바로 적용돼요.</p>
+        <div className="theme-acts">
+          <button
+            className={'btn theme-btn' + (theme === 'light' ? ' is-on' : '')}
+            type="button"
+            aria-pressed={theme === 'light'}
+            onClick={() => {
+              setTheme('light');
+              setThemeId('light');
+            }}
+          >
+            ☀️ 화이트 모드
+          </button>
+          <button
+            className={'btn theme-btn' + (theme === 'dark' ? ' is-on' : '')}
+            type="button"
+            aria-pressed={theme === 'dark'}
+            onClick={() => {
+              setTheme('dark');
+              setThemeId('dark');
+            }}
+          >
+            🌙 다크 모드
+          </button>
+        </div>
+      </div>
+
+      <div className="card course-card settings-card ai-card">
+        <div className="course-head">
+          <span className="type-badge">AI 검토</span>
+          <span className="course-scene">Google Gemini · 무료</span>
+        </div>
+        <h3 className="voice-h">🤖 AI 검토 연결 (Google Gemini · 무료)</h3>
+        <p className="share-note">
+          실전에서 <b>✨ AI에게 검토 받기</b>를 누르면 제미나이가 <b>잘한 점 · 못한 점 · 보완점</b>과 자연스러운 수정
+          문장을 써 줘요. 키를 넣지 않으면 검토는 나오지 않고 설정 안내만 나와요.
+        </p>
+
+        <label className="ai-key-label" htmlFor="gemKey">
+          API 키
+        </label>
+        <input
+          id="gemKey"
+          className="ai-key-input"
+          type="password"
+          inputMode="text"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="AIza... 로 시작하는 Gemini API 키"
+          value={apiKey}
+          onChange={(e) => {
+            setApiKeyInput(e.target.value);
+            setKeySaved(false);
+          }}
+        />
+        <div className="ai-key-acts">
+          <button
+            className="btn primary"
+            type="button"
+            onClick={() => {
+              setApiKey(apiKey);
+              setKeySaved(true);
+            }}
+          >
+            {keySaved ? '저장했어요 ✓' : '저장'}
+          </button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              clearApiKey();
+              setApiKeyInput('');
+              setKeySaved(false);
+            }}
+          >
+            지우기
+          </button>
+        </div>
+        <p className="share-note">
+          {connected ? '🟢 연결됨 · AI 검토를 받을 수 있어요.' : '⚪ 아직 키가 없어요 — 아래 링크에서 무료로 발급받으세요.'}
+        </p>
+
+        <label className="ai-key-label" htmlFor="gemModel">
+          모델
+        </label>
+        <select
+          id="gemModel"
+          className="ai-key-input ai-model-select"
+          value={model}
+          onChange={(e) => {
+            setModelId(e.target.value);
+            setModel(e.target.value);
+          }}
+        >
+          {GEMINI_MODELS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label} — {m.note}
+            </option>
+          ))}
+        </select>
+        <p className="share-note">
+          키 발급: <a href={API_KEY_URL} target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> — 카드 등록 없이 무료
+          한도로 써요. 넉넉한 한도가 필요하면 flash-lite, 정밀한 첨삭은 pro 를 고르세요.
+        </p>
+        <p className="share-note">
+          키는 <b>이 기기 브라우저(localStorage)</b> 에만 저장돼요. 계정 · DB 공유 표 · git 에는 올라가지 않으므로, 다른
+          기기에서는 그 기기에서 한 번 더 넣어 주세요.
+        </p>
+      </div>
+
+      <div className="card course-card settings-card">
+        <div className="course-head">
+          <span className="type-badge">학습 기록</span>
+          <span className="course-scene">맞힌 문제 되돌리기</span>
+        </div>
+        <p className="share-note">
+          초기화하면 맞힌 표시가 지워져 그 문제부터 다시 출제돼요. 모은 답변 · 실전 기록 · AI 검토는 지워지지 않아요.
+        </p>
+        <div className="ai-key-acts">
+          <button className="btn" type="button" style={{ color: 'var(--red)' }} onClick={() => setResetAsk('word')}>
+            맞힌 단어 초기화
+          </button>
+          <button className="btn" type="button" style={{ color: 'var(--red)' }} onClick={() => setResetAsk('pattern')}>
+            맞힌 패턴 초기화
+          </button>
+        </div>
+        {resetAsk ? (
+          <div className="ai-key-acts">
+            <button className="btn" type="button" onClick={() => setResetAsk(null)}>
+              취소
+            </button>
+            <button
+              className="btn"
+              type="button"
+              style={{ background: 'var(--red)', borderColor: 'var(--red)', color: '#fff' }}
+              onClick={() => {
+                resetSolved(resetAsk);
+                setResetAsk(null);
+              }}
+            >
+              정말 초기화
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className="card course-card settings-card voice-card">

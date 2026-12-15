@@ -1,4 +1,4 @@
-import { asCustomItemMode, type CustomItemMode, type ExamRecord, type LessonItem, type TutorialRecord } from './types';
+import { asCustomItemMode, type AiReview, type CustomItemMode, type ExamRecord, type LessonItem, type TutorialRecord } from './types';
 
 /* ==================== localStorage / sessionStorage ====================
    기존 단일 파일 앱과 같은 키 이름을 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
@@ -286,6 +286,26 @@ export function saveTutorialRecord(record: TutorialRecord): void {
 
 export function removeTutorialRecord(id: string): void {
   localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(loadTutorialLog().filter((x) => x.id !== id)));
+  changed();
+}
+
+/** ✨ AI에게 검토 받은 결과를 그 답변 한 건에 붙인다 (v3.4.0) */
+export function saveTutorialAiReview(id: string, review: AiReview): void {
+  const list = loadTutorialLog();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  list[i] = { ...list[i], aiReview: review };
+  localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(list.slice(0, 60)));
+  changed();
+}
+
+/** ✨ AI에게 검토 받은 결과를 실전 기록 한 건에 붙인다 — 기록 메뉴에서 다시 본다 (v3.4.0) */
+export function saveExamAiReview(id: string, review: AiReview): void {
+  const list = loadExamLog();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  list[i] = { ...list[i], aiReview: review };
+  localStorage.setItem(K(K_EXAM_LOG), JSON.stringify(list.slice(0, 40)));
   changed();
 }
 

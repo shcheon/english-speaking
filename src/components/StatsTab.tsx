@@ -11,6 +11,7 @@ import { questionByQid } from '../lib/quiz';
 import { dayLabel, getBestCombo, isDone, solvedQuiz } from '../lib/storage';
 import type { ExamRecord, TutorialRecord, WeakTagId } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
+import AiReviewBox from './AiReviewBox';
 import OthersTab from './OthersTab';
 
 interface StatsTabProps {
@@ -387,17 +388,20 @@ export default function StatsTab({
                   <p className="tut-log-meta">
                     {r.catLabel} · {r.lessonTitle}
                   </p>
+                  {r.aiReview ? (
+                    <details className="log-detail">
+                      <summary>AI 검토 다시 보기</summary>
+                      <AiReviewBox review={r.aiReview} onSpeak={(t) => onSpeak(t, 1)} />
+                    </details>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
-          <a
-            className="btn soft full"
-            style={{ marginTop: 10 }}
-            href="prompt:영어스피킹 기록에 저장된 튜토리얼 실전 답변을 피클이 검토해 줘"
-          >
-            ✨ 피클에게 AI 검토받기
-          </a>
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
+            ✨ AI 검토는 그 답변을 낸 실전 화면에서 <b>✨ AI에게 검토 받기</b>를 눌렀을 때만 받을 수 있어요. 받은 검토는
+            위 목록의 그 답변에 그대로 남습니다.
+          </p>
         </div>
       )}
 

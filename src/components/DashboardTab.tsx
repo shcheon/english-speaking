@@ -22,7 +22,7 @@ interface DashboardTabProps {
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
-  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '개념 → 연습 5문항 → 실전' },
+  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '다이얼로그 → 연습 5문항 → 실전' },
   { view: 'words', ico: '📖', title: '단어 퀴즈', sub: '빈출 어휘 4지선다' },
   { view: 'patterns', ico: '🧩', title: '문장 패턴', sub: '뜻·패턴·빈칸 3유형' },
   { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },

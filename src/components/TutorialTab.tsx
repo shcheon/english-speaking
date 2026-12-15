@@ -31,10 +31,11 @@ import { practiceQuizzes } from '../lib/practice';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
-import PracticeStage from './PracticeStage';
+import PracticeStage, { type AiState } from './PracticeStage';
 import SceneArt from './SceneArt';
 
-const STEP_LABELS = ['모드', '카테고리', '개념', '연습', '실전'];
+/* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서) */
+const STEP_LABELS = ['모드', '카테고리', '다이얼로그', '연습', '실전'];
 
 interface TutorialTabProps {
   mode: TutorialModeId | null;
@@ -77,6 +78,10 @@ interface TutorialTabProps {
   onItemDeleted: (id: string) => void;
   /** 공유 표를 못 쓸 때(shared_songs.sql 미실행) 보여 줄 한 줄 */
   sharedNote: string | null;
+  /** ✨ AI에게 검토 받기 (v3.4.0) */
+  ai: AiState;
+  onAiReview: () => void;
+  promptText: string;
 }
 
 /** 모드별 2단계 화면의 제목·설명·빈 목록 안내 */
@@ -163,6 +168,9 @@ export default function TutorialTab({
   onItemSaved,
   onItemDeleted,
   sharedNote,
+  ai,
+  onAiReview,
+  promptText,
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
@@ -781,7 +789,7 @@ export default function TutorialTab({
 
           {lesson ? (
             <p className="course-hint">
-              지금 조합 · {lesson.title} — 아래 ‘개념 보기’로 이어서 시작하세요.
+              지금 조합 · {lesson.title} — 아래 ‘다이얼로그 보기’로 이어서 시작하세요.
             </p>
           ) : null}
 
@@ -984,8 +992,11 @@ export default function TutorialTab({
           onSpeak={onSpeak}
           onChangeQuestion={changeTutorQuestion}
           questionCount={tutorQuestions.length}
-          aiPrompt="영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
           hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
+          ai={ai}
+          onAiReview={onAiReview}
+          onOpenSettings={onOpenSettings}
+          promptText={promptText}
         />
       )}
 

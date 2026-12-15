@@ -3,6 +3,26 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.4.0 — 2026-12-15
+
+**✨ 실전 AI 검토(Gemini) 연결 · 모델 선택 · 퀴즈 화면 정리**
+
+- [Feat] ✨ AI에게 검토 받기 — 답을 제출한 뒤 이 버튼을 누르면 Google Gemini 가 ① 잘한 점 ② 못한 점 ③ 보완점 + 자연스러운 수정 문장을 한국어로 써 주고, 그 결과를 eng_exam_log 의 그 답변(aiReview)에 남겨 기록 → 실전 기록에서 다시 본다 (lib/aiReview · components/AiReviewBox · PracticeStage)
+- [Feat] ⚙️ 설정 → 🤖 AI 검토 연결 (Google Gemini · 무료) — API 키 입력칸(비밀번호 마스킹 · 저장/지우기) + 발급 링크(aistudio.google.com/apikey) + '카드 등록 없이 무료 한도' 안내. 키는 이 기기 localStorage(eng_gemini_key)에만 두고 계정 · DB · git 에는 올리지 않는다 (components/SettingsTab)
+- [Feat] AI 검토 모델 선택 — gemini-2.5-flash(기본 · 추천) · gemini-2.5-flash-lite(빠름 · 무료 한도 넉넉) · gemini-2.5-pro(정밀 · 무료 한도 적음). 고른 모델을 eng_gemini_model 에 저장하고 웹 호출·미니앱 /api/ai-review 가 그 모델로 부른다
+- [Fix] 답을 제출한 직후에는 저장 확인과 ✨ AI에게 검토 받기 버튼만 — 규칙 기반 잘한 점 · 아쉬운 점 · 보완점 3단 상자를 자동으로 띄우지 않고, AI 검토를 실제로 받았을 때만 잘한 점 · 못한 점 · 보완점이 그 아래에 붙는다 (실전 모드 · 튜토리얼 실전 · 기록)
+- [Fix] Gemini 무료 한도(429)·서버 오류면 gemini-2.5-flash-lite 로 한 번 더 시도하고, 키가 틀리면 '⚙️ 설정에서 키를 다시 확인해 주세요' 로 안내한다
+- [Feat] 키가 없으면 '⚙️ 설정에서 무료 Gemini API 키를 넣으면 여기 바로 AI 검토 결과가 나와요' + ⚙️ 설정으로 이동 + 질문·답변 프롬프트 복사(복사가 막히면 프롬프트를 화면에 보여 줌) (components/PracticeStage)
+- [UI] 단어 · 문장 패턴 퀴즈 카드 정리 — 상단 태그(단어/문장 패턴 · 종류)와 '보기 4개 중 하나를 고르세요', '…고르세요' 안내를 걷어내고 문제 문장을 카드 맨 위에 20px · 진한 글씨로 (components/QuizCard · index.css)
+- [UI] 맞힌 단어/문장 패턴 초기화를 단어 · 패턴 화면에서 ⚙️ 설정 → 학습 기록으로 옮겼다 — 한 번 더 눌러 확인 (components/WordsTab · PatternsTab · SettingsTab)
+- [Fix] 개념 화면 말풍선이 390px 화면 밖으로 넘치지 않게 — flex 자식 min-width:0 · box-sizing, 긴 영어 낱말은 그때만 끊는 overflow-wrap:anywhere (index.css)
+- [Fix] 기록 → 실전 기록 · 튜토리얼 답변은 받은 AI 검토를 그대로 다시 보여 주고, 받지 않은 답변에는 안내 한 줄만 남긴다 (components/ExamLogTab · StatsTab)
+- [Feat] ⚙️ 설정에 ☀️ 화이트 / 🌙 다크 테마 — 고른 값은 이 기기 localStorage(eng_theme)에 저장하고 html[data-theme] 로 즉시 반영해 머리 · 카드 · 말풍선 · 입력창 · 팝업이 함께 바뀐다 (lib/theme · components/SettingsTab)
+- [UI] 튜토리얼 3단계 이름을 '개념' 대신 '다이얼로그' 로 — 스텝퍼 · 머리 부제 · 안내 문구 (components/TutorialTab · Header · DashboardTab · data/info)
+- [Fix] 다이얼로그 화면의 ‹ Prev 는 첫 대화에서, Next › 는 마지막 대화에서 비활성화되고 흐리게 보인다 (index.css .btn:disabled)
+- [Test] scripts/dom-run.cjs 480항목 · tools/mini-english-dom-run.cjs 336항목 — 테마 전환 · 다이얼로그 이름 · Prev/Next 비활성화 · 퀴즈 카드 정리 · 초기화 위치 · AI 검토 흐름
+- [Infra] 버전 v3.4.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.3.0 — 2026-12-15
 
 **🚀 문제 확장(단어 262·패턴 164·실전 질문 981) · 질문 바꾸기 · 카테고리 추가 · 연습 5문항 · 음성 안내**

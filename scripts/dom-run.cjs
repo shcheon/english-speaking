@@ -202,6 +202,7 @@ async function answerQuiz(card) {
   /* ---------- 2. 튜토리얼 학습 — 첫 화면에서 한 번 더 ---------- */
   await goTo('튜토리얼 학습');
   check('스텝퍼 5단계', all('.stepper .step-unit').length === 5, String(all('.stepper .step-unit').length));
+  check('스텝퍼 3번째 = 다이얼로그', text(all('.stepper .step-lb')[2]) === '다이얼로그', all('.stepper .step-lb').map(text).join(' → '));
   check('모드 카드 7개 — 한 목록', all('#tab-course .mode-cards .mode-card').length === 7, String(all('#tab-course .mode-cards .mode-card').length));
   check('모드 그리드 하나', all('#tab-course .mode-cards').length === 1, String(all('#tab-course .mode-cards').length));
   check('모드 이름', has('관광여행') && has('느낌·경험 말하기') && has('OPIC 시험') && has('노래'));
@@ -294,6 +295,10 @@ async function answerQuiz(card) {
   let card = document.querySelector('.quiz-card');
   check('단어 문제 카드', !!card);
   check('단어 보기 4개', all('.quiz-card .quiz-opt').length === 4, String(all('.quiz-card .quiz-opt').length));
+  /* v3.4.0 — 카드 위 태그 · '보기 4개 중 고르세요' · '…고르세요' 안내 없이 문제가 맨 위 */
+  check('단어 카드 — 상단 태그 없음', !card.querySelector('.type-badge') && !card.querySelector('.course-head'), 'badge');
+  check('단어 카드 — 보기 안내 문구 없음', text(card).indexOf('보기 4개') < 0 && text(card).indexOf('고르세요') < 0, text(card).slice(0, 60));
+  check('단어 카드 — 문제가 카드 맨 위', card.firstElementChild && card.firstElementChild.classList.contains('quiz-prompt'), card.firstElementChild ? card.firstElementChild.className : 'none');
   const firstWord = await answerQuiz(card);
   check('단어 정답 표시', has('정답이에요'));
   check('단어 해설(예문·뜻)', has(firstWord.q.exKo) && has(firstWord.q.exEn), firstWord.q.exKo);
@@ -322,18 +327,22 @@ async function answerQuiz(card) {
   await goTo('문장 패턴');
   check('패턴 화면', text(document.querySelector('.brand h1')) === '문장 패턴');
   check('패턴 전체 문항', has('0/' + api.patternQuestions('all').length), text(document.querySelector('.quiz-status')));
-  const labels = [];
+  const patternCard = document.querySelector('.quiz-card');
+  check('패턴 카드 — 상단 태그 없음', !!patternCard && !patternCard.querySelector('.type-badge') && !patternCard.querySelector('.course-head'), 'badge');
+  check('패턴 카드 — 보기 안내 문구 없음', !!patternCard && text(patternCard).indexOf('보기 4개') < 0 && text(patternCard).indexOf('고르세요') < 0, patternCard ? text(patternCard).slice(0, 60) : 'none');
+  check('패턴 카드 — 문제가 카드 맨 위', !!patternCard && patternCard.firstElementChild && patternCard.firstElementChild.classList.contains('quiz-prompt'), patternCard && patternCard.firstElementChild ? patternCard.firstElementChild.className : 'none');
+  const kinds = [];
   for (let i = 0; i < 6; i += 1) {
     const c = document.querySelector('.quiz-card');
     if (!c) break;
-    labels.push(text(c.querySelector('.type-badge')));
+    kinds.push(String(c.getAttribute('data-qid') || '').split('#')[1] || '');
     await answerQuiz(c);
     check('패턴 해설 표시 ' + i, has('정답이에요'));
     const nextBtn = btn('다음 문제');
     if (nextBtn) await click(nextBtn);
   }
-  const uniqLabels = labels.filter((v, i, a) => a.indexOf(v) === i);
-  check('패턴 3유형 섞임', uniqLabels.length >= 2, uniqLabels.join(' / '));
+  const uniqKinds = kinds.filter((v, i, a) => v && a.indexOf(v) === i);
+  check('패턴 3유형 섞임', uniqKinds.length >= 2, uniqKinds.join(' / '));
   check('패턴 정답 저장', Object.keys(ls).some((k) => k.indexOf('eng_pattern_q_') === 0));
 
   /* ---------- 5. 표현 복습 — 오래된 순 ---------- */
@@ -424,11 +433,14 @@ async function answerQuiz(card) {
   check('Prev 넘어가도 초기화 유지', all('.turn-dialog .bubble-ko').length === 0, koNow().join(' | '));
   await click(btn('‹ Prev'));
   check('Prev → 1 / 6', has('1 / 6'), text(document.querySelector('.dialog-progress')));
+  /* v3.4.0 — 첫 대화에서 Prev 는 비활성화, 마지막 대화에서 Next 는 비활성화 */
+  check('첫 대화에서 ‹ Prev 는 비활성화', !!btn('‹ Prev') && btn('‹ Prev').disabled === true, String(btn('‹ Prev') && btn('‹ Prev').disabled));
   for (let i = 0; i < 5; i += 1) {
     const next = btn('Next');
     if (next && !next.disabled) await click(next);
   }
   check('마지막 대사 6 / 6', has('6 / 6'), text(document.querySelector('.dialog-progress')));
+  check('마지막 대화에서 Next 는 비활성화', !!btn('Next') && btn('Next').disabled === true, String(btn('Next') && btn('Next').disabled));
   /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없다. 설명은 말풍선 안에서만. */
   check('개념 — 대화를 끝까지 봐도 하단 중요 표현 카드 없음', !document.querySelector('.notes-card') && !document.querySelector('.note-list'), text(document.querySelector('#tab-course')).slice(0, 60));
   check('개념 — 학습 포인트는 말풍선 안에서만', all('.turn-dialog .bubble-note').length === 0, String(all('.turn-dialog .bubble-note').length));
@@ -584,8 +596,27 @@ async function answerQuiz(card) {
   check('실전 답변 저장', tutLog.length === 1 && tutLog[0].answer.indexOf('quiet room') >= 0, JSON.stringify(tutLog[0] || {}).slice(0, 120));
   check('저장 항목 = 질문·모드·카테고리·날짜', tutLog[0].mode === 'tour' && tutLog[0].modeLabel === '관광여행' && tutLog[0].catLabel === '호텔 체크인·요청' && typeof tutLog[0].at === 'number', JSON.stringify(tutLog[0] || {}).slice(0, 200));
   check('실전 화면에는 답변 목록을 두지 않는다', !document.querySelector('#tab-course .tut-log'), 'tut-log');
-  const promptLink = Array.from(document.querySelectorAll('a')).find((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0);
-  check('피클 AI 검토 링크', !!promptLink, promptLink ? promptLink.getAttribute('href') : 'none');
+  /* v3.4.0 — 제출 직후에는 저장 확인과 ✨ AI에게 검토 받기 버튼만. 3단 상자는 AI 검토를 받아야 나온다 */
+  check('제출 직후 3단 피드백 상자 없음', !document.querySelector('#tab-course .fb-group') && !has('아쉬운 점'), 'fb');
+  check('prompt: 링크 없음 (피클 표기 정리)', !Array.from(document.querySelectorAll('a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'prompt');
+  const tutAiBtn = btn('AI에게 검토 받기', document.querySelector('#tab-course .exam-result'));
+  check('AI 검토 버튼 이름 = ✨ AI에게 검토 받기', !!tutAiBtn && text(tutAiBtn).indexOf('피클') < 0, tutAiBtn ? text(tutAiBtn) : 'none');
+  await click(tutAiBtn);
+  check(
+    '키가 없을 때 → 설정 안내',
+    has('⚙️ 설정에서 무료 Gemini API 키를 넣으면 여기 바로 AI 검토 결과가 나와요'),
+    text(document.querySelector('#tab-course .ai-nokey')).slice(0, 90),
+  );
+  check('키가 없을 때 → ⚙️ 설정으로 이동 버튼', !!btn('설정으로 이동', document.querySelector('#tab-course .ai-nokey')));
+  check('키가 없을 때 → 프롬프트 복사 버튼', !!btn('질문·답변 프롬프트 복사', document.querySelector('#tab-course .ai-nokey')));
+  check('키가 없을 때는 3단 상자를 만들지 않는다', !document.querySelector('#tab-course .ai-review'), 'ai-review');
+  await click(btn('질문·답변 프롬프트 복사', document.querySelector('#tab-course .ai-nokey')));
+  const tutPromptBox = document.querySelector('#tab-course .ai-prompt-box');
+  check(
+    '복사가 막히면 프롬프트를 화면에 보여 준다',
+    !!tutPromptBox && tutPromptBox.value.indexOf('내 답변:') >= 0 && tutPromptBox.value.indexOf('quiet room') >= 0,
+    tutPromptBox ? tutPromptBox.value.slice(0, 60) : 'none',
+  );
 
   /* ---------- 7. 느낌·경험 — 카테고리에서 감정 흐름 · 아쉬움 · 주제 전환 ---------- */
   await click(all('.stepper .step-btn')[0]);
@@ -707,14 +738,19 @@ async function answerQuiz(card) {
     );
   })(), all('#tab-dashboard .dash-fill').map((f) => f.style.width).join(','));
 
-  /* ---------- 10. 초기화 (단어 화면에서 그 종류만) ---------- */
+  /* ---------- 10. 초기화 (v3.4.0 — 단어 화면이 아니라 ⚙️ 설정 → 학습 기록) ---------- */
   await goTo('단어');
-  await click(btn('맞힌 단어 문제 초기화'));
-  await click(btn('정말 초기화'));
+  check('단어 화면에는 초기화 버튼이 없다', !btn('맞힌 단어 문제 초기화', document.querySelector('#tab-words')), text(document.querySelector('#tab-words')).slice(-60));
+  await goTo('설정');
+  check('설정에 맞힌 단어 초기화', !!btn('맞힌 단어 초기화', document.querySelector('#tab-settings')));
+  check('설정에 맞힌 패턴 초기화', !!btn('맞힌 패턴 초기화', document.querySelector('#tab-settings')));
+  await click(btn('맞힌 단어 초기화', document.querySelector('#tab-settings')));
+  await click(btn('정말 초기화', document.querySelector('#tab-settings')));
   check('단어 초기화', !Object.keys(ls).some((k) => k.indexOf('eng_word_q_') === 0), Object.keys(ls).filter((k) => k.indexOf('eng_') === 0).join(','));
   check('패턴 기록 유지', Object.keys(ls).some((k) => k.indexOf('eng_pattern_q_') === 0));
 
   /* ---------- 11. 음성 실패 안내 (jsdom 에는 speechSynthesis 가 없다) ---------- */
+  await goTo('단어');
   await click(document.querySelector('.quiz-card .bubble-play'));
   check('음성 실패 안내', has('음성을 재생하지 못했어요.'), text(document.querySelector('.toast')));
 
@@ -726,6 +762,34 @@ async function answerQuiz(card) {
   check('설정 화면', text(document.querySelector('.brand h1')) === '설정', text(document.querySelector('.brand h1')));
   check('설정 화면 — 로그인 전 안내', text(document.querySelector('#tab-settings')).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings')).slice(0, 80));
   check('설정 화면 — 공유 스위치는 로그인 전 꺼짐', !!document.querySelector('#tab-settings .share-switch') && document.querySelector('#tab-settings .share-switch').disabled, text(document.querySelector('#tab-settings .share-card')));
+
+  /* v3.4.0 — ⚙️ 설정 안의 🤖 AI 검토 연결 (키·모델은 이 기기 localStorage 에만) */
+  const aiCard = document.querySelector('#tab-settings .ai-card');
+  check('설정 — AI 검토 연결 카드', !!aiCard && has('🤖 AI 검토 연결 (Google Gemini · 무료)'), aiCard ? text(aiCard).slice(0, 60) : 'none');
+  const keyInput = document.querySelector('#gemKey');
+  check('설정 — API 키는 비밀번호로 가려진다', !!keyInput && keyInput.type === 'password', keyInput ? keyInput.type : 'none');
+  check('설정 — 카드 등록 없이 무료 안내', has('카드 등록 없이 무료'), text(aiCard).slice(0, 200));
+  check('설정 — 발급 링크 aistudio.google.com/apikey', !!aiCard.querySelector('a[href="https://aistudio.google.com/apikey"]'), 'link');
+  const modelSel = document.querySelector('#gemModel');
+  check(
+    '설정 — 모델 선택 3개 (기본 flash)',
+    !!modelSel && Array.from(modelSel.options).map((o) => o.value).join(',') === 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro' && modelSel.value === 'gemini-2.5-flash',
+    modelSel ? Array.from(modelSel.options).map((o) => o.value).join(',') + ' / ' + modelSel.value : 'none',
+  );
+  check('설정 — 저장·지우기 버튼', !!btn('저장', aiCard) && !!btn('지우기', aiCard));
+  setInput(keyInput, 'AIza-TEST-KEY');
+  await wait();
+  await click(btn('저장', document.querySelector('#tab-settings .ai-card')));
+  await wait();
+  check('키는 이 기기 localStorage 에만 저장', ls.getItem('eng_gemini_key') === 'AIza-TEST-KEY', String(ls.getItem('eng_gemini_key')));
+  check('저장 뒤 연결됨 안내', has('연결됨'), text(document.querySelector('#tab-settings .ai-card')).slice(0, 200));
+  const selectSetter = Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, 'value').set;
+  selectSetter.call(document.querySelector('#gemModel'), 'gemini-2.5-pro');
+  document.querySelector('#gemModel').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await wait();
+  check('고른 모델도 이 기기에 저장', ls.getItem('eng_gemini_model') === 'gemini-2.5-pro', String(ls.getItem('eng_gemini_model')));
+  check('설정 — 학습 기록 초기화 두 버튼', !!btn('맞힌 단어 초기화', document.querySelector('#tab-settings')) && !!btn('맞힌 패턴 초기화', document.querySelector('#tab-settings')), 'reset');
+
   await click(btn('Google로 로그인', document.querySelector('#tab-settings .dr-account')));
   await sleep(160);
   const acctText = text(document.querySelector('#tab-settings .dr-account'));
@@ -736,6 +800,17 @@ async function answerQuiz(card) {
   check('계정 기록이 서버에 저장', fakeRows.has(USER_ME.id) && !!fakeRows.get(USER_ME.id).stats, JSON.stringify(fakeRows.get(USER_ME.id) || {}).slice(0, 80));
   check('이 기기 기록을 계정으로 이사', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_') === 0).length + '개');
   check('이사해도 이 기기 기록은 남는다', (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, guestTutorial + '건');
+
+  /* v3.4.0 — ☀️ 화이트 / 🌙 다크 테마 (html[data-theme] · eng_theme) */
+  const themeLight = btn('화이트 모드', document.querySelector('#tab-settings .theme-card'));
+  const themeDark = btn('다크 모드', document.querySelector('#tab-settings .theme-card'));
+  check('설정 — 테마 버튼 두 개', !!themeLight && !!themeDark, text(document.querySelector('#tab-settings .theme-card')).slice(0, 60));
+  await click(themeDark);
+  check('다크 모드 → html[data-theme=dark]', document.documentElement.getAttribute('data-theme') === 'dark', String(document.documentElement.getAttribute('data-theme')));
+  check('테마는 localStorage(eng_theme)에 저장', ls.getItem('eng_theme') === 'dark', String(ls.getItem('eng_theme')));
+  check('다크 버튼이 켜짐 표시', btn('다크 모드', document.querySelector('#tab-settings .theme-card')).classList.contains('is-on'), 'is-on');
+  await click(btn('화이트 모드', document.querySelector('#tab-settings .theme-card')));
+  check('화이트 모드로 되돌림', document.documentElement.getAttribute('data-theme') === 'light' && ls.getItem('eng_theme') === 'light', String(document.documentElement.getAttribute('data-theme')) + ' / ' + String(ls.getItem('eng_theme')));
 
   /* 설정에서도 공유를 끄고 켤 수 있다 */
   await click(document.querySelector('#tab-settings .share-switch'));
@@ -838,13 +913,69 @@ async function answerQuiz(card) {
   setTextarea(document.querySelector('#tab-exam .exam-answer'), 'I live in a small apartment near the river, and I usually walk along the river in the evening.');
   await wait();
   await click(btn('답변 제출하고 기록에 남기기', document.querySelector('#tab-exam')));
-  check('실전 모드 제출 → 3단 피드백', !!document.querySelector('#tab-exam .fb-group.good') && !!document.querySelector('#tab-exam .fb-group.weak') && !!document.querySelector('#tab-exam .fb-group.fix'), 'fb');
+  /* v3.4.0 — 제출 직후에는 저장 확인 + AI 검토 버튼만 (3단 상자 없음) */
+  check('실전 모드 제출 → 3단 피드백 상자 없음', !document.querySelector('#tab-exam .fb-group') && !has('아쉬운 점'), 'fb');
   check(
     '실전 모드 기록 저장',
     Object.keys(ls).some((k) => k.slice(-'eng_exam_log'.length) === 'eng_exam_log'),
     Object.keys(ls).filter((k) => k.indexOf('exam') >= 0).join(','),
   );
-  check('실전 모드 — AI 첨삭 링크', Array.from(document.querySelectorAll('#tab-exam a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'link');
+  const examAiBtn = btn('AI에게 검토 받기', document.querySelector('#tab-exam .exam-result'));
+  check('실전 모드 — ✨ AI에게 검토 받기 버튼', !!examAiBtn, examAiBtn ? text(examAiBtn) : 'none');
+  check('실전 모드 — prompt: 링크 없음', !Array.from(document.querySelectorAll('#tab-exam a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'link');
+
+  /* Gemini mock — 고른 모델(gemini-2.5-pro)로 부르고 JSON 검토를 돌려준다 */
+  const gemCalls = [];
+  const geminiOk = async (url, init) => {
+    gemCalls.push({ url: String(url), body: init && init.body ? String(init.body) : '' });
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    good: ['질문에 영어로 끝까지 답했어요', '장소와 시간 표현이 자연스러워요'],
+                    weak: ['and 로만 이어서 두 문장이 한 덩어리예요'],
+                    fix: ['because 로 이유를 붙여 보세요'],
+                    corrected: 'I live in a small apartment near the river, and I walk there every evening because it helps me relax.',
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    };
+  };
+  global.fetch = geminiOk;
+  dom.window.fetch = geminiOk;
+  await click(examAiBtn);
+  await sleep(80);
+  check('Gemini 호출 — generativelanguage', gemCalls.length === 1 && gemCalls[0].url.indexOf('generativelanguage.googleapis.com') >= 0, gemCalls[0] ? gemCalls[0].url.slice(0, 80) : 'none');
+  check('Gemini 호출 — 고른 모델(gemini-2.5-pro)', gemCalls.length === 1 && gemCalls[0].url.indexOf('gemini-2.5-pro') >= 0, gemCalls[0] ? gemCalls[0].url.slice(0, 100) : 'none');
+  check('Gemini 호출 — 키·질문·내 답변을 보낸다', gemCalls.length === 1 && gemCalls[0].url.indexOf('AIza-TEST-KEY') >= 0 && gemCalls[0].body.indexOf('near the river') >= 0, gemCalls[0] ? gemCalls[0].body.slice(0, 60) : 'none');
+  const aiBox = document.querySelector('#tab-exam .ai-review');
+  check('AI 검토 결과 — 잘한 점 · 못한 점 · 보완점', !!aiBox && !!aiBox.querySelector('.fb-group.good') && !!aiBox.querySelector('.fb-group.weak') && !!aiBox.querySelector('.fb-group.fix'), 'ai-review');
+  check(
+    'AI 검토 — 세 제목 그대로',
+    !!aiBox && text(aiBox).indexOf('잘한 점') >= 0 && text(aiBox).indexOf('못한 점') >= 0 && text(aiBox).indexOf('보완점') >= 0,
+    aiBox ? text(aiBox).slice(0, 80) : 'none',
+  );
+  check('AI 검토 — 모델 이름 표시', !!aiBox && text(aiBox).indexOf('gemini-2.5-pro') >= 0, aiBox ? text(aiBox.querySelector('.ai-review-model')) : 'none');
+  check('AI 검토 — 자연스러운 수정 문장', !!aiBox && text(aiBox.querySelector('.ai-corrected-en')).indexOf('because it helps me relax') >= 0, aiBox ? text(aiBox.querySelector('.ai-corrected-en')) : 'none');
+  const examLogKey = Object.keys(ls).find((k) => k.slice(-'eng_exam_log'.length) === 'eng_exam_log');
+  const examLogNow = JSON.parse(ls.getItem(examLogKey) || '[]');
+  check(
+    'eng_exam_log 에 AI 검토를 함께 저장',
+    !!examLogNow.length && !!examLogNow[0].aiReview && examLogNow[0].aiReview.good[0].indexOf('끝까지 답했어요') >= 0 && examLogNow[0].aiReview.model === 'gemini-2.5-pro',
+    JSON.stringify(examLogNow[0] && examLogNow[0].aiReview).slice(0, 120),
+  );
+  delete global.fetch;
+  delete dom.window.fetch;
 
   /* ---------- 14. v3.0.0 — 학습 콘텐츠를 DB 에서 · 노래는 등록된 계정만 ---------- */
   check('콘텐츠 = DB 행 54개 (단어·패턴·300문장·OPIc·레슨 50)', contentApi.rows.length === 54, String(contentApi.rows.length));
@@ -949,7 +1080,7 @@ async function answerQuiz(card) {
   check('완료 안내가 뜬다', !!document.querySelector('.job-bar.is-done') && text(document.querySelector('.job-bar.is-done')).indexOf('만들었어요') >= 0, text(document.querySelector('.job-bar')));
   check('완료 안내에 바로 열기 단추', !!btn('열기', document.querySelector('.job-bar.is-done')), text(document.querySelector('.job-bar.is-done')));
   await click(btn('열기', document.querySelector('.job-bar.is-done')));
-  check('열기 → 그 항목의 개념 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '개념', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('열기 → 그 항목의 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('개념 화면 제목 = 내가 넣은 제목', text(document.querySelector('.scene-title')) === SONG_TITLE, text(document.querySelector('.scene-title')));
   check('내 노래 개념 = 1 / 4', has('1 / 4'), text(document.querySelector('.dialog-progress')));
   check('구간 머리말 = Verse 1', text(document.querySelector('.lyric-part')) === 'Verse 1', text(document.querySelector('.lyric-part')));
@@ -1099,7 +1230,7 @@ async function answerQuiz(card) {
     String(airportSets.length) + ' / ' + (airportSets[airportSets.length - 1] || {}).title,
   );
   await click(btn('열기', document.querySelector('.job-bar.is-done')));
-  check('열기 → 그 카테고리의 개념 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '개념', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('열기 → 그 카테고리의 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('내 다이얼로그가 개념 화면에 열린다', text(document.querySelector('.scene-title')) === '호텔 체크인 대화', text(document.querySelector('.scene-title')));
   check('내 다이얼로그 → 개념 화면', has('1 / 3'), text(document.querySelector('.dialog-progress')));
   check('첫 말풍선 화자 = 직원', text(document.querySelector('.turn-dialog .bubble-who')) === '직원', text(document.querySelector('.turn-dialog .bubble-who')));
@@ -1265,7 +1396,7 @@ async function answerQuiz(card) {
   const catWrap2 = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('면접 영어') >= 0);
   check('카테고리 카드는 그대로 하나 (안에 다이얼로그가 쌓인다)', all('#tab-course .cat-card-wrap').filter((w) => text(w).indexOf('면접') >= 0).length === 1, String(all('#tab-course .cat-card').length));
   await click(btn('열기', document.querySelector('.job-bar.is-done')));
-  check('열기 → 그 카테고리 개념 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '개념', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('열기 → 그 카테고리 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('새 다이얼로그가 개념 화면에 열린다', text(document.querySelector('.scene-title')) === '첫 면접 대화', text(document.querySelector('.scene-title')));
   check('카테고리 안 다이얼로그는 1세트', !document.querySelector('.set-btn') || all('.set-btn').length >= 0, 'set');
   /* ✏️ 로 카테고리 이름 수정 */

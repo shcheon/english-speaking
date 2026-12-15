@@ -41,8 +41,12 @@ import * as sharedSongs from './lib/sharedSongs';
 import type { CustomItemMode } from './lib/types';
 import { gradeAnswer, questionTypeOf, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import * as store from './lib/storage';
+import * as ai from './lib/aiReview';
+import * as theme from './lib/theme';
+import type { AiState } from './components/PracticeStage';
 import { speakText, type SpeakOptions } from './lib/tts';
 import type {
+  AiReview,
   AppView,
   ExamFeedback,
   ExamRecord,
@@ -151,6 +155,14 @@ export default function App() {
   const [examLog, setExamLog] = useState<ExamRecord[]>(() => store.loadExamLog());
   const weakness = useMemo(() => weaknessSummary(examLog), [examLog]);
 
+  /** ✨ AI에게 검토 받기 (v3.4.0) — 제출한 답 한 건의 문맥과 그 기록 id */
+  const [tutAi, setTutAi] = useState<AiState>({ status: 'idle' });
+  const [examAi, setExamAi] = useState<AiState>({ status: 'idle' });
+  const [tutAiCtx, setTutAiCtx] = useState<(ai.AiReviewInput & { recordId: string }) | null>(null);
+  const [examAiCtx, setExamAiCtx] = useState<(ai.AiReviewInput & { recordId: string }) | null>(null);
+  const tutPromptText = useMemo(() => (tutAiCtx ? ai.buildPrompt(tutAiCtx) : ''), [tutAiCtx]);
+  const examPromptText = useMemo(() => (examAiCtx ? ai.buildPrompt(examAiCtx) : ''), [examAiCtx]);
+
   /** 서랍·팝업 — 리치봉봉과 같은 배치 */
   const [sideOpen, setSideOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -164,6 +176,11 @@ export default function App() {
   const [bootLeaving, setBootLeaving] = useState(false);
 
   const patch = useCallback((p: Partial<AppState>) => setSt((s) => ({ ...s, ...p })), []);
+
+  /* v3.4.0 — 저장된 화면 테마(☀️ 화이트 / 🌙 다크)를 앱을 열 때 한 번 적용한다 */
+  useEffect(() => {
+    theme.bootTheme();
+  }, []);
 
   /* ---------- 학습 콘텐츠 (v3.0.0 — DB 에서 받아 온다) ---------- */
 
@@ -545,6 +562,7 @@ export default function App() {
   useEffect(() => {
     setTutAnswer('');
     setTutSubmitted(false);
+    setTutAi({ status: 'idle' });
   }, [tutorialLesson?.id]);
 
   const setTutorialMode = (mode: TutorialModeId) => {
@@ -587,8 +605,11 @@ export default function App() {
     store.saveTutorialRecord(record);
     setTutorialLog(store.loadTutorialLog());
     setTutSubmitted(true);
+    /* 이 답 한 건의 문맥을 쟁어 둔다 — ✨ AI에게 검토 받기가 이걸로 부른다 */
+    setTutAiCtx({ recordId: record.id, question: real.qEn, modelAnswer: '', userAnswer: text });
+    setTutAi({ status: 'idle' });
     force();
-    notify('답변을 기록에 저장했어요. ✨ 피클에게 검토를 맡길 수 있어요.');
+    notify('답변을 기록에 저장했어요. ✨ AI에게 검토 받기를 누르면 잘한 점 · 못한 점 · 보완점이 나와요.');
   };
 
   const removeTutorialRecord = (id: string) => {
@@ -657,6 +678,7 @@ export default function App() {
     setExamAnswer(store.getExamAnswer(examItem.id));
     setExamSubmitted(false);
     setExamFeedback(null);
+    setExamAi({ status: 'idle' });
   }, [examItem.id]);
 
   /* ---------- 실전 모드 ---------- */
@@ -703,6 +725,7 @@ export default function App() {
       setExamAnswer('');
       setExamSubmitted(false);
       setExamFeedback(null);
+      setExamAi({ status: 'idle' });
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
@@ -737,12 +760,51 @@ export default function App() {
     setExamLog(store.loadExamLog());
     setExamFeedback(feedback);
     setExamSubmitted(true);
+    /* 이 답 한 건의 문맥 — ✨ AI에게 검토 받기가 이걸로 부른다 */
+    setExamAiCtx({ recordId: record.id, question: examItem.qEn, modelAnswer: examItem.en, userAnswer: text });
+    setExamAi({ status: 'idle' });
     if (!store.isDone(examItem.id)) {
       store.setDone(examItem.id, true);
       store.bumpStreak();
     }
     force();
-    notify('제출했어요. ① 잘한 점 ② 아쉬운 점 ③ 보완점을 확인해 보세요.');
+    notify('제출했어요. ✨ AI에게 검토 받기를 누르면 잘한 점 · 못한 점 · 보완점이 나와요.');
+  };
+
+  /**
+   * ✨ AI에게 검토 받기 (v3.4.0) — 웹은 이 브라우저에서 제미나이를 직접 부른다.
+   * 키가 없으면 호출하지 않고 설정 안내만 띄운다. 받은 결과는 그 기록에도 남긴다.
+   */
+  const runAiReview = async (kind: 'tut' | 'exam') => {
+    const ctx = kind === 'tut' ? tutAiCtx : examAiCtx;
+    const setAi = kind === 'tut' ? setTutAi : setExamAi;
+    if (!ctx) return;
+    const apiKey = ai.getApiKey();
+    if (!apiKey) {
+      setAi({ status: 'nokey' });
+      return;
+    }
+    setAi({ status: 'loading' });
+    try {
+      const review: AiReview = await ai.requestAiReview({
+        apiKey,
+        model: ai.getModel(),
+        question: ctx.question,
+        modelAnswer: ctx.modelAnswer,
+        userAnswer: ctx.userAnswer,
+      });
+      if (kind === 'tut') {
+        store.saveTutorialAiReview(ctx.recordId, review);
+        setTutorialLog(store.loadTutorialLog());
+      } else {
+        store.saveExamAiReview(ctx.recordId, review);
+        setExamLog(store.loadExamLog());
+      }
+      setAi({ status: 'done', review });
+      notify('✨ AI 검토를 받았어요 — 기록에도 함께 남겼어요.');
+    } catch (err) {
+      setAi({ status: 'error', message: (err as Error).message || 'AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.' });
+    }
   };
 
   /** 약점 태그를 누르면 그 약점을 바로 연습할 곳으로 — 튜토리얼 레슨·문장 패턴·실전 모드 */
@@ -945,6 +1007,7 @@ export default function App() {
               onResetAnswer={() => {
                 setTutAnswer('');
                 setTutSubmitted(false);
+                setTutAi({ status: 'idle' });
               }}
               onSubmit={submitTutorial}
               onSpeak={say}
@@ -959,6 +1022,11 @@ export default function App() {
               onItemSaved={pushToShared}
               onItemDeleted={dropFromShared}
               sharedNote={sharedNote}
+              ai={tutAi}
+              onAiReview={() => {
+                void runAiReview('tut');
+              }}
+              promptText={tutPromptText}
             />
           )}
 
@@ -983,11 +1051,20 @@ export default function App() {
                 store.saveExamAnswer(examItem, value);
               }}
               onSubmit={submitExam}
-              onRetry={() => setExamSubmitted(false)}
+              onRetry={() => {
+                setExamSubmitted(false);
+                setExamAi({ status: 'idle' });
+              }}
               onNext={nextExamQuestion}
               onChangeQuestion={nextExamQuestion}
               questionCount={examBank.length}
               onSpeak={say}
+              ai={examAi}
+              onAiReview={() => {
+                void runAiReview('exam');
+              }}
+              onOpenSettings={() => selectView('settings')}
+              promptText={examPromptText}
             />
           )}
 

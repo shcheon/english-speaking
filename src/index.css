@@ -21,8 +21,56 @@
   --radius: 20px;
   --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
 }
+/* ---------- v3.4.0 — 화면 테마: ☀️ 화이트(기본) · 🌙 다크 ----------
+   사용자가 ⚙️ 설정에서 고른 값은 <html data-theme="light|dark"> 로 붙는다.
+   고른 값이 없을 때만 기기 설정(prefers-color-scheme)을 따른다. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FAFC;
+  --ink: #191F28;
+  --ink-sub: #4E5968;
+  --ink-muted: #8B95A1;
+  --blue: #3182F6;
+  --blue-soft: #E8F3FF;
+  --blue-ink: #1B64DA;
+  --green: #00B386;
+  --green-soft: #E6F8F3;
+  --amber: #F59E0B;
+  --amber-soft: #FEF3C7;
+  --purple: #7C3AED;
+  --purple-soft: #F3E8FF;
+  --red: #E11D48;
+  --red-soft: #FFE9EE;
+  --border: #E5E8EB;
+  --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111318;
+  --surface: #1B1F27;
+  --surface-alt: #232833;
+  --ink: #F2F4F6;
+  --ink-sub: #C2C8D1;
+  --ink-muted: #8B95A1;
+  --blue: #4D96FF;
+  --blue-soft: rgba(77, 150, 255, 0.16);
+  --blue-ink: #82B6FF;
+  --green: #10B981;
+  --green-soft: rgba(16, 185, 129, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --purple: #A78BFA;
+  --purple-soft: rgba(167, 139, 250, 0.16);
+  --red: #FB7185;
+  --red-soft: rgba(251, 113, 133, 0.16);
+  --border: #2B313D;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+/* 고른 값이 없을 때만 기기 설정을 따른다 (화이트를 골랐으면 기기가 다크여도 화이트) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #111318;
     --surface: #1B1F27;
     --surface-alt: #232833;
@@ -1423,6 +1471,183 @@ html, body {
   overflow-wrap: anywhere;
 }
 
+/* ---------- ✨ AI 검토 (Gemini) — v3.4.0 ---------- */
+.ai-review-btn {
+  margin-top: 2px;
+}
+
+.ai-review {
+  margin-top: 12px;
+  animation: viewIn 0.22s ease-out both;
+}
+
+.ai-review-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+
+.ai-review-head b {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ai-review-model {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-corrected {
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+
+.ai-corrected-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ai-corrected-head strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-sub);
+}
+
+.ai-corrected-en {
+  margin: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink) !important;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ai-nokey,
+.ai-error {
+  margin-top: 10px;
+  border-radius: 14px;
+  background: var(--blue-soft);
+  padding: 12px;
+}
+
+.ai-error {
+  background: var(--amber-soft);
+}
+
+.ai-nokey-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.ai-nokey-note a {
+  color: var(--blue-ink);
+  font-weight: 700;
+}
+
+.ai-nokey-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ai-nokey-acts .btn {
+  flex: 1 1 auto;
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.ai-prompt-box {
+  width: 100%;
+  min-height: 120px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  resize: vertical;
+}
+
+/* 설정 — ☀️ 화이트 / 🌙 다크 (v3.4.0) */
+.theme-acts {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.theme-acts .theme-btn {
+  flex: 1 1 50%;
+  padding: 10px 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-acts .theme-btn.is-on {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue-ink);
+}
+
+/* 설정 — 🤖 AI 검토 연결 */
+.ai-key-label {
+  display: block;
+  margin: 2px 0 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-sub);
+}
+
+.ai-key-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px 11px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ai-key-input + .ai-key-acts,
+.ai-key-acts {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.ai-key-acts .btn {
+  flex: 1 1 auto;
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.ai-model-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 17px, calc(100% - 11px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
 .exam-result-meta {
   margin: 2px 2px 10px;
   font-size: 10.5px;
@@ -1459,6 +1684,9 @@ html, body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
+/* v3.4.0 — 쓸 수 없는 버튼은 한눈에 (대화 첫 줄 Prev · 마지막 줄 Next) */
+.btn:disabled { opacity: 0.45; cursor: default; }
 
 /* ---------- 실전 기록 ---------- */
 .exam-log {
@@ -2102,13 +2330,14 @@ html, body {
 
 /* ---------- 공용 4지선다 카드 ---------- */
 .quiz-card { padding: 16px; }
+/* v3.4.0 — 문제를 카드 맨 위에 크고 진하게 (태그·'고르세요' 안내는 없다) */
 .quiz-prompt {
-  margin: 8px 0 6px; font-size: 17px; font-weight: 800; line-height: 1.45;
-  letter-spacing: -0.02em; word-break: keep-all;
+  margin: 2px 0 10px; font-size: 20px; font-weight: 800; line-height: 1.4;
+  letter-spacing: -0.02em; word-break: keep-all; color: var(--ink);
 }
-.quiz-sub-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 11px; }
+.quiz-sub-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .quiz-sub-row .bubble-play { position: static; flex: none; margin-left: auto; }
-.quiz-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+.quiz-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-sub); line-height: 1.4; }
 .quiz-meta { font-size: 10.5px; font-weight: 700; color: var(--blue-ink); background: var(--blue-soft); border-radius: 99px; padding: 2px 8px; }
 .quiz-options { display: flex; flex-direction: column; gap: 7px; }
 .quiz-opt {
@@ -2189,7 +2418,7 @@ html, body {
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 360px) {
   .cat-grid { grid-template-columns: 1fr; }
-  .quiz-prompt { font-size: 16px; }
+  .quiz-prompt { font-size: 19px; }
 }
 
 /* ==========================================================================
@@ -2269,6 +2498,35 @@ html, body {
 .turn-dialog .bubble-row.is-fresh.is-you .bubble { box-shadow: 0 0 0 2px var(--blue); }
 .turn-dialog .bubble-row.is-fresh.is-me .bubble { box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.32), 0 2px 10px rgba(27, 100, 218, 0.28); }
 .turn-dialog .bubble-row.is-fresh { animation: bubble-in 0.18s ease-out; }
+
+/* ---------- v3.4.0 — 말풍선이 화면(390px) 밖으로 나가지 않게 ----------
+   긴 영어 단어나 펼친 큰 글씨(15~17.5px)에서도 가로로 넘치지 않도록
+   flex 자식의 min-width 를 풀고, 띄어쓰기가 없는 긴 낱말은 그때만 끊는다. */
+.turn-dialog,
+.turn-dialog .bubble-row,
+.dialog,
+.chat-scroll,
+.chat-row {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.turn-dialog .bubble-row { width: 100%; }
+.bubble,
+.chat-bubble {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.turn-dialog .bubble { max-width: min(82%, calc(100% - 2px)); }
+.turn-dialog .bubble-en,
+.turn-dialog .bubble-ko,
+.bubble-en,
+.bubble-ko,
+.chat-bubble {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  max-width: 100%;
+}
 @keyframes bubble-in {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: none; }

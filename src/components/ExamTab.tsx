@@ -1,4 +1,4 @@
-import PracticeStage from './PracticeStage';
+import PracticeStage, { type AiState } from './PracticeStage';
 import { FEEL_CATEGORIES, TOUR_CATEGORIES, TUTORIAL_MODES, categoriesForMode } from '../data/tutorial';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
@@ -28,6 +28,11 @@ interface ExamTabProps {
   /** 그 카테고리에 있는 질문 수 — 버튼 옆 작은 숫자 */
   questionCount: number;
   onSpeak: (text: string, rate: number) => void;
+  /** ✨ AI에게 검토 받기 (v3.4.0) */
+  ai: AiState;
+  onAiReview: () => void;
+  onOpenSettings: () => void;
+  promptText: string;
 }
 
 /**
@@ -35,6 +40,8 @@ interface ExamTabProps {
  * v3.3.0 — 카테고리를 고르면 **그 카테고리의 질문 50개** 중 하나가 나오고,
  * 화면 위 '🔄 질문 바꾸기'를 누르면 다른 화면 상태는 그대로 둔 채 질문만 바뀐다.
  * 복습장 별표(☆) 버튼은 없앴다.
+ * v3.4.0 — 제출하면 저장 확인과 `✨ AI에게 검토 받기` 버튼만 나온다. 잘한 점 · 못한 점 ·
+ * 보완점은 그 버튼으로 AI 검토를 받았을 때 PracticeStage 아래에 붙는다.
  */
 export default function ExamTab({
   mode,
@@ -54,6 +61,10 @@ export default function ExamTab({
   onChangeQuestion,
   questionCount,
   onSpeak,
+  ai,
+  onAiReview,
+  onOpenSettings,
+  promptText,
 }: ExamTabProps) {
   const categories = mode === 'opic' ? categoriesForMode('opic') : mode === 'feel' ? FEEL_CATEGORIES : TOUR_CATEGORIES;
   const heading = mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : mode === 'opic' ? '어떤 질문 유형으로 연습할까요?' : '어떤 상황으로 연습할까요?';
@@ -140,48 +151,17 @@ export default function ExamTab({
           onChangeQuestion={onChangeQuestion}
           questionCount={questionCount}
           savedNote="✓ 실전 기록에 저장했어요 — 질문 · 내 답변 · 카테고리 · 날짜를 함께 남겼어요."
-          aiPrompt="영어스피킹 실전 모드에서 방금 제출한 답변을 더 자연스럽게 다듬어 줘"
-          hint="제출한 답변과 피드백은 사이드 메뉴(☰) → 기록 → 실전 기록에 쌓여요."
+          hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 실전 기록에 쌓여요."
+          ai={ai}
+          onAiReview={onAiReview}
+          onOpenSettings={onOpenSettings}
+          promptText={promptText}
         >
-          {submitted && feedback ? (
+          {submitted ? (
             <div className="exam-fb">
-              <section className="fb-group good" aria-label="잘한 점">
-                <h4>
-                  <span className="fb-num">①</span> 잘한 점
-                </h4>
-                <ul>
-                  {feedback.good.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="fb-group weak" aria-label="아쉬운 점">
-                <h4>
-                  <span className="fb-num">②</span> 아쉬운 점
-                </h4>
-                <ul>
-                  {(feedback.weak.length ? feedback.weak : ['눈에 띄는 아쉬운 점은 없어요.']).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="fb-group fix" aria-label="보완점">
-                <h4>
-                  <span className="fb-num">③</span> 보완점
-                </h4>
-                <ul>
-                  {feedback.fix.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </section>
-
               <div className="exam-result-meta">
-                {feedback.wordCount}단어 · 오류 {feedback.errorCount} · 주의 {feedback.warnCount} · 기록에 저장했어요
+                {feedback ? `${feedback.wordCount}단어 · 기록에 저장했어요` : '기록에 저장했어요'}
               </div>
-
               <div className="exam-actions">
                 <button className="btn" onClick={onRetry}>
                   다시 쓰기

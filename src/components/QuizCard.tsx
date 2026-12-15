@@ -11,23 +11,23 @@ interface QuizCardProps {
   meta?: string;
 }
 
-/** 단어·문장 패턴·복습이 함께 쓰는 4지선다 카드 — 고르면 바로 정답과 해설이 열린다. */
+/**
+ * 단어·문장 패턴·복습이 함께 쓰는 4지선다 카드 — 고르면 바로 정답과 해설이 열린다.
+ * v3.4.0 — 위쪽 태그(단어/문장 패턴 · 패턴의 뜻)와 '보기 4개 중 하나를 고르세요' 안내를 걷어내고,
+ * 문제 문장을 카드 맨 위에 크고 진하게 놓았다. '…고르세요' 같은 안내 줄도 대도록 하지 않는다
+ * (발음·품사처럼 문제에 필요한 정보만 남긴다).
+ */
 export default function QuizCard({ q, picked, onPick, onNext, onSpeak, nextLabel, meta }: QuizCardProps) {
   const answered = picked !== null;
   const correct = answered && picked === q.answer;
+  /** '고르세요' 같은 안내 문장은 그리지 않는다 — 단어의 품사·발음만 작은 줄로 남긴다 */
+  const sub = q.sub && !/고르세요/.test(q.sub) ? q.sub : '';
 
   return (
     <div className="card quiz-card" data-qid={q.qid} data-kind={q.kind}>
-      <div className="course-head">
-        <span className={'type-badge' + (q.kind === 'pattern' ? ' gen' : '')}>
-          {q.kind === 'word' ? '단어' : '문장 패턴'} · {q.label}
-        </span>
-        <span className="course-scene">보기 4개 중 하나를 고르세요</span>
-      </div>
-
       <p className="quiz-prompt">{q.prompt}</p>
       <div className="quiz-sub-row">
-        <span className="quiz-sub">{q.sub}</span>
+        {sub ? <span className="quiz-sub">{sub}</span> : null}
         {meta ? <span className="quiz-meta">{meta}</span> : null}
         <button
           className="bubble-play"

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AiReviewBox from './AiReviewBox';
 import type { ExamRecord } from '../lib/types';
 
 interface ExamLogTabProps {
@@ -21,7 +22,7 @@ function whenLabel(at: number): string {
   }
 }
 
-/** 실전 기록 — 제출한 답변과 ① 잘한 점 ② 아쉬운 점 ③ 보완점을 다시 꺼내 본다. */
+/** 실전 기록 — 제출한 답변과, 받았으면✨ AI 검토(잘한 점 · 못한 점 · 보완점)를 다시 꺼내 본다. */
 export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: ExamLogTabProps) {
   const [askRemove, setAskRemove] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
         <div style={{ flex: 1, minWidth: 0 }}>
           <strong style={{ fontSize: 14 }}>실전 기록 {records.length}건</strong>
           <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-            최근 40건까지 이 기기에 저장돼요. 항목을 펼치면 그때의 피드백이 그대로 나와요.
+            최근 40건까지 이 기기에 저장돼요. 항목을 펼치면 그때 받은 AI 검토가 그대로 나와요.
           </p>
         </div>
         <button className="btn soft" style={{ flexShrink: 0 }} onClick={onStartExam}>
@@ -62,38 +63,16 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
           </p>
 
           <details className="log-detail">
-            <summary>피드백 다시 보기</summary>
+            <summary>AI 검토 다시 보기</summary>
 
-            <section className="fb-group good" aria-label="잘한 점">
-              <h4>
-                <span className="fb-num">①</span> 잘한 점
-              </h4>
-              <ul>
-                {record.feedback.good.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </section>
-            <section className="fb-group weak" aria-label="아쉬운 점">
-              <h4>
-                <span className="fb-num">②</span> 아쉬운 점
-              </h4>
-              <ul>
-                {(record.feedback.weak.length ? record.feedback.weak : ['눈에 띄는 아쉬운 점은 없어요.']).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </section>
-            <section className="fb-group fix" aria-label="보완점">
-              <h4>
-                <span className="fb-num">③</span> 보완점
-              </h4>
-              <ul>
-                {record.feedback.fix.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </section>
+            {record.aiReview ? (
+              <AiReviewBox review={record.aiReview} onSpeak={(t) => onSpeak(t, 1)} />
+            ) : (
+              <p className="share-note" style={{ margin: '0 0 8px' }}>
+                이 답변은 AI 검토를 받지 않았어요. 실전 화면에서 <b>✨ AI에게 검토 받기</b>를 누르면 잘한 점 · 못한 점 ·
+                보완점이 여기에 남아요.
+              </p>
+            )}
 
             {record.modelEn ? (
               <div className="exam-model">
