@@ -566,9 +566,11 @@ html, body {
     opacity: 0;
     transform: translateY(6px);
   }
+  /* 끝난 뒤에는 transform 을 남기지 않는다 — 남으면 화면 상자를 기준으로 fixed 되는
+     요소(오른쪽 아래 + 단추 · 팝업)가 화면이 아니라 그 상자 아래쪽에 붙는다 (v3.2.0) */
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
