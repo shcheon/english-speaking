@@ -20,7 +20,7 @@
 - [Feat] ⚙️ 설정에 ☀️ 화이트 / 🌙 다크 테마 — 고른 값은 이 기기 localStorage(eng_theme)에 저장하고 html[data-theme] 로 즉시 반영해 머리 · 카드 · 말풍선 · 입력창 · 팝업이 함께 바뀐다 (lib/theme · components/SettingsTab)
 - [UI] 튜토리얼 3단계 이름을 '개념' 대신 '다이얼로그' 로 — 스텝퍼 · 머리 부제 · 안내 문구 (components/TutorialTab · Header · DashboardTab · data/info)
 - [Fix] 다이얼로그 화면의 ‹ Prev 는 첫 대화에서, Next › 는 마지막 대화에서 비활성화되고 흐리게 보인다 (index.css .btn:disabled)
-- [Test] scripts/dom-run.cjs 480항목 · tools/mini-english-dom-run.cjs 336항목 — 테마 전환 · 다이얼로그 이름 · Prev/Next 비활성화 · 퀴즈 카드 정리 · 초기화 위치 · AI 검토 흐름
+- [Test] scripts/dom-run.cjs 482항목 · tools/mini-english-dom-run.cjs 336항목 — 테마 전환 · 다이얼로그 이름 · Prev/Next 비활성화 · 퀴즈 카드 정리 · 초기화 위치 · AI 검토 흐름
 - [Infra] 버전 v3.4.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
 
 ## v3.3.0 — 2026-12-15

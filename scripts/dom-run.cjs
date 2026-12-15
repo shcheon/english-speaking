@@ -799,6 +799,13 @@ async function answerQuiz(card) {
   check('저장 공간이 계정별로 나뉜다', storageApi.getUserScope() === 'u_' + USER_ME.id + '_', storageApi.getUserScope());
   check('계정 기록이 서버에 저장', fakeRows.has(USER_ME.id) && !!fakeRows.get(USER_ME.id).stats, JSON.stringify(fakeRows.get(USER_ME.id) || {}).slice(0, 80));
   check('이 기기 기록을 계정으로 이사', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_') === 0).length + '개');
+  /* v3.4.0 — Gemini 키는 기기에만: 계정 progress·서버 기록 어디에도 실리지 않는다 */
+  check(
+    'Gemini API 키는 계정·서버 기록에 올라가지 않는다',
+    !JSON.stringify(Array.from(fakeRows.values())).includes('AIza-TEST-KEY'),
+    String(JSON.stringify(Array.from(fakeRows.values())).indexOf('AIza-TEST-KEY')),
+  );
+  check('계정 저장 공간에도 키 사본이 없다', !Object.keys(ls).some((k) => k.indexOf('u_') === 0 && k.indexOf('eng_gemini') >= 0), Object.keys(ls).filter((k) => k.indexOf('eng_gemini') >= 0).join(','));
   check('이사해도 이 기기 기록은 남는다', (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, guestTutorial + '건');
 
   /* v3.4.0 — ☀️ 화이트 / 🌙 다크 테마 (html[data-theme] · eng_theme) */
