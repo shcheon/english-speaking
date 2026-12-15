@@ -14,6 +14,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.0.1',
+    date: '2026-12-15',
+    title: '⏭️ 노래도 한 줄씩 · Prev/Next 하단 고정 · 펼친 말풍선 글자 확대',
+    items: [
+      "[Fix] 노래 모드도 다른 모드와 똑같이 1번째 줄부터 시작해 Next 를 누를 때마다 한 줄씩 펼쳐진다 — 처음부터 전체 가사를 펼치던 예외 분기(showAllLines · showAll)를 없애고 shownCount = lineIdx + 1 로 통일했다. Prev · Next · 전체 듣기 연동과 새로 펼쳐진 줄로 스크롤하는 동작은 그대로 (TutorialTab · 미니앱 tutStepThreeHtml)",
+      "[UI] 개념 화면의 Prev · Next 바를 카드 맨 아래(단계 버튼 바로 위)에 고정 — 대화 상자(.turn-dialog.is-scroll)가 줄 수와 상관없이 같은 높이(min(48vh, 400px))를 차지하고 개념 카드(#tab-course .scene-card.is-art-bg)가 세로 flex 로 남는 높이를 채워, 대화가 1~2줄뿐이어도 버튼이 위로 올라오지 않고 손가락 위치가 바뀌지 않는다",
+      "[UI] 말풍선을 눌러 펼치면 영어 본문(.bubble-en)까지 말풍선 안 전체 텍스트가 함께 커진다 — 영어 17.5px · 한글 해석 16px · 파란 설명 15px · 화자 이름 11.5px, 다시 눌러 접으면 원래 크기(영어 14px)로 돌아온다. 펼친 줄에는 is-open 클래스",
+      "[Test] scripts/dom-run.cjs 296항목 — 노래 모드 첫 줄 1개 · Next 로 2줄 · 3줄 · 다음 구간 머리말 등장 · Prev 로 3줄, 펼친 말풍선 is-open, CSS 고정 높이와 글자 크기 검증",
+      "[Test] tools/mini-english-dom-run.cjs 204항목 — 펼친 말풍선 영어 17.5px · 한글 16px · 설명 15px, 접으면 14px 복귀, 대화 상자 고정 높이(flex 1 0 auto · max-height 없음), 노래 전체 펼치기 예외 분기 없음",
+      "[Infra] 버전 v3.0.1 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화",
+    ],
+  },
+  {
     version: 'v3.0.0',
     date: '2026-12-15',
     title: '🗄️ 콘텐츠 DB 이전 · 앱 가벼워짐 · 노래는 등록 계정만',

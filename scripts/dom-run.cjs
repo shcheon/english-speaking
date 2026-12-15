@@ -587,20 +587,32 @@ async function answerQuiz(card) {
   check('노래 카테고리 이름 = Queen — Bohemian Rhapsody', has('Queen — Bohemian Rhapsody'), text(document.querySelector('#tab-course .cat-grid')));
   await click(document.querySelector('#tab-course .cat-card'));
   const songLesson = api.songLessons[0];
-  check('노래 개념 — 전체 가사 줄이 처음부터 보인다', all('.turn-dialog .bubble-row').length === songLesson.dialog.length, all('.turn-dialog .bubble-row').length + ' / ' + songLesson.dialog.length);
+  const songRows = () => all('.turn-dialog .bubble-row');
+  /* v3.0.1 — 노래도 다른 모드와 똑같이 1번째 줄부터 한 줄씩 (전체를 펼치던 예외 제거) */
+  check('노래 개념 — 1번째 줄부터 시작', songRows().length === 1, songRows().length + ' / ' + songLesson.dialog.length);
+  check('노래 개념 — 처음부터 전체 가사가 펼쳐지지 않는다', songRows().length < songLesson.dialog.length, songRows().length + ' / ' + songLesson.dialog.length);
   check('노래 개념 — 대화 상자 안에서 스크롤', !!document.querySelector('.turn-dialog.is-scroll'), 'is-scroll');
-  check('노래 개념 — 구간 머리말 6개', all('.lyric-part').length === 6, all('.lyric-part').map(text).join(' / '));
-  check('노래 개념 — 구간 순서', ['Ballad Intro', 'Mama Verse', 'Guitar Solo / Farewell', 'Operatic Section', 'Hard Rock', 'Outro'].every((p, i) => all('.lyric-part')[i] && text(all('.lyric-part')[i]) === p), all('.lyric-part').map(text).join(' / '));
+  check('노래 개념 — 첫 줄의 구간 머리말만', all('.lyric-part').length === 1 && text(all('.lyric-part')[0]) === 'Ballad Intro', all('.lyric-part').map(text).join(' / '));
   check('노래 개념 — 진행 1 / ' + songLesson.dialog.length, has('1 / ' + songLesson.dialog.length), text(document.querySelector('.dialog-progress')));
   const songBubble = document.querySelectorAll('.turn-dialog .bubble')[0];
   await click(songBubble);
   check('노래 말풍선 → 한글 해석', text(document.querySelector('.turn-dialog .bubble-ko')) === songLesson.dialog[0].ko, text(document.querySelector('.turn-dialog .bubble-ko')));
   check('노래 말풍선 → 배울 점', text(document.querySelector('.turn-dialog .bubble-note')).length > 15, text(document.querySelector('.turn-dialog .bubble-note')).slice(0, 50));
+  check('펼친 말풍선 — 줄에도 is-open 표시', songRows()[0].classList.contains('is-open') && songRows()[0].getAttribute('data-line-open') === 'true', songRows()[0].className);
   await click(document.querySelector('.turn-dialog .bubble'));
   check('노래 말풍선 다시 누르면 접힘', !document.querySelector('.turn-dialog .bubble-ko'));
+  check('접힌 말풍선 — is-open 표시도 사라진다', !songRows()[0].classList.contains('is-open') && songRows()[0].getAttribute('data-line-open') === 'false', songRows()[0].className);
   await click(btn('Next'));
   check('노래 — Next 로 다음 줄', has('2 / ' + songLesson.dialog.length), text(document.querySelector('.dialog-progress')));
-  check('노래 — Next 뒤에도 전체 줄 유지', all('.turn-dialog .bubble-row').length === songLesson.dialog.length, String(all('.turn-dialog .bubble-row').length));
+  check('노래 — Next 누르면 한 줄 늘어난다(2줄)', songRows().length === 2, String(songRows().length));
+  await click(btn('Next'));
+  check('노래 — 또 Next 면 3줄', songRows().length === 3 && has('3 / ' + songLesson.dialog.length), songRows().length + ' / ' + text(document.querySelector('.dialog-progress')));
+  check('노래 — 같은 구간 안에서는 머리말이 하나', all('.lyric-part').length === 1, all('.lyric-part').map(text).join(' / '));
+  await click(btn('Next'));
+  check('노래 — 다음 구간 줄에서 머리말이 하나 더', songRows().length === 4 && all('.lyric-part').length === 2 && text(all('.lyric-part')[1]) === 'Mama Verse', all('.lyric-part').map(text).join(' / '));
+  /* Prev 로 되돌아가도 그대로 한 줄씩 */
+  await click(btn('‹ Prev'));
+  check('노래 — Prev 로 한 줄 줄어든다', songRows().length === 3 && has('3 / ' + songLesson.dialog.length), songRows().length + ' / ' + text(document.querySelector('.dialog-progress')));
   check('노래 — 바꾸기 버튼 없음(곡 1개)', !document.querySelector('.scene-top .set-btn'), 'set-btn');
   check('노래 — 가사에 요청한 핵심 표현이 들어 있다', ['caught in a landslide', 'easy come, easy go', 'thrown it all away', 'carry on', 'shivers down my spine', 'face the truth', 'leave you all behind'].every((t) => songLesson.dialog.map((d) => d.en.toLowerCase()).join(' ').indexOf(t.toLowerCase()) >= 0), songLesson.dialog.map((d) => d.en).join(' ').slice(0, 160));
   await click(btn('다음 단계'));
@@ -822,7 +834,15 @@ async function answerQuiz(card) {
   const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
   check('CSS — 학습 포인트 13.5px · line-height 1.6', /\.bubble-note\s*\{[^}]*font-size:\s*13\.5px[^}]*line-height:\s*1\.6/i.test(css), 'bubble-note size');
-  check('CSS — 펼친 말풍선 한글 15px', /\.bubble\.is-ko-open\s+\.bubble-ko\s*\{[^}]*font-size:\s*15px/i.test(css), 'bubble-ko size');
+  check('CSS — 펼친 말풍선 한글 16px', /\.bubble\.is-ko-open\s+\.bubble-ko\s*\{[^}]*font-size:\s*16px/i.test(css), 'bubble-ko size');
+  /* v3.0.1 — 펼치면 영어 본문까지 말풍선 안 전체 텍스트가 커진다 */
+  check('CSS — 펼친 말풍선 영어 본문 17.5px', /\.bubble\.is-ko-open\s+\.bubble-en\s*\{[^}]*font-size:\s*17\.5px/i.test(css), 'bubble-en size');
+  check('CSS — 펼친 말풍선 파란 설명 15px', /\.bubble\.is-ko-open\s+\.bubble-note\s*\{[^}]*font-size:\s*15px/i.test(css), 'bubble-note size');
+  check('CSS — 펼친 말풍선 화자 이름 11.5px', /\.bubble-row\.is-open\s+\.bubble-who\s*\{[^}]*font-size:\s*11\.5px/i.test(css), 'bubble-who size');
+  /* v3.0.1 — 대화 상자는 줄 수와 상관없이 같은 높이, Prev/Next 바는 카드 아래 고정 */
+  check('CSS — 대화 상자 높이 고정 (48vh/400px)', /\.turn-dialog\.is-scroll\s*\{[^}]*height:\s*min\(48vh,\s*400px\)/i.test(css), 'turn-dialog height');
+  check('CSS — Prev/Next 바는 줄어들지 않는 flex 항목', /\.turn-nav\s*\{[^}]*flex:\s*none/i.test(css), 'turn-nav flex');
+  check('CSS — 개념 카드는 세로 flex 로 남는 높이를 채움', /#tab-course \.scene-card\.is-art-bg\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/i.test(css), 'scene-card flex');
   check('CSS — 하단 중요 표현 카드 스타일은 화면에서 쓰지 않음', !document.querySelector('.notes-card'), 'notes-card');
 
   const failed = results.filter((r) => !r.ok);

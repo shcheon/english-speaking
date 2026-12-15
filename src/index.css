@@ -2899,3 +2899,53 @@ html, body {
   word-break: keep-all;
 }
 .settings-list b { color: var(--blue-ink); }
+
+/* ==================== v3.0.1 — 노래도 한 줄씩 · Prev/Next 하단 고정 · 펼친 말풍선 글자 확대 ==================== */
+
+/* 개념 카드를 세로 flex 로 — 대화 상자가 남는 높이를 채우고
+   Prev/Next 바는 카드 맨 아래(단계 버튼 바로 위)에 붙어 손가락 위치가 바뀌지 않는다 */
+#tab-course .scene-card.is-art-bg {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+/* 대화 상자는 줄 수와 상관없이 늘 같은 높이를 차지한다 — 1~2줄뿐이어도 바가 위로 올라오지 않는다 */
+.turn-dialog.is-scroll {
+  flex: 1 0 auto;
+  height: min(48vh, 400px);
+  max-height: none;
+}
+.turn-nav {
+  flex: none;
+}
+
+/* 펼친 말풍선 — 영어 본문까지 말풍선 안 전체 텍스트를 키운다 (다시 누르면 원래 크기) */
+.turn-dialog .bubble.is-ko-open {
+  padding-bottom: 12px;
+}
+.turn-dialog .bubble.is-ko-open .bubble-en {
+  font-size: 17.5px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.turn-dialog .bubble.is-ko-open .bubble-ko {
+  font-size: 16px;
+  line-height: 1.62;
+  font-weight: 600;
+}
+.turn-dialog .bubble.is-ko-open .bubble-note {
+  font-size: 15px;
+  line-height: 1.62;
+}
+.turn-dialog .bubble.is-ko-open .bubble-note-tag {
+  font-size: 11.5px;
+}
+/* 화자 이름도 펼친 말풍선에서는 한 단계 키운다 */
+.turn-dialog .bubble-row.is-open .bubble-who {
+  font-size: 11.5px;
+  color: var(--ink-sub);
+}
+.turn-dialog .bubble-row.is-open .bubble-ko-hint {
+  font-size: 10px;
+}

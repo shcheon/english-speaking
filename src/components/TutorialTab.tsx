@@ -176,11 +176,11 @@ export default function TutorialTab({
 
   const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
   const atLastLine = Boolean(current) && lineIdx >= dialogLines.length - 1;
-  /** 노래 모드 — 가사가 길어 처음부터 전체를 스크롤 목록에 보여 준다 (Prev/Next 도 그대로) */
-  const showAllLines = mode === 'song';
   /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없앴다.
      설명은 말풍선을 눌렀을 때 그 안에서만(한글 해석 + 파란 설명) 보여 준다. */
-  const shownCount = showAllLines ? dialogLines.length : lineIdx + 1;
+  /* v3.0.1 — 노래도 다른 모드와 똑같이 1번째 줄부터 한 줄씩 펼친다.
+     (가사가 길다고 처음부터 전부 펼치던 예외 분기를 없앴다) */
+  const shownCount = lineIdx + 1;
 
   /* 대화가 길어 상자 안에서 스크롤될 때 — 지금 대사가 보이도록 따라 내린다 */
   useEffect(() => {
@@ -190,7 +190,7 @@ export default function TutorialTab({
     if (!fresh) return;
     const top = fresh.offsetTop - box.clientHeight / 2;
     if (top > 0) box.scrollTop = top;
-  }, [lineIdx, showAllLines]);
+  }, [lineIdx]);
 
   /** 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다.
       (개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로) */
@@ -463,7 +463,10 @@ export default function TutorialTab({
                         <span>{line.part}</span>
                       </p>
                     ) : null}
-                    <div className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}>
+                    <div
+                      className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '') + (open ? ' is-open' : '')}
+                      data-line-open={open ? 'true' : 'false'}
+                    >
                       <span className="bubble-who">{name}</span>
                       <div
                         className={'bubble' + (open ? ' is-ko-open' : '')}
