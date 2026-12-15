@@ -3,12 +3,33 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "v3.0.0",
+      "date": "2026-12-15",
+      "title": "🗄️ 콘텐츠 DB 이전 · 앱 가벼워짐 · 노래는 등록 계정만",
+      "items": [
+        "[Feat] 학습 콘텐츠를 Supabase DB 로 — 단어 72 · 문장 패턴 45 · 300문장 · OPIc 기습질문 21 · 튜토리얼 레슨 50(대화 490세트)을 es_content_items 표로 옮기고, 앱은 lib/contentStore.ts 가 REST 로 받아 화면을 채운다. 무거운 데이터를 앱 번들에서 걷어냈다",
+        "[Feat] 저작권 콘텐츠(노래 가사)는 is_private = true — es_allowed_users 에 등록된 구글 계정으로 로그인했을 때만 RLS 가 내려준다. 등록되지 않은 채 노래를 누르면 ‘🔒 등록된 구글 계정만 볼 수 있는 콘텐츠예요. ⚙️ 설정에서 구글 로그인해 주세요.’ 안내와 ⚙️ 설정 바로가기가 뜬다 (TutorialTab mode-lock · App songLocked)",
+        "[Feat] 공개 콘텐츠는 localStorage(es_content_cache_v1) 에 캐시 — 둘째 진입부터 바로 뜨고, 노래처럼 비공개인 행은 기기에 남기지 않는다 (로그아웃하면 화면에서도 사라진다)",
+        "[Feat] 표가 아직 없거나(SQL 실행 전) 네트워크가 막히면 빈 화면 대신 ContentNotice 안내 — 무엇을 실행해야 하는지와 ‘다시 불러오기’·‘⚙️ 설정 열기’를 보여 준다",
+        "[Feat] 단어·패턴 문제와 말풍선 해설의 보기·사전도 콘텐츠가 도착한 뒤에 만든다 (lib/quiz.ts ensurePools · lib/line-note.ts ensureWordList · lib/items.ts refreshItems)",
+        "[Infra] supabase/content_schema.sql — es_content_items · es_allowed_users 표, 공개/비공개 RLS, 등록 확인 함수 es_is_allowed(), 천승현 님 계정 시드. scripts/build-seed-sql.mjs 가 content/ 원본에서 seed_content_1~3.sql(공개 53행)과 seed_content_private.sql(노래 1행)을 만든다",
+        "[UI] 개념 화면 맨 아래 ‘중요 표현·문법’ 카드 제거 — 설명은 말풍선을 눌렀을 때 그 안에서만(한글 해석 + 배울 점) 보인다",
+        "[UI] 말풍선을 눌렀을 때 글자를 키웠다 — 한글 해석 15px, 학습 포인트는 파란색(#1B64DA) 13.5px · line-height 1.6 으로 모바일 390px 에서도 또렷하게",
+        "[Infra] 피클 미니앱 — 페이지 1.7MB → 300KB. 페이지에 담아 두던 데이터를 빼고 app.py 의 GET api/content 가 Supabase 공개 행을 150KB 조각으로 나눠 내려 주며, 페이지는 기기에 캐시(eng_mini_content_v1)한다. 노래는 잠금 안내 + 웹 링크",
+        "[Infra] vite 빌드 — 앱 코드·react·supabase 청크를 나눠 첫 화면 JS 를 가볍게 (index 1,007KB → 앱 162KB · react 142KB · supabase 212KB)",
+        "[Test] scripts/dom-run.cjs 279항목 — 콘텐츠 행 주입, 노래 잠금 안내·설정 이동, 등록 상태에서 노래 열림, 하단 중요 표현 카드 미노출",
+        "[Test] tools/mini-english-dom-run.cjs 192항목 — api/content 목업, 페이지에 가사 없음, 노래 잠금 안내, 말풍선 해설 = 파란 설명",
+        "[Docs] README · 앱 소개 · 학습 방법 · 기록과 개인정보에 콘텐츠 DB·등록 계정·SQL 실행 순서를 반영",
+        "[Infra] 버전 v3.0.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v2.10.0",
       "date": "2026-12-15",
       "title": "🎵 노래 모드(Bohemian Rhapsody) · 말풍선 해설 · 화면 정리",
       "items": [
         "[Feat] 🎵 노래 모드를 정식 모드로 — Queen 「Bohemian Rhapsody」(1975, A Night at the Opera). Ballad Intro → Mama Verse → Guitar Solo / Farewell → Operatic Section → Hard Rock → Outro 여섯 구간 머리말과 함께 한 줄씩 (data/tutorial-song.ts · 미니앱 MINI.SONG_LESSONS)",
-        "[Feat] 가사는 저작권이 있어 전문을 싣지 않고, 구간마다 학습할 구절만 짧게 인용 — 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트(caught in a landslide · easy come, easy go · throw it all away · carry on · send shivers down my spine · face the truth · leave behind)",
+        "[Feat] 가사는 저작권이 있어 전문을 싣지 않고, 구간마다 학습할 구절만 짧게 인용 — 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트",
         "[Feat] 노래 연습 — 가사 속 핵심 표현 객관식 4문항(정답 위치는 매번 섞임) · 실전 — 배운 표현으로 자기 경험을 말하는 주관식 1문항",
         "[Feat] 개념 화면 — 말풍선을 누르면 한글 해석과 함께 ‘배울 수 있는 포인트’가 그 말풍선 안에 펼쳐지고, 다시 누르면 접힘. 모든 모드·모든 대사(2,958개)에 최소 한 줄 (lib/line-note.ts — 손글 note → 패턴 45 → 회화 덩어리 → 단어 72 → 말투 → 문법 → 핵심 어구 순서로 자동 생성, 노래 18줄은 전부 손글)",
         "[UI] 대화 목록을 상자 안에서 스크롤(max-height: min(52vh, 420px), 얇은 스크롤바) — 화면을 밀어내지 않는다. 노래 모드는 처음부터 전체 가사를 스크롤로 보여 주고 Prev/Next도 그대로",

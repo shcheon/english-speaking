@@ -3,7 +3,7 @@
  * 세트마다 에피소드가 다르고, 개념(대화 6대사) · 중요 표현(3~4개) · 연습(3문항) · 실전 질문이 한 묶음으로 바뀐다.
  */
 
-import type { TutorialVariant } from './tutorial';
+import type { TutorialVariant } from '../src/data/tutorial';
 
 export const TOUR_MORE: Record<string, TutorialVariant[]> = {
   'tour-airport': [

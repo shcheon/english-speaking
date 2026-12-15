@@ -8,13 +8,13 @@
  * · 연습: 표현·패턴·시제·관사를 묻는 객관식 3~4문항
  * · 실전: 응용 질문에 주관식으로 답하고 localStorage 에 쌓아 두었다가 피클에게 검토를 맡긴다
  *
- * 콘텐츠는 파일을 나눠 둔다 — 관광여행(tutorial-tour) · 느낌·경험(tutorial-feel) · OPIC(tutorial-opic).
+ * 콘텐츠(레슨·대화 세트·단어·패턴)는 v3.0.0 부터 Supabase DB 에 있고,
+ * lib/contentStore 가 불러와 ./lessons 보관함에 채운다. 이 파일에는 모드·카테고리 같은
+ * 작은 이름표와 화면이 쓰는 함수만 남긴다.
  */
 
-import { FEEL_LESSONS } from './tutorial-feel';
-import { OPIC_SITUATIONS_NEW, OPIC_TYPES, opicLessons } from './tutorial-opic';
-import { SONG_CATEGORIES, SONG_LESSONS } from './tutorial-song';
-import { TOUR_LESSONS } from './tutorial-tour';
+import { lessonsOf } from './lessons';
+import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from './opic-meta';
 
 export type TutorialModeId = 'tour' | 'feel' | 'opic' | 'song';
 
@@ -207,6 +207,19 @@ export const OPIC_TYPE_CATEGORIES: TutorialCategory[] = OPIC_TYPES.map((t) => ({
 
 export { OPIC_SITUATIONS_NEW };
 
+/**
+ * 노래 모드의 카테고리 — 곡 하나가 카테고리 하나.
+ * 곡 정보(제목·소개)는 저작권 콘텐츠가 아니므로 이름표만 앱에 둔다.
+ */
+export const SONG_CATEGORIES: TutorialCategory[] = [
+  {
+    id: 'queen-bohemian',
+    label: 'Queen — Bohemian Rhapsody',
+    icon: '🎵',
+    sub: '1975 · A Night at the Opera · 발라드·오페라·하드록 6분',
+  },
+];
+
 /** 모드에 따른 카테고리 목록 */
 export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
   if (mode === 'tour') return TOUR_CATEGORIES;
@@ -216,12 +229,9 @@ export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory
   return [];
 }
 
-/** 한 모드의 모든 레슨 */
+/** 한 모드의 모든 레슨 — contentStore 가 채운 보관함에서 읽는다 */
 export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
-  if (mode === 'tour') return TOUR_LESSONS;
-  if (mode === 'feel') return FEEL_LESSONS;
-  if (mode === 'song') return SONG_LESSONS;
-  return opicLessons();
+  return lessonsOf(mode);
 }
 
 /** 모드·카테고리로 고른 레슨 — 없으면 그 모드의 첫 레슨 */

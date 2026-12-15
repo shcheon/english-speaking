@@ -1,15 +1,22 @@
 import { createRoot } from 'react-dom/client';
 import App from '../src/App';
-import { findLesson, lessonSets, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, type TutorialModeId } from '../src/data/tutorial';
-import { FEEL_LESSONS } from '../src/data/tutorial-feel';
-import { opicLessons, OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/tutorial-opic';
-import { TOUR_LESSONS } from '../src/data/tutorial-tour';
-import { SONG_CATEGORIES, SONG_LESSONS } from '../src/data/tutorial-song';
+import { buildContentRows } from '../content/rows';
+import { findLesson, lessonSets, lessonsForMode, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, type TutorialModeId } from '../src/data/tutorial';
+import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/opic-meta';
 import { lineNote } from '../src/lib/line-note';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
 import { dashboardSummary } from '../src/lib/dashboard';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
+import * as content from '../src/lib/contentStore';
+
+/**
+ * v3.0.0 — 콘텐츠가 DB 로 옮겨져서, 시험은 진짜 Supabase 대신
+ * content/rows.ts 가 만든 같은 행들을 contentStore 에 끼워 넣는다(목업 fetch).
+ * 이 주입이 require 시점에 끝나므로, 아래 api 의 레슨 목록도 바로 채워져 있다.
+ */
+const TEST_ROWS = buildContentRows();
+content.useContentRows(TEST_ROWS);
 
 /** 통합 시험용 마운트 (CSS import 없이 App 만 올린다) */
 export function mount(container: HTMLElement) {
@@ -25,10 +32,10 @@ export const api = {
   tutorialSoonModes: TUTORIAL_SOON_MODES,
   tutorialSoonNote: TUTORIAL_SOON_NOTE,
   lessonSets,
-  tourLessons: TOUR_LESSONS,
-  feelLessons: FEEL_LESSONS,
-  opicLessons,
-  songLessons: SONG_LESSONS,
+  tourLessons: lessonsForMode('tour'),
+  feelLessons: lessonsForMode('feel'),
+  opicLessons: () => lessonsForMode('opic'),
+  songLessons: lessonsForMode('song'),
   songCategories: SONG_CATEGORIES,
   lineNote,
   opicTypes: OPIC_TYPES,
@@ -57,4 +64,15 @@ export const storageApi = {
   hasProgress: storage.hasProgress,
   copyGuestProgress: storage.copyGuestProgress,
   progressStats: storage.progressStats,
+};
+
+/** 콘텐츠 저장소 통로 — 목업 행 주입·상태 확인·다시 불러오기 */
+export const contentApi = {
+  rows: TEST_ROWS,
+  /** 노래(비공개) 행을 뺀 공개 콘텐츠만 — 로그인 안 한 상태를 흉내 낼 때 */
+  publicRows: TEST_ROWS.filter((r) => !r.is_private),
+  useRows: content.useContentRows,
+  state: content.getContentState,
+  load: content.loadContent,
+  clearCache: content.clearContentCache,
 };

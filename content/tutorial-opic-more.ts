@@ -3,7 +3,7 @@
  * 상황(6) × 대화 10세트 · 유형(6) × 흐름 10개(중요 표현·연습·실전 질문)로 36개 조합 모두 10세트가 된다.
  */
 
-import type { TutorialNote, TutorialQuestion, TutorialQuiz } from './tutorial';
+import type { TutorialNote, TutorialQuestion, TutorialQuiz } from '../src/data/tutorial';
 import type { OpicSituationSet } from './tutorial-opic-variants';
 
 /** 상황별 추가 대화 세트 7개 (기존 기본 1 + 기존 추가 2 + 여기 7 = 10) */

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { PATTERN_FILTERS, type PatternTag } from '../data/patterns';
-import { patternQuestions, TOTAL_PATTERN_QUESTIONS } from '../lib/quiz';
+import { patternQuestions, totalPatternQuestions } from '../lib/quiz';
 import { useQuiz } from '../lib/useQuiz';
 import { resetSolved } from '../lib/storage';
 import QuizCard from './QuizCard';
@@ -70,7 +70,7 @@ export default function PatternsTab({ onSpeak }: PatternsTabProps) {
             <>
               <p className="quiz-done-title">🎉 모든 문장 패턴 문제를 마스터했어요</p>
               <p className="quiz-done-sub">
-                {TOTAL_PATTERN_QUESTIONS}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 아래에서 초기화하세요.
+                {totalPatternQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 아래에서 초기화하세요.
               </p>
             </>
           ) : (

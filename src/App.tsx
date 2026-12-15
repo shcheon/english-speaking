@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import ChangelogDialog from './components/ChangelogDialog';
+import ContentNotice from './components/ContentNotice';
 import DashboardTab from './components/DashboardTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
@@ -18,6 +19,8 @@ import {
   FEEL_CATEGORIES,
   findLesson,
   lessonSets,
+  lessonsForMode,
+  OPIC_SITUATIONS_NEW,
   OPIC_TYPE_CATEGORIES,
   TOUR_CATEGORIES,
   TUTORIAL_MODES,
@@ -25,12 +28,10 @@ import {
   type TutorialModeId,
   type TutorialQuestion,
 } from './data/tutorial';
-import { OPIC_SITUATIONS_NEW } from './data/tutorial-opic';
-import { FEEL_LESSONS } from './data/tutorial-feel';
-import { TOUR_LESSONS } from './data/tutorial-tour';
-import { opicLessons } from './data/tutorial-opic';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
+import * as content from './lib/contentStore';
+import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
 import type { CloudUser } from './lib/cloud';
 import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
@@ -124,6 +125,31 @@ export default function App() {
 
   const patch = useCallback((p: Partial<AppState>) => setSt((s) => ({ ...s, ...p })), []);
 
+  /* ---------- 학습 콘텐츠 (v3.0.0 — DB 에서 받아 온다) ---------- */
+
+  const [contentState, setContentState] = useState<ContentState>(() => content.getContentState());
+
+  useEffect(() => {
+    const off = content.subscribeContent(setContentState);
+    void content.loadContent();
+    return off;
+  }, []);
+
+  /** 서버에서 다시 받아 온다 (실패 안내의 '다시 불러오기'·로그인 뒤) */
+  const reloadContent = useCallback(() => {
+    void content.loadContent({ force: true }).then(setContentState);
+  }, []);
+
+  /** 노래처럼 등록된 계정만 보는 콘텐츠를 지금 볼 수 있는지 */
+  const songLocked = !contentState.privateAllowed;
+
+  /* 노래 콘텐츠가 사라졌는데(로그아웃 등) 그 모드가 선택돼 있으면 1단계로 되돌린다 */
+  useEffect(() => {
+    if (st.tutorialMode === 'song' && lessonsForMode('song').length === 0) {
+      patch({ tutorialMode: null, tutorialStep: 1 });
+    }
+  }, [contentState.privateAllowed, contentState.lessonCount, patch, st.tutorialMode]);
+
   const notify = useCallback((text: string) => {
     toastSeq.current += 1;
     setToast({ text, id: toastSeq.current });
@@ -153,6 +179,8 @@ export default function App() {
       store.setUserScope(next ? next.id : null);
       cloud.setActiveUser(next, true);
       setCloudUser(next);
+      /* 로그인 상태가 바뀌면 볼 수 있는 콘텐츠 범위도 바뀐다 (노래 = 등록된 계정만) */
+      void content.loadContent({ force: true }).then(setContentState);
       if (!next) {
         setShareOn(true);
         setCloudLoading(false);
@@ -388,10 +416,16 @@ export default function App() {
   /** 지금 실전 모드가 가리키는 레슨 — 모드별 카테고리에서 찾는다 */
   const examLesson = useMemo<TutorialLesson | null>(() => {
     if (st.examItem) return null;
-    if (st.examMode === 'tour') return TOUR_LESSONS.find((l) => l.catId === st.examCatId) ?? TOUR_LESSONS[0];
-    if (st.examMode === 'feel') return FEEL_LESSONS.find((l) => l.id === st.examCatId) ?? FEEL_LESSONS[0];
-    const list = opicLessons();
-    return list.find((l) => l.id === 'opic-' + st.examCatId + '-' + st.examSitId) ?? list[0];
+    if (st.examMode === 'tour') {
+      const tour = lessonsForMode('tour');
+      return tour.find((l) => l.catId === st.examCatId) ?? tour[0] ?? null;
+    }
+    if (st.examMode === 'feel') {
+      const feel = lessonsForMode('feel');
+      return feel.find((l) => l.id === st.examCatId) ?? feel[0] ?? null;
+    }
+    const list = lessonsForMode('opic');
+    return list.find((l) => l.id === 'opic-' + st.examCatId + '-' + st.examSitId) ?? list[0] ?? null;
   }, [st.examMode, st.examCatId, st.examSitId, st.examItem]);
 
   const examSets = useMemo(() => (examLesson ? lessonSets(examLesson) : []), [examLesson]);
@@ -605,7 +639,22 @@ export default function App() {
   const starCount = ALL_ITEMS.filter((it) => store.isStar(it.id)).length;
   const todoCount = ALL_ITEMS.length - doneCount;
 
-  if (showBoot) return <LoadingScreen leaving={bootLeaving} />;
+  if (showBoot || contentState.status === 'idle' || contentState.status === 'loading') {
+    return <LoadingScreen leaving={bootLeaving} />;
+  }
+
+  if (contentState.status === 'error' || contentState.status === 'empty') {
+    return (
+      <ContentNotice
+        note={contentState.note}
+        onRetry={reloadContent}
+        onOpenSettings={() => {
+          patch({ view: 'settings' });
+          store.setSessionTab('settings');
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -647,6 +696,9 @@ export default function App() {
               onAnswerChange={setTutAnswer}
               onSubmit={submitTutorial}
               onSpeak={say}
+              songLocked={songLocked}
+              signedInEmail={cloudUser ? cloudUser.email : null}
+              onOpenSettings={() => selectView('settings')}
             />
           )}
 
@@ -699,6 +751,8 @@ export default function App() {
               onLogin={loginWithGoogle}
               onLogout={logoutNow}
               onToggleShare={toggleShare}
+              content={contentState}
+              onReloadContent={reloadContent}
             />
           )}
 

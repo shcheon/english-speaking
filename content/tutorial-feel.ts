@@ -3,7 +3,7 @@
  * 카테고리 단계에서 세 가지 흐름(감정 흐름 · 아쉬움 · 주제 전환) 중 하나를 고른다.
  */
 
-import type { TutorialLesson } from './tutorial';
+import type { TutorialLesson } from '../src/data/tutorial';
 import { FEEL_MORE } from './tutorial-feel-more';
 import { FEEL_VARIANTS } from './tutorial-feel-variants';
 

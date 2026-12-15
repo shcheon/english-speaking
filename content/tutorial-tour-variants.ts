@@ -3,7 +3,7 @@
  * 개념(대화 + 중요 표현) · 연습(객관식 3문항) · 실전(응용 질문)이 한 묶음으로 바뀐다.
  */
 
-import type { TutorialVariant } from './tutorial';
+import type { TutorialVariant } from '../src/data/tutorial';
 
 export const TOUR_VARIANTS: Record<string, TutorialVariant[]> = {
   'tour-airport': [

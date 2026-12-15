@@ -23,7 +23,7 @@ global.cancelAnimationFrame = (id) => clearTimeout(id);
 global.IS_REACT_ACT_ENVIRONMENT = false;
 dom.window.scrollTo = () => {};
 
-const { mount, api, cloudApi, storageApi } = require('../tmp/domtest.bundle.cjs');
+const { mount, api, cloudApi, storageApi, contentApi } = require('../tmp/domtest.bundle.cjs');
 
 /* ---------- 가짜 계정 서버 — 진짜 Supabase 대신 시험이 끼운다 ---------- */
 const fakeRows = new Map();
@@ -391,9 +391,13 @@ async function answerQuiz(card) {
     if (next && !next.disabled) await click(next);
   }
   check('마지막 대사 6 / 6', has('6 / 6'), text(document.querySelector('.dialog-progress')));
-  check('대화 끝나면 핵심 설명', !!document.querySelector('.notes-card'));
-  check('핵심 설명 4개', all('.notes-card .note-list li').length === 4, String(all('.notes-card .note-list li').length));
-  check('핵심 설명 태그', has('패턴') && has('관사'), text(document.querySelector('.notes-card')));
+  /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없다. 설명은 말풍선 안에서만. */
+  check('개념 — 대화를 끝까지 봐도 하단 중요 표현 카드 없음', !document.querySelector('.notes-card') && !document.querySelector('.note-list'), text(document.querySelector('#tab-course')).slice(0, 60));
+  check('개념 — 학습 포인트는 말풍선 안에서만', all('.turn-dialog .bubble-note').length === 0, String(all('.turn-dialog .bubble-note').length));
+  await click(all('.turn-dialog .bubble').pop());
+  check('말풍선을 누르면 그 안에 학습 포인트가 펼쳐진다', all('.turn-dialog .bubble.is-ko-open .bubble-ko').length === 1 && !!document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note'), text(document.querySelector('.turn-dialog .bubble.is-ko-open')).slice(0, 60));
+  check('펼친 말풍선 안의 학습 포인트 — 태그 + 설명', !!document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note-tag') && text(document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note')).length > 10, text(document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note')).slice(0, 40));
+  await click(all('.turn-dialog .bubble').pop());
   check('개념 — 재생·바꾸기가 제목 줄 오른쪽', !!document.querySelector('.scene-top .dialog-tools .set-btn') && !!document.querySelector('.scene-top .dialog-progress'), text(document.querySelector('.scene-top')).slice(0, 60));
 
   /* ---------- 6-1. 다른 대화로 바꾸기 — 무작위 · 개수는 숨김 · 개념·연습·실전이 함께 바뀐다 ---------- */
@@ -780,6 +784,39 @@ async function answerQuiz(card) {
     Object.keys(ls).filter((k) => k.indexOf('exam') >= 0).join(','),
   );
   check('실전 모드 — AI 첨삭 링크', Array.from(document.querySelectorAll('#tab-exam a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'link');
+
+  /* ---------- 14. v3.0.0 — 학습 콘텐츠를 DB 에서 · 노래는 등록된 계정만 ---------- */
+  check('콘텐츠 = DB 행 54개 (단어·패턴·300문장·OPIc·레슨 50)', contentApi.rows.length === 54, String(contentApi.rows.length));
+  check('노래 콘텐츠만 비공개(is_private)', contentApi.rows.filter((r) => r.is_private).length === 1 && contentApi.rows.find((r) => r.is_private).mode === 'song', String(contentApi.rows.filter((r) => r.is_private).length));
+  check('공개 콘텐츠에 노래 가사 없음', !JSON.stringify(contentApi.publicRows).includes('Bohemian'), 'public');
+  check('콘텐츠 상태 = 지금 노래까지 볼 수 있음(시험은 전체 행 주입)', contentApi.state().privateAllowed === true, JSON.stringify(contentApi.state()));
+
+  /* 로그인 안 한 상태(공개 행만) — 노래를 누르면 잠금 안내 */
+  contentApi.useRows(contentApi.publicRows);
+  await contentApi.load();
+  await sleep(60);
+  check('공개 행만 받으면 노래 보관함이 빈다', api.songLessons.length === 0, String(api.songLessons.length));
+  await goTo('튜토리얼 학습');
+  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  if (text(document.querySelector('.step-unit.is-now .step-lb')) !== '모드') {
+    await click(document.querySelector('#tab-course .step-unit .step-btn'));
+  }
+  const songCard = all('#tab-course .mode-card').find((b) => text(b.querySelector('b')) === '노래');
+  check('노래 카드에 🔒 표시', !!songCard && songCard.classList.contains('is-locked') && text(songCard).indexOf('🔒') >= 0, songCard ? songCard.className : 'none');
+  await click(songCard);
+  check('잠긴 노래 → 안내 (등록된 구글 계정만 · 설정 안내)', has('🔒 등록된 구글 계정만 볼 수 있는 콘텐츠예요') && has('⚙️ 설정에서'), text(document.querySelector('#tab-course .mode-lock')));
+  check('잠긴 노래 → 모드가 바뀌지 않는다', text(document.querySelector('.step-unit.is-now .step-lb')) === '모드', text(document.querySelector('.step-unit.is-now .step-lb')));
+  await click(btn('⚙️ 설정에서 구글 로그인', document.querySelector('#tab-course')));
+  check('잠금 안내 → ⚙️ 설정 화면', text(document.querySelector('.brand h1')) === '설정', text(document.querySelector('.brand h1')));
+
+  /* 다시 전체 행(등록된 계정으로 로그인한 상태) — 노래가 열린다 */
+  contentApi.useRows(contentApi.rows);
+  await contentApi.load();
+  await sleep(60);
+  await goTo('튜토리얼 학습');
+  await click(btn('노래', document.querySelector('#tab-course .mode-cards')));
+  check('등록 계정이면 노래 카테고리로', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('등록 계정이면 노래 레슨이 보관함에 있다', api.songLessons.length === 1, String(api.songLessons.length));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

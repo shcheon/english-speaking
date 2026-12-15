@@ -3,7 +3,7 @@
  * 세 가지 흐름(감정 흐름 · 아쉬움 · 주제 전환)마다 에피소드와 중요 표현·연습·실전 질문이 함께 바뀐다.
  */
 
-import type { TutorialVariant } from './tutorial';
+import type { TutorialVariant } from '../src/data/tutorial';
 
 export const FEEL_MORE: Record<string, TutorialVariant[]> = {
   'feel-good': [

@@ -10,6 +10,7 @@
 import { PATTERNS, type PatternEntry, type PatternTag } from '../data/patterns';
 import type { TutorialQuiz } from '../data/tutorial';
 import { WORDS, type WordEntry, type WordTag } from '../data/words';
+import { contentRevision } from './contentStore';
 import { isPatternSolved, isWordSolved } from './storage';
 
 export type QuizKind = 'word' | 'pattern';
@@ -91,10 +92,33 @@ function blankOut(example: string, target: string): string | null {
 
 /* ==================== 단어 ==================== */
 
-const WORD_MEANINGS = WORDS.map((w) => w.ko);
-const WORD_ENS = WORDS.map((w) => w.en);
+/**
+ * 보기 풀은 콘텐츠가 (DB 에서) 채워진 뒤에 만든다 — v3.0.0 부터 단어·패턴은
+ * 앱을 열 때 늦게 도착하므로, 모듈을 읽는 시점에 계산하면 빈 목록이 된다.
+ */
+let poolRevision = -1;
+let WORD_MEANINGS: string[] = [];
+let WORD_ENS: string[] = [];
+let PATTERN_STRUCTURES: string[] = [];
+let PATTERN_KOS: string[] = [];
+let PATTERN_KEYS: string[] = [];
+let ALL_WORD_QUESTIONS: QuizQuestion[] = [];
+let ALL_PATTERN_QUESTIONS: QuizQuestion[] = [];
+
+function ensurePools(): void {
+  if (poolRevision === contentRevision()) return;
+  poolRevision = contentRevision();
+  WORD_MEANINGS = WORDS.map((w) => w.ko);
+  WORD_ENS = WORDS.map((w) => w.en);
+  PATTERN_STRUCTURES = PATTERNS.map((p) => p.structure);
+  PATTERN_KOS = PATTERNS.map((p) => p.ko);
+  PATTERN_KEYS = PATTERNS.map((p) => p.key);
+  ALL_WORD_QUESTIONS = wordQuestions('all');
+  ALL_PATTERN_QUESTIONS = patternQuestions('all');
+}
 
 function wordQuestion(w: WordEntry, type: 'meaning' | 'blank'): QuizQuestion | null {
+  ensurePools();
   if (type === 'meaning') {
     const { options, answer } = buildOptions(w.ko, WORD_MEANINGS, w.id + '#meaning');
     return {
@@ -136,6 +160,7 @@ function wordQuestion(w: WordEntry, type: 'meaning' | 'blank'): QuizQuestion | n
 }
 
 export function wordQuestions(filter: 'all' | WordTag): QuizQuestion[] {
+  ensurePools();
   const list: QuizQuestion[] = [];
   WORDS.filter((w) => filter === 'all' || w.tag === filter).forEach((w) => {
     const a = wordQuestion(w, 'meaning');
@@ -148,11 +173,8 @@ export function wordQuestions(filter: 'all' | WordTag): QuizQuestion[] {
 
 /* ==================== 문장 패턴 ==================== */
 
-const PATTERN_STRUCTURES = PATTERNS.map((p) => p.structure);
-const PATTERN_KOS = PATTERNS.map((p) => p.ko);
-const PATTERN_KEYS = PATTERNS.map((p) => p.key);
-
 function patternQuestion(p: PatternEntry, type: 'ko' | 'structure' | 'blank'): QuizQuestion | null {
+  ensurePools();
   const base = {
     kind: 'pattern' as const,
     exEn: p.exEn,
@@ -204,6 +226,7 @@ function patternQuestion(p: PatternEntry, type: 'ko' | 'structure' | 'blank'): Q
 }
 
 export function patternQuestions(filter: 'all' | PatternTag): QuizQuestion[] {
+  ensurePools();
   const list: QuizQuestion[] = [];
   PATTERNS.filter((p) => filter === 'all' || p.tag === filter).forEach((p) => {
     (['ko', 'structure', 'blank'] as const).forEach((type) => {
@@ -216,11 +239,9 @@ export function patternQuestions(filter: 'all' | PatternTag): QuizQuestion[] {
 
 /* ==================== 맞힌 문제만 다시 (복습) ==================== */
 
-const ALL_WORD_QUESTIONS = wordQuestions('all');
-const ALL_PATTERN_QUESTIONS = patternQuestions('all');
-
 /** 문제 id 로 그 문제를 다시 만든다 — 기록에는 id 만 남기기 때문 */
 export function questionByQid(qid: string): QuizQuestion | null {
+  ensurePools();
   if (qid.indexOf('w-') === 0) {
     return ALL_WORD_QUESTIONS.find((q) => q.qid === qid) ?? null;
   }
@@ -233,6 +254,7 @@ export function isSolved(q: QuizQuestion): boolean {
 
 /** 이미 맞힌 문제 전부 — 복습 화면의 문제 풀 */
 export function solvedQuestions(): QuizQuestion[] {
+  ensurePools();
   const list: QuizQuestion[] = [];
   ALL_WORD_QUESTIONS.forEach((q) => {
     if (isWordSolved(q.qid)) list.push(q);
@@ -243,8 +265,16 @@ export function solvedQuestions(): QuizQuestion[] {
   return list;
 }
 
-export const TOTAL_WORD_QUESTIONS = ALL_WORD_QUESTIONS.length;
-export const TOTAL_PATTERN_QUESTIONS = ALL_PATTERN_QUESTIONS.length;
+/** 단어·패턴 문제 총 개수 — 콘텐츠가 도착한 뒤에 부른다 */
+export function totalWordQuestions(): number {
+  ensurePools();
+  return ALL_WORD_QUESTIONS.length;
+}
+
+export function totalPatternQuestions(): number {
+  ensurePools();
+  return ALL_PATTERN_QUESTIONS.length;
+}
 
 /* ==================== 튜토리얼 5단계 연습 (레슨 안 객관식) ====================
    보기 순서를 문제마다 돌려 정답이 늘 1번에 있지 않게 한다. 같은 문제는 늘 같은 순서. */

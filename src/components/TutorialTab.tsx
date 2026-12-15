@@ -37,6 +37,12 @@ interface TutorialTabProps {
   onAnswerChange: (value: string) => void;
   onSubmit: (real: TutorialQuestion, title: string) => void;
   onSpeak: (text: string, rate: number, opts?: SpeakOptions) => void;
+  /** 노래처럼 등록된 구글 계정만 볼 수 있는 모드가 지금 잠겨 있는지 (v3.0.0) */
+  songLocked: boolean;
+  /** 로그인한 계정 이메일 — 잠금 안내에 쓴다 */
+  signedInEmail: string | null;
+  /** 잠금 안내에서 ⚙️ 설정으로 보낸다 */
+  onOpenSettings: () => void;
 }
 
 /**
@@ -58,6 +64,9 @@ export default function TutorialTab({
   onAnswerChange,
   onSubmit,
   onSpeak,
+  songLocked,
+  signedInEmail,
+  onOpenSettings,
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
@@ -65,6 +74,8 @@ export default function TutorialTab({
   const [setIdx, setSetIdx] = useState(0);
   /** 1단계에서 누른 ‘준비 중’ 메뉴 — 다음 단계로 넘어가지 않고 안내만 띄운다 */
   const [soonId, setSoonId] = useState<string | null>(null);
+  /** 1단계에서 잠긴 노래 모드를 눌렀을 때 — 로그인 안내를 띄운다 */
+  const [lockOpen, setLockOpen] = useState(false);
   const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
 
   /* ---------- 개념: 한 대사씩 ---------- */
@@ -167,8 +178,8 @@ export default function TutorialTab({
   const atLastLine = Boolean(current) && lineIdx >= dialogLines.length - 1;
   /** 노래 모드 — 가사가 길어 처음부터 전체를 스크롤 목록에 보여 준다 (Prev/Next 도 그대로) */
   const showAllLines = mode === 'song';
-  /** 중요 표현·문법 카드 — 마지막 대사에 닿았거나, 전체가 보이는 노래 모드 */
-  const dialogDone = atLastLine || (showAllLines && Boolean(current));
+  /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없앴다.
+     설명은 말풍선을 눌렀을 때 그 안에서만(한글 해석 + 파란 설명) 보여 준다. */
   const shownCount = showAllLines ? dialogLines.length : lineIdx + 1;
 
   /* 대화가 길어 상자 안에서 스크롤될 때 — 지금 대사가 보이도록 따라 내린다 */
@@ -255,20 +266,37 @@ export default function TutorialTab({
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
           <div className="mode-cards">
-            {TUTORIAL_MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={'mode-card' + (mode === m.id ? ' is-on' : '')}
-                onClick={() => onMode(m.id)}
-              >
-                <span className="mode-ico" aria-hidden="true">
-                  {m.icon}
-                </span>
-                <b>{m.label}</b>
-                <i>{m.sub}</i>
-              </button>
-            ))}
+            {TUTORIAL_MODES.map((m) => {
+              const locked = m.id === 'song' && songLocked;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={'mode-card' + (mode === m.id ? ' is-on' : '') + (locked ? ' is-locked' : '')}
+                  aria-describedby={locked && lockOpen ? 'modeLockNote' : undefined}
+                  onClick={() => {
+                    if (locked) {
+                      setSoonId(null);
+                      setLockOpen(true);
+                      return;
+                    }
+                    setLockOpen(false);
+                    onMode(m.id);
+                  }}
+                >
+                  <span className="mode-ico" aria-hidden="true">
+                    {m.icon}
+                  </span>
+                  <b>{m.label}</b>
+                  <i>{m.sub}</i>
+                  {locked ? (
+                    <span className="mode-lock-badge" aria-hidden="true">
+                      🔒
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
 
             {/* 콘텐츠 준비 중인 4개도 같은 목록에 이어서 — 배지로만 구분한다 */}
             {TUTORIAL_SOON_MODES.map((m) => (
@@ -293,6 +321,23 @@ export default function TutorialTab({
               ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} — ${TUTORIAL_SOON_NOTE}`
               : ''}
           </p>
+
+          {/* 노래 = 저작권 콘텐츠 — 등록된 구글 계정으로 로그인해야 열린다 */}
+          {lockOpen && songLocked ? (
+            <div className="mode-lock" id="modeLockNote" role="status" aria-live="polite">
+              <b className="mode-lock-h">🔒 등록된 구글 계정만 볼 수 있는 콘텐츠예요.</b>
+              {signedInEmail ? (
+                <p className="mode-lock-p">
+                  {signedInEmail} 계정은 아직 등록 명단에 없어요. ⚙️ 설정에서 등록된 구글 계정으로 로그인해 주세요.
+                </p>
+              ) : (
+                <p className="mode-lock-p">⚙️ 설정에서 구글 로그인해 주세요.</p>
+              )}
+              <button type="button" className="mode-lock-btn" onClick={onOpenSettings}>
+                ⚙️ 설정에서 구글 로그인
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -496,27 +541,6 @@ export default function TutorialTab({
             </div>
           </div>
 
-          {dialogDone && (
-            <div className="card course-card notes-card">
-              <div className="course-head">
-                <span className="type-badge gen">중요 표현·문법</span>
-                <span className="course-scene">방금 대화에서 그대로 가져다 쓸 것들</span>
-              </div>
-              <ol className="note-list">
-                {current.notes.map((note, i) => (
-                  <li key={note.title}>
-                    <span className="note-num">{i + 1}</span>
-                    <div>
-                      <p className="note-head">
-                        <span className="note-tag">{note.tag}</span> {note.title}
-                      </p>
-                      <p className="note-body">{note.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
         </>
       )}
 

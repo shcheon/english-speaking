@@ -1,6 +1,7 @@
 import AccountBox from './AccountBox';
 import { APP_VERSION } from '../lib/version';
 import type { CloudUser } from '../lib/cloud';
+import type { ContentState } from '../lib/contentStore';
 
 interface SettingsTabProps {
   /** 구글 로그인한 사람 (없으면 null) */
@@ -12,6 +13,9 @@ interface SettingsTabProps {
   onLogin: () => void;
   onLogout: () => void;
   onToggleShare: () => void;
+  /** 학습 콘텐츠 상태 — DB 에서 받은 개수와 노래(등록 계정) 열림 여부 */
+  content: ContentState;
+  onReloadContent: () => void;
 }
 
 /**
@@ -28,6 +32,8 @@ export default function SettingsTab({
   onLogin,
   onLogout,
   onToggleShare,
+  content,
+  onReloadContent,
 }: SettingsTabProps) {
   return (
     <section id="tab-settings">
@@ -73,6 +79,30 @@ export default function SettingsTab({
                 : '꺼짐 · 내 기록은 나만 볼 수 있어요.'}
         </p>
         {cloudNote ? <p className="share-err">{cloudNote}</p> : null}
+      </div>
+
+      <div className="card course-card settings-card">
+        <div className="course-head">
+          <span className="type-badge gen">콘텐츠</span>
+          <span className="course-scene">DB 에서 내려오는 학습 콘텐츠</span>
+        </div>
+        <p className="share-note">
+          단어 {content.wordCount} · 문장 패턴 {content.patternCount} · 문장 {content.sentenceCount} · 레슨 {content.lessonCount}
+          {content.source === 'cache' ? ' (기기에 캐시된 사본)' : ''}
+        </p>
+        <ul className="settings-list">
+          <li>단어·패턴·300문장·튜토리얼은 Supabase 표(es_content_items)에서 내려와요.</li>
+          <li>
+            노래처럼 저작권이 있는 콘텐츠는{' '}
+            <b>{content.privateAllowed ? '지금 이 계정으로 열려 있어요' : '등록된 구글 계정으로 로그인해야 열려요'}</b>
+            . 등록은 Supabase SQL Editor 의 content_schema.sql 안 es_allowed_users 명단에 이메일을 넣으면 돼요.
+          </li>
+          <li>처음 한 번: content_schema.sql → seed_content_1.sql → seed_content_2.sql → seed_content_3.sql → seed_content_private.sql 순서로 실행.</li>
+        </ul>
+        {content.note ? <p className="share-err">{content.note}</p> : null}
+        <button type="button" className="content-gate-btn" onClick={onReloadContent}>
+          콘텐츠 다시 불러오기
+        </button>
       </div>
 
       <div className="card course-card settings-card">

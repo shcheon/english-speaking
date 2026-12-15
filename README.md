@@ -6,9 +6,9 @@ OPIc IH를 목표로 **튜토리얼 5단계 → 단어·문장 패턴 퀴즈 →
 - **🏠 대시보드 첫 화면** — 앱을 열면 오늘 푼 문제·연속 학습일, 복습할 표현 알림, 빠른 시작 4개(튜토리얼·단어·패턴·실전), 전체 진도(단어 72 · 패턴 45)와 함께 배우는 사람의 최근 학습이 한 화면에
 - **튜토리얼 학습 5단계** — 모드(관광여행 · 느낌·경험 · OPIC 시험 · 🎵 노래) → 카테고리 → 개념 → 연습 → 실전
   - 관광여행 10상황 · 느낌·경험 3레슨 · OPIC 질문 유형 6 × 상황 6 = 36레슨 · **노래 1곡(Queen 「Bohemian Rhapsody」)**
-  - 🎵 **노래 모드(v2.10.0)** — 가사를 여섯 구간(Ballad Intro · Mama Verse · Guitar Solo / Farewell · Operatic Section · Hard Rock · Outro)으로 나눠 한 줄씩. 가사 전문은 저작권이 있어 싣지 않고 **구간마다 학습할 구절만 짧게 인용**하며, 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트가 붙습니다(`src/data/tutorial-song.ts`). 연습은 가사 속 핵심 표현 4문항, 실전은 배운 표현으로 자기 경험을 말하는 주관식 1문항
+  - 🎵 **노래 모드(v2.10.0 · v3.0.0 부터 DB 전용)** — 가사를 여섯 구간(Ballad Intro · Mama Verse · Guitar Solo / Farewell · Operatic Section · Hard Rock · Outro)으로 나눠 한 줄씩. 가사 전문은 저작권이 있어 싣지 않고 **구간마다 학습할 구절만 짧게 인용**하며, 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트가 붙습니다. **노래는 저작권 콘텐츠라 Supabase DB 에만 있고, 등록된 구글 계정(`es_allowed_users`)으로 로그인했을 때만 열립니다** — 앱 번들·저장소·미니앱에는 가사가 없습니다
   - 모드 화면 아래 **🎬 영화 · 🎨 애니메이션 · 📖 동화** 메뉴 3개 — 콘텐츠 준비 중이라 `준비 중` 배지만 달고 누르면 안내만 뜸(다음 단계로 넘어가지 않음)
-  - 역할명이 붙은 대화를 보며, **말풍선을 누르면 그 안에 한국어 해석 + “배울 수 있는 포인트”**가 함께 펼쳐짐 — 모든 모드·모든 대사(2,958개)에 최소 한 줄(`src/lib/line-note.ts` 가 패턴 45 → 회화 덩어리 → 단어 72 → 말투 → 문법 → 핵심 어구 순서로 채움)
+  - 역할명이 붙은 대화를 보며, **말풍선을 누르면 그 안에 한국어 해석 + “배울 수 있는 포인트”**가 함께 펼쳐짐 — 모든 모드·모든 대사(2,958개)에 최소 한 줄(`src/lib/line-note.ts` 가 패턴 45 → 회화 덩어리 → 단어 72 → 말투 → 문법 → 핵심 어구 순서로 채움). v3.0.0 부터 **개념 화면 아래의 ‘중요 표현·문법’ 카드는 없고**, 설명은 말풍선 안에서만 보입니다(한글 해석 15px · 학습 포인트는 파란색 `#1B64DA` 13.5px)
   - 대화 목록은 상자 안에서 스크롤(`max-height: min(52vh, 420px)`) — 노래는 처음부터 전체 가사가 보이고 Prev/Next 도 그대로. 상단은 제목·진행(왼쪽) + `▶/⏹` · `🔄`(오른쪽) 한 줄
   - 하단 단계 버튼은 `← 이전 단계 | 다음 단계 →` 한 줄 반반, 화면 아래에 붙어 늘 보임(sticky). 연습 문제도 상자 안에서 스크롤
 - **앱 아이콘** — 토스 블루 그라데이션 위 흰 말풍선 + `EN`. `public/` 의 `apple-touch-icon.png`(180) · `icon-192` · `icon-512` · `favicon-32x16` · `favicon.svg` · `manifest.webmanifest` 로 홈 화면·북마크·탭에 같은 그림이 뜹니다.
@@ -29,6 +29,8 @@ OPIc IH를 목표로 **튜토리얼 5단계 → 단어·문장 패턴 퀴즈 →
 | 빌드 | Vite 5 (`base: '/english-speaking/'`) |
 | 배포 | GitHub Actions → GitHub Pages |
 | 상태 저장 | 로그인 전 `localStorage` · 구글 로그인 시 Supabase `es_user_progress` (계정별 진도) |
+| 학습 콘텐츠 | Supabase `es_content_items` (단어·패턴·300문장·OPIc·튜토리얼 레슨) — 앱은 REST 로 받아 `localStorage`(`es_content_cache_v1`)에 공개 콘텐츠만 캐시 |
+| 번들 | v3.0.0 에서 앱 코드 162KB · React 142KB · supabase-js 212KB 로 분리(이전 1,007KB 한 덩어리) |
 
 부부 가계부 「리치봉봉」(`couple-budget`)과 같은 스택·같은 폴더 규칙을 씁니다.
 
@@ -227,6 +229,20 @@ OPIc IH를 목표로 **튜토리얼 5단계 → 단어·문장 패턴 퀴즈 →
    (로컬 미리보기는 `http://localhost:5175/english-speaking/` 도 추가)
 3. **Google 제공자** — [Authentication → Providers](https://supabase.com/dashboard/project/kerajdixknoosmqlbmgi/auth/providers) 의 Google 이 켜져 있어야 합니다(리치봉봉에서 이미 켜 두었다면 그대로).
 
+### 학습 콘텐츠 DB 준비 (v3.0.0 · 한 번만)
+
+v3.0.0 부터 단어 72 · 문장 패턴 45 · 300문장 · OPIc 21 · 튜토리얼 레슨 50(대화 490세트)은 **앱 번들이 아니라 Supabase 표**에 있습니다.
+아래 순서로 SQL Editor 에서 실행하세요. (같은 파일을 다시 실행해도 안전합니다 — `if not exists` / `on conflict do update`)
+
+1. **표·권한·등록 계정** — `supabase/content_schema.sql`
+   `es_content_items`(콘텐츠) · `es_allowed_users`(비공개 콘텐츠를 볼 수 있는 구글 계정) 표, RLS(공개 행은 누구나, `is_private = true` 행은 등록된 계정만), 확인 함수 `es_is_allowed()`, `thrkfl00@gmail.com` 시드.
+2. **공개 콘텐츠 53행** — `supabase/seed_content_1.sql` → `seed_content_2.sql` → `seed_content_3.sql`
+3. **노래 1행(비공개)** — `supabase/seed_content_private.sql`
+   저작권 콘텐츠라 저장소에는 올리지 않습니다. `node scripts/build-seed-sql.mjs` 로 `content/` 원본에서 다시 만들 수 있습니다.
+
+표가 비어 있으면 앱은 빈 화면 대신 **“학습 콘텐츠를 불러오지 못했어요”** 안내와 ‘다시 불러오기’·‘⚙️ 설정 열기’를 보여 줍니다.
+등록 계정을 늘리려면 `es_allowed_users` 에 이메일 한 줄을 넣으면 됩니다(예: 세린 님 계정).
+
 접속 정보는 `src/lib/supabase.ts` 의 기본값(리치봉봉과 같은 commonDB 의 URL·publishable key)을 쓰고, `.env` 에 `VITE_SUPABASE_URL` · `VITE_SUPABASE_ANON_KEY` 가 있으면 그 값을 먼저 씁니다.
 표가 아직 없으면 계정 칸과 기록 → 요약에 “아직 계정 저장 표가 없어요. Supabase SQL Editor 에서 supabase/english_speaking.sql 을 실행해 주세요.” 가 보입니다.
 
@@ -273,12 +289,18 @@ english-speaking/
 ├── tsconfig.json               # strict TypeScript 설정
 ├── ci/github-pages-deploy.yml  # Pages 배포 워크플로 (`.github/workflows/deploy.yml` 로 복사해 활성화)
 ├── supabase/english_speaking.sql # es_user_progress 표 + RLS 정책 (Supabase SQL Editor 에서 실행)
+├── supabase/content_schema.sql  # es_content_items · es_allowed_users 표 + RLS (v3.0.0)
+├── supabase/seed_content_1~3.sql # 공개 학습 콘텐츠 seed (v3.0.0 · build-seed-sql.mjs 가 생성)
+├── content/                     # seed 원본 (단어·패턴·300문장·레슨) — 앱 번들에는 들어가지 않음
+├── content/private/             # 노래 가사 원본 — 저작권 때문에 .gitignore (DB 에만)
 └── src/
     ├── main.tsx                # ReactDOM 마운트
     ├── App.tsx                 # 화면 상태·이벤트 (화면 전환, 튜토리얼 5단계, 실전, 기록)
     ├── index.css               # 디자인 토큰(라이트/다크) + 컴포넌트 스타일
     ├── data/
-    │   ├── situations.ts       # 300문장 (6개 상황 × 50)
+    │   ├── contentStore.ts     # (lib) DB 에서 콘텐츠 받기·캐시·노래 잠금 상태
+    │   ├── lessons.ts          # 레슨 보관함 — DB 에서 받은 레슨을 모드별로 채운다
+    │   ├── situations.ts       # 300문장은 DB 에서 (situations.ts 는 빈 그릇)
     │   ├── tutorial.ts         # 튜토리얼 5단계 타입·모드·카테고리
     │   ├── tutorial-tour.ts    # 관광여행 10상황 대화·해설·퀴즈
     │   ├── tutorial-feel.ts    # 느낌·경험 말하기 3레슨

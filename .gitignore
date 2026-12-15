@@ -5,3 +5,7 @@ dist-ssr
 .DS_Store
 .vite
 tmp
+
+# v3.0.0 — 노래 가사(저작권)는 저장소에 올리지 않는다. DB 에만 있고 등록된 계정이 본다.
+content/private/
+supabase/seed_content_private.sql

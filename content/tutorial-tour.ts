@@ -3,7 +3,7 @@
  * 대화는 6대사, 역할명은 실제 이름표(여행객(나) / 체크인 직원)로 붙는다.
  */
 
-import type { TutorialLesson } from './tutorial';
+import type { TutorialLesson } from '../src/data/tutorial';
 import { TOUR_MORE } from './tutorial-tour-more';
 import { TOUR_VARIANTS } from './tutorial-tour-variants';
 

@@ -13,6 +13,7 @@
 import { PATTERNS } from '../data/patterns';
 import type { TutorialLine } from '../data/tutorial';
 import { WORDS } from '../data/words';
+import { contentRevision } from './contentStore';
 
 export interface LineNote {
   /** 표현 · 패턴 · 문법 · 시제 · 관용 · 단어 · 활용 중 하나 */
@@ -78,12 +79,20 @@ const PHRASES: { tag: string; key: string; text: string }[] = [
   { tag: '표현', key: 'feel like', text: 'feel like ~ing — “~하고 싶은 기분이다”. 명사를 붙이면 “~같은 느낌이다”.' },
 ];
 
-/** 단어 사전 — data/words.ts 의 72단어. 긴 표현(boarding pass)부터 찾는다 */
-const WORD_LIST = WORDS.map((w) => ({ en: w.en.toLowerCase(), ko: w.ko, exEn: w.exEn, pos: w.pos })).sort(
-  (a, b) => b.en.length - a.en.length,
-);
+/** 단어 사전 — DB 에서 받은 72단어. 긴 표현(boarding pass)부터 찾는다 */
+let wordListRevision = -1;
+let WORD_LIST: { en: string; ko: string; exEn: string; pos: string }[] = [];
+
+function ensureWordList(): void {
+  if (wordListRevision === contentRevision()) return;
+  wordListRevision = contentRevision();
+  WORD_LIST = WORDS.map((w) => ({ en: w.en.toLowerCase(), ko: w.ko, exEn: w.exEn, pos: w.pos })).sort(
+    (a, b) => b.en.length - a.en.length,
+  );
+}
 
 function wordHit(low: string) {
+  ensureWordList();
   for (const w of WORD_LIST) {
     const escaped = w.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (new RegExp('(^|[^a-z])' + escaped + '($|[^a-z])').test(low)) return w;

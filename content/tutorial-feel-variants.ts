@@ -2,7 +2,7 @@
  * 튜토리얼 느낌·경험 — 레슨마다 다른 대화 세트 2개씩.
  */
 
-import type { TutorialVariant } from './tutorial';
+import type { TutorialVariant } from '../src/data/tutorial';
 
 export const FEEL_VARIANTS: Record<string, TutorialVariant[]> = {
   'feel-good': [

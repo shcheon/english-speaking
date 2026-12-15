@@ -1,6 +1,6 @@
 import PracticeStage from './PracticeStage';
 import { FEEL_CATEGORIES, TOUR_CATEGORIES, TUTORIAL_MODES, categoriesForMode } from '../data/tutorial';
-import { OPIC_SITUATIONS_NEW } from '../data/tutorial-opic';
+import { OPIC_SITUATIONS_NEW } from '../data/opic-meta';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 

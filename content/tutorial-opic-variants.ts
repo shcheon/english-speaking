@@ -3,7 +3,7 @@
  * 대화(상황) × 해설(유형) × 실전 질문이 함께 바뀌어 36개 조합 모두 다른 세트를 갖는다.
  */
 
-import type { SceneArtId, TutorialLine, TutorialNote, TutorialQuestion, TutorialQuiz } from './tutorial';
+import type { SceneArtId, TutorialLine, TutorialNote, TutorialQuestion, TutorialQuiz } from '../src/data/tutorial';
 
 export interface OpicSituationSet {
   scene: string;

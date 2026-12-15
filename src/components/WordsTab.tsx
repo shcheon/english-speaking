@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { WORD_FILTERS, type WordTag } from '../data/words';
-import { TOTAL_WORD_QUESTIONS, wordQuestions } from '../lib/quiz';
+import { totalWordQuestions, wordQuestions } from '../lib/quiz';
 import { useQuiz } from '../lib/useQuiz';
 import { resetSolved } from '../lib/storage';
 import QuizCard from './QuizCard';
@@ -67,7 +67,7 @@ export default function WordsTab({ onSpeak }: WordsTabProps) {
             <>
               <p className="quiz-done-title">🎉 모든 단어 문제를 마스터했어요</p>
               <p className="quiz-done-sub">
-                {TOTAL_WORD_QUESTIONS}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 아래에서 초기화하세요.
+                {totalWordQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 아래에서 초기화하세요.
               </p>
             </>
           ) : (

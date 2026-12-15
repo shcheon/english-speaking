@@ -1755,6 +1755,8 @@ html, body {
 
 .bubble-en { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .bubble-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+/* v3.0.0 — 말풍선을 눌렀을 때는 한글 해석을 크고 또렷하게 */
+.turn-dialog .bubble.is-ko-open .bubble-ko { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.6; }
 
 .bubble-play {
   position: absolute;
@@ -2741,19 +2743,20 @@ html, body {
 /* ---------- 말풍선 안의 해설 — 한글 + 배울 점 ---------- */
 .turn-dialog .bubble.is-ko-open { padding-bottom: 10px; }
 .bubble-note {
-  margin: 8px 0 0;
-  padding: 7px 9px;
-  border-radius: 9px;
-  background: rgba(49, 130, 246, 0.07);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--ink-sub);
+  margin: 9px 0 0;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: rgba(49, 130, 246, 0.09);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #1b64da;
   word-break: keep-all;
 }
 .bubble-note-tag {
   display: inline-block;
-  margin-right: 5px;
-  font-size: 9.5px;
+  margin-right: 6px;
+  font-size: 10.5px;
   font-weight: 800;
   color: var(--blue-ink);
   background: var(--surface);
@@ -2761,8 +2764,8 @@ html, body {
   padding: 1px 5px;
 }
 .turn-dialog .is-me .bubble-note {
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ink-sub);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1b64da;
 }
 .turn-dialog .is-me .bubble-note-tag { color: var(--blue-ink); background: var(--blue-soft); }
 /* 해설이 펼쳐지면 오른쪽 아래 ‘해설’ 표시는 감춘다 — 해설 상자와 겹치지 않게 */
@@ -2820,3 +2823,79 @@ html, body {
   .course-stepbar { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.6); }
   .bubble-note { background: rgba(77, 150, 255, 0.14); }
 }
+
+/* ==================== v3.0.0 — 콘텐츠 안내 · 노래 잠금 ==================== */
+
+.content-gate {
+  margin: 18px 16px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  border-radius: 20px;
+}
+.content-gate-ico { font-size: 34px; line-height: 1; }
+.content-gate-h { margin: 10px 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.content-gate-p { margin: 0 0 10px; font-size: 14px; color: var(--ink-sub); line-height: 1.55; word-break: keep-all; }
+.content-gate-hint {
+  margin: 0 auto 16px;
+  max-width: 340px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  word-break: keep-all;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.content-gate-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.content-gate-btn {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.content-gate-btn.is-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.mode-card.is-locked { border-style: dashed; }
+.mode-card { position: relative; }
+.mode-lock-badge { position: absolute; top: 8px; right: 10px; font-size: 12px; }
+
+.mode-lock {
+  margin-top: 12px;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  border: 1px solid #ffd8a8;
+  background: #fff8ef;
+  text-align: left;
+}
+.mode-lock-h { display: block; font-size: 13.5px; font-weight: 800; color: #b25e00; letter-spacing: -0.01em; }
+.mode-lock-p { margin: 6px 0 10px; font-size: 13px; line-height: 1.55; color: #8a5a17; word-break: keep-all; }
+.mode-lock-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid #ffd8a8;
+  background: #fff;
+  color: #b25e00;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-list {
+  margin: 10px 0 12px;
+  padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+.settings-list b { color: var(--blue-ink); }
