@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import AccountBox from './AccountBox';
 import { APP_VERSION } from '../lib/version';
-import { API_KEY_URL, GEMINI_MODELS, clearApiKey, getApiKey, getModel, setApiKey, setModel } from '../lib/aiReview';
+import {
+  API_KEY_URL,
+  fetchModels,
+  getApiKey,
+  getModel,
+  knownModels,
+  modelNote,
+  clearApiKey,
+  setApiKey,
+  setModel,
+  type GeminiModel,
+} from '../lib/aiReview';
 import { resetSolved } from '../lib/storage';
 import { currentTheme, setTheme, type ThemeId } from '../lib/theme';
 import type { CloudUser } from '../lib/cloud';
@@ -44,6 +55,35 @@ export default function SettingsTab({
   const [apiKey, setApiKeyInput] = useState(() => getApiKey());
   const [model, setModelId] = useState(() => getModel());
   const [keySaved, setKeySaved] = useState(false);
+  /** 키로 실제 쓸 수 있는 모델 목록 (v3.4.1 — ListModels) */
+  const [models, setModels] = useState<GeminiModel[]>(() => knownModels());
+  const [modelBusy, setModelBusy] = useState(false);
+  const [modelNoteMsg, setModelNoteMsg] = useState<string | null>(null);
+  const [modelErr, setModelErr] = useState<string | null>(null);
+  /** 키를 저장하거나 '모델 불러오기'를 누를 때 Google 에서 목록을 받아온다 */
+  const loadModels = async (key: string) => {
+    const value = key.trim();
+    if (!value) {
+      setModelErr('⚙️ 먼저 API 키를 넣어 주세요.');
+      return;
+    }
+    setModelBusy(true);
+    setModelErr(null);
+    setModelNoteMsg(null);
+    try {
+      const list = await fetchModels(value);
+      setModels(knownModels());
+      setModelNoteMsg(`이 키로 쓸 수 있는 모델 ${list.length}개를 불러왔어요.`);
+      if (list.length && !list.some((m) => m.id === model)) {
+        setModelId(list[0].id);
+        setModel(list[0].id);
+      }
+    } catch (thrown) {
+      setModelErr(thrown instanceof Error ? thrown.message : '모델 목록을 불러오지 못했어요.');
+    } finally {
+      setModelBusy(false);
+    }
+  };
   /** 맞힌 문제 초기화 — 한 번 더 눌러야 지운다 (v3.4.0: 단어/패턴 화면에서 설정으로 옮겼다) */
   const [resetAsk, setResetAsk] = useState<'word' | 'pattern' | null>(null);
   /** 화면 테마 — 고른 값은 localStorage(eng_theme)에 남는다 */
@@ -163,6 +203,7 @@ export default function SettingsTab({
             onClick={() => {
               setApiKey(apiKey);
               setKeySaved(true);
+              void loadModels(apiKey);
             }}
           >
             {keySaved ? '저장했어요 ✓' : '저장'}
@@ -186,24 +227,49 @@ export default function SettingsTab({
         <label className="ai-key-label" htmlFor="gemModel">
           모델
         </label>
-        <select
-          id="gemModel"
-          className="ai-key-input ai-model-select"
-          value={model}
-          onChange={(e) => {
-            setModelId(e.target.value);
-            setModel(e.target.value);
-          }}
-        >
-          {GEMINI_MODELS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.label} — {m.note}
-            </option>
-          ))}
-        </select>
+        <div className="ai-model-row">
+          <select
+            id="gemModel"
+            className="ai-key-input ai-model-select"
+            value={model}
+            onChange={(e) => {
+              setModelId(e.target.value);
+              setModel(e.target.value);
+            }}
+          >
+            {models.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label} — {m.note}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn"
+            type="button"
+            disabled={modelBusy}
+            onClick={() => {
+              setApiKey(apiKey);
+              void loadModels(apiKey);
+            }}
+          >
+            {modelBusy ? '불러오는 중…' : '모델 불러오기'}
+          </button>
+        </div>
+        {modelNoteMsg ? (
+          <p className="share-note" role="status">
+            {modelNoteMsg}
+            {modelNote(model) ? ` (${modelNote(model)})` : ''}
+          </p>
+        ) : null}
+        {modelErr ? (
+          <p className="share-note" role="alert">
+            ⚠️ {modelErr}
+          </p>
+        ) : null}
         <p className="share-note">
           키 발급: <a href={API_KEY_URL} target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> — 카드 등록 없이 무료
-          한도로 써요. 넉넉한 한도가 필요하면 flash-lite, 정밀한 첨삭은 pro 를 고르세요.
+          한도로 써요. 고른 모델을 이 키로 쓸 수 없으면 다른 Gemini 모델로 자동으로 다시 시도하고, '모델 불러오기'를
+          누르면 이 키로 실제 쓸 수 있는 모델만 골라 보여 줘요.
         </p>
         <p className="share-note">
           키는 <b>이 기기 브라우저(localStorage)</b> 에만 저장돼요. 계정 · DB 공유 표 · git 에는 올라가지 않으므로, 다른

@@ -772,17 +772,60 @@ async function answerQuiz(card) {
   check('설정 — 발급 링크 aistudio.google.com/apikey', !!aiCard.querySelector('a[href="https://aistudio.google.com/apikey"]'), 'link');
   const modelSel = document.querySelector('#gemModel');
   check(
-    '설정 — 모델 선택 3개 (기본 flash)',
-    !!modelSel && Array.from(modelSel.options).map((o) => o.value).join(',') === 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.5-pro' && modelSel.value === 'gemini-2.5-flash',
+    '설정 — 모델 선택 6개 (기본 flash · 2.0 · 1.5 포함)',
+    !!modelSel &&
+      Array.from(modelSel.options).map((o) => o.value).join(',') ===
+        'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash,gemini-2.0-flash-lite,gemini-1.5-flash,gemini-2.5-pro' &&
+      modelSel.value === 'gemini-2.5-flash',
     modelSel ? Array.from(modelSel.options).map((o) => o.value).join(',') + ' / ' + modelSel.value : 'none',
   );
   check('설정 — 저장·지우기 버튼', !!btn('저장', aiCard) && !!btn('지우기', aiCard));
+  check('설정 — 모델 불러오기 버튼', !!btn('모델 불러오기', aiCard), text(aiCard).slice(-80));
+
+  /* v3.4.1 — ListModels mock: 이 키로 쓸 수 있는 모델 목록 (임베딩은 빠진다) */
+  const listCalls = [];
+  const geminiList = async (url) => {
+    const asked = String(url);
+    listCalls.push(asked);
+    return {
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          models: [
+            { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent', 'countTokens'] },
+            { name: 'models/gemini-2.5-pro', displayName: 'Gemini 2.5 Pro', supportedGenerationMethods: ['generateContent'] },
+            { name: 'models/gemini-3-flash-preview', displayName: 'Gemini 3 Flash Preview', supportedGenerationMethods: ['generateContent'] },
+            { name: 'models/text-embedding-004', displayName: 'Embedding', supportedGenerationMethods: ['embedContent'] },
+          ],
+        }),
+      json: async () => ({}),
+    };
+  };
+  global.fetch = geminiList;
+  dom.window.fetch = geminiList;
+
   setInput(keyInput, 'AIza-TEST-KEY');
   await wait();
   await click(btn('저장', document.querySelector('#tab-settings .ai-card')));
-  await wait();
+  await sleep(60);
   check('키는 이 기기 localStorage 에만 저장', ls.getItem('eng_gemini_key') === 'AIza-TEST-KEY', String(ls.getItem('eng_gemini_key')));
   check('저장 뒤 연결됨 안내', has('연결됨'), text(document.querySelector('#tab-settings .ai-card')).slice(0, 200));
+  check(
+    '키를 저장하면 ListModels 를 부른다 (v1beta/models?key=...)',
+    listCalls.length >= 1 && listCalls[0].indexOf('generativelanguage.googleapis.com/v1beta/models') >= 0 && listCalls[0].indexOf('key=AIza-TEST-KEY') >= 0,
+    listCalls[0] ? listCalls[0].slice(0, 110) : 'none',
+  );
+  const modelSel2 = document.querySelector('#gemModel');
+  const modelVals = Array.from(modelSel2.options).map((o) => o.value);
+  check(
+    '모델 불러오기 — 이 키로 쓸 수 있는 모델만 (임베딩 제외 · 최신 모델 포함)',
+    modelVals.indexOf('gemini-3-flash-preview') >= 0 && modelVals.indexOf('text-embedding-004') < 0 && modelVals.indexOf('gemini-2.5-pro') >= 0,
+    modelVals.join(','),
+  );
+  check('모델 불러오기 — 결과 안내', has('모델 3개를 불러왔어요'), text(document.querySelector('#tab-settings .ai-card')).slice(-160));
+  check('모델 목록도 이 기기에 저장', String(ls.getItem('eng_gemini_models') || '').indexOf('gemini-3-flash-preview') >= 0, String(ls.getItem('eng_gemini_models')).slice(0, 80));
+  check('불러온 모델은 실제 모델 id 그대로', modelVals.indexOf('gemini-2.5-flash') >= 0, modelVals.slice(0, 3).join(','));
   const selectSetter = Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, 'value').set;
   selectSetter.call(document.querySelector('#gemModel'), 'gemini-2.5-pro');
   document.querySelector('#gemModel').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -980,6 +1023,62 @@ async function answerQuiz(card) {
     'eng_exam_log 에 AI 검토를 함께 저장',
     !!examLogNow.length && !!examLogNow[0].aiReview && examLogNow[0].aiReview.good[0].indexOf('끝까지 답했어요') >= 0 && examLogNow[0].aiReview.model === 'gemini-2.5-pro',
     JSON.stringify(examLogNow[0] && examLogNow[0].aiReview).slice(0, 120),
+  );
+
+  /* v3.4.1 — 고른 모델이 404 면 다른 flash 모델로 자동 재시도 */
+  const fallbackCalls = [];
+  const geminiFallback = async (url) => {
+    const asked = String(url);
+    fallbackCalls.push(asked);
+    if (asked.indexOf('gemini-2.5-pro') >= 0) {
+      return {
+        ok: false,
+        status: 404,
+        text: async () => JSON.stringify({ error: { code: 404, message: 'models/gemini-2.5-pro is not found for API version v1beta', status: 'NOT_FOUND' } }),
+        json: async () => ({}),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ good: ['폴백 모델이 답했어요'], weak: [], fix: ['한 문장 더 붙여 보세요'], corrected: 'I live near the river.' }) }] } }],
+      }),
+      text: async () => '',
+    };
+  };
+  global.fetch = geminiFallback;
+  dom.window.fetch = geminiFallback;
+  await click(btn('검토 받기', document.querySelector('#tab-exam .exam-result')));
+  await sleep(80);
+  check(
+    '404 면 다른 Gemini 모델로 자동 재시도 (두 번 호출 · 두 번째는 flash-lite)',
+    fallbackCalls.length === 2 && fallbackCalls[0].indexOf('gemini-2.5-pro') >= 0 && fallbackCalls[1].indexOf('gemini-2.5-flash-lite') >= 0,
+    fallbackCalls.map((u) => u.slice(0, 70)).join(' | '),
+  );
+  const fbBox = document.querySelector('#tab-exam .ai-review');
+  check('폴백 모델의 검토가 화면에 나온다', !!fbBox && text(fbBox).indexOf('폴백 모델이 답했어요') >= 0 && text(fbBox).indexOf('gemini-2.5-flash-lite') >= 0, fbBox ? text(fbBox).slice(0, 90) : 'none');
+
+  /* v3.4.1 — 모두 404 면 Google 메시지와 함께 안내 */
+  const notFoundCalls = [];
+  const geminiAll404 = async (url) => {
+    notFoundCalls.push(String(url));
+    return {
+      ok: false,
+      status: 404,
+      text: async () => JSON.stringify({ error: { code: 404, message: 'models/unknown is not found for API version v1beta', status: 'NOT_FOUND' } }),
+      json: async () => ({}),
+    };
+  };
+  global.fetch = geminiAll404;
+  dom.window.fetch = geminiAll404;
+  await click(btn('검토 받기', document.querySelector('#tab-exam .exam-result')));
+  await sleep(80);
+  const fbErr = document.querySelector('#tab-exam .ai-error');
+  check(
+    '모든 모델이 404 면 Google 메시지와 함께 안내',
+    notFoundCalls.length >= 2 && !!fbErr && text(fbErr).indexOf('모델') >= 0 && text(fbErr).indexOf('Google:') >= 0,
+    fbErr ? text(fbErr).slice(0, 140) : text(document.querySelector('#tab-exam .exam-result')).slice(-120),
   );
   delete global.fetch;
   delete dom.window.fetch;

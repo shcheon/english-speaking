@@ -7,8 +7,9 @@ import type { AiReview } from './types';
    · 키와 모델은 **이 기기의 localStorage(eng_gemini_key · eng_gemini_model)** 에만 둔다.
      계정(es_user_progress)·공유 표·git 어디에도 올리지 않는다 (exportProgress 목록에 없다).
    · 키가 없으면 호출하지 않고, 화면은 ⚙️ 설정 안내로 끝난다.
-   · 429·오류면 한 번 더 gemini-2.5-flash-lite 로 시도하고, 그래도 안 되면 안내 문구를 돌려준다.
-   · 사용자가 고른 모델(GEMINI_MODELS)로 부르고, 폴백만 flash-lite 로 내려간다. */
+   · v3.4.1 — ① 키로 실제 쓸 수 있는 모델 목록을 받아오고(ListModels),
+     ② 고른 모델이 404 면 다른 flash 계열로 **자동으로 다시 시도**하며,
+     ③ Google 이 준 error.message 를 안내에 함께 보여 준다. */
 
 export interface GeminiModel {
   id: string;
@@ -18,13 +19,25 @@ export interface GeminiModel {
   note: string;
 }
 
+/** 기본 후보 — 키로 목록을 받아오기 전에도 이 중에서 고를 수 있다 */
 export const GEMINI_MODELS: GeminiModel[] = [
   { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash', note: '기본 · 추천' },
   { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite', note: '빠름 · 무료 한도 넉넉' },
+  { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash', note: '2.0 세대 · 안정적' },
+  { id: 'gemini-2.0-flash-lite', label: 'gemini-2.0-flash-lite', note: '2.0 세대 · 가벼움' },
+  { id: 'gemini-1.5-flash', label: 'gemini-1.5-flash', note: '1.5 세대 · 넓은 호환' },
   { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro', note: '정밀 · 무료 한도 적음' },
 ];
 
 export const DEFAULT_MODEL = 'gemini-2.5-flash';
+/** 404(모델 없음)·429(한도)일 때 차례로 시도하는 모델 — 가벼운 flash 계열부터 */
+export const FALLBACK_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-1.5-flash',
+  'gemini-1.5-flash-8b',
+];
 /** 429·오류 때 마지막으로 기대는 모델 */
 export const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
 
@@ -33,6 +46,8 @@ export const API_KEY_URL = 'https://aistudio.google.com/apikey';
 
 const K_KEY = 'eng_gemini_key';
 const K_MODEL = 'eng_gemini_model';
+/** 키로 받아온 실제 모델 목록 (v3.4.1) */
+const K_MODELS = 'eng_gemini_models';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 /* ---------- 이 기기에만 두는 값 ---------- */
@@ -65,19 +80,19 @@ export function clearApiKey(): void {
 
 export const hasApiKey = (): boolean => getApiKey().length > 0;
 
-/** 고른 모델 — 모르는 값이면 기본 모델 */
+/** 고른 모델 — 저장된 값이 있으면 그대로 (키로 불러온 모델도 고를 수 있다) */
 export function getModel(): string {
   let id = '';
   try {
-    id = localStorage.getItem(K_MODEL) || '';
+    id = (localStorage.getItem(K_MODEL) || '').trim();
   } catch {
     id = '';
   }
-  return GEMINI_MODELS.some((m) => m.id === id) ? id : DEFAULT_MODEL;
+  return id || DEFAULT_MODEL;
 }
 
 export function setModel(id: string): void {
-  const value = GEMINI_MODELS.some((m) => m.id === id) ? id : DEFAULT_MODEL;
+  const value = String(id || '').trim() || DEFAULT_MODEL;
   try {
     localStorage.setItem(K_MODEL, value);
   } catch {
@@ -87,8 +102,102 @@ export function setModel(id: string): void {
 
 /** 화면에 보여 줄 모델 이름 — 설명까지 한 줄로 */
 export function modelNote(id: string): string {
-  const found = GEMINI_MODELS.find((m) => m.id === id);
+  const found = knownModels().find((m) => m.id === id);
   return found ? found.note : '';
+}
+
+/* ---------- 모델 목록 (v3.4.1 — ListModels) ---------- */
+
+function isModelList(value: unknown): value is GeminiModel[] {
+  return Array.isArray(value) && value.every((m) => m && typeof m.id === 'string');
+}
+
+/** 키로 받아 두었던 목록 */
+export function savedModels(): GeminiModel[] {
+  try {
+    const raw = localStorage.getItem(K_MODELS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return isModelList(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveModels(list: GeminiModel[]): void {
+  try {
+    localStorage.setItem(K_MODELS, JSON.stringify(list));
+  } catch {
+    /* 무시 */
+  }
+}
+
+/** 화면의 드롭다운 — 키로 받아온 목록이 있으면 먼저, 그 뒤에 기본 후보 */
+export function knownModels(): GeminiModel[] {
+  const out: GeminiModel[] = [];
+  [...savedModels(), ...GEMINI_MODELS].forEach((m) => {
+    if (m && m.id && !out.some((x) => x.id === m.id)) out.push(m);
+  });
+  return out;
+}
+
+/** Google 오류 본문에서 error.message 만 뽑는다 */
+export function googleMessage(body: string): string {
+  const text = String(body || '').trim();
+  if (!text) return '';
+  try {
+    const json = JSON.parse(text) as { error?: { message?: string; status?: string } };
+    const message = json?.error?.message || '';
+    return String(message).replace(/\s+/g, ' ').slice(0, 180);
+  } catch {
+    return text.replace(/\s+/g, ' ').slice(0, 180);
+  }
+}
+
+interface ListModelsResponse {
+  models?: { name?: string; displayName?: string; description?: string; supportedGenerationMethods?: string[] }[];
+}
+
+/**
+ * 이 키로 generateContent 를 쓸 수 있는 모델 목록 (GET /v1beta/models).
+ * 실패하면 Google 이 준 메시지를 담은 Error 를 던진다.
+ */
+export async function fetchModels(apiKey: string): Promise<GeminiModel[]> {
+  const key = String(apiKey || '').trim();
+  if (!key) throw new Error('⚙️ 설정에서 무료 Gemini API 키를 먼저 넣어 주세요.');
+  const res = await fetch(`${ENDPOINT}?key=${encodeURIComponent(key)}&pageSize=200`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    throw new Error(friendly(res.status, 'Gemini') + detailOf(body));
+  }
+  let json: ListModelsResponse = {};
+  try {
+    json = JSON.parse(body) as ListModelsResponse;
+  } catch {
+    json = {};
+  }
+  const list: GeminiModel[] = [];
+  (json.models || []).forEach((m) => {
+    const name = String(m.name || '');
+    const id = name.indexOf('models/') === 0 ? name.slice('models/'.length) : name;
+    const methods = m.supportedGenerationMethods || [];
+    if (!id || methods.indexOf('generateContent') < 0) return;
+    /* 텍스트 생성에 쓸 수 없는 임베딩·이미지 계열은 뺀다 */
+    if (/embedding|aqa|imagen|veo|tts|audio/i.test(id)) return;
+    list.push({ id, label: id, note: m.displayName ? String(m.displayName).slice(0, 40) : '내 키로 사용 가능' });
+  });
+  /* flash → 그 밖 → pro 순으로, 같은 계열은 최신 순서(문자열 큰 값)로 */
+  list.sort((a, b) => {
+    const rank = (id: string) => (/lite/.test(id) ? 0 : /flash/.test(id) ? 1 : /pro/.test(id) ? 3 : 2);
+    if (rank(a.id) !== rank(b.id)) return rank(a.id) - rank(b.id);
+    return b.id.localeCompare(a.id);
+  });
+  if (!list.length) throw new Error('이 키로 쓸 수 있는 모델이 없어요. 키를 다시 확인해 주세요.');
+  saveModels(list);
+  return list;
 }
 
 /* ---------- 프롬프트 ---------- */
@@ -137,10 +246,16 @@ const RESPONSE_SCHEMA = {
 /** 제미나이가 보낸 상태 코드를 사람 말로 */
 function friendly(status: number, model: string): string {
   if (status === 400 || status === 403) return 'API 키가 올바르지 않아요. ⚙️ 설정에서 키를 다시 확인해 주세요.';
-  if (status === 404) return `${model} 모델을 이 키로 쓸 수 없어요. ⚙️ 설정에서 다른 모델을 골라 주세요.`;
+  if (status === 404) return `${model} 모델을 이 키로 쓸 수 없어요.`;
   if (status === 429) return '무료 사용량 한도에 걸렸어요. 잠시 뒤에 다시 누르거나 ⚙️ 설정에서 gemini-2.5-flash-lite 로 바꿔 보세요.';
   if (status >= 500) return '제미나이 쪽이 잠시 응답하지 않아요. 조금 뒤에 다시 눌러 주세요.';
   return `AI 검토에 실패했어요 (${status}). 잠시 뒤에 다시 눌러 주세요.`;
+}
+
+/** Google 이 준 error.message 를 안내 뒤에 붙인다 */
+function detailOf(body: string): string {
+  const message = googleMessage(body);
+  return message ? ` (Google: ${message})` : '';
 }
 
 interface GeminiResponse {
@@ -196,8 +311,13 @@ async function callModel(model: string, apiKey: string, input: AiReviewInput): P
     }),
   });
   if (!res.ok) {
-    const err = new Error(friendly(res.status, model)) as Error & { status?: number };
+    const body = await res.text().catch(() => '');
+    const err = new Error(friendly(res.status, model) + detailOf(body)) as Error & {
+      status?: number;
+      model?: string;
+    };
     err.status = res.status;
+    err.model = model;
     throw err;
   }
   const json = (await res.json()) as GeminiResponse;
@@ -208,30 +328,63 @@ async function callModel(model: string, apiKey: string, input: AiReviewInput): P
   return review;
 }
 
+/** 이번 호출에 시도할 모델 순서 — 고른 모델 → 폴백 후보 → 키로 받아온 모델 */
+export function modelChain(chosen: string): string[] {
+  const out: string[] = [];
+  const push = (id: string) => {
+    const value = String(id || '').trim();
+    if (value && out.indexOf(value) < 0) out.push(value);
+  };
+  push(chosen || DEFAULT_MODEL);
+  FALLBACK_MODELS.forEach(push);
+  savedModels().forEach((m) => push(m.id));
+  return out;
+}
+
 /**
- * 고른 모델로 AI 검토를 받는다.
- * 실패하면(429·5xx·모델 문제) 고른 모델이 flash-lite 가 아닐 때만 flash-lite 로 한 번 더.
+ * 고른 모델로 AI 검토를 받는다 (v3.4.1).
+ * · 404(모델을 이 키로 못 씀) → 다른 flash 계열 모델로 **자동 재시도**
+ * · 429·5xx → 다음 후보로 한 번 더
+ * · 400·403(키 문제) → 바로 안내 (키를 바꿔야 하므로 재시도 무의미)
+ * 모두 실패하면 마지막 오류를 Google 메시지와 함께 던진다.
  */
 export async function requestAiReview(args: AiReviewInput & { apiKey: string; model?: string }): Promise<AiReview> {
   const apiKey = String(args.apiKey || '').trim();
   if (!apiKey) throw new Error('⚙️ 설정에서 무료 Gemini API 키를 먼저 넣어 주세요.');
-  const model = args.model && GEMINI_MODELS.some((m) => m.id === args.model) ? args.model : DEFAULT_MODEL;
+  const chosen = String(args.model || '').trim() || getModel() || DEFAULT_MODEL;
   const input: AiReviewInput = {
     question: args.question,
     modelAnswer: args.modelAnswer,
     userAnswer: args.userAnswer,
   };
-  try {
-    return await callModel(model, apiKey, input);
-  } catch (first) {
-    const status = (first as { status?: number }).status;
-    const keyProblem = status === 400 || status === 403 || status === 404;
-    if (model === FALLBACK_MODEL || keyProblem) throw first;
-    /* 한도·서버 문제 — 가벼운 모델로 한 번 더 */
+  const chain = modelChain(chosen);
+  let lastError: unknown = null;
+  /** 404 가 아닌 오류(한도·서버)로 한 번 더 시도했는지 — 같은 오류를 계속 반복하지 않는다 */
+  let retriedOther = false;
+  for (const model of chain) {
     try {
-      return await callModel(FALLBACK_MODEL, apiKey, input);
-    } catch {
-      throw first;
+      return await callModel(model, apiKey, input);
+    } catch (thrown) {
+      const status = (thrown as { status?: number }).status;
+      lastError = thrown;
+      if (status === 400 || status === 403) throw thrown;
+      /* 404 는 이 키로 그 모델을 못 쓰는 것 — 다음 후보로 */
+      if (status === 404) continue;
+      /* 429·5xx·응답 문제는 다른 모델로 딱 한 번 더 */
+      if (retriedOther) break;
+      retriedOther = true;
+      continue;
     }
   }
+  const lastStatus = (lastError as { status?: number } | null)?.status;
+  if (lastStatus === 404) {
+    /* 마지막 모델이 준 Google 메시지도 함께 남긴다 */
+    const detail = lastError instanceof Error ? lastError.message : '';
+    const at = detail.indexOf(' (Google:');
+    const google = at >= 0 ? detail.slice(at) : '';
+    throw new Error(
+      '이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요. ⚙️ 설정에서 모델 불러오기를 눌러 쓸 수 있는 모델을 골라 주세요.' + google,
+    );
+  }
+  throw lastError instanceof Error ? lastError : new Error('AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.');
 }

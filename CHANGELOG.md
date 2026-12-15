@@ -3,6 +3,17 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.4.1 — 2026-12-15
+
+**🔧 Gemini 모델 자동 폴백 · 내 키로 쓸 수 있는 모델 불러오기 · Google 오류 표시**
+
+- [Fix] AI 검토 — 고른 모델을 이 키로 쓸 수 없으면(404) 다른 Gemini flash 모델(gemini-2.5-flash-lite → 2.0-flash → 2.0-flash-lite → 1.5-flash)로 자동으로 다시 시도하고, 실제로 답한 모델의 검토를 보여 준다 (lib/aiReview · 미니앱 app.py /api/ai-review)
+- [Feat] ⚙️ 설정 → 모델 옆 '모델 불러오기' — 이 키로 generateContent 를 실제로 쓸 수 있는 모델만 Google ListModels(GET /v1beta/models)로 받아 드롭다운에 보여 준다. 키를 저장하면 자동으로 한 번 불러오고, 기본 후보도 6개로 늘렸다 (gemini-2.5-flash · 2.5-flash-lite · 2.0-flash · 2.0-flash-lite · 1.5-flash · 2.5-pro) (components/SettingsTab · lib/aiReview · 미니앱 POST /api/ai-models)
+- [Fix] Google API 가 준 error.message 를 안내에 함께 보여 준다 — 400 · 403 · 404 · 429 에서 원인을 바로 알 수 있다 (예: models/gemini-2.5-pro is not found for API version v1beta) (lib/aiReview · app.py gemini_message)
+- [Fix] 404 는 키 문제(400 · 403)와 달리 '모델을 이 키로 못 씀'으로 다룬다 — 키 오류는 바로 안내하고, 404 는 다음 모델로 넘어가며, 모두 404 면 '모델 불러오기로 쓸 수 있는 모델을 골라 주세요' 로 끝난다 (lib/aiReview · app.py)
+- [Test] scripts/dom-run.cjs · tools/mini-english-dom-run.cjs — 404 자동 폴백(두 번째 모델 호출) · 모델 목록 불러오기 · Google 오류 메시지 표시 확인
+- [Infra] 버전 v3.4.1 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.4.0 — 2026-12-15
 
 **✨ 실전 AI 검토(Gemini) 연결 · 모델 선택 · 테마 · 다이얼로그**
