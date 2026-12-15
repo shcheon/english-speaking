@@ -2850,8 +2850,8 @@ html, body {
 .content-gate-btn {
   height: 46px;
   border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid #e5e8eb;
+  background: #f2f4f6;
   color: var(--ink);
   font: inherit;
   font-size: 14px;
