@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PATTERNS } from '../data/patterns';
 import { SITUATIONS } from '../data/situations';
 import { WORDS } from '../data/words';
 import { ALL_ITEMS } from '../lib/items';
 import { contentSummary } from '../lib/dashboard';
+import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
 import type { WeaknessSummary } from '../lib/exam';
 import { questionByQid } from '../lib/quiz';
@@ -86,6 +87,9 @@ export default function StatsTab({
 }: StatsTabProps) {
   const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
   const [confirmReset, setConfirmReset] = useState(false);
+  /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
+  const [, setContentRev] = useState(0);
+  useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
 
   const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;
   const bestCombo = getBestCombo();

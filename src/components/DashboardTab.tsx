@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as cloud from '../lib/cloud';
 import type { CloudUser, RemoteRow } from '../lib/cloud';
 import { contentSummary, dashboardSummary } from '../lib/dashboard';
+import { getContentState, subscribeContent } from '../lib/contentStore';
 import type { ProgressStats } from '../lib/storage';
 import type { AppView } from '../lib/types';
 
@@ -58,8 +59,15 @@ export default function DashboardTab({
   onOpenSettings,
   onLogin,
 }: DashboardTabProps) {
-  const summary = useMemo(() => dashboardSummary(), []);
-  const totals = useMemo(() => contentSummary(), []);
+  /* 콘텐츠(단어·패턴·레슨)가 DB 에서 늦게 도착해도 숫자가 따라오게 (v3.3.0) */
+  const [contentRev, setContentRev] = useState(0);
+  useEffect(() => {
+    setContentRev((n) => n + 1);
+    const off = subscribeContent(() => setContentRev((n) => n + 1));
+    return off;
+  }, []);
+  const summary = useMemo(() => dashboardSummary(), [contentRev]);
+  const totals = useMemo(() => contentSummary(), [contentRev, getContentState().updatedAt]);
   const [others, setOthers] = useState<RemoteRow[] | null>(null);
   const [othersError, setOthersError] = useState<string | null>(null);
 
