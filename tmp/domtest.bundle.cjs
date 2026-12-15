@@ -45088,6 +45088,22 @@ function BrandMark({ className }) {
 // src/data/changelog.ts
 var CHANGELOG = [
   {
+    version: "v2.9.1",
+    date: "2026-12-15",
+    title: "\uAC1C\uB150 \uB9D0\uD48D\uC120 \uD0ED \uD55C\uAE00 \uBC88\uC5ED \xB7 \uC571 \uC544\uC774\uCF58/\uD30C\uBE44\uCF58",
+    items: [
+      "[Feat] \uAC1C\uB150 \uD654\uBA74 \uB9D0\uD48D\uC120 \uBC88\uC5ED \u2014 \uB300\uD654 \uB9D0\uD48D\uC120\uC744 \uB204\uB974\uBA74 \uADF8 \uB9D0\uD48D\uC120 \uC548\uC5D0 \uADF8 \uB300\uC0AC\uB9CC \uD55C\uAD6D\uC5B4(line.ko)\uAC00 \uD3BC\uCCD0\uC9C0\uACE0, \uB2E4\uC2DC \uB204\uB974\uBA74 \uC811\uD798 (TutorialTab \uC758 lineKo \uC0C1\uD0DC \xB7 \uBBF8\uB2C8\uC571 state.tutLineKo)",
+      "[Feat] \uC804\uCCB4 \u2018\uD55C\u2019 \uACFC \uACF5\uC874 \u2014 \uC804\uCCB4 \u2018\uD55C\u2019 \uC744 \uCF1C\uBA74 \uBAA8\uB4E0 \uB9D0\uD48D\uC120\uC774 \uD55C\uAD6D\uC5B4, \uB044\uBA74 \uBAA8\uB450 \uC228\uAE40. \uC804\uCCB4 \u2018\uD55C\u2019 \uC744 \uB204\uB974\uAC70\uB098 \uB300\uD654\uB97C \uB118\uAE30\uBA74(Prev\xB7Next\xB7\u25B6 \uC804\uCCB4 \uB4E3\uAE30\xB7\u{1F504} \uB2E4\uB978 \uB300\uD654\xB7\uB808\uC2A8\xB7\uCE74\uD14C\uACE0\uB9AC \uBCC0\uACBD) \uB9D0\uD48D\uC120\uBCC4\uB85C \uB20C\uB7EC \uB454 \uC0C1\uD0DC\uB294 \uCD08\uAE30\uD654",
+      '[UI] \uB9D0\uD48D\uC120 \uC624\uB978\uCABD \uC544\uB798 \uC791\uC740 \u2018\uD55C\u2019 \uD45C\uC2DC \u2014 \uB204\uB97C \uC218 \uC788\uB294 \uACF3\uC784\uC744 \uC54C\uB9AC\uACE0, \uC5F4\uB9AC\uBA74 \uD30C\uB797\uAC8C \uCC44\uC6CC\uC9D0. \uB9D0\uD48D\uC120\uC740 role="button"\xB7tabIndex\xB7aria-expanded \uB85C Enter\xB7Space \uC5D0\uC11C\uB3C4 \uC5F4\uB9AC\uACE0, \u{1F50A} \uB4E3\uAE30 \uB2E8\uCD94\uB294 stopPropagation \uC73C\uB85C \uBC88\uC5ED \uD1A0\uAE00\uACFC \uACB9\uCE58\uC9C0 \uC54A\uC74C',
+      "[Feat] \uC571 \uC544\uC774\uCF58\xB7\uD30C\uBE44\uCF58 \u2014 \uD1A0\uC2A4 \uBE14\uB8E8 \uADF8\uB77C\uB370\uC774\uC158(#3182F6\u2192#1B5FD6) \uC704 \uD770 \uB9D0\uD48D\uC120 + \u2018EN\u2019. apple-touch-icon(180)\xB7icon-192\xB7icon-512\xB7favicon-32/16 PNG \uC640 favicon.svg, manifest.webmanifest",
+      "[UI] index.html \u2014 icon\xB7apple-touch-icon\xB7manifest \uB9C1\uD06C\uB97C \uBAA8\uB450 \u2018./\u2019 \uC0C1\uB300 \uACBD\uB85C\uB85C \uB450\uC5B4 GitHub Pages /english-speaking/ \uD558\uC704\uC5D0\uC11C\uB3C4 \uAE68\uC9C0\uC9C0 \uC54A\uAC8C. apple-mobile-web-app-capable\xB7title\xB7theme-color \uBA54\uD0C0 \uCD94\uAC00",
+      "[Infra] scripts/make-icons.py \u2014 \uC544\uC774\uCF58\uC744 \uC5B8\uC81C\uB4E0 \uB2E4\uC2DC \uB9CC\uB4E4 \uC218 \uC788\uB294 PNG \uC0DD\uC131 \uC2A4\uD06C\uB9BD\uD2B8(2048 \uB85C \uADF8\uB9B0 \uB4A4 LANCZOS \uB85C \uCD95\uC18C)",
+      "[Test] scripts/dom-run.cjs 208\uD56D\uBAA9 \u2014 \uB9D0\uD48D\uC120 \uD074\uB9AD/\uC7AC\uD074\uB9AD\xB7\uB2E4\uB978 \uB9D0\uD48D\uC120 \uB530\uB85C \uC5F4\uAE30\xB7\uC804\uCCB4 \u2018\uD55C\u2019 \uACFC \uACF5\uC874\xB7\u{1F50A} \uACB9\uCE68 \uC5C6\uC74C\xB7Prev/Next \uCD08\uAE30\uD654",
+      "[Test] tools/mini-english-dom-run.cjs 158\uD56D\uBAA9 \u2014 \uBBF8\uB2C8\uC571\uC5D0\uC11C \uAC19\uC740 \uB3D9\uC791",
+      "[Infra] \uBC84\uC804 v2.9.1 \u2014 version.ts \xB7 package.json \xB7 \uBBF8\uB2C8\uC571 APP_VERSION \uACFC \uBCC0\uACBD\uC774\uB825(\uC571 \uC548 changelog.ts\xB7changelog.json\xB7CHANGELOG.md) \uB3D9\uAE30\uD654"
+    ]
+  },
+  {
     version: "v2.9.0",
     date: "2026-12-15",
     title: "\uB300\uC2DC\uBCF4\uB4DC \uCCAB \uD654\uBA74 \xB7 \uC0AC\uC774\uB4DC \uBA54\uB274 \uC5EC\uC12F \uCE78 \xB7 \uD559\uC2B5 \uBC29\uBC95 \uB9AC\uB274\uC5BC",
@@ -45319,7 +45335,7 @@ var CHANGELOG = [
 ];
 
 // src/lib/version.ts
-var APP_VERSION = "v2.9.0";
+var APP_VERSION = "v2.9.1";
 
 // src/components/ChangelogDialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
@@ -71101,6 +71117,7 @@ function TutorialTab({
   const current = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
   const [lineIdx, setLineIdx] = (0, import_react13.useState)(0);
   const [showKo, setShowKo] = (0, import_react13.useState)(false);
+  const [lineKo, setLineKo] = (0, import_react13.useState)({});
   const [picks, setPicks] = (0, import_react13.useState)({});
   const [playing, setPlaying] = (0, import_react13.useState)(false);
   const playRun = (0, import_react13.useRef)(0);
@@ -71110,8 +71127,15 @@ function TutorialTab({
     setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
+    setLineKo({});
     setPicks({});
   }, [lessonId]);
+  const koOf = (i) => lineKo[i] === void 0 ? showKo : lineKo[i];
+  const toggleLineKo = (i) => setLineKo((prev) => ({ ...prev, [i]: !(prev[i] === void 0 ? showKo : prev[i]) }));
+  const toggleAllKo = () => {
+    setShowKo((v) => !v);
+    setLineKo({});
+  };
   const clearSafety2 = (0, import_react13.useCallback)(() => {
     if (safetyRef.current !== null) {
       clearTimeout(safetyRef.current);
@@ -71143,6 +71167,7 @@ function TutorialTab({
         return;
       }
       setLineIdx(idx);
+      setLineKo({});
       const line = current.dialog[idx];
       clearSafety2();
       safetyRef.current = setTimeout(() => {
@@ -71168,6 +71193,7 @@ function TutorialTab({
     const run = playRun.current;
     setPlaying(true);
     setLineIdx(0);
+    setLineKo({});
     playFrom(0, run);
   }, [current, playFrom]);
   const quiz = (0, import_react13.useMemo)(() => current ? prepareTutorialQuiz(current.quiz) : [], [current]);
@@ -71183,6 +71209,7 @@ function TutorialTab({
     });
     setLineIdx(0);
     setShowKo(false);
+    setLineKo({});
     setPicks({});
   };
   const goNextStep = () => {
@@ -71320,7 +71347,7 @@ function TutorialTab({
                 "aria-pressed": showKo,
                 "aria-label": showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
                 title: showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-                onClick: () => setShowKo((v) => !v),
+                onClick: toggleAllKo,
                 children: "\uD55C"
               }
             ),
@@ -71343,25 +71370,47 @@ function TutorialTab({
           const isMe = line.who === mySide;
           const name = current.roles[line.who === "B" ? "b" : "a"];
           const fresh = i === lineIdx;
+          const ko = koOf(i);
           return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "bubble-row" + (isMe ? " is-me" : " is-you") + (fresh ? " is-fresh" : ""), children: [
             /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-who", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "bubble", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-en", children: line.en }),
-              showKo ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-ko", children: line.ko }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-                "button",
-                {
-                  className: "bubble-play",
-                  type: "button",
-                  "aria-label": "\uC774 \uB300\uC0AC \uB4E3\uAE30",
-                  onClick: () => {
-                    stopPlay();
-                    onSpeak(line.en, 1);
-                  },
-                  children: "\u{1F50A}"
-                }
-              )
-            ] })
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+              "div",
+              {
+                className: "bubble" + (ko ? " is-ko-open" : ""),
+                role: "button",
+                tabIndex: 0,
+                "aria-expanded": ko,
+                "aria-label": line.en + " \u2014 \uD55C\uAD6D\uC5B4 " + (ko ? "\uC228\uAE30\uAE30" : "\uBCF4\uAE30"),
+                title: ko ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
+                onClick: () => toggleLineKo(i),
+                onKeyDown: (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleLineKo(i);
+                  }
+                },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-en", children: line.en }),
+                  ko ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-ko", children: line.ko }) : null,
+                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-ko-hint", "aria-hidden": "true", children: "\uD55C" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+                    "button",
+                    {
+                      className: "bubble-play",
+                      type: "button",
+                      "aria-label": "\uC774 \uB300\uC0AC \uB4E3\uAE30",
+                      onKeyDown: (e) => e.stopPropagation(),
+                      onClick: (e) => {
+                        e.stopPropagation();
+                        stopPlay();
+                        onSpeak(line.en, 1);
+                      },
+                      children: "\u{1F50A}"
+                    }
+                  )
+                ]
+              }
+            )
           ] }, i);
         }) }),
         /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "turn-nav", children: [
@@ -71373,6 +71422,7 @@ function TutorialTab({
               disabled: lineIdx === 0,
               onClick: () => {
                 stopPlay();
+                setLineKo({});
                 setLineIdx((v) => Math.max(0, v - 1));
               },
               children: "\u2039 Prev"
@@ -71386,6 +71436,7 @@ function TutorialTab({
               disabled: dialogDone,
               onClick: () => {
                 stopPlay();
+                setLineKo({});
                 setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
               },
               children: "Next \u203A"

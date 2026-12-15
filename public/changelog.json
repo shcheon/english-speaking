@@ -3,6 +3,22 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "v2.9.1",
+      "date": "2026-12-15",
+      "title": "개념 말풍선 탭 한글 번역 · 앱 아이콘/파비콘",
+      "items": [
+        "[Feat] 개념 화면 말풍선 번역 — 대화 말풍선을 누르면 그 말풍선 안에 그 대사만 한국어(line.ko)가 펼쳐지고, 다시 누르면 접힘 (TutorialTab 의 lineKo 상태 · 미니앱 state.tutLineKo)",
+        "[Feat] 전체 ‘한’ 과 공존 — 전체 ‘한’ 을 켜면 모든 말풍선이 한국어, 끄면 모두 숨김. 전체 ‘한’ 을 누르거나 대화를 넘기면(Prev·Next·▶ 전체 듣기·🔄 다른 대화·레슨·카테고리 변경) 말풍선별로 눌러 둔 상태는 초기화",
+        "[UI] 말풍선 오른쪽 아래 작은 ‘한’ 표시 — 누를 수 있는 곳임을 알리고, 열리면 파랗게 채워짐. 말풍선은 role=\"button\"·tabIndex·aria-expanded 로 Enter·Space 에서도 열리고, 🔊 듣기 단추는 stopPropagation 으로 번역 토글과 겹치지 않음",
+        "[Feat] 앱 아이콘·파비콘 — 토스 블루 그라데이션(#3182F6→#1B5FD6) 위 흰 말풍선 + ‘EN’. apple-touch-icon(180)·icon-192·icon-512·favicon-32/16 PNG 와 favicon.svg, manifest.webmanifest",
+        "[UI] index.html — icon·apple-touch-icon·manifest 링크를 모두 ‘./’ 상대 경로로 두어 GitHub Pages /english-speaking/ 하위에서도 깨지지 않게. apple-mobile-web-app-capable·title·theme-color 메타 추가",
+        "[Infra] scripts/make-icons.py — 아이콘을 언제든 다시 만들 수 있는 PNG 생성 스크립트(2048 로 그린 뒤 LANCZOS 로 축소)",
+        "[Test] scripts/dom-run.cjs 208항목 — 말풍선 클릭/재클릭·다른 말풍선 따로 열기·전체 ‘한’ 과 공존·🔊 겹침 없음·Prev/Next 초기화",
+        "[Test] tools/mini-english-dom-run.cjs 158항목 — 미니앱에서 같은 동작",
+        "[Infra] 버전 v2.9.1 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts·changelog.json·CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v2.9.0",
       "date": "2026-12-15",
       "title": "대시보드 첫 화면 · 사이드 메뉴 여섯 칸 · 학습 방법 리뉴얼",

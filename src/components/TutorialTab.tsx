@@ -65,6 +65,8 @@ export default function TutorialTab({
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
   const [showKo, setShowKo] = useState(false);
+  /** 말풍선별 한국어 열림 — 값이 없으면 전체 '한' 상태를 따른다 (말풍선을 누르면 그 대사만) */
+  const [lineKo, setLineKo] = useState<Record<number, boolean>>({});
   /* ---------- 연습: 문항별 고른 보기 ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
   /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
@@ -78,8 +80,19 @@ export default function TutorialTab({
     setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
+    setLineKo({});
     setPicks({});
   }, [lessonId]);
+
+  /** 말풍선 하나의 한국어 — 개별로 누른 값이 있으면 그 값, 없으면 전체 '한' */
+  const koOf = (i: number) => (lineKo[i] === undefined ? showKo : lineKo[i]);
+  /** 말풍선을 누르면 그 말풍선의 한국어만 열고 닫는다 */
+  const toggleLineKo = (i: number) => setLineKo((prev) => ({ ...prev, [i]: !(prev[i] === undefined ? showKo : prev[i]) }));
+  /** 전체 '한' — 켜고 끌 때 말풍선별로 눌러 둔 상태는 지우고 전체 값을 따른다 */
+  const toggleAllKo = () => {
+    setShowKo((v) => !v);
+    setLineKo({});
+  };
 
   const clearSafety = useCallback(() => {
     if (safetyRef.current !== null) {
@@ -119,6 +132,7 @@ export default function TutorialTab({
         return;
       }
       setLineIdx(idx);
+      setLineKo({});
       const line = current.dialog[idx];
       clearSafety();
       // 끝 이벤트가 오지 않는 기기를 위해 문장 길이만큼 기다렸다가 다음으로 넘긴다.
@@ -146,6 +160,7 @@ export default function TutorialTab({
     const run = playRun.current;
     setPlaying(true);
     setLineIdx(0);
+    setLineKo({});
     playFrom(0, run);
   }, [current, playFrom]);
 
@@ -165,6 +180,7 @@ export default function TutorialTab({
     });
     setLineIdx(0);
     setShowKo(false);
+    setLineKo({});
     setPicks({});
   };
 
@@ -338,7 +354,7 @@ export default function TutorialTab({
                   aria-pressed={showKo}
                   aria-label={showKo ? '한국어 숨기기' : '한국어 보기'}
                   title={showKo ? '한국어 숨기기' : '한국어 보기'}
-                  onClick={() => setShowKo((v) => !v)}
+                  onClick={toggleAllKo}
                 >
                   한
                 </button>
@@ -361,17 +377,37 @@ export default function TutorialTab({
                 const isMe = line.who === mySide;
                 const name = current.roles[line.who === 'B' ? 'b' : 'a'];
                 const fresh = i === lineIdx;
+                const ko = koOf(i);
                 return (
                   <div key={i} className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}>
                     <span className="bubble-who">{name}</span>
-                    <div className="bubble">
+                    <div
+                      className={'bubble' + (ko ? ' is-ko-open' : '')}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={ko}
+                      aria-label={line.en + ' — 한국어 ' + (ko ? '숨기기' : '보기')}
+                      title={ko ? '한국어 숨기기' : '한국어 보기'}
+                      onClick={() => toggleLineKo(i)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggleLineKo(i);
+                        }
+                      }}
+                    >
                       <p className="bubble-en">{line.en}</p>
-                      {showKo ? <p className="bubble-ko">{line.ko}</p> : null}
+                      {ko ? <p className="bubble-ko">{line.ko}</p> : null}
+                      <span className="bubble-ko-hint" aria-hidden="true">
+                        한
+                      </span>
                       <button
                         className="bubble-play"
                         type="button"
                         aria-label="이 대사 듣기"
-                        onClick={() => {
+                        onKeyDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation();
                           stopPlay();
                           onSpeak(line.en, 1);
                         }}
@@ -391,6 +427,7 @@ export default function TutorialTab({
                 disabled={lineIdx === 0}
                 onClick={() => {
                   stopPlay();
+                  setLineKo({});
                   setLineIdx((v) => Math.max(0, v - 1));
                 }}
               >
@@ -402,6 +439,7 @@ export default function TutorialTab({
                 disabled={dialogDone}
                 onClick={() => {
                   stopPlay();
+                  setLineKo({});
                   setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
                 }}
               >

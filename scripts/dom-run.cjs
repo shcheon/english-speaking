@@ -315,6 +315,32 @@ async function answerQuiz(card) {
   check('한국어 보기 켜짐', all('.turn-dialog .bubble-ko').length === 2, String(all('.turn-dialog .bubble-ko').length));
   await click(document.querySelector('.dialog-tools .q-ko'));
   check('한국어 다시 숨김', all('.turn-dialog .bubble-ko').length === 0);
+
+  /* ---------- 6-0. 말풍선을 누르면 그 말풍선 안에만 한국어 (v2.9.1) ---------- */
+  const bubbles = () => all('.turn-dialog .bubble');
+  const koNow = () => all('.turn-dialog .bubble-ko').map(text);
+  const hotelSet0 = api.lessonSets(hotelLesson)[0];
+  check('말풍선마다 ‘한’ 힌트', bubbles().length === 2 && bubbles().every((b) => !!b.querySelector('.bubble-ko-hint')), String(bubbles().length));
+  check('말풍선은 누를 수 있는 단추', bubbles().every((b) => b.getAttribute('role') === 'button' && b.getAttribute('tabindex') === '0' && b.getAttribute('aria-expanded') === 'false'), bubbles().map((b) => b.getAttribute('role') + '/' + b.getAttribute('tabindex')).join(','));
+  await click(bubbles()[0]);
+  check('말풍선 클릭 → 그 말풍선에만 한국어', koNow().length === 1 && koNow()[0] === hotelSet0.dialog[0].ko, koNow().join(' | '));
+  check('연 말풍선만 aria-expanded', bubbles()[0].getAttribute('aria-expanded') === 'true' && !bubbles()[1].querySelector('.bubble-ko'), String(bubbles()[0].getAttribute('aria-expanded')));
+  await click(bubbles()[0]);
+  check('다시 클릭 → 한국어 숨김', all('.turn-dialog .bubble-ko').length === 0, koNow().join(' | '));
+  await click(bubbles()[1]);
+  check('다른 말풍선은 따로 열린다', koNow().length === 1 && koNow()[0] === hotelSet0.dialog[1].ko, koNow().join(' | '));
+  await click(bubbles()[0]);
+  check('두 말풍선을 각각 열 수 있다', all('.turn-dialog .bubble-ko').length === 2, koNow().join(' | '));
+  await click(document.querySelector('.dialog-tools .q-ko'));
+  check('전체 한 → 모두 한국어', all('.turn-dialog .bubble-ko').length === 2, koNow().join(' | '));
+  await click(document.querySelector('.dialog-tools .q-ko'));
+  check('전체 한 끄면 모두 숨김', all('.turn-dialog .bubble-ko').length === 0, koNow().join(' | '));
+  await click(bubbles()[0]);
+  check('말풍선 🔊 는 번역을 건드리지 않는다', all('.turn-dialog .bubble-ko').length === 1, koNow().join(' | '));
+  await click(btn('Next'));
+  check('Next 넘어가면 말풍선 한국어 초기화', all('.turn-dialog .bubble-ko').length === 0, text(document.querySelector('.dialog-progress')) + ' / ' + koNow().join(' | '));
+  await click(btn('‹ Prev'));
+  check('Prev 넘어가도 초기화 유지', all('.turn-dialog .bubble-ko').length === 0, koNow().join(' | '));
   await click(btn('‹ Prev'));
   check('Prev → 1 / 6', has('1 / 6'), text(document.querySelector('.dialog-progress')));
   for (let i = 0; i < 5; i += 1) {
