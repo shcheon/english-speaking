@@ -16,6 +16,7 @@ import Toast from './components/Toast';
 import TutorialTab from './components/TutorialTab';
 import WordsTab from './components/WordsTab';
 import {
+  categoriesForMode,
   FEEL_CATEGORIES,
   findLesson,
   lessonSets,
@@ -28,16 +29,17 @@ import {
   type TutorialModeId,
   type TutorialQuestion,
 } from './data/tutorial';
+import { examQuestionsFor, type ExamQ } from './data/exam-bank';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
 import * as content from './lib/contentStore';
 import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
 import type { CloudUser } from './lib/cloud';
-import { createCustomSong, itemNoun, setSharedSongs } from './lib/customSongs';
+import { createCustomCategory, createCustomSong, dropCustomCategory, itemNoun, setSharedSongs } from './lib/customSongs';
 import * as sharedSongs from './lib/sharedSongs';
 import type { CustomItemMode } from './lib/types';
-import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
+import { gradeAnswer, questionTypeOf, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import * as store from './lib/storage';
 import { speakText, type SpeakOptions } from './lib/tts';
 import type {
@@ -57,7 +59,9 @@ interface AppState {
   tutorialCat: string;
   tutorialSit: string;
   tutorialStep: number;
-  /** 실전 모드 — 모드 · 단계 · 고른 카테고리/상황 · 대화 세트 번호 */
+  /** 방금 만든 내 항목 — 튜토리얼 개념 화면이 그 대화 세트를 펼친다 (v3.3.0) */
+  tutorialFocus: string | null;
+  /** 실전 모드 — 모드 · 단계 · 고른 카테고리/상황 · 질문 번호 (v3.3.0 은 카테고리 질문 은행의 번호) */
   examMode: TutorialModeId;
   examStep: number;
   examCatId: string;
@@ -78,6 +82,7 @@ function initialState(): AppState {
     tutorialCat: 'airport',
     tutorialSit: 'home',
     tutorialStep: 1,
+    tutorialFocus: null,
     examMode: 'tour',
     examStep: 1,
     examCatId: 'airport',
@@ -101,6 +106,14 @@ function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | '
   return { tutorialCat: '', tutorialSit: 'home', tutorialStep: 2 };
 }
 
+/** 질문 은행에서 쓸 번호 — 지금 번호는 피해서 고른다 (v3.3.0) */
+function randomIndex(len: number, avoid?: number): number {
+  if (len <= 1) return 0;
+  let pick = Math.floor(Math.random() * len);
+  if (typeof avoid === 'number' && pick === avoid) pick = (pick + 1) % len;
+  return pick;
+}
+
 export default function App() {
   const [st, setSt] = useState<AppState>(initialState);
   /** localStorage 를 직접 읽어 그리는 값(별표·마스터·연속일수)을 다시 계산시키는 신호 */
@@ -114,7 +127,14 @@ export default function App() {
    */
   const [job, setJob] = useState<{ title: string; done: number; total: number } | null>(null);
   /** 방금 만든 항목 — 잠깐 '열기' 안내를 띄운다 */
-  const [made, setMade] = useState<{ id: string; title: string; mode: CustomItemMode; pending: number } | null>(null);
+  const [made, setMade] = useState<{
+    id: string;
+    title: string;
+    mode: CustomItemMode;
+    pending: number;
+    /** 새 항목이 들어간 카테고리 — '열기'가 그 카테고리로 들어간다 (v3.3.0) */
+    catId?: string;
+  } | null>(null);
   const jobSeq = useRef(0);
   /** 공유 표(es_shared_songs)를 못 쓸 때의 한 줄 안내 */
   const [sharedNote, setSharedNote] = useState<string | null>(null);
@@ -354,10 +374,17 @@ export default function App() {
     [cloudUser, contentState.privateAllowed],
   );
 
-  /** 내가 추가한 항목으로 바로 들어간다 (만든 뒤 '열기' · 지금 그 항목의 개념 화면) */
+  /** 내가 추가한 항목으로 바로 들어간다 (만든 뒤 '열기' · 그 항목이 든 카테고리의 개념 화면) */
   const openCustomItem = useCallback(
-    (mode: CustomItemMode, itemId: string) => {
-      patch({ view: 'course', tutorialMode: mode, tutorialCat: itemId, tutorialSit: 'home', tutorialStep: 3 });
+    (mode: CustomItemMode, catId: string, itemId?: string) => {
+      patch({
+        view: 'course',
+        tutorialMode: mode,
+        tutorialCat: catId,
+        tutorialSit: 'home',
+        tutorialStep: 3,
+        tutorialFocus: itemId || null,
+      });
       store.setSessionTab('course');
       setMade(null);
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -370,7 +397,7 @@ export default function App() {
    * 여기서 줄마다 해석을 붙이는 일을 백그라운드로 이어 간다.
    */
   const startCustomItem = useCallback(
-    (draft: { title: string; lyrics: string }) => {
+    (draft: { title: string; lyrics: string; catId?: string }) => {
       const mode = st.tutorialMode;
       if (!mode) return;
       const title = (draft.title || '').trim() || '내 ' + itemNoun(mode);
@@ -384,6 +411,7 @@ export default function App() {
             title: draft.title,
             lyrics: draft.lyrics,
             mode,
+            ...(draft.catId ? { catId: draft.catId } : {}),
             onProgress: (done, total) => {
               if (run !== jobSeq.current) return;
               setJob({ title, done, total });
@@ -391,7 +419,7 @@ export default function App() {
           });
           if (run !== jobSeq.current) return;
           setJob(null);
-          setMade({ id: song.id, title: song.title, mode, pending: song.pending });
+          setMade({ id: song.id, title: song.title, mode, pending: song.pending, ...(song.catId ? { catId: song.catId } : {}) });
           pushToShared(song);
           force();
           notify(
@@ -408,6 +436,30 @@ export default function App() {
       })();
     },
     [notify, pushToShared, st.tutorialMode],
+  );
+
+  /** 카테고리 화면 + → '새 카테고리' (v3.3.0) — 이름만 넣으면 카드가 하나 생긴다 */
+  const startCustomCategory = useCallback(
+    (title: string) => {
+      const mode = st.tutorialMode;
+      if (!mode) return;
+      const cat = createCustomCategory(title, mode);
+      pushToShared(cat);
+      force();
+      notify('“' + cat.title + '” 카테고리를 만들었어요. 그 카테고리에 다이얼로그를 넣어 보세요.');
+    },
+    [notify, pushToShared, st.tutorialMode],
+  );
+
+  /** 내 카테고리 지우기 — 안의 다이얼로그는 각자 한 칸으로 남는다 */
+  const removeCustomCategory = useCallback(
+    (id: string) => {
+      dropCustomCategory(id);
+      dropFromShared(id);
+      force();
+      notify('카테고리를 지웠어요. 안에 있던 다이얼로그는 그대로 남아 있어요.');
+    },
+    [dropFromShared, notify],
   );
 
   useEffect(() => {
@@ -497,11 +549,11 @@ export default function App() {
 
   const setTutorialMode = (mode: TutorialModeId) => {
     if (st.tutorialMode === mode) return;
-    patch({ tutorialMode: mode, ...defaultsForMode(mode) });
+    patch({ tutorialMode: mode, tutorialFocus: null, ...defaultsForMode(mode) });
   };
 
   const setTutorialCat = (catId: string) => {
-    patch({ tutorialCat: catId });
+    patch({ tutorialCat: catId, tutorialFocus: null });
   };
 
   const setTutorialSit = (sitId: string) => {
@@ -562,27 +614,43 @@ export default function App() {
     return list.find((l) => l.id === 'opic-' + st.examCatId + '-' + st.examSitId) ?? list[0] ?? null;
   }, [st.examMode, st.examCatId, st.examSitId, st.examItem]);
 
+  /** 실전 질문 은행 — 지금 고른 카테고리의 질문만 (v3.3.0) */
+  const examBank = useMemo<ExamQ[]>(
+    () => examQuestionsFor(st.examMode, st.examCatId),
+    // 콘텐츠(레슨)가 늦게 도착하면 OPIc 은행도 채워진다
+    [st.examMode, st.examCatId, contentState.lessonCount],
+  );
   const examSets = useMemo(() => (examLesson ? lessonSets(examLesson) : []), [examLesson]);
-  const examSetIdx = examSets.length ? Math.min(st.examSetIdx, examSets.length - 1) : 0;
-  const examSet = examSets[examSetIdx] ?? null;
+  const examSetIdx = examBank.length
+    ? Math.min(st.examSetIdx, examBank.length - 1)
+    : examSets.length
+      ? Math.min(st.examSetIdx, examSets.length - 1)
+      : 0;
+  const examSet = examBank.length ? null : examSets[examSetIdx] ?? null;
+  const examCatLabel = useMemo(() => {
+    const found = categoriesForMode(st.examMode).find((c) => c.id === st.examCatId);
+    if (found) return found.label;
+    return examLesson ? examLesson.catLabel : '';
+  }, [st.examMode, st.examCatId, examLesson]);
 
   const examItem = useMemo<LessonItem>(() => {
     if (st.examItem) return st.examItem;
     const lesson = examLesson;
-    const q = examSet ? examSet.real : { qEn: '', qKo: '' };
+    const fromBank = examBank.length ? examBank[examSetIdx] : null;
+    const q = fromBank ? { qEn: fromBank.q, qKo: fromBank.k } : examSet ? examSet.real : { qEn: '', qKo: '' };
     return {
-      id: 'tut-q-' + (lesson ? lesson.id : 'none') + '-' + examSetIdx,
+      id: 'exam-' + st.examMode + '-' + (examLesson ? examLesson.catId : 'none') + '-' + examSetIdx,
       catId: lesson ? lesson.catId : 'airport',
-      catLabel: lesson ? lesson.catLabel : '',
+      catLabel: examCatLabel,
       qEn: q.qEn,
       qKo: q.qKo,
       en: '',
       ko: '',
       vocab: '',
       tip: '',
-      type: 'now',
+      type: questionTypeOf(q.qEn),
     };
-  }, [st.examItem, examLesson, examSet, examSetIdx]);
+  }, [st.examItem, examLesson, examSet, examSetIdx, examBank, examCatLabel, st.examMode]);
 
   /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
   useEffect(() => {
@@ -604,24 +672,23 @@ export default function App() {
   const setExamMode = (mode: TutorialModeId) => {
     const first = firstCatFor(mode);
     const same = st.examMode === mode;
+    const catId = same ? st.examCatId : first.catId;
+    const bank = examQuestionsFor(mode, catId);
     patch({
       examMode: mode,
       examStep: 2,
-      examCatId: same ? st.examCatId : first.catId,
+      examCatId: catId,
       examSitId: same ? st.examSitId : first.sitId,
-      examSetIdx: same ? st.examSetIdx : 0,
+      examSetIdx: same ? st.examSetIdx : randomIndex(bank.length),
       examItem: null,
     });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const selectExamCat = (catId: string) => {
-    patch({ examCatId: catId, examSetIdx: 0, examItem: null });
+    /* 카테고리를 바꾸면 그 카테고리 질문 중 하나를 새로 고른다 (v3.3.0) */
+    patch({ examCatId: catId, examSetIdx: randomIndex(examQuestionsFor(st.examMode, catId).length), examItem: null });
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const selectExamSit = (sitId: string) => {
-    patch({ examSitId: sitId, examSetIdx: 0, examItem: null });
   };
 
   const setExamStep = (step: number) => {
@@ -629,7 +696,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  /** '질문 바꾸기' — 같은 카테고리 안에서 다른 질문 하나 (다른 화면 상태는 그대로) */
   const nextExamQuestion = () => {
+    if (examBank.length) {
+      patch({ examSetIdx: randomIndex(examBank.length, examSetIdx), examItem: null });
+      setExamAnswer('');
+      setExamSubmitted(false);
+      setExamFeedback(null);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
     patch({ examSetIdx: examSets.length ? (examSetIdx + 1) % examSets.length : 0, examItem: null });
   };
 
@@ -640,11 +716,14 @@ export default function App() {
       return;
     }
     const feedback = gradeAnswer(text, examItem);
+    const examModeMeta = TUTORIAL_MODES.find((m) => m.id === st.examMode);
     const record: ExamRecord = {
       id: 'ex_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       itemId: examItem.id,
       catId: examItem.catId,
       catLabel: examItem.catLabel,
+      mode: st.examMode,
+      modeLabel: examModeMeta ? examModeMeta.label : st.examMode,
       qEn: examItem.qEn,
       qKo: examItem.qKo,
       answer: text,
@@ -678,7 +757,7 @@ export default function App() {
         examStep: 2,
         examCatId: target.catId && target.track !== 'opic' ? target.catId : first.catId,
         examSitId: first.sitId,
-        examSetIdx: 0,
+        examSetIdx: randomIndex(examQuestionsFor(mode, target.catId && target.track !== 'opic' ? target.catId : first.catId).length),
         examItem: null,
       });
       store.setSessionTab('exam');
@@ -697,13 +776,6 @@ export default function App() {
     }
     setSideOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const toggleStar = () => {
-    const on = !store.isStar(examItem.id);
-    store.setStar(examItem.id, on);
-    notify(on ? '복습장에 별표로 저장했어요.' : '별표를 해제했어요.');
-    force();
   };
 
   const removeExamRecord = (id: string) => {
@@ -742,9 +814,9 @@ export default function App() {
         notify('학습 콘텐츠를 먼저 불러와야 해요. ⚙️ 설정의 콘텐츠 안내를 확인해 주세요.');
         return;
       }
-      // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
+      // 실전 모드로 들어올 때는 그 카테고리 질문 중 하나를 새로 고른다.
       if (view === 'exam' && st.view !== 'exam') {
-        patch({ view, examItem: null });
+        patch({ view, examItem: null, examSetIdx: randomIndex(examQuestionsFor(st.examMode, st.examCatId).length) });
       } else {
         patch({ view });
       }
@@ -775,7 +847,6 @@ export default function App() {
 
   const streak = store.getStreak();
   const doneCount = ALL_ITEMS.filter((it) => store.isDone(it.id)).length;
-  const starCount = ALL_ITEMS.filter((it) => store.isStar(it.id)).length;
   const todoCount = ALL_ITEMS.length - doneCount;
 
   if (showBoot || contentState.status === 'idle' || contentState.status === 'loading') {
@@ -836,7 +907,7 @@ export default function App() {
                 ✅ “{made.title}” {itemNoun(made.mode)}를 만들었어요
                 {made.pending ? ` — 해석 ${made.pending}줄은 🔁 로 채울 수 있어요` : ''}
               </span>
-              <button className="job-bar-open" type="button" onClick={() => openCustomItem(made.mode, made.id)}>
+              <button className="job-bar-open" type="button" onClick={() => openCustomItem(made.mode, made.catId || made.id, made.id)}>
                 열기
               </button>
               <button className="job-bar-x" type="button" aria-label="완료 안내 닫기" onClick={() => setMade(null)}>
@@ -871,12 +942,20 @@ export default function App() {
               onSit={setTutorialSit}
               onStep={setTutorialStep}
               onAnswerChange={setTutAnswer}
+              onResetAnswer={() => {
+                setTutAnswer('');
+                setTutSubmitted(false);
+              }}
               onSubmit={submitTutorial}
               onSpeak={say}
+              examBank={tutorialLesson ? examQuestionsFor(tutorialLesson.mode, tutorialLesson.catId) : []}
+              focusSetId={st.tutorialFocus}
               songLocked={songLocked}
               signedInEmail={cloudUser ? cloudUser.email : null}
               onOpenSettings={() => selectView('settings')}
               onAddItem={startCustomItem}
+              onAddCategory={startCustomCategory}
+              onDeleteCategory={removeCustomCategory}
               onItemSaved={pushToShared}
               onItemDeleted={dropFromShared}
               sharedNote={sharedNote}
@@ -894,10 +973,8 @@ export default function App() {
               step={st.examStep}
               onStep={setExamStep}
               catId={st.examCatId}
-              sitId={st.examSitId}
               onCat={selectExamCat}
-              onSit={selectExamSit}
-              question={examSet ? examSet.real : { qEn: '', qKo: '' }}
+              question={examSet ? examSet.real : { qEn: examItem.qEn, qKo: examItem.qKo }}
               answer={examAnswer}
               submitted={examSubmitted}
               feedback={examFeedback}
@@ -908,8 +985,8 @@ export default function App() {
               onSubmit={submitExam}
               onRetry={() => setExamSubmitted(false)}
               onNext={nextExamQuestion}
-              starred={store.isStar(examItem.id)}
-              onToggleStar={toggleStar}
+              onChangeQuestion={nextExamQuestion}
+              questionCount={examBank.length}
               onSpeak={say}
             />
           )}
@@ -965,9 +1042,6 @@ export default function App() {
         <SidePanel
           view={st.view}
           streak={streak}
-          done={doneCount}
-          total={ALL_ITEMS.length}
-          starCount={starCount}
           todoCount={todoCount}
           examCount={examLog.length}
           tutorialCount={tutorialLog.length}

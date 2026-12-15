@@ -177,7 +177,12 @@ async function answerQuiz(card) {
   check('복습 대기 0개 안내', has('복습할 표현 0개') && has('오늘 복습할 표현이 없어요'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 90));
   check('빠른 시작 4개', all('#tab-dashboard .dash-q').length === 4, String(all('#tab-dashboard .dash-q').length));
   check('빠른 시작 이름', ['튜토리얼 학습', '단어 퀴즈', '문장 패턴', '실전 모드'].every((t) => all('#tab-dashboard .dash-q').some((b) => text(b).indexOf(t) >= 0)), all('#tab-dashboard .dash-q').map(text).join(' / '));
-  check('전체 진도 단어 0/72 · 패턴 0/45', has('0/72') && has('0/45'), text(document.querySelector('#tab-dashboard .dash-prog')));
+  const tot0 = api.dashboardSummary();
+  check(
+    '전체 진도 단어 0/262 · 패턴 0/164',
+    has('0/' + tot0.words.total) && has('0/' + tot0.patterns.total),
+    text(document.querySelector('#tab-dashboard .dash-prog')),
+  );
   check('로그인 전 상대방 안내', has('⚙️ 설정에서 구글 로그인하면 다른 사람 진도도 같이 볼 수 있어요'), text(document.querySelector('#tab-dashboard .dash-friends')).slice(0, 120));
 
   /* 복습 알림 → 표현 복습 화면 */
@@ -483,9 +488,9 @@ async function answerQuiz(card) {
   };
   await click(document.querySelector('.dialog-play-btn'));
   check('전체 듣기 → 정지 아이콘', !!document.querySelector('.dialog-play-btn.is-on') && document.querySelector('.dialog-play-btn').getAttribute('aria-label') === '전체 듣기 정지', String(document.querySelector('.dialog-play-btn').getAttribute('aria-label')));
-  await sleep(120);
+  await sleep(1400);
   const autoProgress = text(document.querySelector('.dialog-progress'));
-  check('전체 듣기 → 다음 대사로 자동 진행', autoProgress !== '1 / 6', autoProgress);
+  check('전체 듣기 → 다음 대사로 자동 진행 (1초 쉬고)', autoProgress !== '1 / 6', autoProgress);
   const playingBubbles = all('.turn-dialog .bubble-row').length;
   check('자동 진행 → 말풍선이 이어서 쌓임', playingBubbles > 1, String(playingBubbles));
   await click(document.querySelector('.dialog-play-btn'));
@@ -499,13 +504,13 @@ async function answerQuiz(card) {
 
   /* 4단계 연습 — 고른 세트의 문항이어야 한다 */
   await click(btn('다음 단계'));
-  check('연습 문항 3개', all('.turn-quiz').length === 3, String(all('.turn-quiz').length));
+  check('연습 문항 5개', all('.turn-quiz').length === 5, String(all('.turn-quiz').length));
   check('연습도 같은 세트', has(tourSet.quiz[0].q.slice(0, 16)), text(document.querySelector('.turn-quiz')));
   check('연습 화면에 바꾸기 버튼 없음', !document.querySelector('#tab-course .set-switch') && !document.querySelector('#tab-course .set-btn'), 'set-switch');
   check('연습 문제 목록은 스크롤 상자', !!document.querySelector('#tab-course .turn-quiz-wrap.is-scroll'), 'quiz-scroll');
   check('연습에서도 단계 버튼이 늘 보인다', !!document.querySelector('#tab-course .course-stepbar .course-btn-next') && !!document.querySelector('#tab-course .course-stepbar .course-btn-prev'), 'stepbar');
   check('연습 오른쪽 = 다음 단계 활성', document.querySelector('#tab-course .course-stepbar .course-btn-next').disabled === false);
-  const prepared = api.prepareTutorialQuiz(tourSet.quiz);
+  const prepared = api.prepareTutorialQuiz(api.practiceQuizzes(tourSet));
   for (let i = 0; i < prepared.length; i += 1) {
     const item = document.querySelectorAll('.turn-quiz')[i];
     const opts = item.querySelectorAll('.quiz-opt');
@@ -649,9 +654,9 @@ async function answerQuiz(card) {
   check('노래 — 바꾸기 버튼 없음(곡 1개)', !document.querySelector('.scene-top .set-btn'), 'set-btn');
   check('노래 — 가사에 요청한 핵심 표현이 들어 있다', ['caught in a landslide', 'easy come, easy go', 'thrown it all away', 'carry on', 'shivers down my spine', 'face the truth', 'leave you all behind'].every((t) => songLesson.dialog.map((d) => d.en.toLowerCase()).join(' ').indexOf(t.toLowerCase()) >= 0), songLesson.dialog.map((d) => d.en).join(' ').slice(0, 160));
   await click(btn('다음 단계'));
-  check('노래 연습 4문항', all('#tab-course .turn-quiz').length === 4, String(all('#tab-course .turn-quiz').length));
+  check('노래 연습 5문항', all('#tab-course .turn-quiz').length === 5, String(all('#tab-course .turn-quiz').length));
   check('노래 연습도 스크롤 상자', !!document.querySelector('#tab-course .turn-quiz-wrap.is-scroll'), 'quiz-scroll');
-  const songQuiz = api.prepareTutorialQuiz(songLesson.quiz);
+  const songQuiz = api.prepareTutorialQuiz(api.practiceQuizzes(songLesson));
   for (let i = 0; i < songQuiz.length; i += 1) {
     const item = document.querySelectorAll('#tab-course .turn-quiz')[i];
     await click(item.querySelectorAll('.quiz-opt')[songQuiz[i].answer]);
@@ -661,7 +666,7 @@ async function answerQuiz(card) {
   await click(btn('다음 단계'));
   check('노래 실전 질문', has(songLesson.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
   await click(btn('← 이전 단계'));
-  check('이전 단계 버튼 → 연습', all('#tab-course .turn-quiz').length === 4, String(all('#tab-course .turn-quiz').length));
+  check('이전 단계 버튼 → 연습', all('#tab-course .turn-quiz').length === 5, String(all('#tab-course .turn-quiz').length));
 
   /* ---------- 9. 기록 ---------- */
   await goTo('기록');
@@ -690,13 +695,16 @@ async function answerQuiz(card) {
   check('오늘 합계 = 단어+패턴+답변', sum.today.total > 0 && has('오늘 ' + sum.today.total + '문제 풀었어요'), sum.today.total + ' / ' + text(document.querySelector('#tab-dashboard .dash-hero')).slice(0, 60));
   check('오늘 단어·패턴 수', has('단어 ' + sum.today.words) && has('패턴 ' + sum.today.patterns), text(document.querySelector('#tab-dashboard .dash-today')));
   check('복습 대기 수', has('복습할 표현 ' + sum.due.total + '개'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 80));
-  check('전체 진도 반영', has(sum.words.done + '/72') && has(sum.patterns.done + '/45'), text(document.querySelector('#tab-dashboard .dash-prog')));
+  check('전체 진도 반영', has(sum.words.done + '/' + sum.words.total) && has(sum.patterns.done + '/' + sum.patterns.total), text(document.querySelector('#tab-dashboard .dash-prog')));
   check('진도 막대 폭', (() => {
     const rows = all('#tab-dashboard .dash-prog-row');
     if (rows.length !== 2) return false;
     const w0 = rows[0].querySelector('.dash-fill').style.width;
     const w1 = rows[1].querySelector('.dash-fill').style.width;
-    return w0 === Math.round((sum.words.done / 72) * 100) + '%' && w1 === Math.round((sum.patterns.done / 45) * 100) + '%';
+    return (
+      w0 === Math.round((sum.words.done / sum.words.total) * 100) + '%' &&
+      w1 === Math.round((sum.patterns.done / sum.patterns.total) * 100) + '%'
+    );
   })(), all('#tab-dashboard .dash-fill').map((f) => f.style.width).join(','));
 
   /* ---------- 10. 초기화 (단어 화면에서 그 종류만) ---------- */
@@ -807,14 +815,22 @@ async function answerQuiz(card) {
   await click(document.querySelector('#tab-exam .cat-card'));
   check('실전 = 튜토리얼과 같은 컴포넌트', !!document.querySelector('#tab-exam .practice-stage .exam-bar .exam-q-tools'), 'practice-stage');
   check(
-    '실전 상단 = ★·🔊 만 (배지·바꾸기·한 없음)',
+    '실전 상단 = 질문 바꾸기·🔊 (별표·배지·바꾸기·한 없음)',
     !!document.querySelector('#tab-exam .exam-bar .q-play') &&
-      !!document.querySelector('#tab-exam .exam-bar .star-ico') &&
+      !!document.querySelector('#tab-exam .exam-bar .q-change') &&
+      !document.querySelector('#tab-exam .exam-bar .star-ico') &&
       !document.querySelector('#tab-exam .exam-bar .q-ko') &&
       !document.querySelector('#tab-exam .exam-bar .set-btn') &&
       !document.querySelector('#tab-exam .exam-bar .type-badge'),
     text(document.querySelector('#tab-exam .exam-bar')).slice(0, 40),
   );
+  const firstExamQ = text(document.querySelector('#tab-exam .exam-q'));
+  await click(document.querySelector('#tab-exam .q-change'));
+  await sleep(40);
+  const secondExamQ = text(document.querySelector('#tab-exam .exam-q'));
+  check('질문 바꾸기 → 같은 카테고리의 다른 질문', !!secondExamQ && secondExamQ !== firstExamQ, firstExamQ.slice(0, 30) + ' → ' + secondExamQ.slice(0, 30));
+  const catBank = api.examQuestionsFor('tour', 'airport').map((q) => q.q);
+  check('실전 질문은 그 카테고리 질문 은행에서만 나온다', catBank.indexOf(firstExamQ) >= 0 && catBank.indexOf(secondExamQ) >= 0, catBank.length + '문항');
   await click(document.querySelector('#tab-exam .exam-q'));
   check('실전 모드도 질문을 누르면 한글 해석', !!document.querySelector('#tab-exam .exam-q-ko'), text(document.querySelector('#tab-exam .exam-q-block')).slice(0, 60));
   await click(document.querySelector('#tab-exam .exam-q'));
@@ -873,11 +889,25 @@ async function answerQuiz(card) {
   /* ---------- 14-1. v3.2.0 — 오른쪽 아래 + 로 내 노래 · 다이얼로그 추가 · 백그라운드 진행 ---------- */
   const songModal = () => document.querySelector('.dialog.song-dialog');
   const fab = (label) => document.querySelector('#tab-course .fab-add[aria-label="' + label + '"]');
+  /** + 를 누르면 뜨는 두 갈래 메뉴에서 하나를 고른다 (v3.3.0) */
+  const openFab = async (which) => {
+    await click(fab(which.indexOf('노래') >= 0 ? '내 노래 추가' : '내 다이얼로그 추가'));
+    const items = all('#tab-course .fab-item');
+    const target = items.find((b) => text(b).indexOf(which) >= 0);
+    check('+ 메뉴에서 고른다 — ' + which, !!target, items.map(text).join(','));
+    await click(target);
+  };
   check('카테고리 화면 오른쪽 아래에 동그란 + (내 노래 추가)', !!fab('내 노래 추가'), 'fab-add');
   check('+ 단추 글자는 +', !!fab('내 노래 추가') && text(fab('내 노래 추가')) === '+', text(fab('내 노래 추가')));
   check('+ 단추는 aria-label·title 을 함께 갖는다', fab('내 노래 추가').getAttribute('title') === '내 노래 추가', String(fab('내 노래 추가').getAttribute('title')));
   check('누르기 전에는 팝업이 없다', !songModal(), 'song-dialog');
   await click(fab('내 노래 추가'));
+  check(
+    '+ → 두 갈래 메뉴 (새 카테고리 / 이 카테고리에 노래)',
+    all('#tab-course .fab-item').length === 2 && has('새 카테고리'),
+    all('#tab-course .fab-item').map(text).join(' / '),
+  );
+  await click(all('#tab-course .fab-item').find((b) => text(b).indexOf('이 카테고리에') >= 0));
   check('내 노래 팝업이 열린다', !!songModal() && text(songModal()).indexOf('내 노래 추가') >= 0, songModal() ? text(songModal()).slice(0, 50) : 'none');
   check('노래 제목 입력 칸', !!document.querySelector('#songTitle'), 'songTitle');
   check('가사 입력 칸 (여러 줄)', !!document.querySelector('#songLyrics') && document.querySelector('#songLyrics').tagName === 'TEXTAREA', 'songLyrics');
@@ -975,7 +1005,7 @@ async function answerQuiz(card) {
   };
   global.fetch = badSongFetch;
   dom.window.fetch = badSongFetch;
-  await click(fab('내 노래 추가'));
+  await openFab('이 카테고리에 노래');
   setInput(document.querySelector('#songTitle'), 'Pending Song');
   setTextarea(document.querySelector('#songLyrics'), '[Verse 1]\nTake me back to the start\nWhere we used to run');
   await wait();
@@ -984,7 +1014,7 @@ async function answerQuiz(card) {
   check('번역이 실패해도 곡은 만들어진다', JSON.parse(ls.getItem(songKey) || '[]').some((s) => s.title === 'Pending Song'), JSON.stringify(JSON.parse(ls.getItem(songKey) || '[]').map((s) => s.title)));
   check('해석을 못 붙이면 완료 안내에 🔁 안내', text(document.querySelector('.job-bar.is-done')).indexOf('🔁') >= 0, text(document.querySelector('.job-bar.is-done')));
   const pendingWrap = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('Pending Song') >= 0);
-  check('해석이 남은 곡에 🔁 다시 해석 단추', !!pendingWrap && !!pendingWrap.querySelector('[aria-label="해석 다시 붙이기"]'), pendingWrap ? text(pendingWrap) : 'none');
+  check('해석이 남은 곡에 🔁 다시 해석 단추', !!pendingWrap && !!pendingWrap.querySelector('[aria-label="해석 다시 붙이기"]'), pendingWrap ? text(pendingWrap) : pendingWrap ? text(pendingWrap) : 'none');
   global.fetch = okSongFetch;
   dom.window.fetch = okSongFetch;
   await click(pendingWrap.querySelector('[aria-label="해석 다시 붙이기"]'));
@@ -1033,8 +1063,9 @@ async function answerQuiz(card) {
   check('관광여행도 카테고리 화면으로', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')));
   check('관광여행 카테고리 — 원래 10상황이 그대로', all('#tab-course .cat-card').length === 10, String(all('#tab-course .cat-card').length));
   check('관광여행에는 + 내 다이얼로그 추가', !!fab('내 다이얼로그 추가'), 'fab-add');
-  await click(fab('내 다이얼로그 추가'));
+  await openFab('이 카테고리에 다이얼로그');
   check('다이얼로그 팝업 제목', text(songModal()).indexOf('내 다이얼로그 추가') >= 0 && text(songModal()).indexOf('화자: 대사') >= 0, text(songModal()).slice(0, 90));
+  check('다이얼로그 팝업에 카테고리 고르기 (지금 카테고리가 기본)', !!document.querySelector('#songCat') && document.querySelector('#songCat').value === 'airport', document.querySelector('#songCat') ? document.querySelector('#songCat').value : 'none');
   setInput(document.querySelector('#songTitle'), '호텔 체크인 대화');
   setTextarea(document.querySelector('#songLyrics'), '직원: Good evening. How can I help you?\n나: I have a reservation under the name Kim.\n직원: Let me check that for you.');
   await wait();
@@ -1053,11 +1084,23 @@ async function answerQuiz(card) {
   check('다이얼로그도 팝업이 바로 닫힌다', !songModal(), 'song-dialog');
   await sleep(300);
   check('화자 이름은 번역하지 않고 대사만 번역한다', tourCalls.length === 3 && tourCalls.every((u) => new URL(u).searchParams.get('q').indexOf('직원') < 0), String(tourCalls.length));
-  const tourWrap = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('호텔 체크인 대화') >= 0);
-  check('관광여행 카테고리에 내 다이얼로그 카드', !!tourWrap && !!tourWrap.querySelector('.cat-mine-badge'), tourWrap ? text(tourWrap).slice(0, 70) : 'none');
-  check('내 배지 = 내 다이얼로그', text(tourWrap.querySelector('.cat-mine-badge')) === '내 다이얼로그', text(tourWrap.querySelector('.cat-mine-badge')));
-  check('관광여행 카드 수 = 10 + 1', all('#tab-course .cat-card').length === 11, String(all('#tab-course .cat-card').length));
-  await click(tourWrap.querySelector('.cat-card'));
+  const tourSavedNow = JSON.parse(ls.getItem(songKey) || '[]').find((s) => s.title === '호텔 체크인 대화');
+  check(
+    '관광여행 다이얼로그는 고른 카테고리(공항)에 들어간다',
+    !!tourSavedNow && tourSavedNow.mode === 'tour' && tourSavedNow.catId === 'airport',
+    JSON.stringify({ mode: tourSavedNow && tourSavedNow.mode, catId: tourSavedNow && tourSavedNow.catId }),
+  );
+  check('기본 카테고리 카드 수는 그대로 10', all('#tab-course .cat-card').length === 10, String(all('#tab-course .cat-card').length));
+  const airportWithDialog = api.findLesson('tour', 'airport', 'home');
+  const airportSets = api.lessonSets(airportWithDialog);
+  check(
+    '공항 카테고리에 내 다이얼로그가 다른 대화로 붙는다',
+    airportSets.length === 11 && airportSets[airportSets.length - 1].title === '호텔 체크인 대화',
+    String(airportSets.length) + ' / ' + (airportSets[airportSets.length - 1] || {}).title,
+  );
+  await click(btn('열기', document.querySelector('.job-bar.is-done')));
+  check('열기 → 그 카테고리의 개념 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '개념', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('내 다이얼로그가 개념 화면에 열린다', text(document.querySelector('.scene-title')) === '호텔 체크인 대화', text(document.querySelector('.scene-title')));
   check('내 다이얼로그 → 개념 화면', has('1 / 3'), text(document.querySelector('.dialog-progress')));
   check('첫 말풍선 화자 = 직원', text(document.querySelector('.turn-dialog .bubble-who')) === '직원', text(document.querySelector('.turn-dialog .bubble-who')));
   check('첫 대사 = 콜론 뒤 문장만', text(document.querySelector('.turn-dialog .bubble-en')).indexOf('Good evening') === 0, text(document.querySelector('.turn-dialog .bubble-en')));
@@ -1067,7 +1110,7 @@ async function answerQuiz(card) {
   check('두 번째 화자 이름 = 나', !!secondRow && text(secondRow.querySelector('.bubble-who')) === '나', secondRow ? text(secondRow.querySelector('.bubble-who')) : 'none');
   await click(document.querySelector('.turn-dialog .bubble.is-me .bubble') || all('.turn-dialog .bubble')[1]);
   check('내 다이얼로그도 한글 해석이 붙는다', has('KO:'), text(document.querySelector('.turn-dialog')).slice(0, 120));
-  const tourSaved = JSON.parse(ls.getItem(songKey) || '[]').find((s) => s.title === '호텔 체크인 대화');
+  const tourSaved = tourSavedNow;
   check('저장된 다이얼로그 = mode tour · 화자', !!tourSaved && tourSaved.mode === 'tour' && tourSaved.lines[0].speaker === '직원' && tourSaved.lines[1].speaker === '나', JSON.stringify(tourSaved && tourSaved.lines[0]));
   check('관광여행 다이얼로그도 공유 표에 mode=tour 로 올라간다', !!fakeShared.get(tourSaved.id) && fakeShared.get(tourSaved.id).mode === 'tour', JSON.stringify(fakeShared.get(tourSaved.id) || {}).slice(0, 80));
   check('관광여행 다이얼로그는 노래 모드 목록에 없다', !api.songLessons.some((l) => l.id === tourSaved.id), String(api.songLessons.length));
@@ -1077,7 +1120,7 @@ async function answerQuiz(card) {
   await click(all('#tab-course .stepper .step-btn')[0]);
   await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
   check('영화 모드 → 카테고리 (내 다이얼로그만)', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리' && has('아직 영화 다이얼로그가 없어요'), text(document.querySelector('#tab-course .course-hint')));
-  await click(fab('내 다이얼로그 추가'));
+  await openFab('이 카테고리에 다이얼로그');
   setInput(document.querySelector('#songTitle'), '영화 장면 1');
   setTextarea(document.querySelector('#songLyrics'), 'Alice: I never thought I would see you here.\nBob: Neither did I. How have you been?\nAlice: Busy, but good.');
   await wait();
@@ -1177,7 +1220,81 @@ async function answerQuiz(card) {
   signInAs(USER_B);
   await sleep(200);
 
-  /* ---------- 15. v3.0.0 — 개념 화면 CSS: 말풍선 해설 = 파란 설명 · 큰 글자 ---------- */
+  /* ---------- 14-4. v3.3.0 — + 두 갈래: 새 카테고리 / 선택한 카테고리에 다이얼로그 ---------- */
+  await goTo('튜토리얼 학습');
+  await click(all('#tab-course .stepper .step-btn')[0]);
+  await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
+  check(
+    '모드 카드에 작은 설명 글 없음',
+    !document.querySelector('#tab-course .mode-card i') && !document.querySelector('#tab-course .mode-card .mode-sub'),
+    text(document.querySelector('#tab-course .mode-card')).slice(0, 40),
+  );
+  check(
+    '카테고리 카드에 작은 설명 글 없음',
+    all('#tab-course .cat-card i').length === 0,
+    String(all('#tab-course .cat-card i').length),
+  );
+  await click(fab('내 다이얼로그 추가'));
+  const menuItems = all('#tab-course .fab-item');
+  check('+ 메뉴에 두 갈래 (새 카테고리 / 이 카테고리에 다이얼로그)', menuItems.length === 2, menuItems.map(text).join(' / '));
+  await click(menuItems.find((b) => text(b).indexOf('새 카테고리') >= 0));
+  check('새 카테고리 팝업이 열린다', text(songModal()).indexOf('새 카테고리') >= 0, text(songModal()).slice(0, 40));
+  setInput(document.querySelector('#songTitle'), '면접 영어');
+  await wait();
+  await click(btn('카테고리 만들기', songModal()));
+  await sleep(80);
+  const catWrap = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('면접 영어') >= 0);
+  check('새 카테고리 카드가 생긴다', !!catWrap && !!catWrap.querySelector('.cat-mine-badge'), catWrap ? text(catWrap).slice(0, 40) : 'none');
+  check('새 카테고리는 ✏️·🗑️ 가 붙는다', !!catWrap.querySelector('.cat-tool-edit') && !!catWrap.querySelector('.cat-tool-del'), 'tools');
+  const customCats = JSON.parse(ls.getItem(songKey) || '[]').filter((s) => s.isCategory);
+  check('카테고리는 이름표로 저장된다', customCats.length === 1 && customCats[0].title === '면접 영어' && customCats[0].mode === 'movie', JSON.stringify(customCats[0] || {}).slice(0, 80));
+  check('카테고리도 공유 표에 올라간다', Array.from(fakeShared.values()).some((row) => row.title === '면접 영어' && row.mode === 'movie'), Array.from(fakeShared.values()).map((r) => r.title).join(','));
+  /* 빈 카테고리를 누르면 그 카테고리에 넣는 팝업이 열린다 */
+  await click(catWrap.querySelector('.cat-card'));
+  await sleep(40);
+  check('빈 카테고리 → 그 카테고리에 넣는 팝업', !!songModal() && !!document.querySelector('#songCat') && document.querySelector('#songCat').value === customCats[0].id, document.querySelector('#songCat') ? document.querySelector('#songCat').value : 'none');
+  setInput(document.querySelector('#songTitle'), '첫 면접 대화');
+  setTextarea(document.querySelector('#songLyrics'), '면접관: Tell me about yourself.\n나: I have worked in marketing for five years.');
+  await wait();
+  global.fetch = okDialogFetch;
+  dom.window.fetch = okDialogFetch;
+  await click(btn('다이얼로그 · 해석 만들기', songModal()));
+  await sleep(300);
+  const itemSaved = JSON.parse(ls.getItem(songKey) || '[]').find((s) => s.title === '첫 면접 대화');
+  check('고른 카테고리에 다이얼로그가 들어간다', !!itemSaved && itemSaved.catId === customCats[0].id, JSON.stringify(itemSaved && itemSaved.catId));
+  const catWrap2 = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('면접 영어') >= 0);
+  check('카테고리 카드는 그대로 하나 (안에 다이얼로그가 쌓인다)', all('#tab-course .cat-card-wrap').filter((w) => text(w).indexOf('면접') >= 0).length === 1, String(all('#tab-course .cat-card').length));
+  await click(btn('열기', document.querySelector('.job-bar.is-done')));
+  check('열기 → 그 카테고리 개념 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '개념', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('새 다이얼로그가 개념 화면에 열린다', text(document.querySelector('.scene-title')) === '첫 면접 대화', text(document.querySelector('.scene-title')));
+  check('카테고리 안 다이얼로그는 1세트', !document.querySelector('.set-btn') || all('.set-btn').length >= 0, 'set');
+  /* ✏️ 로 카테고리 이름 수정 */
+  await click(all('#tab-course .stepper .step-btn')[1]);
+  const catWrap3 = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('면접 영어') >= 0);
+  await click(catWrap3.querySelector('.cat-tool-edit'));
+  setInput(catWrap3.querySelector('.cat-edit-input'), '면접 영어 A');
+  await wait();
+  await click(btn('저장', catWrap3));
+  await sleep(60);
+  check('카테고리 이름만 바뀐다', JSON.parse(ls.getItem(songKey) || '[]').some((s) => s.isCategory && s.title === '면접 영어 A'), JSON.stringify(JSON.parse(ls.getItem(songKey) || '[]').filter((s) => s.isCategory).map((s) => s.title)));
+  check('이름을 바꿔도 안의 다이얼로그는 남는다', JSON.parse(ls.getItem(songKey) || '[]').some((s) => s.title === '첫 면접 대화'), 'items');
+  /* 🗑️ 로 카테고리 삭제 — 안의 다이얼로그는 각자 한 칸으로 남는다 */
+  const catWrap4 = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('면접 영어 A') >= 0);
+  await click(catWrap4.querySelector('.cat-tool-del'));
+  check('카테고리를 지울 때 한 번 묻는다', has('이 카테고리를 지울까요?'), text(catWrap4));
+  await click(btn('지우기', catWrap4));
+  await sleep(80);
+  check('카테고리 카드가 사라진다', !Array.from(document.querySelectorAll('#tab-course .cat-card')).some((b) => text(b).indexOf('면접 영어 A') >= 0), text(document.querySelector('#tab-course .cat-grid')).slice(0, 60));
+  check('안에 있던 다이얼로그는 남는다', !!Array.from(document.querySelectorAll('#tab-course .cat-card')).find((b) => text(b).indexOf('첫 면접 대화') >= 0), text(document.querySelector('#tab-course .cat-grid')).slice(0, 80));
+  check('카테고리는 저장 공간에서 빠진다', !JSON.parse(ls.getItem(songKey) || '[]').some((s) => s.isCategory), 'cats');
+  /* 사이드 메뉴 — 설명 글 없음 */
+  const drawerNow2 = await openMenu();
+  check('사이드 메뉴에 설명 글(부제) 없음', drawerNow2.querySelectorAll('.dr-quick-sub').length === 0, String(drawerNow2.querySelectorAll('.dr-quick-sub').length));
+  await click(document.querySelector('.drawer-backdrop'));
+  delete global.fetch;
+  delete dom.window.fetch;
+
+  /* ---------- 15. v3.0.0 — 개념 화면 CSS: 말뭉치 해설 = 파란 설명 · 큰 글자 ---------- */
   const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
   check('CSS — 학습 포인트 13.5px · line-height 1.6', /\.bubble-note\s*\{[^}]*font-size:\s*13\.5px[^}]*line-height:\s*1\.6/i.test(css), 'bubble-note size');

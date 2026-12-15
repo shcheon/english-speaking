@@ -5,6 +5,9 @@ import { findLesson, lessonSets, lessonsForMode, SONG_CATEGORIES, TUTORIAL_MODES
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/opic-meta';
 import { lineNote } from '../src/lib/line-note';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
+import { practiceQuizzes } from '../src/lib/practice';
+import { examQuestionsFor, TOUR_EXAM, FEEL_EXAM } from '../src/data/exam-bank';
+import { createCustomCategory, createCustomSong } from '../src/lib/customSongs';
 import { dashboardSummary } from '../src/lib/dashboard';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
@@ -46,6 +49,12 @@ export const api = {
   opicTypes: OPIC_TYPES,
   opicSits: OPIC_SITUATIONS_NEW,
   prepareTutorialQuiz,
+  practiceQuizzes,
+  examQuestionsFor,
+  tourExam: TOUR_EXAM,
+  feelExam: FEEL_EXAM,
+  createCustomCategory,
+  createCustomSong,
   questionByQid,
   solvedQuestions,
   wordQuestions,

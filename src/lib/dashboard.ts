@@ -10,6 +10,9 @@
 
 import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
+import { examQuestionsFor } from '../data/exam-bank';
+import { categoriesForMode, lessonsForMode, TUTORIAL_MODES, type TutorialModeId } from '../data/tutorial';
+import { getSharedSongs, mySongsOf, sharedOf } from './customSongs';
 import { ALL_ITEMS } from './items';
 import { questionByQid } from './quiz';
 import { dayLabel, getStreak, isDone, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
@@ -87,8 +90,7 @@ function daysBetween(from: string, to: string): number {
   return diff > 0 ? diff : 0;
 }
 
-export function dashboardSummary(): DashboardSummary {
-  const today = todayKey();
+export function dashboardSummary(): DashboardSummary {  const today = todayKey();
 
   /* 오늘 푼 단어·패턴 — 마지막으로 맞힌 시각이 오늘인 문제 */
   let todayWords = 0;
@@ -135,5 +137,75 @@ export function dashboardSummary(): DashboardSummary {
     words: { done: masteredTerms('word'), total: WORDS.length },
     patterns: { done: masteredTerms('pattern'), total: PATTERNS.length },
     sentences: { done: ALL_ITEMS.filter((it) => isDone(it.id)).length, total: ALL_ITEMS.length },
+  };
+}
+
+/* ==================== 학습 콘텐츠 총 개수 (v3.3.0) ====================
+   대시보드·기록 화면이 늘 최신 숫자를 보여 주도록 한곳에서 센다.
+   단어·패턴은 DB(콘텐츠 저장소)에서 온 값이고, 실전 질문은 카테고리별 질문 은행 크기다. */
+
+export interface ModeContentRow {
+  id: TutorialModeId;
+  label: string;
+  icon: string;
+  /** 이 모드에서 지금 학습할 수 있는 항목(레슨) 수 */
+  lessons: number;
+  /** 내가 넣은 다이얼로그·노래 수 */
+  mine: number;
+  /** 다른 등록 계정이 공유한 항목 수 */
+  shared: number;
+  /** 기본 콘텐츠가 있는 모드인지 */
+  builtin: boolean;
+}
+
+export interface ContentSummary {
+  words: number;
+  patterns: number;
+  lessons: number;
+  /** 카테고리별 실전 질문을 모두 더한 수 */
+  examQuestions: number;
+  /** 내가 추가한 항목(카테고리 포함) 전부 */
+  mine: number;
+  /** 공유 받은 항목 전부 */
+  shared: number;
+  modes: ModeContentRow[];
+}
+
+export function contentSummary(): ContentSummary {
+  let lessons = 0;
+  let examQuestions = 0;
+  let mine = 0;
+  let shared = 0;
+  const modes: ModeContentRow[] = TUTORIAL_MODES.map((mode) => {
+    const own = lessonsForMode(mode.id).length;
+    const myItems = mySongsOf(mode.id).length;
+    const sharedItems = sharedOf(mode.id).length;
+    lessons += own;
+    mine += myItems;
+    shared += sharedItems;
+    /* 카테고리마다 질문 수를 더한다 — 관광 10 · 느낌 3 · OPIc 6 */
+    if (mode.builtin && mode.id !== 'song') {
+      categoriesForMode(mode.id).forEach((cat) => {
+        examQuestions += examQuestionsFor(mode.id, cat.id).length;
+      });
+    }
+    return {
+      id: mode.id,
+      label: mode.label,
+      icon: mode.icon,
+      lessons: own,
+      mine: myItems,
+      shared: sharedItems,
+      builtin: mode.builtin,
+    };
+  });
+  return {
+    words: WORDS.length,
+    patterns: PATTERNS.length,
+    lessons,
+    examQuestions,
+    mine,
+    shared: shared + getSharedSongs().filter((entry) => entry.song.isCategory).length,
+    modes,
   };
 }

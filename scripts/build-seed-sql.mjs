@@ -127,6 +127,21 @@ writeFileSync(
   JSON.stringify(rows.filter((row) => !row.is_private)),
 );
 
+/*
+ * v3.3.0 — 단어·패턴·상황 질문만 빠르게 덮어쓰는 파일.
+ * 레슨(50행, 1MB 남짓)은 그대로 두고 가벼운 4행만 다시 올리고 싶을 때 쓴다.
+ * seed_content_1~3 과 같은 on conflict (id) do update 라 몇 번을 실행해도 된다.
+ */
+const quickRows = rows.filter((row) => !row.is_private && row.kind !== 'lesson');
+const quickSql = toSql(
+  quickRows,
+  'v3.3.0 빠른 갱신 — 단어 ' + (quickRows.find((row) => row.kind === 'words')?.payload?.items?.length ?? 0) +
+    ' · 문장 패턴 ' + (quickRows.find((row) => row.kind === 'patterns')?.payload?.items?.length ?? 0) +
+    ' · 상황 질문',
+  '레슨은 건드리지 않는다. Supabase SQL Editor 에 이 파일만 붙여 넣고 RUN 하면 단어·패턴·상황이 바로 갱신된다.',
+);
+writeFileSync(path.join(ROOT, 'supabase/seed_v330_expand.sql'), quickSql);
+
 let report = '';
 parts.forEach((part) => {
   const out = path.join(ROOT, part.file);

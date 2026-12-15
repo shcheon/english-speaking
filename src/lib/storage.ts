@@ -322,6 +322,14 @@ export interface CustomSong {
   pending: number;
   /** 어느 모드에서 만든 항목인지 — 없으면 v3.1.0 의 노래 (v3.2.0) */
   mode?: CustomItemMode;
+  /**
+   * 이 항목이 들어가는 내 카테고리 id (v3.3.0).
+   * 없으면 항목 하나가 카테고리 하나(v3.2.0 방식),
+   * 기본 카테고리 id(airport 등)면 그 카테고리의 다른 대화로 붙는다.
+   */
+  catId?: string;
+  /** 내가 만든 빈 카테고리 한 칸 (v3.3.0) — lines 가 비어 있고 대화는 따로 담긴다 */
+  isCategory?: boolean;
 }
 
 /** 저장된 값 하나를 안전한 모양으로 — 깨진 항목은 버린다 */
@@ -345,8 +353,10 @@ function asCustomSong(raw: unknown): CustomSong | null {
       ...(speaker ? { speaker } : {}),
     });
   });
-  if (!lines.length) return null;
+  const isCategory = o.isCategory === true;
+  if (!lines.length && !isCategory) return null;
   const createdAt = typeof o.createdAt === 'number' ? o.createdAt : Date.now();
+  const catId = typeof o.catId === 'string' && o.catId.trim() ? o.catId.trim() : undefined;
   return {
     id,
     title,
@@ -356,6 +366,8 @@ function asCustomSong(raw: unknown): CustomSong | null {
     updatedAt: typeof o.updatedAt === 'number' ? o.updatedAt : createdAt,
     pending: lines.filter((l) => !l.ko).length,
     mode: asCustomItemMode(o.mode),
+    ...(catId ? { catId } : {}),
+    ...(isCategory ? { isCategory: true } : {}),
   };
 }
 

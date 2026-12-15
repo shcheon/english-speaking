@@ -81,6 +81,27 @@ export default function SettingsTab({
         {cloudNote ? <p className="share-err">{cloudNote}</p> : null}
       </div>
 
+      <div className="card course-card settings-card voice-card">
+        <div className="course-head">
+          <span className="type-badge">음성</span>
+          <span className="course-scene">아이폰 · 웹 듣기</span>
+        </div>
+        <h3 className="voice-h">🔊 더 자연스러운 영어 음성 듣기 (아이폰)</h3>
+        <ol className="voice-steps">
+          <li>
+            아이폰 <b>설정</b> → <b>손쉬운 사용</b>
+          </li>
+          <li>
+            <b>읽기 및 말하기</b> (예전 iOS 는 <b>말하기 콘텐츠</b>) → <b>음성</b> → <b>영어</b>
+          </li>
+          <li>
+            <b>Ava</b> (프리미엄·향상됨) 또는 <b>Samantha</b> (향상됨) 옆 구름 아이콘을 눌러 내려받고 그 목소리를 고르세요
+          </li>
+          <li>앱으로 돌아오면 🔊 버튼이 그 목소리로 읽어 줍니다 (앱이 고품질 음성을 먼저 고릅니다)</li>
+        </ol>
+        <p className="share-note">음성이 안 들리면 아이폰 측면의 무음 스위치가 꺼져 있는지 확인해 주세요.</p>
+      </div>
+
       <div className="card course-card settings-card">
         <div className="course-head">
           <span className="type-badge gen">콘텐츠</span>

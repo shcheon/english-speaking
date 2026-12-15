@@ -48,6 +48,7 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
       {records.map((record) => (
         <article className="exam-log" key={record.id}>
           <div className="exam-log-head">
+            {record.modeLabel ? <span className="type-badge is-mode">{record.modeLabel}</span> : null}
             <span className="type-badge">{record.catLabel}</span>
             <span className="exam-log-when">{whenLabel(record.at)}</span>
             <span className="exam-log-score">
@@ -94,16 +95,18 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
               </ul>
             </section>
 
-            <div className="exam-model">
-              <div className="exam-model-head">
-                <strong>모범 답변</strong>
-                <button className="btn soft" style={{ padding: '5px 9px', fontSize: 11.5 }} onClick={() => onSpeak(record.modelEn, 1)}>
-                  🔊
-                </button>
+            {record.modelEn ? (
+              <div className="exam-model">
+                <div className="exam-model-head">
+                  <strong>모범 답변</strong>
+                  <button className="btn soft" style={{ padding: '5px 9px', fontSize: 11.5 }} onClick={() => onSpeak(record.modelEn, 1)}>
+                    🔊
+                  </button>
+                </div>
+                <p className="exam-model-en">{record.modelEn}</p>
+                <p className="exam-model-ko">{record.modelKo}</p>
               </div>
-              <p className="exam-model-en">{record.modelEn}</p>
-              <p className="exam-model-ko">{record.modelKo}</p>
-            </div>
+            ) : null}
 
             {askRemove === record.id ? (
               <div className="exam-actions">

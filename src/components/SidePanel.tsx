@@ -7,9 +7,6 @@ import type { AppView } from '../lib/types';
 interface SidePanelProps {
   view: AppView;
   streak: number;
-  done: number;
-  total: number;
-  starCount: number;
   todoCount: number;
   /** 실전 모드에서 제출한 건수 — 기록 요약에 보인다 */
   examCount: number;
@@ -34,9 +31,6 @@ interface SidePanelProps {
 export default function SidePanel({
   view,
   streak,
-  done,
-  total,
-  starCount,
   todoCount,
   examCount,
   tutorialCount,
@@ -132,7 +126,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">🏠 대시보드</b>
-              <i className="dr-quick-sub">오늘 현황 · 복습 알림 · 빠른 시작 · 전체 진도</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -158,7 +151,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">튜토리얼 학습</b>
-              <i className="dr-quick-sub">모드 → 카테고리 → 개념 → 연습 → 실전</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -172,7 +164,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">단어</b>
-              <i className="dr-quick-sub">OPIc 빈출 · 일상 필수 어휘 4지선다</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -186,7 +177,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">문장 패턴</b>
-              <i className="dr-quick-sub">뜻·패턴·빈칸 3유형 4지선다</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -212,7 +202,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">실전 모드</b>
-              <i className="dr-quick-sub">상황 고르기 · 답변 제출 · 3단 피드백</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -238,9 +227,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">표현 복습</b>
-              <i className="dr-quick-sub">
-                오래된 순서로 다시 풀기 · 별표 {starCount} · 마스터 {done}/{total}
-              </i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -292,7 +278,6 @@ export default function SidePanel({
           >
             <span>
               <b className="dr-quick-title">⚙️ 설정</b>
-              <i className="dr-quick-sub">구글 로그인 · 내 기록 공유 · 앱 정보</i>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />

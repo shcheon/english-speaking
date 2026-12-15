@@ -1,4 +1,4 @@
-/* 데이터 자체를 검사한다 — 72단어/45패턴, 144·135문항, 대화 6대사, 보기 4개, 빈칸 대상 존재 */
+/* 데이터 자체를 검사한다 — 단어 250+ / 패턴 150+, 문항, 연습 5문항, 실전 질문 50개/카테고리, 대화 6대사 */
 const { JSDOM } = require('jsdom');
 const dom = new JSDOM('<!DOCTYPE html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/' });
 global.window = dom.window;
@@ -78,6 +78,46 @@ lessons.forEach((l) => {
   });
 });
 
+/* v3.3.0 — 연습 화면은 언제나 5문항 (손으로 쓴 문항 + 대사에서 만든 문항) */
+lessons.forEach((l) => {
+  api.lessonSets(l).forEach((s, si) => {
+    const quiz = api.practiceQuizzes(s);
+    ok(quiz.length === 5, l.id + ' 세트' + (si + 1) + ' 연습 문항 ' + quiz.length);
+    quiz.forEach((q, qi) => {
+      ok(q.options.length >= 2 && q.options.length <= 4, l.id + ' 연습' + qi + ' 보기 ' + q.options.length);
+      ok(q.answer >= 0 && q.answer < q.options.length, l.id + ' 연습' + qi + ' 정답 범위');
+      ok(q.options[q.answer] !== undefined, l.id + ' 연습' + qi + ' 정답 없음');
+      ok(!!q.why, l.id + ' 연습' + qi + ' 해설 없음');
+    });
+  });
+});
+
+/* v3.3.0 — 실전 질문은 카테고리마다 50개 이상 (관광 10 · 느낌 3 · OPIc 6) */
+ok(words.length / 2 >= 250, '단어 250개 이상 (' + words.length / 2 + ')');
+ok(patterns.length / 3 >= 150, '문장 패턴 150개 이상 (' + patterns.length / 3 + ')');
+Object.keys(api.tourExam).forEach((catId) => {
+  const list = api.examQuestionsFor('tour', catId);
+  ok(list.length >= 50, '관광 ' + catId + ' 실전 질문 ' + list.length);
+  ok(new Set(list.map((q) => q.q)).size === list.length, '관광 ' + catId + ' 질문 중복');
+});
+Object.keys(api.feelExam).forEach((catId) => {
+  const list = api.examQuestionsFor('feel', catId);
+  ok(list.length >= 50, '느낌 ' + catId + ' 실전 질문 ' + list.length);
+  ok(new Set(list.map((q) => q.q)).size === list.length, '느낌 ' + catId + ' 질문 중복');
+});
+api.opicTypes.forEach((type) => {
+  const list = api.examQuestionsFor('opic', type.id);
+  ok(list.length >= 50, 'OPIc ' + type.id + ' 실전 질문 ' + list.length);
+});
+[api.tourExam, api.feelExam].forEach((bank) => {
+  Object.keys(bank).forEach((catId) => {
+    bank[catId].forEach((q) => {
+      ok(!!q.q && !!q.k, catId + ' 질문·뜻 누락');
+      ok(/[A-Za-z]/.test(q.q), catId + ' 영어가 아닌 질문: ' + q.q);
+    });
+  });
+});
+
 /* 튜토리얼 퀴즈 보기 회전이 정답 위치를 흩뿌리는지 */
 const positions = new Set();
 lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));
@@ -133,4 +173,4 @@ const songParts = [...new Set(api.songLessons[0].dialog.map((d) => d.part))];
 ok(songParts.length === 6, '노래 구간 6개 (' + songParts.join(' / ') + ')');
 ok(songParts[0] === 'Ballad Intro' && songParts[5] === 'Outro', '노래 구간 순서 ' + songParts.join(' > '));
 
-console.log('데이터 검증 통과 — 단어 ' + words.length / 2 + '개/' + words.length + '문항 · 패턴 ' + patterns.length / 3 + '개/' + patterns.length + '문항 · 레슨 ' + lessons.length + '개 · 대화 세트 ' + lessons.reduce((n, l) => n + api.lessonSets(l).length, 0) + '세트 · 학습 포인트 ' + (handNotes + autoNotes) + '개(손글 ' + handNotes + '·자동 ' + autoNotes + ')');
+console.log('데이터 검증 통과 — 단어 ' + words.length / 2 + '개/' + words.length + '문항 · 패턴 ' + patterns.length / 3 + '개/' + patterns.length + '문항 · 실전 질문 ' + (Object.keys(api.tourExam).reduce((n, c) => n + api.examQuestionsFor('tour', c).length, 0) + Object.keys(api.feelExam).reduce((n, c) => n + api.examQuestionsFor('feel', c).length, 0) + api.opicTypes.reduce((n, t) => n + api.examQuestionsFor('opic', t.id).length, 0)) + ' · 레슨 ' + lessons.length + '개 · 대화 세트 ' + lessons.reduce((n, l) => n + api.lessonSets(l).length, 0) + '세트 · 학습 포인트 ' + (handNotes + autoNotes) + '개(손글 ' + handNotes + '·자동 ' + autoNotes + ')');

@@ -3,6 +3,7 @@ import { PATTERNS } from '../data/patterns';
 import { SITUATIONS } from '../data/situations';
 import { WORDS } from '../data/words';
 import { ALL_ITEMS } from '../lib/items';
+import { contentSummary } from '../lib/dashboard';
 import type { CloudUser } from '../lib/cloud';
 import type { WeaknessSummary } from '../lib/exam';
 import { questionByQid } from '../lib/quiz';
@@ -102,6 +103,13 @@ export default function StatsTab({
 
   const words = masteredList('word');
   const patterns = masteredList('pattern');
+  /* v3.3.0 — 늘어난 콘텐츠·새 모드·내가 추가한 항목까지 기록 화면에 그대로 보인다 */
+  const totals = contentSummary();
+  const examByMode = new Map<string, number>();
+  examRecords.forEach((record) => {
+    const key = record.modeLabel || '기타';
+    examByMode.set(key, (examByMode.get(key) || 0) + 1);
+  });
 
   return (
     <section id="tab-stats">
@@ -182,6 +190,40 @@ export default function StatsTab({
           </div>
 
           <div className="card">
+            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>지금 앱의 콘텐츠</h3>
+            <div className="stat-grid">
+              <div className="stat-card">
+                <div className="stat-val">{totals.words}</div>
+                <div className="stat-lbl">단어</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-val">{totals.patterns}</div>
+                <div className="stat-lbl">문장 패턴</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-val">{totals.examQuestions}</div>
+                <div className="stat-lbl">실전 질문</div>
+              </div>
+            </div>
+            <ul className="mode-count-list">
+              {totals.modes.map((mode) => (
+                <li key={mode.id}>
+                  <b>
+                    {mode.icon} {mode.label}
+                  </b>
+                  <span>
+                    튜토리얼 {mode.lessons} · 내 항목 {mode.mine}
+                    {mode.shared ? ' · 공유 ' + mode.shared : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mode-count-note">
+              내가 추가한 항목 {totals.mine}개 · 공유 받은 항목 {totals.shared}개 · 튜토리얼 레슨 {totals.lessons}개
+            </p>
+          </div>
+
+          <div className="card">
             <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>자주 틀리는 약점</h3>
             {weak.length === 0 ? (
               <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
@@ -202,6 +244,24 @@ export default function StatsTab({
                   ))}
                 </div>
               </>
+            )}
+          </div>
+
+          <div className="card">
+            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>모드별 실전 기록</h3>
+            {examRecords.length === 0 ? (
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
+                실전 모드에서 답변을 제출하면 모드별로 여기에 쌓여요.
+              </p>
+            ) : (
+              <ul className="mode-count-list">
+                {[...examByMode.entries()].map(([label, count]) => (
+                  <li key={label}>
+                    <b>{label}</b>
+                    <span>{count}건</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 

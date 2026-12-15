@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as cloud from '../lib/cloud';
 import type { CloudUser, RemoteRow } from '../lib/cloud';
-import { dashboardSummary } from '../lib/dashboard';
+import { contentSummary, dashboardSummary } from '../lib/dashboard';
 import type { ProgressStats } from '../lib/storage';
 import type { AppView } from '../lib/types';
 
@@ -21,10 +21,10 @@ interface DashboardTabProps {
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
-  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '모드 → 개념 → 연습 → 실전' },
-  { view: 'words', ico: '📖', title: '단어 퀴즈', sub: 'OPIc 빈출 4지선다' },
+  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '개념 → 연습 5문항 → 실전' },
+  { view: 'words', ico: '📖', title: '단어 퀴즈', sub: '빈출 어휘 4지선다' },
   { view: 'patterns', ico: '🧩', title: '문장 패턴', sub: '뜻·패턴·빈칸 3유형' },
-  { view: 'exam', ico: '🎤', title: '실전 모드', sub: '질문에 답하고 3단 피드백' },
+  { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },
 ];
 
 /** 모든 사람의 stats 칸에서 숫자 하나를 안전하게 꺼낸다 */
@@ -59,6 +59,7 @@ export default function DashboardTab({
   onLogin,
 }: DashboardTabProps) {
   const summary = useMemo(() => dashboardSummary(), []);
+  const totals = useMemo(() => contentSummary(), []);
   const [others, setOthers] = useState<RemoteRow[] | null>(null);
   const [othersError, setOthersError] = useState<string | null>(null);
 
@@ -200,6 +201,38 @@ export default function DashboardTab({
             <span className="dash-fill is-purple" style={{ width: patternPct + '%' }} />
           </div>
         </div>
+      </div>
+
+      {/* ④-1 학습 콘텐츠 총 개수 — 늘어난 단어·패턴·모드·실전 질문을 한눈에 (v3.3.0) */}
+      <div className="card dash-prog dash-content">
+        <div className="dash-card-head">
+          <h3>학습 콘텐츠</h3>
+          <span>지금 앱에 있는 것</span>
+        </div>
+        <div className="dash-total-grid">
+          <span>
+            단어 <b>{totals.words}</b>
+          </span>
+          <span>
+            패턴 <b>{totals.patterns}</b>
+          </span>
+          <span>
+            튜토리얼 <b>{totals.lessons}</b>
+          </span>
+          <span>
+            실전 질문 <b>{totals.examQuestions}</b>
+          </span>
+        </div>
+        <p className="dash-content-modes">
+          {totals.modes.map((mode) => (
+            <span key={mode.id} className={mode.mine + mode.shared > 0 ? 'dash-mode-chip is-mine' : 'dash-mode-chip'}>
+              {mode.icon} {mode.label} {mode.lessons + mode.mine + mode.shared}
+            </span>
+          ))}
+        </p>
+        <p className="dash-content-note">
+          내가 추가한 항목 {totals.mine}개 · 공유 받은 항목 {totals.shared}개
+        </p>
       </div>
 
       {/* ④-2 상대방 현황 */}

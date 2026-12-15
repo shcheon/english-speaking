@@ -15,7 +15,7 @@
 
 import { lessonsOf } from './lessons';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from './opic-meta';
-import { customSongCategories, customSongLessons, sharedSongCategories } from '../lib/customSongs';
+import { customSongCategories, customSongLessons, customVariantsFor, sharedSongCategories } from '../lib/customSongs';
 import type { CustomItemMode } from '../lib/types';
 
 /** 모든 모드 — 내가 추가한 다이얼로그를 넣는 모드와 같은 값이다 (v3.2.0) */
@@ -48,6 +48,8 @@ export interface TutorialCategory {
   shared?: boolean;
   /** 공유한 사람 이름 */
   owner?: string;
+  /** 내가 만든 빈 카테고리(이름표)인지 — 항목 하나가 카테고리인 카드와 구분한다 (v3.3.0) */
+  category?: boolean;
 }
 
 export interface TutorialLine {
@@ -140,6 +142,8 @@ export interface TutorialLesson {
 
 /** 같은 레슨의 다른 대화 세트 — 대화·중요 표현·연습·실전 질문을 한 묶음으로 바꾼다 */
 export interface TutorialVariant {
+  /** 이 세트가 어느 항목에서 왔는지 — 내가 추가한 항목을 바로 펼칠 때 쓴다 (v3.3.0) */
+  id?: string;
   title: string;
   /** 어떤 장면인지 한 줄 */
   scene: string;
@@ -317,15 +321,22 @@ export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId
   if (!mode) return null;
   const list = lessonsForMode(mode);
   if (!list.length) return null;
-  /* 내가 추가했거나 공유 받은 항목 — id 가 곧 카테고리 id */
-  const custom = list.find((l) => l.custom && l.id === catId);
+  /* 내가 만든 카테고리 — id 가 카테고리 id 이고, 그 안의 다이얼로그가 세트로 들어 있다 (v3.3.0) */
+  const custom = list.find((l) => l.custom && (l.id === catId || l.catId === catId));
   if (custom) return custom;
+  let found: TutorialLesson | undefined;
   if (mode === 'opic') {
-    return list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
+    found = list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
+  } else if (mode === 'feel') found = list.find((l) => l.id === catId) ?? list[0];
+  else if (mode === 'song') found = list.find((l) => l.catId === catId) ?? list[0];
+  else found = list.find((l) => l.catId === catId) ?? list[0];
+  if (!found) return null;
+  /* 기본 카테고리에 내가 넣은 다이얼로그가 있으면 '다른 대화'로 이어 붙인다 (v3.3.0) */
+  if (!found.custom) {
+    const extra = customVariantsFor(mode, found.catId);
+    if (extra.length) return { ...found, variants: [...(found.variants || []), ...extra] };
   }
-  if (mode === 'feel') return list.find((l) => l.id === catId) ?? list[0];
-  if (mode === 'song') return list.find((l) => l.catId === catId) ?? list[0];
-  return list.find((l) => l.catId === catId) ?? list[0];
+  return found;
 }
 
 export function opicLessonId(typeId: string, sitId: string): string {
@@ -343,6 +354,7 @@ export function meSide(roles: { a: string; b: string }): 'A' | 'B' {
 /** 레슨의 모든 대화 세트 — 0번은 레슨 자체, 그 뒤에 variants 가 이어진다 */
 export function lessonSets(lesson: TutorialLesson): TutorialVariant[] {
   const base: TutorialVariant = {
+    id: lesson.id,
     title: lesson.title,
     scene: lesson.scene,
     art: lesson.art,

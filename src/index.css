@@ -3237,3 +3237,110 @@ html, body {
 .turn-dialog .bubble-row.is-open .bubble-ko-hint {
   font-size: 10px;
 }
+
+/* ==================== v3.3.0 — 질문 바꾸기 · + 두 갈래 메뉴 · 음성 안내 · 콘텐츠 총계 ==================== */
+
+/* 실전 화면 위 한 줄 — 질문 바꾸기(왼쪽) · 듣기(오른쪽) */
+.q-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--blue-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.q-change:active { transform: scale(0.97); background: var(--blue-soft); }
+.q-change-n {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+/* 카테고리 화면 + 메뉴 — 새 카테고리 / 이 카테고리에 다이얼로그 */
+.fab-menu {
+  position: fixed;
+  right: max(16px, calc((100vw - 540px) / 2 + 14px));
+  right: max(calc(16px + env(safe-area-inset-right)), calc((100vw - 540px) / 2 + 14px));
+  bottom: calc(150px + env(safe-area-inset-bottom));
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.fab-item {
+  max-width: 260px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.4), 0 2px 6px rgba(15, 23, 42, 0.08);
+  animation: sheetIn 0.16s ease-out;
+}
+.fab-item:active { background: var(--blue-soft); }
+
+/* 설정 — 아이폰 고음질 음성 안내 카드 */
+.voice-card .voice-h { margin: 6px 0 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+.voice-steps { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 5px; }
+.voice-steps li { font-size: 12.5px; line-height: 1.5; color: var(--ink-sub); word-break: keep-all; }
+.voice-steps b { color: var(--ink); font-weight: 800; }
+
+/* 대시보드 — 학습 콘텐츠 총계 */
+.dash-total-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 8px; }
+.dash-total-grid span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.dash-total-grid b { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dash-content-modes { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; }
+.dash-mode-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+.dash-mode-chip.is-mine { background: var(--blue-soft); color: var(--blue-ink); }
+.dash-content-note { margin: 8px 0 0; font-size: 11px; color: var(--ink-muted); }
+
+/* 기록 — 모드별 콘텐츠·실전 기록 */
+.mode-count-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mode-count-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+.mode-count-list b { font-weight: 800; color: var(--ink); }
+.mode-count-list span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.mode-count-note { margin: 9px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+.type-badge.is-mode { background: var(--blue-soft); color: var(--blue-ink); }
+
+/* 다이얼로그 — 카테고리 고르기 */
+.song-select { height: 42px; padding: 0 10px; }

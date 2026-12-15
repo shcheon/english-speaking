@@ -19,13 +19,17 @@ import {
   customSongIds,
   fillMissingTranslations,
   itemNoun,
+  customItemCountFor,
+  myCategoriesOf,
   mySongsOf,
   renameCustomSong,
 } from '../lib/customSongs';
 import { lineNote } from '../lib/line-note';
 import { loadCustomSongs, removeCustomSong, type CustomSong } from '../lib/storage';
 import { prepareTutorialQuiz } from '../lib/quiz';
+import { practiceQuizzes } from '../lib/practice';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
+import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import PracticeStage from './PracticeStage';
 import SceneArt from './SceneArt';
@@ -47,6 +51,8 @@ interface TutorialTabProps {
   onSit: (sitId: string) => void;
   onStep: (step: number) => void;
   onAnswerChange: (value: string) => void;
+  /** 질문을 바꿀 때 답변·제출 상태를 처음으로 (v3.3.0) */
+  onResetAnswer: () => void;
   onSubmit: (real: TutorialQuestion, title: string) => void;
   onSpeak: (text: string, rate: number, opts?: SpeakOptions) => void;
   /** 노래처럼 등록된 구글 계정만 볼 수 있는 모드가 지금 잠겨 있는지 (v3.0.0) */
@@ -56,7 +62,15 @@ interface TutorialTabProps {
   /** 잠금 안내에서 ⚙️ 설정으로 보낸다 */
   onOpenSettings: () => void;
   /** 오른쪽 아래 + 로 추가를 누른 순간 — 팝업은 닫히고 해석 붙이기는 백그라운드로 (v3.2.0) */
-  onAddItem: (draft: { title: string; lyrics: string }) => void;
+  onAddItem: (draft: { title: string; lyrics: string; catId?: string }) => void;
+  /** + → '새 카테고리' (v3.3.0) */
+  onAddCategory: (title: string) => void;
+  /** 내 카테고리 지우기 — 안의 다이얼로그는 각자 한 칸으로 남는다 */
+  onDeleteCategory: (id: string) => void;
+  /** 지금 카테고리의 실전 질문 은행 — '질문 바꾸기'가 여기서만 뽑는다 (v3.3.0) */
+  examBank: { q: string; k: string }[];
+  /** 방금 만든 항목 id — 그 항목의 대화 세트를 바로 펼친다 (v3.3.0) */
+  focusSetId?: string | null;
   /** 내 항목의 제목·해석이 바뀌었을 때 — 공유 표에도 같은 값을 올린다 */
   onItemSaved: (song: CustomSong) => void;
   /** 내 항목을 지웠을 때 — 공유 표에서도 지운다 */
@@ -135,12 +149,17 @@ export default function TutorialTab({
   onSit,
   onStep,
   onAnswerChange,
+  onResetAnswer,
   onSubmit,
   onSpeak,
+  examBank,
+  focusSetId,
   songLocked,
   signedInEmail,
   onOpenSettings,
   onAddItem,
+  onAddCategory,
+  onDeleteCategory,
   onItemSaved,
   onItemDeleted,
   sharedNote,
@@ -151,6 +170,14 @@ export default function TutorialTab({
   const [setIdx, setSetIdx] = useState(0);
   /** 내 다이얼로그 추가 팝업 (v3.1.0 · 모든 모드 v3.2.0) */
   const [addOpen, setAddOpen] = useState(false);
+  /** + 를 눌렀을 때 뜨는 두 갈래 (새 카테고리 / 이 카테고리에 다이얼로그) — v3.3.0 */
+  const [addMenu, setAddMenu] = useState(false);
+  /** 새 카테고리 이름 팝업 */
+  const [catOpen, setCatOpen] = useState(false);
+  /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
+  const [addCatId, setAddCatId] = useState('');
+  /** '질문 바꾸기'로 고른 질문 — 세트가 바뀌면 지운다 (v3.3.0) */
+  const [ask, setAsk] = useState<{ setIdx: number; qEn: string; qKo: string } | null>(null);
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
   const [delId, setDelId] = useState<string | null>(null);
   /** 제목을 고치는 중인 항목 id 와 그 입력값 (v3.2.0) */
@@ -181,13 +208,17 @@ export default function TutorialTab({
 
   const lessonId = lesson ? lesson.id : '';
   useEffect(() => {
-    setSetIdx(0);
+    const focus = focusSetId ? sets.findIndex((set) => set.id === focusSetId) : -1;
+    setSetIdx(focus >= 0 ? focus : 0);
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
     setDelId(null);
     setEditId(null);
-  }, [lessonId]);
+    setAsk(null);
+    // 방금 만든 항목(focusSetId)이 있으면 그 세트를 펼친다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lessonId, focusSetId]);
 
   /** 말풍선 하나가 열려 있는지 — 누를 때마다 뒤집힌다 (한글 + 배울 점) */
   const openOf = (i: number) => Boolean(lineOpen[i]);
@@ -222,7 +253,10 @@ export default function TutorialTab({
   /* v3.2.0 — 내가 넣은 다이얼로그는 첫 화자가 왼쪽, 두 번째 화자가 내 쪽(오른쪽)이다 */
   const mySide = current ? current.mySide || meSide(current.roles) : 'A';
 
-  /** idx 번째 대사부터 끝까지 차례로 읽는다 — 한 대사가 끝나면 다음 대사로 넘어간다 */
+  /** 한 말풍선을 읽고 다음 말풍선까지 쉬는 시간 (v3.3.0 — 약 1초) */
+  const LINE_PAUSE_MS = 1000;
+
+  /** idx 번째 대사부터 끝까지 차례로 읽는다 — 한 대사가 끝나면 1초 쉬고 다음 대사로 넘어간다 */
   const playFrom = useCallback(
     (idx: number, run: number) => {
       if (run !== playRun.current) return;
@@ -240,12 +274,18 @@ export default function TutorialTab({
         if (run !== playRun.current) return;
         playFrom(idx + 1, run);
       }, speechBudget(line.en) + 900);
-      onSpeak(line.en, 1, {
-        onEnd: () => {
+      /* 다음 말풍선은 1초 뒤에 — 정지 버튼을 누르면 이 대기 타이머도 함께 취소된다 */
+      const nextIn = () => {
+        if (run !== playRun.current) return;
+        clearSafety();
+        safetyRef.current = setTimeout(() => {
           if (run !== playRun.current) return;
-          clearSafety();
+          safetyRef.current = null;
           playFrom(idx + 1, run);
-        },
+        }, LINE_PAUSE_MS);
+      };
+      onSpeak(line.en, 1, {
+        onEnd: nextIn,
         onError: () => {
           if (run === playRun.current) stopPlay();
         },
@@ -264,7 +304,8 @@ export default function TutorialTab({
     playFrom(0, run);
   }, [current, playFrom]);
 
-  const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
+  /* v3.3.0 — 연습은 언제나 5문항 (손으로 쓴 문항 + 대사에서 만든 문항) */
+  const quiz = useMemo(() => prepareTutorialQuiz(current ? practiceQuizzes(current) : []), [current]);
   const atLastLine = Boolean(current) && lineIdx >= dialogLines.length - 1;
   /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없앴다.
      설명은 말풍선을 눌렀을 때 그 안에서만(한글 해석 + 파란 설명) 보여 준다. */
@@ -296,6 +337,7 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
+    setAsk(null);
   };
 
   const goNextStep = () => {
@@ -375,14 +417,16 @@ export default function TutorialTab({
   /** 카테고리 카드 하나 — 내 항목이면 ✏️·🗑️ 도구와 확인 창을 함께 그린다 */
   const catCard = (c: TutorialCategory) => {
     const mine = Boolean(c.mine) && mySongIds.indexOf(c.id) >= 0;
-    const mineSong = mine ? mySongs.find((s) => s.id === c.id) || null : null;
+    const allMine = mode ? [...myCategoriesOf(mode), ...mySongs] : [];
+    const mineSong = mine ? allMine.find((s) => s.id === c.id) || null : null;
+    /** 내가 만든 빈 카테고리(이름표)인지 — 안의 다이얼로그가 여럿일 수 있다 (v3.3.0) */
+    const mineCat = Boolean(mineSong && mineSong.isCategory);
     const inner = (
       <>
         <span className="cat-ico" aria-hidden="true">
           {c.icon}
         </span>
         <b>{c.label}</b>
-        <i>{c.sub}</i>
         {mine ? <span className="cat-mine-badge">{c.badge || '내 항목'}</span> : null}
         {c.shared ? <span className="cat-shared-badge">{c.badge || '공유된 항목'}</span> : null}
       </>
@@ -394,6 +438,13 @@ export default function TutorialTab({
         className={'cat-card' + (mine ? ' is-mine' : '') + (c.shared ? ' is-shared' : '') + (catId === c.id ? ' is-on' : '')}
         onClick={() => {
           onCat(c.id);
+          /* 빈 카테고리(다이얼로그 0개)를 누르면 그 카테고리에 다이얼로그를 넣는 팝업을 연다 */
+          const empties = mode ? customItemCountFor(mode, c.id) : 0;
+          if (mineCat && empties === 0) {
+            setAddCatId(c.id);
+            setAddOpen(true);
+            return;
+          }
           onStep(3);
         }}
       >
@@ -434,8 +485,8 @@ export default function TutorialTab({
             <button
               className="cat-tool cat-tool-del"
               type="button"
-              aria-label={'내 ' + itemNoun(mode || 'song') + ' 삭제'}
-              title={'내 ' + itemNoun(mode || 'song') + ' 삭제'}
+              aria-label={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(mode || 'song') + ' 삭제'}
+              title={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(mode || 'song') + ' 삭제'}
               onClick={() => {
                 setEditId(null);
                 setDelId(delId === c.id ? null : c.id);
@@ -447,8 +498,21 @@ export default function TutorialTab({
         ) : null}
         {mine && delId === c.id ? (
           <div className="cat-del-ask" role="status">
-            <span>이 {itemNoun(mode || 'song')}를 지울까요?</span>
-            <button className="cat-del-yes" type="button" onClick={() => deleteSong(c.id)}>
+            <span>{mineCat ? '이 카테고리를 지울까요? 안의 다이얼로그는 그대로 남아요.' : '이 ' + itemNoun(mode || 'song') + '를 지울까요?'}</span>
+            <button
+              className="cat-del-yes"
+              type="button"
+              onClick={() => {
+                if (mineCat) {
+                  onDeleteCategory(c.id);
+                  setDelId(null);
+                  setSongNote('카테고리를 지웠어요.');
+                  bumpSongs();
+                  return;
+                }
+                deleteSong(c.id);
+              }}
+            >
               지우기
             </button>
             <button className="cat-del-no" type="button" onClick={() => setDelId(null)}>
@@ -488,6 +552,69 @@ export default function TutorialTab({
         ) : null}
       </div>
     );
+  };
+
+  /* ---------- + 메뉴 (v3.3.0) — 새 카테고리 / 이 카테고리에 다이얼로그 ---------- */
+  /* 카테고리 고르기 = 기본 카테고리 + 내가 만든 카테고리 (항목 하나짜리 카드는 뺀다) — v3.3.0
+     노래 모드는 원곡 카테고리(Queen) 대신 내 카테고리만 고른다. */
+  const catOptions = categories
+    .filter((c) => (c.mine ? Boolean(c.category) : !c.shared))
+    .filter((c) => (mode === 'song' ? Boolean(c.mine) : true))
+    .map((c) => ({ id: c.id, label: c.label }));
+  const builtinIds = categories.filter((c) => !c.mine && !c.shared).map((c) => c.id);
+  const defaultAddCat = catOptions.some((c) => c.id === catId) ? catId : builtinIds[0] || (catOptions[0] ? catOptions[0].id : '');
+  const openAddDialog = (target: string) => {
+    setAddCatId(target);
+    setAddMenu(false);
+    setAddOpen(true);
+  };
+  const fabMenu = (
+    <>
+      {addMenu ? (
+        <div className="fab-menu" role="menu" aria-label="추가">
+          <button
+            className="fab-item"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setAddMenu(false);
+              setCatOpen(true);
+            }}
+          >
+            🗂 새 카테고리
+          </button>
+          <button className="fab-item" type="button" role="menuitem" onClick={() => openAddDialog(defaultAddCat)}>
+            {mode === 'song' ? '🎵 이 카테고리에 노래' : '💬 이 카테고리에 다이얼로그'}
+          </button>
+        </div>
+      ) : null}
+      <button
+        className="fab-add"
+        type="button"
+        aria-label={addLabel}
+        title={addLabel}
+        aria-expanded={addMenu}
+        onClick={() => setAddMenu((v) => !v)}
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+    </>
+  );
+
+  /* ---------- 실전 질문 — 질문 바꾸기는 지금 카테고리 안에서만 (v3.3.0) ---------- */
+  const tutorQuestions: TutorialQuestion[] = examBank.length
+    ? examBank.map((item) => ({ qEn: item.q, qKo: item.k }))
+    : sets.map((set) => set.real);
+  const asking: TutorialQuestion | null =
+    ask && ask.setIdx === setIdx ? { qEn: ask.qEn, qKo: ask.qKo } : current ? current.real : null;
+  const changeTutorQuestion = () => {
+    if (!current) return;
+    const pool = tutorQuestions.filter((item) => !asking || item.qEn !== asking.qEn);
+    const list = pool.length ? pool : tutorQuestions;
+    if (!list.length) return;
+    const next = list[Math.floor(Math.random() * list.length)];
+    setAsk({ setIdx, qEn: next.qEn, qKo: next.qKo });
+    onResetAnswer();
   };
 
   return (
@@ -545,7 +672,6 @@ export default function TutorialTab({
                     {m.icon}
                   </span>
                   <b>{m.label}</b>
-                  <i>{m.sub}</i>
                   {locked ? (
                     <span className="mode-lock-badge" aria-hidden="true">
                       🔒
@@ -566,14 +692,9 @@ export default function TutorialTab({
       {step === 2 && mode && mode !== 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
-          <p className="course-sub">{copy.sub}</p>
 
-          {/* 내가 넣은 항목은 오른쪽 아래 + 로 — 안내 한 줄만 남긴다 (v3.2.0) */}
+          {/* + 로 추가한 뒤의 상태 한 줄 (v3.2.0) */}
           <div className="my-song-bar">
-            <span className="my-song-note">
-              오른쪽 아래 <b>+</b> 를 누르면 {mode === 'song' ? '노래' : '다이얼로그'}(을)를 추가해 줄마다 해석과 배울 점을
-              붙여 드려요.
-            </span>
             {songNote ? (
               <span className="my-song-status" role="status">
                 {songNote}
@@ -614,23 +735,14 @@ export default function TutorialTab({
             <p className="course-hint">{copy.empty}</p>
           )}
 
-          {/* 오른쪽 아래 동그란 + — 모든 모드의 카테고리 화면 (v3.2.0) */}
-          <button
-            className="fab-add"
-            type="button"
-            aria-label={addLabel}
-            title={addLabel}
-            onClick={() => setAddOpen(true)}
-          >
-            <span aria-hidden="true">+</span>
-          </button>
+          {/* 오른쪽 아래 동그란 + — 두 갈래 메뉴 (v3.3.0) */}
+          {fabMenu}
         </div>
       )}
 
       {step === 2 && mode === 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
-          <p className="course-sub">{copy.sub}</p>
 
           <h3 className="cat-group-h">질문 유형</h3>
           <div className="course-list">
@@ -679,15 +791,7 @@ export default function TutorialTab({
             </p>
           ) : null}
 
-          <button
-            className="fab-add"
-            type="button"
-            aria-label={addLabel}
-            title={addLabel}
-            onClick={() => setAddOpen(true)}
-          >
-            <span aria-hidden="true">+</span>
-          </button>
+          {fabMenu}
         </div>
       )}
 
@@ -830,7 +934,7 @@ export default function TutorialTab({
               const answered = picked !== undefined;
               const correct = answered && picked === item.answer;
               return (
-                <li key={item.q} className="turn-quiz">
+                <li key={item.q + '-' + qi} className="turn-quiz">
                   <p className="turn-quiz-q">
                     <span className="note-num">{qi + 1}</span>
                     {item.q}
@@ -870,14 +974,16 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 5단계: 실전 ---------- */}
-      {step === 5 && current && (
+      {step === 5 && current && asking && (
         <PracticeStage
-          question={current.real}
+          question={asking}
           answer={answer}
           submitted={submitted}
           onAnswerChange={onAnswerChange}
-          onSubmit={() => onSubmit(current.real, current.title)}
+          onSubmit={() => onSubmit(asking, current.title)}
           onSpeak={onSpeak}
+          onChangeQuestion={changeTutorQuestion}
+          questionCount={tutorQuestions.length}
           aiPrompt="영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
           hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
         />
@@ -896,11 +1002,23 @@ export default function TutorialTab({
       {addOpen && mode ? (
         <AddSongDialog
           mode={mode}
+          categories={catOptions}
+          defaultCatId={addCatId || defaultAddCat}
           onClose={() => setAddOpen(false)}
           onSubmit={(draft) => {
             /* 팝업만 닫고, 진행은 위쪽 진행 바가 보여 준다 (v3.2.0) */
             setAddOpen(false);
             onAddItem(draft);
+          }}
+        />
+      ) : null}
+      {catOpen && mode ? (
+        <AddCategoryDialog
+          mode={mode}
+          onClose={() => setCatOpen(false)}
+          onSubmit={(title) => {
+            setCatOpen(false);
+            onAddCategory(title);
           }}
         />
       ) : null}

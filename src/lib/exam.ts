@@ -24,8 +24,20 @@ const TYPE_NAME: Record<QuestionType, string> = {
   now: '현재·묘사',
 };
 
-/** 질문에서 뜻을 가진 낱말 3개까지 — 답변이 무엇을 묻는지에 답했는지 본다. */
-export function questionKeywords(qEn: string): string[] {
+/**
+ * 실전 질문 은행의 질문 하나 → 질문 유형 (v3.3.0).
+ * 은행 문항에는 type 칸이 없으므로 질문 문장에서 시제·표현을 보고 고른다.
+ */
+export function questionTypeOf(qEn: string): QuestionType {
+  const text = String(qEn || '').toLowerCase();
+  if (/\b(last|yesterday|ago|used to|when you were|in the past|back then)\b/.test(text)) return 'past';
+  if (/\b(will|going to|plan|next (week|month|year)|tomorrow|looking forward)\b/.test(text)) return 'future';
+  if (/\b(feel|felt|happy|sad|proud|grateful|annoying|disappointed|mood|like most|enjoy)\b/.test(text)) return 'feel';
+  if (/\b(could you|could i|would you|can i|please|i need|i'd like|help me)\b/.test(text)) return 'req';
+  return 'now';
+}
+
+/** 질문에서 뜻을 가진 낱말 3개까지 — 답변이 무엇을 묻는지에 답했는지 본다. */export function questionKeywords(qEn: string): string[] {
   const words = String(qEn)
     .toLowerCase()
     .replace(/[^a-z' -]/g, ' ')

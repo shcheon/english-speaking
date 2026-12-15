@@ -1,6 +1,5 @@
 import PracticeStage from './PracticeStage';
 import { FEEL_CATEGORIES, TOUR_CATEGORIES, TUTORIAL_MODES, categoriesForMode } from '../data/tutorial';
-import { OPIC_SITUATIONS_NEW } from '../data/opic-meta';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
@@ -15,12 +14,8 @@ interface ExamTabProps {
   step: number;
   onStep: (step: number) => void;
   catId: string;
-  sitId: string;
   onCat: (catId: string) => void;
-  onSit: (sitId: string) => void;
   question: TutorialQuestion;
-  /** 모범 답변 — 튜토리얼 문제에는 없어서 비어 있다 */
-  model?: { en: string; ko: string };
   answer: string;
   submitted: boolean;
   feedback: ExamFeedback | null;
@@ -28,15 +23,18 @@ interface ExamTabProps {
   onSubmit: () => void;
   onRetry: () => void;
   onNext: () => void;
-  starred: boolean;
-  onToggleStar: () => void;
+  /** '🔄 질문 바꾸기' — 같은 카테고리의 다른 질문 하나 (v3.3.0) */
+  onChangeQuestion: () => void;
+  /** 그 카테고리에 있는 질문 수 — 버튼 옆 작은 숫자 */
+  questionCount: number;
   onSpeak: (text: string, rate: number) => void;
 }
 
 /**
- * 실전 모드 — 튜토리얼 학습과 같은 모드 → 카테고리 → 실전 3단계.
- * 실전 화면은 PracticeStage(튜토리얼 실전과 같은 컴포넌트)를 그대로 쓴다.
- * 제출하면 기록 → 실전 기록에 쌓이고, 아래에 ① 잘한 점 ② 아쉬운 점 ③ 보완점이 붙는다.
+ * 실전 모드 — 튜토리얼 학습과 같은 모드 → 카테고리 → 실전 3단계, 같은 카드·스텝퍼·하단 바.
+ * v3.3.0 — 카테고리를 고르면 **그 카테고리의 질문 50개** 중 하나가 나오고,
+ * 화면 위 '🔄 질문 바꾸기'를 누르면 다른 화면 상태는 그대로 둔 채 질문만 바뀐다.
+ * 복습장 별표(☆) 버튼은 없앴다.
  */
 export default function ExamTab({
   mode,
@@ -44,11 +42,8 @@ export default function ExamTab({
   step,
   onStep,
   catId,
-  sitId,
   onCat,
-  onSit,
   question,
-  model,
   answer,
   submitted,
   feedback,
@@ -56,11 +51,12 @@ export default function ExamTab({
   onSubmit,
   onRetry,
   onNext,
-  starred,
-  onToggleStar,
+  onChangeQuestion,
+  questionCount,
   onSpeak,
 }: ExamTabProps) {
   const categories = mode === 'opic' ? categoriesForMode('opic') : mode === 'feel' ? FEEL_CATEGORIES : TOUR_CATEGORIES;
+  const heading = mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : mode === 'opic' ? '어떤 질문 유형으로 연습할까요?' : '어떤 상황으로 연습할까요?';
 
   return (
     <section id="tab-exam">
@@ -79,26 +75,38 @@ export default function ExamTab({
         })}
       </ol>
 
+      {/* 1단계 — 모드 (튜토리얼 학습과 같은 카드) */}
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
           <div className="mode-cards">
             {EXAM_MODES.map((m) => (
-              <button key={m.id} type="button" className={'mode-card' + (mode === m.id ? ' is-on' : '')} onClick={() => onMode(m.id)}>
+              <button
+                key={m.id}
+                type="button"
+                className={'mode-card' + (mode === m.id ? ' is-on' : '')}
+                onClick={() => {
+                  if (mode === m.id) {
+                    onStep(2);
+                    return;
+                  }
+                  onMode(m.id);
+                }}
+              >
                 <span className="mode-ico" aria-hidden="true">
                   {m.icon}
                 </span>
                 <b>{m.label}</b>
-                <i>{m.sub}</i>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {step === 2 && mode !== 'opic' && (
+      {/* 2단계 — 카테고리 (부제 없이 아이콘·이름만) */}
+      {step === 2 && (
         <div className="card course-card">
-          <h2 className="course-h">{mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : '여행에서 만나는 상황'}</h2>
+          <h2 className="course-h">{heading}</h2>
           <div className="cat-grid">
             {categories.map((c) => (
               <button
@@ -114,72 +122,29 @@ export default function ExamTab({
                   {c.icon}
                 </span>
                 <b>{c.label}</b>
-                <i>{c.sub}</i>
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {step === 2 && mode === 'opic' && (
-        <div className="card course-card">
-          <h2 className="course-h">질문 유형 × 상황</h2>
-          <h3 className="cat-group-h">질문 유형</h3>
-          <div className="course-list">
-            {categories.map((c) => (
-              <button key={c.id} type="button" className={'course-pick' + (catId === c.id ? ' is-on' : '')} onClick={() => onCat(c.id)}>
-                <span aria-hidden="true">{c.icon}</span> {c.label}
-              </button>
-            ))}
-          </div>
-          <h3 className="cat-group-h">상황</h3>
-          <div className="course-list">
-            {OPIC_SITUATIONS_NEW.map((s) => (
-              <button key={s.id} type="button" className={'course-pick' + (sitId === s.id ? ' is-on' : '')} onClick={() => onSit(s.id)}>
-                <span aria-hidden="true">{s.icon}</span> {s.label}
-              </button>
-            ))}
-          </div>
-          <div className="course-next" style={{ marginTop: 12 }}>
-            <button className="btn primary full" type="button" onClick={() => onStep(3)}>
-              실전 문제 보기 →
-            </button>
-          </div>
-        </div>
-      )}
-
+      {/* 3단계 — 실전: 튜토리얼 실전과 같은 PracticeStage */}
       {step === 3 && (
         <PracticeStage
           question={question}
-          rightExtra={
-            <button className={'q-ico star-ico' + (starred ? ' is-on' : '')} type="button" aria-label="복습장에 담기" title="복습장에 담기" onClick={onToggleStar}>
-              {starred ? '★' : '☆'}
-            </button>
-          }
           answer={answer}
           submitted={submitted}
           onAnswerChange={onAnswerChange}
           onSubmit={onSubmit}
           onSpeak={onSpeak}
+          onChangeQuestion={onChangeQuestion}
+          questionCount={questionCount}
           savedNote="✓ 실전 기록에 저장했어요 — 질문 · 내 답변 · 카테고리 · 날짜를 함께 남겼어요."
           aiPrompt="영어스피킹 실전 모드에서 방금 제출한 답변을 더 자연스럽게 다듬어 줘"
           hint="제출한 답변과 피드백은 사이드 메뉴(☰) → 기록 → 실전 기록에 쌓여요."
         >
           {submitted && feedback ? (
             <div className="exam-fb">
-              {model && model.en ? (
-                <div className="exam-model">
-                  <div className="exam-model-head">
-                    <strong>모범 답변과 비교</strong>
-                    <button className="btn soft" style={{ padding: '5px 9px', fontSize: 11.5 }} onClick={() => onSpeak(model.en, 1)}>
-                      🔊
-                    </button>
-                  </div>
-                  <p className="exam-model-en">{model.en}</p>
-                  <p className="exam-model-ko">{model.ko}</p>
-                </div>
-              ) : null}
-
               <section className="fb-group good" aria-label="잘한 점">
                 <h4>
                   <span className="fb-num">①</span> 잘한 점
@@ -230,13 +195,21 @@ export default function ExamTab({
         </PracticeStage>
       )}
 
-      {step > 1 ? (
-        <div className="course-back">
-          <button className="counter-btn" type="button" onClick={() => onStep(step - 1)}>
-            ‹ {STEP_LABELS[step - 2]} 단계로
+      {/* 단계 이동 — 튜토리얼 학습과 같은 한 줄 반반, 화면 아래에 붙어 있다 */}
+      <div className="course-stepbar">
+        <button className="btn stepbar-btn course-btn-prev" type="button" onClick={() => onStep(step - 1)} disabled={step <= 1}>
+          ← 이전 단계
+        </button>
+        {step === 3 ? (
+          <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={onChangeQuestion}>
+            다른 질문 →
           </button>
-        </div>
-      ) : null}
+        ) : (
+          <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={() => onStep(step + 1)} disabled={step >= 3}>
+            다음 단계 →
+          </button>
+        )}
+      </div>
     </section>
   );
 }

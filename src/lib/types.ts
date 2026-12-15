@@ -122,6 +122,9 @@ export interface ExamRecord {
   itemId: string;
   catId: string;
   catLabel: string;
+  /** 어느 모드에서 낸 답인지 — 관광 · 느낌 · OPIc (v3.3.0) */
+  mode?: string;
+  modeLabel?: string;
   qEn: string;
   qKo: string;
   answer: string;

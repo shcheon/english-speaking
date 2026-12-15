@@ -2,8 +2,6 @@ import { useState, type ReactNode } from 'react';
 import TranslateHelper from './TranslateHelper';
 
 interface PracticeStageProps {
-  /** 우측 아이콘 앞에 둘 것 (별표 등) */
-  rightExtra?: ReactNode;
   /** 질문 — 영어/한국어 */
   question: { qEn: string; qKo: string };
   answer: string;
@@ -17,20 +15,23 @@ interface PracticeStageProps {
   aiPrompt: string;
   /** 답변 아래 작은 안내 */
   hint?: ReactNode;
+  /** '🔄 질문 바꾸기' — 지금 카테고리의 다른 질문으로 (v3.3.0) */
+  onChangeQuestion?: () => void;
+  /** 남은 질문 수 — 버튼 옆 작은 글씨 (없으면 안 보인다) */
+  questionCount?: number;
   /** 제출 뒤 아래에 붙는 것 (실전 모드의 3단 피드백) */
   children?: ReactNode;
 }
 
 /**
  * 실전 단계 — 튜토리얼 학습의 실전과 실전 모드가 **같은 컴포넌트**를 쓴다.
- * 위 한 줄: [🔊] (·★) → 그 아래 바로 영어 질문 → 답변 → 제출 →
+ * 위 한 줄: [🔄 질문 바꾸기] → [🔊] → 그 아래 바로 영어 질문 → 답변 → 제출 →
  * 🌐 한→영 도우미는 답변·제출 단추 아래. 저장 대상만 부모가 정한다(튜토리얼 답변 / 실전 기록).
  *
- * v2.10.0 — 배지(실전 · 응용 질문)와 🔄 다른 문제·‘한’ 버튼을 없애고,
- * 영어 질문을 누르면 그 아래에 한글 해석이 넉넉한 간격으로 펼쳐진다(다시 누르면 접힘).
+ * v2.10.0 — 배지와 🔄 다른 문제·‘한’ 버튼을 없애고 영어 질문을 누르면 한글 해석이 펼쳐진다.
+ * v3.3.0 — 복습장 별표 버튼을 없애고 **질문 바꾸기** 버튼을 넣었다 — 질문만 새로 바뀐다.
  */
 export default function PracticeStage({
-  rightExtra,
   question,
   answer,
   submitted,
@@ -40,6 +41,8 @@ export default function PracticeStage({
   savedNote,
   aiPrompt,
   hint,
+  onChangeQuestion,
+  questionCount,
   children,
 }: PracticeStageProps) {
   const [showQKo, setShowQKo] = useState(false);
@@ -47,8 +50,21 @@ export default function PracticeStage({
   return (
     <div className="card course-card is-exam practice-stage">
       <div className="course-head exam-bar exam-bar-tools">
+        {onChangeQuestion ? (
+          <button
+            className="q-change"
+            type="button"
+            aria-label="질문 바꾸기"
+            title="질문 바꾸기"
+            onClick={onChangeQuestion}
+          >
+            🔄 질문 바꾸기
+            {questionCount && questionCount > 0 ? <i className="q-change-n">{questionCount}</i> : null}
+          </button>
+        ) : (
+          <span />
+        )}
         <div className="exam-q-tools">
-          {rightExtra}
           <button
             className="q-ico q-play"
             type="button"
@@ -86,7 +102,7 @@ export default function PracticeStage({
         className="answer-box exam-answer"
         value={answer}
         onChange={(e) => onAnswerChange(e.target.value)}
-        placeholder="배운 표현을 넣어 영어로 답해 보세요. 제출하면 기록에 남아 피클에게 검토를 맡길 수 있어요."
+        placeholder="배운 표현을 활용해서 답변을 해보세요"
         aria-label="실전 답변"
       />
 

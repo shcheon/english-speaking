@@ -53,9 +53,8 @@ function speakWithSynth(text: string, rate: number, onEnd?: () => void): boolean
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = rate;
-    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    const enVoice = voices.filter((v) => v.lang && v.lang.indexOf('en') === 0)[0];
-    if (enVoice) u.voice = enVoice;
+    const voice = pickEnglishVoice();
+    if (voice) u.voice = voice;
     if (onEnd) {
       u.onend = () => onEnd();
     }
@@ -63,6 +62,79 @@ function speakWithSynth(text: string, rate: number, onEnd?: () => void): boolean
     return true;
   } catch {
     return false;
+  }
+}
+
+/* ---------- 고품질 영어 음성 우선 고르기 (v3.3.0) ----------
+   아이폰에서 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → Ava(프리미엄) ·
+   Samantha(향상됨) 을 받아 두면 speechSynthesis 가 그 목소리를 함께 내려 준다.
+   이름에 Premium·Enhanced 가 붙은 목소리를 가장 먼저 고르고, 그다음 Siri · Ava ·
+   Samantha 같은 자연스러운 목소리 순으로 고른다. */
+const VOICE_NAMES: { name: string; score: number }[] = [
+  { name: 'ava', score: 30 },
+  { name: 'samantha', score: 28 },
+  { name: 'allison', score: 24 },
+  { name: 'susan', score: 22 },
+  { name: 'zoe', score: 22 },
+  { name: 'evan', score: 20 },
+  { name: 'nathan', score: 18 },
+  { name: 'joelle', score: 18 },
+  { name: 'noelle', score: 16 },
+  { name: 'alex', score: 15 },
+  { name: 'karen', score: 14 },
+  { name: 'daniel', score: 12 },
+  { name: 'moira', score: 12 },
+  { name: 'google us english', score: 26 },
+  { name: 'microsoft aria', score: 26 },
+  { name: 'microsoft jenny', score: 24 },
+];
+
+function voiceScore(voice: SpeechSynthesisVoice): number {
+  const name = String(voice.name || '').toLowerCase();
+  let score = 0;
+  if (/premium|프리미엄/.test(name)) score += 100;
+  if (/enhanced|향상/.test(name)) score += 60;
+  if (/siri/.test(name)) score += 45;
+  const named = VOICE_NAMES.find((item) => name.indexOf(item.name) >= 0);
+  if (named) score += named.score;
+  if (/natural|neural/.test(name)) score += 35;
+  if (/compact|기본/.test(name)) score -= 40;
+  if (voice.localService) score += 5;
+  return score;
+}
+
+let cachedVoice: SpeechSynthesisVoice | null = null;
+let cachedVoiceKey = '';
+
+/** 지금 기기에 있는 영어 음성 중 가장 자연스러운 것 하나 */
+export function pickEnglishVoice(): SpeechSynthesisVoice | null {
+  if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+  let voices: SpeechSynthesisVoice[] = [];
+  try {
+    voices = window.speechSynthesis.getVoices() || [];
+  } catch {
+    return null;
+  }
+  const english = voices.filter((voice) => String(voice.lang || '').toLowerCase().indexOf('en') === 0);
+  if (!english.length) return null;
+  const key = english.map((voice) => voice.name + '|' + voice.lang).join(',');
+  if (cachedVoice && cachedVoiceKey === key) return cachedVoice;
+  const best = english
+    .map((voice) => ({ voice, score: voiceScore(voice) + (String(voice.lang).toLowerCase() === 'en-us' ? 4 : 0) }))
+    .sort((a, b) => b.score - a.score)[0];
+  cachedVoice = best ? best.voice : null;
+  cachedVoiceKey = key;
+  return cachedVoice;
+}
+
+/* 음성 목록은 브라우저가 늦게 채우기도 한다 — voiceschanged 가 오면 다시 고른다 */
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  try {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      cachedVoiceKey = '';
+    });
+  } catch {
+    /* 이벤트를 지원하지 않는 브라우저 */
   }
 }
 

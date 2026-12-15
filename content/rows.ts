@@ -12,7 +12,8 @@
 import type { ContentRow } from '../src/data/content-types';
 import type { TutorialLesson } from '../src/data/tutorial';
 import { PATTERN_FILTERS } from '../src/data/patterns';
-import { PATTERNS } from './patterns';
+import { PATTERNS as PATTERNS_BASE } from './patterns';
+import { PATTERNS_EXTRA } from './patterns-extra';
 import { OPIC_SITUATIONS } from './opic-situations';
 import { SITUATIONS } from './situations';
 import { FEEL_LESSONS } from './tutorial-feel';
@@ -20,7 +21,14 @@ import { opicLessons } from './tutorial-opic';
 import { SONG_LESSONS } from './private/tutorial-song';
 import { TOUR_LESSONS } from './tutorial-tour';
 import { WORD_FILTERS } from '../src/data/words';
-import { WORDS } from './words';
+import { WORDS as WORDS_BASE } from './words';
+import { WORDS_EXTRA, WORDS_EXTRA_2 } from './words-extra';
+
+/** 단어 전체 — 기본 72 + v3.3.0 추가분 */
+export const WORDS = [...WORDS_BASE, ...WORDS_EXTRA, ...WORDS_EXTRA_2];
+
+/** 문장 패턴 전체 — 기본 45 + v3.3.0 추가분 */
+export const PATTERNS = [...PATTERNS_BASE, ...PATTERNS_EXTRA];
 
 /** 모든 레슨 — 모드별 순서(관광·느낌·OPIc·노래)를 그대로 유지한다 */
 export function allLessons(): TutorialLesson[] {
@@ -34,7 +42,7 @@ export function buildContentRows(): ContentRow[] {
       kind: 'words',
       mode: null,
       category: null,
-      title: '단어 72',
+      title: '단어 ' + WORDS.length,
       payload: { filters: WORD_FILTERS, items: WORDS },
       is_private: false,
       sort_order: 10,
@@ -44,7 +52,7 @@ export function buildContentRows(): ContentRow[] {
       kind: 'patterns',
       mode: null,
       category: null,
-      title: '문장 패턴 45',
+      title: '문장 패턴 ' + PATTERNS.length,
       payload: { filters: PATTERN_FILTERS, items: PATTERNS },
       is_private: false,
       sort_order: 20,

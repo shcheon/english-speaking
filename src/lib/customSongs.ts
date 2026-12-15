@@ -25,6 +25,7 @@ import type {
   TutorialLine,
   TutorialQuestion,
   TutorialQuiz,
+  TutorialVariant,
 } from '../data/tutorial';
 import { asCustomItemMode, type CustomItemMode } from './types';
 import { lineNote } from './line-note';
@@ -260,13 +261,14 @@ export async function translateEnToKo(text: string): Promise<string> {
 
 /* ==================== 연습 · 실전 문항 만들기 ==================== */
 
-/** 줄에서 연습 문항을 만든다 — “이 줄의 뜻은?” 4지선다 (최대 3문항) */
+/** 줄에서 연습 문항을 만든다 — “이 줄의 뜻은?” 4지선다 (최대 5문항, v3.3.0) */
 function quizFor(lines: CustomSongLine[], mode: CustomItemMode): TutorialQuiz[] {
   const pool = lines.filter((l) => l.ko);
   if (pool.length < 2) return [];
   const picks: CustomSongLine[] = [];
-  const step = Math.max(1, Math.floor(pool.length / 3));
-  for (let i = 0; i < pool.length && picks.length < 3; i += step) picks.push(pool[i]);
+  const want = 5;
+  const step = Math.max(1, Math.floor(pool.length / want));
+  for (let i = 0; i < pool.length && picks.length < want; i += step) picks.push(pool[i]);
   const built: TutorialQuiz[] = [];
   const what = mode === 'song' ? '줄' : '대사';
   picks.forEach((line) => {
@@ -320,14 +322,18 @@ function speakersOf(lines: CustomSongLine[]): string[] {
 }
 
 /** 내가 추가한 항목 한 곡 → 튜토리얼 레슨 (개념 · 연습 · 실전이 같은 5단계를 그대로 쓴다) */
-export function lessonOfSong(song: CustomSong, extra?: { owner?: string; shared?: boolean }): TutorialLesson {
+export function lessonOfSong(
+  song: CustomSong,
+  extra?: { owner?: string; shared?: boolean; catId?: string; catLabel?: string },
+): TutorialLesson {
   const mode = itemModeOf(song);
   const parts = partsOf(song.lines);
+  const catId = extra && extra.catId ? extra.catId : song.catId || song.id;
   const base = {
     id: song.id,
     mode,
-    catId: song.id,
-    catLabel: song.title,
+    catId,
+    catLabel: extra && extra.catLabel ? extra.catLabel : song.title,
     title: song.title,
     art: MODE_ART[mode],
     notes: [],
@@ -406,52 +412,183 @@ export function getSharedSongs(): SharedEntry[] {
   return sharedEntries.slice();
 }
 
-/** 지금 모드의 내 항목 — 최근에 만든 것이 앞 */
+/** 지금 모드의 내 항목 — 빈 카테고리 칸은 뺀다. 최근에 만든 것이 앞 */
 export function mySongsOf(mode: CustomItemMode): CustomSong[] {
-  return loadCustomSongs().filter((song) => itemModeOf(song) === mode);
+  return loadCustomSongs().filter((song) => itemModeOf(song) === mode && !song.isCategory);
+}
+
+/** 지금 모드에서 내가 만든 카테고리 — 이름표만 있는 칸 (v3.3.0) */
+export function myCategoriesOf(mode: CustomItemMode): CustomSong[] {
+  return loadCustomSongs().filter((song) => itemModeOf(song) === mode && song.isCategory);
 }
 
 /** 지금 모드에서 남이 공유한 항목 — 내가 이미 가진 id 는 뺀다 */
 export function sharedOf(mode: CustomItemMode): SharedEntry[] {
   const mine = loadCustomSongs().map((s) => s.id);
-  return sharedEntries.filter((entry) => itemModeOf(entry.song) === mode && mine.indexOf(entry.song.id) < 0);
+  return sharedEntries.filter(
+    (entry) => itemModeOf(entry.song) === mode && !entry.song.isCategory && mine.indexOf(entry.song.id) < 0,
+  );
 }
 
-/** 내 항목 카테고리 카드 — 항목 하나가 카테고리 하나 */
-export function customSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
-  return mySongsOf(mode).map((song) => {
-    const parts = partsOf(song.lines);
+/** 지금 모드에서 남이 공유한 카테고리 */
+export function sharedCategoriesOf(mode: CustomItemMode): SharedEntry[] {
+  const mine = loadCustomSongs().map((s) => s.id);
+  return sharedEntries.filter(
+    (entry) => itemModeOf(entry.song) === mode && entry.song.isCategory && mine.indexOf(entry.song.id) < 0,
+  );
+}
+
+/** 카테고리 하나 + 그 안의 다이얼로그들 (카테고리 없이 만든 항목은 혼자 한 칸) */
+interface ItemGroup {
+  id: string;
+  label: string;
+  items: CustomSong[];
+  shared?: boolean;
+  owner?: string;
+  /** 내가 만든 빈 카테고리에서 시작한 묶음인지 */
+  category?: boolean;
+}
+
+/** 항목 목록을 카테고리별로 묶는다 — 카테고리가 없는 항목은 항목 id 가 카테고리 id */
+function groupItems(
+  items: { song: CustomSong; owner?: string; shared?: boolean }[],
+  cats: { song: CustomSong; owner?: string; shared?: boolean }[],
+): ItemGroup[] {
+  const groups: ItemGroup[] = [];
+  const catOf = new Map<string, ItemGroup>();
+  cats.forEach((entry) => {
+    const group: ItemGroup = {
+      id: entry.song.id,
+      label: entry.song.title,
+      items: [],
+      category: true,
+      ...(entry.shared ? { shared: true } : {}),
+      ...(entry.owner ? { owner: entry.owner } : {}),
+    };
+    catOf.set(group.id, group);
+    groups.push(group);
+  });
+  items.forEach((entry) => {
+    const catId = entry.song.catId;
+    const known = catId ? catOf.get(catId) : undefined;
+    if (known) {
+      known.items.push(entry.song);
+      return;
+    }
+    /* 기본 카테고리에 넣은 항목은 카드로 만들지 않는다 — 그 카테고리 안에서 대화로 붙는다 */
+    if (catId) return;
+    groups.push({
+      id: entry.song.id,
+      label: entry.song.title,
+      items: [entry.song],
+      ...(entry.shared ? { shared: true } : {}),
+      ...(entry.owner ? { owner: entry.owner } : {}),
+    });
+  });
+  return groups;
+}
+
+/** 묶음 하나 → 레슨 하나 (다이얼로그가 여럿이면 2번째부터 '다른 대화' 세트) */
+function lessonOfGroup(group: ItemGroup): TutorialLesson {
+  const first = group.items[0];
+  const extra = {
+    catId: group.id,
+    catLabel: group.label,
+    ...(group.owner ? { owner: group.owner } : {}),
+    ...(group.shared ? { shared: true } : {}),
+  };
+  const base = lessonOfSong(first, extra);
+  if (group.items.length < 2) return base;
+  const variants = group.items.slice(1).map((item) => {
+    const lesson = lessonOfSong(item, extra);
     return {
-      id: song.id,
-      label: song.title,
-      icon: MODE_ICON[mode],
-      sub:
-        song.lines.length +
-        '줄' +
-        (parts.length ? ' · ' + parts.slice(0, 3).join(' · ') : '') +
-        (song.pending > 0 ? ' · 해석 ' + song.pending + '줄 남음' : ' · 해석 완료'),
-      badge: mineBadge(mode),
-      mine: true,
+      id: item.id,
+      title: lesson.title,
+      scene: lesson.scene,
+      art: lesson.art,
+      roles: lesson.roles,
+      dialog: lesson.dialog,
+      notes: lesson.notes,
+      quiz: lesson.quiz,
+      real: lesson.real,
+      ...(lesson.mySide ? { mySide: lesson.mySide } : {}),
+    };
+  });
+  return { ...base, variants };
+}
+
+/** 카테고리 하나의 다이얼로그들 → 그 카테고리에 넣을 '다른 대화' 세트 (기본 카테고리용) */
+export function customVariantsFor(mode: CustomItemMode, catId: string): TutorialVariant[] {
+  const items = mySongsOf(mode).filter((song) => song.catId === catId);
+  const shared = sharedOf(mode).filter((entry) => entry.song.catId === catId);
+  const all = [...items.map((song) => ({ song })), ...shared];
+  return all.map((entry) => {
+    const lesson = lessonOfSong(entry.song, { catId, catLabel: entry.song.title });
+    return {
+      id: entry.song.id,
+      title: lesson.title,
+      scene: lesson.scene,
+      art: lesson.art,
+      roles: lesson.roles,
+      dialog: lesson.dialog,
+      notes: lesson.notes,
+      quiz: lesson.quiz,
+      real: lesson.real,
+      ...(lesson.mySide ? { mySide: lesson.mySide } : {}),
     };
   });
 }
 
-/** 다른 등록 계정이 공유한 항목 카드 — 작성자 이름을 배지로 보여 준다 */
-export function sharedSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
-  return sharedOf(mode).map((entry) => {
-    const parts = partsOf(entry.song.lines);
+/** 그 카테고리에 들어 있는 다이얼로그 수 — 빈 카테고리를 누르면 추가 팝업을 연다 (v3.3.0) */
+export function customItemCountFor(mode: CustomItemMode, catId: string): number {
+  return mySongsOf(mode).filter((song) => song.catId === catId).length;
+}
+
+/** 이 카테고리에 내가(또는 남이) 넣은 다이얼로그가 있는지 */
+export function hasCustomInCat(mode: CustomItemMode, catId: string): boolean {
+  return customVariantsFor(mode, catId).length > 0;
+}
+
+/** 내 카테고리 카드 + 카테고리 없이 만든 항목 카드 */
+export function customSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
+  const groups = groupItems(
+    mySongsOf(mode).map((song) => ({ song })),
+    myCategoriesOf(mode).map((song) => ({ song })),
+  );
+  return groups.map((group) => {
+    const lines = group.items.reduce((n, song) => n + song.lines.length, 0);
+    const pending = group.items.reduce((n, song) => n + song.pending, 0);
     return {
-      id: entry.song.id,
-      label: entry.song.title,
+      id: group.id,
+      label: group.label,
       icon: MODE_ICON[mode],
       sub:
-        entry.song.lines.length +
+        (group.items.length > 1 ? group.items.length + '개 다이얼로그 · ' : '') +
+        lines +
         '줄' +
-        (parts.length ? ' · ' + parts.slice(0, 3).join(' · ') : '') +
-        (entry.song.pending > 0 ? ' · 해석 ' + entry.song.pending + '줄 남음' : ' · 해석 완료'),
-      badge: sharedBadge(mode, entry.ownerName),
+        (pending > 0 ? ' · 해석 ' + pending + '줄 남음' : ''),
+      badge: mineBadge(mode),
+      mine: true,
+      ...(group.category ? { category: true } : {}),
+    };
+  });
+}
+
+/** 다른 등록 계정이 공유한 카테고리·항목 카드 — 작성자 이름을 배지로 보여 준다 */
+export function sharedSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
+  const asEntry = (entry: SharedEntry) => ({ song: entry.song, owner: entry.ownerName, shared: true });
+  const groups = groupItems(sharedOf(mode).map(asEntry), sharedCategoriesOf(mode).map(asEntry));
+  return groups.map((group) => {
+    const lines = group.items.reduce((n, song) => n + song.lines.length, 0);
+    return {
+      id: group.id,
+      label: group.label,
+      icon: MODE_ICON[mode],
+      sub: (group.items.length > 1 ? group.items.length + '개 다이얼로그 · ' : '') + lines + '줄',
+      badge: sharedBadge(mode, group.owner || ''),
       shared: true,
-      owner: entry.ownerName,
+      owner: group.owner || '',
+      ...(group.category ? { category: true } : {}),
     };
   });
 }
@@ -461,26 +598,26 @@ let cache: { key: string; list: TutorialLesson[] } | null = null;
 
 /** 지금 모드의 레슨 — 내 것 다음에 남이 공유한 것 */
 export function customSongLessons(mode: CustomItemMode = 'song'): TutorialLesson[] {
-  const mine = mySongsOf(mode);
-  const shared = sharedOf(mode);
+  const asEntry = (entry: SharedEntry) => ({ song: entry.song, owner: entry.ownerName, shared: true });
+  const groups = [
+    ...groupItems(mySongsOf(mode).map((song) => ({ song })), myCategoriesOf(mode).map((song) => ({ song }))),
+    ...groupItems(sharedOf(mode).map(asEntry), sharedCategoriesOf(mode).map(asEntry)),
+  ];
   const key =
     mode +
     '|' +
-    mine.map((s) => s.id + ':' + s.updatedAt + ':' + s.pending + ':' + s.title).join(',') +
-    '|' +
-    shared.map((e) => e.song.id + ':' + e.song.updatedAt + ':' + e.ownerName).join(',');
+    groups
+      .map((g) => g.id + ':' + g.label + ':' + g.items.map((s) => s.id + ':' + s.updatedAt + ':' + s.pending + ':' + s.title).join(','))
+      .join(';');
   if (cache && cache.key === key) return cache.list;
-  const list = [
-    ...mine.map((song) => lessonOfSong(song)),
-    ...shared.map((entry) => lessonOfSong(entry.song, { owner: entry.ownerName, shared: true })),
-  ];
+  const list = groups.filter((group) => group.items.length > 0).map((group) => lessonOfGroup(group));
   cache = { key, list };
   return list;
 }
 
-/** 지금 모드에서 내가 넣은 항목 id — 카드에 삭제·수정 단추를 달지 판단한다 */
+/** 지금 모드에서 내가 만든 카테고리·항목 id — 카드에 삭제·수정 단추를 달지 판단한다 */
 export function customSongIds(mode: CustomItemMode = 'song'): string[] {
-  return mySongsOf(mode).map((s) => s.id);
+  return [...myCategoriesOf(mode), ...mySongsOf(mode)].map((s) => s.id);
 }
 
 /* ==================== 만들기 · 고치기 · 다시 해석 ==================== */
@@ -490,6 +627,8 @@ export interface BuildSongOptions {
   lyrics: string;
   /** 어느 모드에 넣는 항목인지 — 기본은 노래 (v3.2.0) */
   mode?: CustomItemMode;
+  /** 이 항목을 넣을 카테고리 id (v3.3.0) — 없으면 항목 하나가 카테고리 하나 */
+  catId?: string;
   /** 영어 줄 → 한국어. 시험·미니앱이 다른 번역기를 끼울 수 있게 열어 둔다 */
   translate?: (en: string) => Promise<string>;
   /** 진행 상태 — 해석 붙이는 중... (i / N) */
@@ -544,6 +683,7 @@ export async function createCustomSong(opts: BuildSongOptions): Promise<CustomSo
     createdAt: now,
     updatedAt: now,
     pending: lines.filter((l) => !l.ko).length,
+    ...(opts.catId ? { catId: opts.catId } : {}),
   };
   saveCustomSong(song);
   cache = null;
@@ -590,6 +730,39 @@ export async function fillMissingTranslations(
   saveCustomSong(next);
   cache = null;
   return next;
+}
+
+/**
+ * 내 카테고리 하나 만들기 (v3.3.0) — 이름만 있는 빈 칸.
+ * 대화는 '이 카테고리에 다이얼로그 추가'로 넣는다.
+ */
+export function createCustomCategory(title: string, mode: CustomItemMode = 'song'): CustomSong {
+  const now = Date.now();
+  const cat: CustomSong = {
+    id: 'custom-cat-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    title: cleanSongTitle(title, mode),
+    mode,
+    lyrics: '',
+    lines: [],
+    createdAt: now,
+    updatedAt: now,
+    pending: 0,
+    isCategory: true,
+  };
+  saveCustomSong(cat);
+  cache = null;
+  return cat;
+}
+
+/**
+ * 내 카테고리 하나 지우기 — 안에 있던 다이얼로그는 지우지 않고
+ * 각자 한 칸(카테고리 없이 만든 항목)으로 돌려보낸다.
+ */
+export function dropCustomCategory(id: string): void {
+  loadCustomSongs()
+    .filter((song) => song.catId === id)
+    .forEach((song) => saveCustomSong({ ...song, catId: undefined, updatedAt: Date.now() }));
+  dropCustomSong(id);
 }
 
 /**

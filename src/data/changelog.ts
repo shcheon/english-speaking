@@ -14,6 +14,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.3.0',
+    date: '2026-12-15',
+    title: "🚀 문제 확장(단어 262·패턴 164·실전 질문 981) · 질문 바꾸기 · 카테고리 추가 · 연습 5문항 · 음성 안내",
+    items: [
+      "[Feat] 단어 72 → 262 · 문장 패턴 45 → 164 — OPIc 빈출·일상·여행 어휘와 문장 공식을 예문·해설·발음까지 붙여 크게 늘렸다 (content/words-extra · content/patterns-extra)",
+      "[Feat] 카테고리별 실전 질문 은행 — 관광여행 10상황 × 50문항 · 느낌·경험 3흐름 × 50문항 · OPIc 질문 유형별 50문항 이상 (src/data/exam-tour1~3 · exam-feel · exam-opic · exam-bank). 질문은 앱 번들에 있어 DB 시드 전에도 실전 화면이 비지 않는다",
+      "[Feat] 실전 · 튜토리얼 실전에 '🔄 질문 바꾸기' — 지금 고른 카테고리의 질문에서만 뽑고, 화면 상태는 그대로 둔 채 질문만 바뀐다. 복습장 별표(☆) 버튼은 없앴다 (components/PracticeStage)",
+      "[UI] 답변 입력칸 안내 문구를 '배운 표현을 활용해서 답변을 해보세요' 로",
+      "[UI] 실전 모드의 스텝퍼 · 모드/카테고리 카드 · 하단 이전/다음 바를 튜토리얼 학습과 같은 카드·간격·자리로 통일 (components/ExamTab)",
+      "[UI] 사이드 메뉴와 모드 · 카테고리 카드 아래의 작은 설명 글(부제)을 모두 걷어냈다 — 아이콘·이름·배지만 (components/SidePanel · TutorialTab · ExamTab)",
+      "[Feat] 카테고리 화면 + 를 두 갈래로 — ① 새 카테고리(이름만) ② 선택한 카테고리에 다이얼로그 추가(+대상 카테고리 드롭다운, 기본값은 지금 카테고리). 내 카테고리는 ✏️ 이름 수정 · 🗑️ 삭제(안의 다이얼로그는 남는다) · 등록 계정 공유 (lib/customSongs · AddCategoryDialog)",
+      "[Feat] 연습 화면은 레슨·내 다이얼로그 모두 5문항 — 손으로 쓴 문항이 모자라면 대사에서 '이 대사의 뜻' 문항을 만들어 채운다 (lib/practice)",
+      "[Feat] 개념 화면 전체 듣기 — 한 말풍선을 읽고 약 1초 쉬었다가 다음 말풍선으로. 정지하면 쉬는 타이머도 바로 취소 (components/TutorialTab)",
+      "[Feat] ⚙️ 설정에 '🔊 더 자연스러운 영어 음성 듣기 (아이폰)' 안내 카드 + speechSynthesis 가 Premium · Enhanced · Siri · Ava · Samantha 같은 고품질 영어 음성을 먼저 고르도록 (lib/tts · SettingsTab)",
+      "[Feat] 기록 · 대시보드에 지금 앱의 콘텐츠 총계(단어 · 패턴 · 튜토리얼 · 실전 질문 · 모드별 내 항목)와 모드별 실전 기록을 반영 (lib/dashboard contentSummary · StatsTab · DashboardTab)",
+      "[Infra] supabase/seed_v330_expand.sql — 레슨은 건드리지 않고 단어 · 문장 패턴 · 상황 질문 4행만 upsert 하는 빠른 갱신 파일",
+      "[Test] scripts/dom-run.cjs 437항목 · tools/mini-english-dom-run.cjs 301항목 — 질문 바꾸기·카테고리 은행·새 카테고리/카테고리에 다이얼로그·연습 5문항·1초 간격·부제 제거",
+      "[Infra] 버전 v3.3.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화",
+    ],
+  },
+  {
     version: 'v3.2.0',
     date: '2026-12-15',
     title: '👥 등록 계정끼리 내 노래·다이얼로그 공유 · 모든 모드에서 + 로 추가',
