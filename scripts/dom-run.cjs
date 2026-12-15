@@ -1577,6 +1577,27 @@ async function answerQuiz(card) {
   check('CSS — 가사 입력 칸은 여러 줄 상자', /\.song-lyrics\s*\{[^}]*min-height:\s*150px/i.test(css), 'song-lyrics');
   check('CSS — 내 노래 추가 단추는 카드 위 한 줄', /\.my-song-bar\s*\{[^}]*display:\s*flex/i.test(css), 'my-song-bar');
 
+  /* ---------- 16. v3.5.1 — 다이얼로그 왼쪽 말풍선 여백 ----------
+     대화 스크롤 상자의 안쪽 여백이 오른쪽 3px 만이라 왼쪽 말풍선이 카드 테두리에 붙고,
+     새 대화 줄 링·포커스 테두리가 잘렸다. 좌우를 같은 값(padding: 3px 6px)으로 준다. */
+  const scrollBlocks = [...css.matchAll(/\.turn-dialog\.is-scroll\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  const sidePads = scrollBlocks
+    .map((b) => /(?:^|[;\s])padding\s*:\s*([^;]+)/.exec(b))
+    .filter(Boolean)
+    .map((m) => m[1].trim());
+  const sidePad = sidePads.length ? sidePads[sidePads.length - 1] : null;
+  check('CSS — 대화 스크롤 상자 좌우 안쪽 여백 3px 6px (v3.5.1)', sidePad === '3px 6px', 'turn-dialog padding = ' + sidePad);
+  check(
+    'CSS — 대화 스크롤 상자에 오른쪽만 준 여백이 남아 있지 않음 (v3.5.1)',
+    !/\.turn-dialog\.is-scroll\s*\{[^}]*padding-right/i.test(css),
+    'padding-right leftover'
+  );
+  check(
+    'CSS — 왼쪽 말풍선은 카드 안쪽에서 시작 (bubble-row 는 flex-start 그대로) (v3.5.1)',
+    /\.turn-dialog \.bubble-row\s*\{[^}]*align-items:\s*flex-start/i.test(css),
+    'bubble-row align'
+  );
+
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
   if (failed.length) {

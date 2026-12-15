@@ -1,7 +1,19 @@
 {
   "app": "영어스피킹",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "versions": [
+    {
+      "version": "v3.5.1",
+      "date": "2026-12-16",
+      "title": "🔧 다이얼로그 왼쪽 말풍선 여백 — 대화 스크롤 상자의 좌우 안쪽 여백을 맞춤",
+      "items": [
+        "[Fix] 개념(다이얼로그) 화면 왼쪽 말풍선(.turn-dialog .bubble-row.is-you)이 카드 왼쪽 테두리에 붙어 보이던 것 — 대화 스크롤 상자 .turn-dialog.is-scroll 의 안쪽 여백이 padding-right: 3px 뿐이라 카드 테두리에서 말풍선까지 왼쪽 17px · 오른쪽 20px 로 어긋나 있었다(390px 기준). padding: 3px 6px 로 좌우 6px 씩 맞춰 양쪽 23px (src/index.css · 미니앱 index.html)",
+        "[Fix] 새 대화 줄 표시(.turn-dialog .bubble-row.is-fresh box-shadow 0 0 0 2px)와 키보드 포커스 테두리(.turn-dialog .bubble:focus-visible outline 2px + offset 2px = 4px)가 스크롤 상자 overflow 에 왼쪽에서 잘리던 것 — 같은 안쪽 여백으로 링과 테두리가 온전히 보인다",
+        "[UI] 펼친 말풍선(.bubble.is-ko-open — bubble-en 17.5px · bubble-ko 16px · bubble-note 15px)도 좁아진 폭 안에서 .bubble 의 max-width: min(82%, calc(100% - 2px)) 그대로 줄바꿈 — 펼친 상태에서 말풍선이 카드 밖으로 넘치지 않는 것 확인",
+        "[Test] scripts/dom-run.cjs · tools/mini-english-dom-run.cjs 전 항목 통과 — 개념 화면 말풍선 행 · 해설 펼치기 · 다음 대사 진행 회귀 없음",
+        "[Infra] 버전 v3.5.1 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
     {
       "version": "v3.5.0",
       "date": "2026-12-15",

@@ -2980,7 +2980,7 @@ html, body {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-right: 3px;
+  /* 좌우 안쪽 여백은 아래 v3.5.1 규칙에서 준다 (padding: 3px 6px) */
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
@@ -3620,3 +3620,15 @@ html, body {
 
 /* 다이얼로그 — 카테고리 고르기 */
 .song-select { height: 42px; padding: 0 10px; }
+
+/* ==================== v3.5.1 — 다이얼로그 왼쪽 말풍선 여백 ==================== */
+
+/* 개념(다이얼로그) 화면에서 왼쪽 말풍선(상대 대사)이 카드 왼쪽 테두리에 붙어 보이던 것.
+   스크롤 상자 .turn-dialog.is-scroll 의 안쪽 여백이 padding-right: 3px 뿐이라
+   좌우가 17px / 20px 로 어긋나 있었고(390px 기준, 카드 테두리에서 말풍선까지),
+   새 대화 줄(.bubble-row.is-fresh)의 파란 링(box-shadow 2px)과
+   키보드 포커스 테두리(outline 2px + offset 2px = 4px)가 왼쪽에서 잘렸다.
+   좌우를 6px 로 맞춰 양쪽 23px — 대화 목록이 상자 안에서 좌우 같은 여백을 갖는다. */
+.turn-dialog.is-scroll {
+  padding: 3px 6px;
+}
