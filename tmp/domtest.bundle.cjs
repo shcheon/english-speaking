@@ -9579,7 +9579,7 @@ var require_react_dom_development = __commonJS({
         var HostPortal = 4;
         var HostComponent = 5;
         var HostText = 6;
-        var Fragment10 = 7;
+        var Fragment11 = 7;
         var Mode = 8;
         var ContextConsumer = 9;
         var ContextProvider = 10;
@@ -10735,7 +10735,7 @@ var require_react_dom_development = __commonJS({
               return "DehydratedFragment";
             case ForwardRef:
               return getWrappedName$1(type, type.render, "ForwardRef");
-            case Fragment10:
+            case Fragment11:
               return "Fragment";
             case HostComponent:
               return type;
@@ -19118,7 +19118,7 @@ var require_react_dom_development = __commonJS({
             }
           }
           function updateFragment2(returnFiber, current2, fragment, lanes, key) {
-            if (current2 === null || current2.tag !== Fragment10) {
+            if (current2 === null || current2.tag !== Fragment11) {
               var created = createFiberFromFragment(fragment, returnFiber.mode, lanes, key);
               created.return = returnFiber;
               return created;
@@ -19521,7 +19521,7 @@ var require_react_dom_development = __commonJS({
               if (child.key === key) {
                 var elementType = element.type;
                 if (elementType === REACT_FRAGMENT_TYPE) {
-                  if (child.tag === Fragment10) {
+                  if (child.tag === Fragment11) {
                     deleteRemainingChildren(returnFiber, child.sibling);
                     var existing = useFiber(child, element.props.children);
                     existing.return = returnFiber;
@@ -24996,7 +24996,7 @@ var require_react_dom_development = __commonJS({
               var _resolvedProps2 = workInProgress2.elementType === type ? _unresolvedProps2 : resolveDefaultProps(type, _unresolvedProps2);
               return updateForwardRef(current2, workInProgress2, type, _resolvedProps2, renderLanes2);
             }
-            case Fragment10:
+            case Fragment11:
               return updateFragment(current2, workInProgress2, renderLanes2);
             case Mode:
               return updateMode(current2, workInProgress2, renderLanes2);
@@ -25268,7 +25268,7 @@ var require_react_dom_development = __commonJS({
             case SimpleMemoComponent:
             case FunctionComponent:
             case ForwardRef:
-            case Fragment10:
+            case Fragment11:
             case Mode:
             case Profiler:
             case ContextConsumer:
@@ -29519,7 +29519,7 @@ var require_react_dom_development = __commonJS({
           return fiber;
         }
         function createFiberFromFragment(elements, mode, lanes, key) {
-          var fiber = createFiber(Fragment10, elements, key, mode);
+          var fiber = createFiber(Fragment11, elements, key, mode);
           fiber.lanes = lanes;
           return fiber;
         }
@@ -58916,11 +58916,8 @@ function TranslateHelper({ onSpeak, onInsert }) {
 // src/components/PracticeStage.tsx
 var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 function PracticeStage({
-  left,
-  question,
-  onAnother,
-  anotherLabel = "\uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30",
   rightExtra,
+  question,
   answer,
   submitted,
   onAnswerChange,
@@ -58933,39 +58930,41 @@ function PracticeStage({
 }) {
   const [showQKo, setShowQKo] = (0, import_react4.useState)(false);
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "card course-card is-exam practice-stage", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "course-head exam-bar", children: [
-      left ?? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "type-badge", children: "\uC2E4\uC804 \xB7 \uC751\uC6A9 \uC9C8\uBB38" }),
-      onAnother ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "set-switch is-compact", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "q-ico set-btn is-compact", type: "button", "aria-label": anotherLabel, title: anotherLabel, onClick: onAnother, children: "\u{1F504}" }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "exam-q-tools", children: [
-        rightExtra,
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "button",
-          {
-            className: "q-ico q-ko" + (showQKo ? " is-on" : ""),
-            type: "button",
-            "aria-pressed": showQKo,
-            "aria-label": showQKo ? "\uC9C8\uBB38 \uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uC9C8\uBB38 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-            title: showQKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-            onClick: () => setShowQKo((v) => !v),
-            children: "\uD55C"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "button",
-          {
-            className: "q-ico q-play",
-            type: "button",
-            "aria-label": "\uC9C8\uBB38 \uB4E3\uAE30",
-            title: "\uC9C8\uBB38 \uB4E3\uAE30",
-            onClick: () => onSpeak(question.qEn, 1),
-            children: "\u{1F50A}"
-          }
-        )
-      ] })
-    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "course-head exam-bar exam-bar-tools", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "exam-q-tools", children: [
+      rightExtra,
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "button",
+        {
+          className: "q-ico q-play",
+          type: "button",
+          "aria-label": "\uC9C8\uBB38 \uB4E3\uAE30",
+          title: "\uC9C8\uBB38 \uB4E3\uAE30",
+          onClick: () => onSpeak(question.qEn, 1),
+          children: "\u{1F50A}"
+        }
+      )
+    ] }) }),
     /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "exam-q-block", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "exam-q", children: question.qEn }),
-      showQKo ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "course-ko", children: question.qKo }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "p",
+        {
+          className: "exam-q is-tap" + (showQKo ? " is-open" : ""),
+          role: "button",
+          tabIndex: 0,
+          "aria-expanded": showQKo,
+          "aria-label": question.qEn + " \u2014 \uD55C\uAE00 \uD574\uC11D " + (showQKo ? "\uC811\uAE30" : "\uBCF4\uAE30"),
+          title: showQKo ? "\uD55C\uAE00 \uD574\uC11D \uC811\uAE30" : "\uD55C\uAE00 \uD574\uC11D \uBCF4\uAE30",
+          onClick: () => setShowQKo((v) => !v),
+          onKeyDown: (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setShowQKo((v) => !v);
+            }
+          },
+          children: question.qEn
+        }
+      ),
+      showQKo ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "course-ko exam-q-ko", children: question.qKo }) : null
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "textarea",
@@ -64017,6 +64016,202 @@ function opicLessons() {
   return list;
 }
 
+// src/data/tutorial-song.ts
+var SONG_CATEGORIES = [
+  {
+    id: "queen-bohemian",
+    label: "Queen \u2014 Bohemian Rhapsody",
+    icon: "\u{1F3B5}",
+    sub: "1975 \xB7 A Night at the Opera \xB7 \uBC1C\uB77C\uB4DC\xB7\uC624\uD398\uB77C\xB7\uD558\uB4DC\uB85D 6\uBD84"
+  }
+];
+var SONG_LESSONS = [
+  {
+    id: "song-bohemian",
+    mode: "song",
+    catId: "queen-bohemian",
+    catLabel: "Queen \u2014 Bohemian Rhapsody",
+    title: "Bohemian Rhapsody \u2014 \uC5EC\uC12F \uAD6C\uAC04\uC73C\uB85C \uB4E3\uB294 \uD45C\uD604",
+    scene: "Queen, 1975\uB144 A Night at the Opera \uC218\uB85D \u2014 \uD55C \uACE1 \uC548\uC5D0\uC11C \uBC1C\uB77C\uB4DC\xB7\uC624\uD398\uB77C\xB7\uD558\uB4DC\uB85D\uC774 \uCC28\uB840\uB85C \uBC14\uB010\uB2E4",
+    art: "stage",
+    roles: { a: "\uB098(\uAC00\uC0AC)", b: "\uD569\uCC3D\xB7\uAE30\uD0C0" },
+    dialog: [
+      /* ---------- Ballad Intro ---------- */
+      {
+        who: "A",
+        part: "Ballad Intro",
+        en: "Is this the real life? Is this just fantasy?",
+        ko: "\uC774\uAC8C \uC2E4\uC81C \uC0B6\uC778\uAC00? \uADF8\uC800 \uD658\uC0C1\uC778\uAC00?",
+        note: "is this ~? \uB294 \uB208\uC55E\uC758 \uAC83\uC744 \uD655\uC778\uD558\uB294 \uAC00\uC7A5 \uC9E7\uC740 \uC758\uBB38\uBB38 \u2014 real life(\uD604\uC2E4)\uC640 fantasy(\uD658\uC0C1)\uB97C \uB098\uB780\uD788 \uB193\uC544 \uB300\uBE44\uB97C \uB9CC\uB4ED\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Caught in a landslide, no escape from reality",
+        ko: "\uC0B0\uC0AC\uD0DC\uC5D0 \uD729\uC4F8\uB9B0 \uCC44, \uD604\uC2E4\uC5D0\uC11C\uB294 \uBE60\uC838\uB098\uAC08 \uACF3\uB3C4 \uC5C6\uB124",
+        note: "be caught in ~ \uC740 \u201C~\uC5D0 \uD718\uB9D0\uB9AC\uB2E4\u201D \u2014 caught in the rain \xB7 caught in traffic \uCC98\uB7FC \uC77C\uC0C1\uC5D0\uC11C \uADF8\uB300\uB85C \uC501\uB2C8\uB2E4. no escape from ~ \uC740 \u201C~\uC5D0\uC11C \uBC97\uC5B4\uB0A0 \uAE38\uC774 \uC5C6\uB2E4\u201D."
+      },
+      {
+        who: "A",
+        en: "Open your eyes, look up to the skies and see",
+        ko: "\uB208\uC744 \uB5A0, \uD558\uB298\uC744 \uC62C\uB824\uB2E4\uBCF4\uACE0 \uBD10",
+        note: "\uBA85\uB839\uBB38 \uC138 \uAC1C\uB97C \uC774\uC5B4 \uBD99\uC778 \uC904 \u2014 \uBA85\uB839\uBB38\uC740 \uC8FC\uC5B4 you \uB97C \uC9C0\uC6B0\uACE0 \uB3D9\uC0AC\uC6D0\uD615\uC73C\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4. look up to the sky \uB294 \u201C\uD558\uB298\uC744 \uC62C\uB824\uB2E4\uBCF4\uB2E4\u201D, look at \uC740 \u201C(\uC2DC\uC120\uC744 \uB450\uACE0) \uBCF4\uB2E4\u201D."
+      },
+      /* ---------- Mama Verse ---------- */
+      {
+        who: "A",
+        part: "Mama Verse",
+        en: "Mama, life had just begun, but now I've gone and thrown it all away",
+        ko: "\uC5C4\uB9C8, \uC0B6\uC740 \uC774\uC81C \uB9C9 \uC2DC\uC791\uB410\uB294\uB370 \uC774\uC81C \uC640\uC11C \uADF8\uAC78 \uC804\uBD80 \uB358\uC838 \uBC84\uB838\uC5B4",
+        note: "had just begun \uC740 \u201C\uB9C9 \uC2DC\uC791\uB410\uC5C8\uB2E4\u201D\uB294 \uACFC\uAC70\uC644\uB8CC \u2014 \uC9C0\uAE08\uBCF4\uB2E4 \uC55E\uC120 \uC2DC\uC810\uC744 \uBC30\uACBD\uC73C\uB85C \uAE54 \uB54C \uC501\uB2C8\uB2E4. have gone and p.p. \uB294 \u201C\uACB0\uAD6D ~\uD574 \uBC84\uB838\uB2E4\u201D\uB294 \uD6C4\uD68C \uC11E\uC778 \uAD6C\uC5B4 \uD45C\uD604."
+      },
+      {
+        who: "A",
+        en: "If I'm not back again this time tomorrow, carry on, carry on as if nothing really matters",
+        ko: "\uB0B4\uC77C \uC774 \uC2DC\uAC04\uAE4C\uC9C0 \uB3CC\uC544\uC624\uC9C0 \uC54A\uB294\uB2E4\uBA74, \uACC4\uC18D\uD574 \uC918, \uC544\uBB34 \uC77C\uB3C4 \uC5C6\uB358 \uAC83\uCC98\uB7FC",
+        note: "if \uC808\uC740 \uBBF8\uB798 \uC77C\uB3C4 \uD604\uC7AC\uD615(I\u2019m not back)\uC73C\uB85C \uB9D0\uD569\uB2C8\uB2E4. as if + \uBB38\uC7A5\uC740 \u201C\uB9C8\uCE58 ~\uC778 \uAC83\uCC98\uB7FC\u201D. carry on \uC740 \u201C\uACC4\uC18D\uD558\uB2E4\u201D \u2014 \uC804\uD654\uB85C \u201C\uC7A0\uC2DC\uB9CC \uAE30\uB2E4\uB824 \uC8FC\uC138\uC694(Carry on a moment)\u201D\uC5D0\uB3C4 \uC501\uB2C8\uB2E4."
+      },
+      {
+        who: "B",
+        en: "Too late, my time has come",
+        ko: "\uB108\uBB34 \uB2A6\uC5C8\uC5B4, \uB0B4 \uC2DC\uAC04\uC774 \uC654\uC5B4",
+        note: "\uD604\uC7AC\uC644\uB8CC has come \uC740 \uC9C0\uAE08 \uB9C9 \uADF8 \uC0C1\uD0DC\uC5D0 \uB2FF\uC558\uB2E4\uB294 \uB73B \u2014 my time has come / the time has come \uC740 \u201C\uB54C\uAC00 \uB410\uB2E4\u201D\uB294 \uC815\uD574\uC9C4 \uD45C\uD604\uC785\uB2C8\uB2E4."
+      },
+      /* ---------- Guitar Solo / Farewell ---------- */
+      {
+        who: "A",
+        part: "Guitar Solo / Farewell",
+        en: "Sends shivers down my spine, body's aching all the time",
+        ko: "\uB4F1\uC904\uAE30\uB97C \uC624\uC2F9\uD558\uAC8C \uD558\uACE0, \uBAB8\uC740 \uB0B4\uB0B4 \uC464\uC154",
+        note: "send shivers down one\u2019s spine \uC740 \u201C\uB4F1\uACE8\uC774 \uC624\uC2F9\uD558\uB2E4\u201D \u2014 \uBB34\uC11C\uC6B8 \uB54C\uB3C4, \uAC10\uB3D9\uD588\uC744 \uB54C\uB3C4 \uC501\uB2C8\uB2E4. body\u2019s aching \uC740 body is aching \uC758 \uCD95\uC57D\uC73C\uB85C, \uC9C4\uD589\uD615\uC774 \u201C\uC9C0\uAE08\uB3C4 \uACC4\uC18D\u201D\uC744 \uB2F4\uC2B5\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Goodbye everybody, I've got to go",
+        ko: "\uBAA8\uB450 \uC548\uB155, \uB09C \uAC00\uC57C \uD574",
+        note: "I\u2019ve got to = I have got to = I must. \uAD6C\uC5B4\uC5D0\uC11C \uAC00\uC7A5 \uD754\uD55C \u201C\uAC00\uC57C \uD574 / \uD574\uC57C \uD574\u201D\uC774\uACE0, \uB354 \uC904\uC774\uBA74 gotta \uC785\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Gotta leave you all behind and face the truth",
+        ko: "\uB108\uD76C \uBAA8\uB450\uB97C \uB4A4\uC5D0 \uB450\uACE0 \uC9C4\uC2E4\uC744 \uB9C8\uC8FC\uD574\uC57C \uD574",
+        note: "leave A behind \uB294 \u201CA\uB97C \uB450\uACE0 \uB5A0\uB098\uB2E4 / \uB4A4\uC5D0 \uB0A8\uAE30\uB2E4\u201D \u2014 leave your bag behind(\uAC00\uBC29\uC744 \uB450\uACE0 \uB0B4\uB9AC\uB2E4)\uCC98\uB7FC \uC77C\uC0C1\uC5D0\uC11C\uB3C4 \uC501\uB2C8\uB2E4. face the truth \uB294 \u201C\uD604\uC2E4\uC744 \uC9C1\uC2DC\uD558\uB2E4\u201D."
+      },
+      /* ---------- Operatic Section ---------- */
+      {
+        who: "A",
+        part: "Operatic Section",
+        en: "I see a little silhouetto of a man",
+        ko: "\uC791\uC740 \uB0A8\uC790\uC758 \uC2E4\uB8E8\uC5E3\uC774 \uBCF4\uC5EC",
+        note: "see + \uBAA9\uC801\uC5B4\uB294 \u201C~\uC774 \uBCF4\uC778\uB2E4\u201D. a little \uC740 \u201C\uC791\uC740\u201D\uC774\uB77C\uB294 \uD615\uC6A9\uC0AC\uC774\uACE0, silhouetto \uB294 \uC774\uD0C8\uB9AC\uC544\uC5B4 \uCD95\uC18C\uD615(silhouette + -etto) \u2014 \uC624\uD398\uB77C \uD749\uB0B4\uB97C \uB0B4\uB294 \uACE1\uC758 \uC7A5\uCE58\uC785\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Easy come, easy go, will you let me go?",
+        ko: "\uC27D\uAC8C \uC654\uC73C\uB2C8 \uC27D\uAC8C \uAC00\uB294 \uAC70\uC9C0 \u2014 \uB0A0 \uBCF4\uB0B4\uC904\uB798?",
+        note: "Easy come, easy go \uB294 \u201C\uC5BB\uAE30 \uC26C\uC6B4 \uAC83\uC740 \uC783\uAE30\uB3C4 \uC27D\uB2E4\u201D\uB294 \uAD00\uC6A9\uAD6C \u2014 \uB3C8\xB7\uAE30\uD68C \uC774\uC57C\uAE30\uC5D0 \uADF8\uB300\uB85C \uC501\uB2C8\uB2E4. let me go \uB294 \u201C\uBCF4\uB0B4\uC8FC\uB2E4, \uB193\uC544\uC8FC\uB2E4\u201D."
+      },
+      {
+        who: "B",
+        en: "Thunderbolt and lightning, very, very frightening me",
+        ko: "\uCC9C\uB465 \uBC88\uAC1C, \uC544\uC8FC \uC544\uC8FC \uB098\uB97C \uBB34\uC12D\uAC8C \uD558\uC9C0",
+        note: "frighten \uC740 \u201C\uBB34\uC12D\uAC8C \uB9CC\uB4E4\uB2E4\u201D\uB294 \uD0C0\uB3D9\uC0AC\uB77C \uBAA9\uC801\uC5B4\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4 \u2014 frightening me. \uB0B4\uAC00 \uBB34\uC12D\uB2E4\uB294 I\u2019m frightened / I\u2019m scared \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+      },
+      /* ---------- Hard Rock ---------- */
+      {
+        who: "A",
+        part: "Hard Rock",
+        en: "So you think you can stone me and spit in my eye?",
+        ko: "\uADF8\uB798, \uB108\uB294 \uB098\uC5D0\uAC8C \uB3CC\uC744 \uB358\uC9C0\uACE0 \uB208\uC5D0 \uCE68\uC744 \uBC49\uC744 \uC218 \uC788\uB2E4\uACE0 \uC0DD\uAC01\uD574?",
+        note: "think you can + \uB3D9\uC0AC\uC6D0\uD615\uC740 \u201C~\uD560 \uC218 \uC788\uB2E4\uACE0 \uC0DD\uAC01\uD558\uB2E4\u201D. stone \uC740 \uBA85\uC0AC\uC9C0\uB9CC \uB3D9\uC0AC\uB85C \uC4F0\uBA74 \u201C\uB3CC\uC744 \uB358\uC9C0\uB2E4\u201D. spit in one\u2019s eye \uB294 \u201C\uBAA8\uC695\uD558\uB2E4\u201D\uB294 \uAD00\uC6A9 \uD45C\uD604."
+      },
+      {
+        who: "A",
+        en: "So you think you can love me and leave me to die?",
+        ko: "\uADF8\uB798, \uB0A0 \uC0AC\uB791\uD574 \uB193\uACE0 \uC8FD\uAC8C \uB0B4\uBC84\uB824 \uB458 \uC218 \uC788\uB2E4\uACE0 \uC0DD\uAC01\uD574?",
+        note: "leave + \uBAA9\uC801\uC5B4 + to\uBD80\uC815\uC0AC\uB294 \u201C~\uD558\uAC8C \uB0B4\uBC84\uB824 \uB450\uB2E4\u201D \u2014 leave me to die. leave it to me(\uB098\uC5D0\uAC8C \uB9E1\uACA8)\uCC98\uB7FC leave \uC758 \uC4F0\uC784\uC740 \uB113\uC2B5\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Just gotta get out, just gotta get right outta here",
+        ko: "\uADF8\uB0E5 \uBE60\uC838\uB098\uAC00\uC57C \uD574, \uC5EC\uAE30\uC11C \uB2F9\uC7A5 \uB098\uAC00\uC57C \uD574",
+        note: "get out \uC740 \u201C\uB098\uAC00\uB2E4\u201D, right \uB294 \u201C\uBC14\uB85C\xB7\uB2F9\uC7A5\u201D\uC744 \uAC15\uC870\uD558\uB294 \uBD80\uC0AC(right now \xB7 right away). outta \uB294 out of \uC758 \uAD6C\uC5B4 \uCD95\uC57D\uC785\uB2C8\uB2E4."
+      },
+      /* ---------- Outro ---------- */
+      {
+        who: "A",
+        part: "Outro",
+        en: "Nothing really matters, anyone can see",
+        ko: "\uC544\uBB34\uAC83\uB3C4 \uC815\uB9D0 \uC911\uC694\uD558\uC9C0 \uC54A\uC544, \uB204\uAD6C\uB098 \uC54C \uC218 \uC788\uC9C0",
+        note: "nothing + \uAE0D\uC815 \uB3D9\uC0AC = \u201C\uC544\uBB34\uAC83\uB3C4 ~\uD558\uC9C0 \uC54A\uB2E4\u201D. really \uB294 \uB3D9\uC0AC \uC55E\uC5D0 \uC640\uC11C \u201C\uC815\uB9D0\uB85C\u201D\uB97C \uAC15\uC870\uD558\uACE0, anyone can see \uB294 \u201C\uB204\uAC00 \uBD10\uB3C4 \uC54C \uC218 \uC788\uB2E4\u201D."
+      },
+      {
+        who: "A",
+        en: "Nothing really matters, nothing really matters to me",
+        ko: "\uC544\uBB34\uAC83\uB3C4 \uC815\uB9D0 \uC911\uC694\uD558\uC9C0 \uC54A\uC544, \uB0B4\uAC8C\uB294 \uC544\uBB34\uAC83\uB3C4",
+        note: "matter to + \uC0AC\uB78C = \u201C~\uC5D0\uAC8C \uC911\uC694\uD558\uB2E4\u201D. It doesn\u2019t matter to me(\uB0B4\uAC90 \uC0C1\uAD00\uC5C6\uC5B4)\uC640 \uAC19\uC740 \uD2C0 \u2014 \uC0AC\uB78C\uC744 \uBD99\uC77C \uB54C \uC804\uCE58\uC0AC to \uB97C \uAF2D \uC501\uB2C8\uB2E4."
+      },
+      {
+        who: "A",
+        en: "Any way the wind blows",
+        ko: "\uBC14\uB78C \uBD80\uB294 \uB300\uB85C",
+        note: "any way + \uC8FC\uC5B4 + \uB3D9\uC0AC\uB294 \u201C~\uD558\uB294 \uB300\uB85C\u201D \u2014 whatever way the wind blows \uB97C \uC904\uC778 \uAD6C\uC5B4\uCCB4\uC785\uB2C8\uB2E4. \uC55E \uBB38\uC7A5\uACFC \uC774\uC5B4 \u201C\uACB0\uAD6D \uD758\uB7EC\uAC00\uB294 \uB300\uB85C\u201D\uB77C\uB294 \uC5EC\uC6B4\uC744 \uB0A8\uAE41\uB2C8\uB2E4."
+      }
+    ],
+    notes: [
+      {
+        tag: "\uD328\uD134",
+        title: "be caught in ~ / no escape from ~",
+        body: "\u201C~\uC5D0 \uD718\uB9D0\uB9AC\uB2E4 / ~\uC5D0\uC11C \uBC97\uC5B4\uB0A0 \uC218 \uC5C6\uB2E4\u201D. caught in the rain, caught in traffic, caught in the middle \uCC98\uB7FC \uC0C1\uD669\uC5D0 \uAC07\uD78C \uB290\uB08C\uC744 \uD55C \uBC88\uC5D0 \uB9D0\uD569\uB2C8\uB2E4."
+      },
+      {
+        tag: "\uD45C\uD604",
+        title: "carry on \xB7 I\u2019ve got to \xB7 face the truth",
+        body: "carry on \uC740 \u201C\uACC4\uC18D\uD558\uB2E4\u201D, I\u2019ve got to \uB294 \u201C~\uD574\uC57C \uD574\u201D, face the truth \uB294 \u201C\uD604\uC2E4\uC744 \uC9C1\uC2DC\uD558\uB2E4\u201D. \uC14B \uB2E4 \uD68C\uD654\uC5D0\uC11C \uADF8\uB300\uB85C \uC4F0\uB294 \uB369\uC5B4\uB9AC \uD45C\uD604\uC785\uB2C8\uB2E4."
+      },
+      {
+        tag: "\uAD00\uC6A9",
+        title: "easy come, easy go \xB7 send shivers down one\u2019s spine",
+        body: "\uC27D\uAC8C \uC5BB\uC740 \uAC83\uC740 \uC27D\uAC8C \uC783\uB294\uB2E4 / \uB4F1\uACE8\uC774 \uC624\uC2F9\uD558\uB2E4. \uAD00\uC6A9\uAD6C\uB294 \uB2E8\uC5B4\uB97C \uD558\uB098\uC529 \uD574\uC11D\uD558\uC9C0 \uB9D0\uACE0 \uD1B5\uC9F8\uB85C \uC678\uC6CC\uC57C \uBC14\uB85C \uB098\uC635\uB2C8\uB2E4."
+      },
+      {
+        tag: "\uBB38\uBC95",
+        title: "if \uC808\uC740 \uD604\uC7AC\uD615\uC73C\uB85C \uBBF8\uB798\uB97C \uB9D0\uD55C\uB2E4",
+        body: "\u201CIf I\u2019m not back tomorrow\u201D \uCC98\uB7FC if \uC548\uC5D0\uC11C\uB294 \uBBF8\uB798 \uC77C\uB3C4 \uD604\uC7AC\uD615\uC744 \uC501\uB2C8\uB2E4. \uACB0\uACFC \uC808\uC5D0 carry on \uAC19\uC740 \uC694\uCCAD\xB7\uBA85\uB839\uC744 \uBD99\uC774\uBA74 \u201C~\uD558\uBA74 ~\uD574 \uC918\u201D\uAC00 \uB429\uB2C8\uB2E4."
+      }
+    ],
+    quiz: [
+      {
+        q: "\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: \u201C___ in a landslide, no escape from reality.\u201D",
+        options: ["Caught", "Catch", "Catching", "Catches"],
+        answer: 0,
+        why: "be caught in ~ \uC740 \u201C~\uC5D0 \uD718\uB9D0\uB9AC\uB2E4\u201D\uB85C, \uACFC\uAC70\uBD84\uC0AC caught \uB97C \uC501\uB2C8\uB2E4. \uC8FC\uC5B4 \uC5C6\uC774 \uC2DC\uC791\uD558\uB294 \uAC00\uC0AC\uB77C be \uB3D9\uC0AC\uAC00 \uC0DD\uB7B5\uB41C \uD615\uD0DC\uC785\uB2C8\uB2E4."
+      },
+      {
+        q: "\u201CEasy come, easy go\u201D \uC758 \uB73B\uC73C\uB85C \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uAC83\uC740?",
+        options: ["\uC27D\uAC8C \uC5BB\uC740 \uAC83\uC740 \uC783\uAE30\uB3C4 \uC27D\uB2E4", "\uCC9C\uCC9C\uD788 \uAC00\uC57C \uC624\uB798 \uAC04\uB2E4", "\uC624\uB294 \uC0AC\uB78C \uAC00\uB294 \uC0AC\uB78C \uC788\uB2E4", "\uC26C\uC6B4 \uAE38\uC774 \uC88B\uC740 \uAE38\uC774\uB2E4"],
+        answer: 0,
+        why: "come(\uC624\uB2E4)\uACFC go(\uAC00\uB2E4)\uB97C \uB300\uCE6D\uC73C\uB85C \uB193\uC544 \u201C\uC5BB\uAE30 \uC26C\uC6B4 \uAC83\uC740 \uC783\uAE30\uB3C4 \uC27D\uB2E4\u201D\uB294 \uB73B\uC744 \uB9CC\uB4ED\uB2C8\uB2E4."
+      },
+      {
+        q: "\uBE48\uCE78\uC5D0 \uC54C\uB9DE\uC740 \uB9D0: \u201CSends shivers ___ my spine.\u201D",
+        options: ["down", "up", "on", "along"],
+        answer: 0,
+        why: "\uB4F1\uC904\uAE30\uB97C \uD0C0\uACE0 \uB0B4\uB824\uAC00\uB294 \uB290\uB08C\uC774\uB77C down \uC744 \uC501\uB2C8\uB2E4. send shivers down one\u2019s spine \uC73C\uB85C \uD1B5\uC9F8\uB85C \uC678\uC6CC \uB450\uC138\uC694."
+      },
+      {
+        q: "\u201CGotta leave you all behind and face the truth\u201D \uC5D0\uC11C leave A behind \uC758 \uB73B\uC740?",
+        options: ["A\uB97C \uB450\uACE0 \uB5A0\uB098\uB2E4", "A\uB97C \uB370\uB9AC\uACE0 \uAC00\uB2E4", "A\uB97C \uB3CC\uB824\uC8FC\uB2E4", "A\uB97C \uAE30\uB2E4\uB9AC\uB2E4"],
+        answer: 0,
+        why: "leave behind \uB294 \u201C\uB4A4\uC5D0 \uB0A8\uACA8 \uB450\uACE0 \uAC00\uB2E4\u201D. \uAC00\uBC29\uC744 \uB450\uACE0 \uB0B4\uB9B4 \uB54C\uB3C4 I left my bag behind \uB77C\uACE0 \uD569\uB2C8\uB2E4."
+      }
+    ],
+    real: {
+      qEn: "Think of a time you had to leave something behind and face the truth. What happened, and what did you tell yourself to carry on?",
+      qKo: "\uBB34\uC5B8\uAC00\uB97C \uB4A4\uC5D0 \uB450\uACE0 \uD604\uC2E4\uC744 \uB9C8\uC8FC\uD574\uC57C \uD588\uB358 \uB54C\uAC00 \uC788\uB098\uC694? \uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uACE0, \uACC4\uC18D \uB098\uC544\uAC00\uB824\uACE0 \uC2A4\uC2A4\uB85C\uC5D0\uAC8C \uBB50\uB77C\uACE0 \uB9D0\uD588\uB098\uC694? \uC624\uB298 \uBC30\uC6B4 \uD45C\uD604(carry on \xB7 face the truth \xB7 leave behind \xB7 easy come, easy go \xB7 caught in ~)\uC744 \uB123\uC5B4 \uB2F5\uD574 \uBCF4\uC138\uC694."
+    }
+  }
+];
+
 // src/data/tutorial-tour-more.ts
 var TOUR_MORE = {
   "tour-airport": [
@@ -68970,11 +69165,17 @@ var TUTORIAL_MODES = [
     icon: "\u{1F3AF}",
     sub: "IH \uBE48\uCD9C \uC9C8\uBB38 \uC720\uD615 \xD7 \uC0C1\uD669\uC73C\uB85C \uB2F5\uBCC0 \uAD6C\uC870 \uC7A1\uAE30",
     skipCategory: false
+  },
+  {
+    id: "song",
+    label: "\uB178\uB798",
+    icon: "\u{1F3B5}",
+    sub: "\uBA85\uACE1 \uAC00\uC0AC\uB97C \uD55C \uC904\uC529 \uB530\uB77C \uBD80\uB974\uBA70 \uD45C\uD604 \uC775\uD788\uAE30",
+    skipCategory: false
   }
 ];
 var TUTORIAL_SOON_MODES = [
   { id: "movie", label: "\uC601\uD654", icon: "\u{1F3AC}", sub: "\uC601\uD654 \uC7A5\uBA74\uC758 \uB300\uC0AC\uB97C \uB530\uB77C \uB9D0\uD558\uBA70 \uC775\uD788\uAE30" },
-  { id: "song", label: "\uB178\uB798", icon: "\u{1F3B5}", sub: "\uAC00\uC0AC\uB97C \uD55C \uC904\uC529 \uB530\uB77C \uBD80\uB974\uBA70 \uD45C\uD604 \uC775\uD788\uAE30" },
   { id: "animation", label: "\uC560\uB2C8\uBA54\uC774\uC158", icon: "\u{1F3A8}", sub: "\uC9E7\uC740 \uC560\uB2C8\uBA54\uC774\uC158 \uC7A5\uBA74\uC73C\uB85C \uB4E3\uACE0 \uB9D0\uD558\uAE30" },
   { id: "story", label: "\uB3D9\uD654", icon: "\u{1F4D6}", sub: "\uB3D9\uD654\uB97C \uB530\uB77C \uC77D\uC73C\uBA70 \uBB38\uC7A5\uACFC \uC5B4\uD718 \uC775\uD788\uAE30" }
 ];
@@ -69006,11 +69207,13 @@ function categoriesForMode(mode) {
   if (mode === "tour") return TOUR_CATEGORIES;
   if (mode === "opic") return OPIC_TYPE_CATEGORIES;
   if (mode === "feel") return FEEL_CATEGORIES;
+  if (mode === "song") return SONG_CATEGORIES;
   return [];
 }
 function lessonsForMode(mode) {
   if (mode === "tour") return TOUR_LESSONS;
   if (mode === "feel") return FEEL_LESSONS;
+  if (mode === "song") return SONG_LESSONS;
   return opicLessons();
 }
 function findLesson(mode, catId, opicSitId) {
@@ -69021,6 +69224,7 @@ function findLesson(mode, catId, opicSitId) {
     return list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
   }
   if (mode === "feel") return list.find((l) => l.id === catId) ?? list[0];
+  if (mode === "song") return list.find((l) => l.catId === catId) ?? list[0];
   return list.find((l) => l.catId === catId) ?? list[0];
 }
 function opicLessonId(typeId, sitId) {
@@ -69048,6 +69252,7 @@ function lessonSets(lesson) {
 
 // src/components/ExamTab.tsx
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+var EXAM_MODES = TUTORIAL_MODES.filter((m) => m.id !== "song");
 var STEP_LABELS = ["\uBAA8\uB4DC", "\uCE74\uD14C\uACE0\uB9AC", "\uC2E4\uC804"];
 function ExamTab({
   mode,
@@ -69058,7 +69263,6 @@ function ExamTab({
   sitId,
   onCat,
   onSit,
-  catLabel,
   question,
   model,
   answer,
@@ -69067,7 +69271,6 @@ function ExamTab({
   onAnswerChange,
   onSubmit,
   onRetry,
-  onAnother,
   onNext,
   starred,
   onToggleStar,
@@ -69085,7 +69288,7 @@ function ExamTab({
     }) }),
     step === 1 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "card course-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h2", { className: "course-h", children: "\uC5B4\uB5A4 \uC0C1\uD669\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "mode-cards", children: TUTORIAL_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "mode-card" + (mode === m.id ? " is-on" : ""), onClick: () => onMode(m.id), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "mode-cards", children: EXAM_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "mode-card" + (mode === m.id ? " is-on" : ""), onClick: () => onMode(m.id), children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "mode-ico", "aria-hidden": "true", children: m.icon }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: m.label }),
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("i", { children: m.sub })
@@ -69130,13 +69333,7 @@ function ExamTab({
     step === 3 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
       PracticeStage,
       {
-        left: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "type-badge", children: [
-          "\uC2E4\uC804 \xB7 ",
-          catLabel
-        ] }),
         question,
-        onAnother,
-        anotherLabel: "\uB2E4\uB978 \uBB38\uC81C\uB85C \uBC14\uAFB8\uAE30",
         rightExtra: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "q-ico star-ico" + (starred ? " is-on" : ""), type: "button", "aria-label": "\uBCF5\uC2B5\uC7A5\uC5D0 \uB2F4\uAE30", title: "\uBCF5\uC2B5\uC7A5\uC5D0 \uB2F4\uAE30", onClick: onToggleStar, children: starred ? "\u2605" : "\u2606" }),
         answer,
         submitted,
@@ -69238,7 +69435,7 @@ function Header({
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "brand-icon", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(BrandMark, { className: "brand-bag" }) }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "brand-txt", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "brand-kicker", children: "\uC601\uC5B4\uC2A4\uD53C\uD0B9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "title-row", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h1", { title: `${text2.title} \u2014 ${text2.sub}`, children: text2.title }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h1", { className: "sr-only", children: text2.title }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "sub-row", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { title: `${streak}\uC77C \uC5F0\uC18D \xB7 ${done}/${total} \uB9C8\uC2A4\uD130`, children: [
         "\u{1F525} ",
         streak,
@@ -70775,6 +70972,263 @@ function Toast({ text: text2 }) {
 // src/components/TutorialTab.tsx
 var import_react13 = __toESM(require_react(), 1);
 
+// src/lib/line-note.ts
+var PHRASES = [
+  { tag: "\uD45C\uD604", key: "i was wondering", text: "I was wondering (if) ~ \u2014 \uBD80\uD0C1\uC744 \uBD80\uB4DC\uB7FD\uAC8C \uAEBC\uB0B4\uB294 \uCCAB\uBA38\uB9AC. \uACFC\uAC70\uD615\uC73C\uB85C \uB9D0\uD574 \uD55C \uBC1C \uBB3C\uB7EC\uC120 \uB290\uB08C\uC744 \uB0C5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "i'm looking for", text: "I\u2019m looking for ~ \u2014 \u201C~\uC744 \uCC3E\uACE0 \uC788\uC5B4\uC694\u201D. \uBB3C\uAC74\xB7\uAE38\xB7\uC0AC\uB78C\uC744 \uBB3C\uC744 \uB54C \uAC00\uC7A5 \uBA3C\uC800 \uB098\uC624\uB294 \uD2C0\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "i have a reservation", text: "I have a reservation \u2014 \uC608\uC57D\uC744 \uBC1D\uD788\uB294 \uAE30\uBCF8 \uBB38\uC7A5. for + \uC778\uC6D0, under the name + \uC774\uB984\uC744 \uBD99\uC774\uBA74 \uB05D\uB0A9\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "how long does it take", text: "How long does it take (to ~)? \u2014 \uAC78\uB9AC\uB294 \uC2DC\uAC04\uC744 \uBB3B\uB294 \uACF5\uC2DD. take \uB294 \u201C(\uC2DC\uAC04\uC774) \uAC78\uB9AC\uB2E4\u201D\uB77C \uC8FC\uC5B4\uAC00 it \uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "how much is", text: "How much is/are ~? \u2014 \uAC12\uC744 \uBB3B\uB294 \uAE30\uBCF8\uD615. \uC140 \uC218 \uC788\uB294 \uBCF5\uC218\uBA74 are \uB85C \uBC1B\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "do you have", text: "Do you have ~? \u2014 \uC788\uB294\uC9C0 \uBB3B\uB294 \uAC00\uC7A5 \uBE60\uB978 \uBB38\uC7A5. \uC7AC\uACE0\xB7\uC790\uB9AC\xB7\uC2DC\uAC04 \uBAA8\uB450 \uC774 \uD2C0\uB85C \uBB3C\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "is there", text: "Is there ~? / Are there ~? \u2014 \u201C~\uAC00 \uC788\uB098\uC694?\u201D. \uB4A4\uC5D0 \uC624\uB294 \uBA85\uC0AC\uAC00 \uB2E8\uC218\uBA74 Is, \uBCF5\uC218\uBA74 Are." },
+  { tag: "\uD45C\uD604", key: "would you mind", text: "Would you mind ~ing? \u2014 \u201C~\uD574 \uC8FC\uC2DC\uACA0\uC5B4\uC694?\u201D. mind \uB4A4\uB294 \uB3D9\uBA85\uC0AC, \uC2B9\uB099\uC740 No, \uAC70\uC808\uC740 I\u2019d rather not." },
+  { tag: "\uD45C\uD604", key: "i would like", text: "I would like ~ \u2014 \uC8FC\uBB38\xB7\uC694\uCCAD\uC758 \uC815\uC911\uD55C \uAE30\uBCF8\uD615. \uCD95\uC57D\uD615 I\u2019d like \uAC00 \uD68C\uD654\uC5D0\uC11C \uD6E8\uC52C \uD754\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "i'd like", text: "I\u2019d like ~ \u2014 \uC8FC\uBB38\xB7\uC694\uCCAD\uC758 \uC815\uC911\uD55C \uAE30\uBCF8\uD615. \uB4A4\uC5D0 to\uBD80\uC815\uC0AC\uB97C \uBD99\uC774\uBA74 \u201C~\uD558\uACE0 \uC2F6\uC5B4\uC694\u201D." },
+  { tag: "\uD45C\uD604", key: "make sure", text: "make sure (that) ~ \u2014 \u201C\uBC18\uB4DC\uC2DC \uD655\uC778\uD558\uB2E4\u201D. \uC0C1\uB300\uC5D0\uAC8C \uB2F9\uBD80\uD560 \uB54C Please make sure you ~ \uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "in case", text: "in case ~ \u2014 \u201C\uD639\uC2DC ~\uD560 \uACBD\uC6B0\uC5D0 \uB300\uBE44\uD574\u201D. if \uC640 \uB2EC\uB9AC \uBBF8\uB9AC \uB300\uBE44\uD55C\uB2E4\uB294 \uB73B\uC774 \uAC15\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "as soon as", text: "as soon as ~ \u2014 \u201C~\uD558\uC790\uB9C8\uC790\u201D. \uBBF8\uB798 \uC77C\uB3C4 \uB4A4\uC5D0\uB294 \uD604\uC7AC\uD615\uC744 \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "at least", text: "at least \u2014 \u201C\uC801\uC5B4\uB3C4\u201D. \uCD5C\uC18C \uC870\uAC74\uC744 \uB9D0\uD560 \uB54C \uC22B\uC790\xB7\uC2DC\uAC04 \uC55E\uC5D0 \uBD99\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "look forward to", text: "look forward to ~ing \u2014 \u201C~\uC744 \uAE30\uB300\uD558\uB2E4\u201D. to \uB4A4\uC5D0\uB294 \uB3D9\uBA85\uC0AC\uAC00 \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "be supposed to", text: "be supposed to ~ \u2014 \u201C~\uD558\uAE30\uB85C \uB418\uC5B4 \uC788\uB2E4\u201D. \uADDC\uC815\xB7\uC57D\uC18D\uC774 \uC608\uC0C1\uACFC \uB2E4\uB97C \uB54C \uC790\uC8FC \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "had better", text: "had better + \uB3D9\uC0AC\uC6D0\uD615 \u2014 \u201C~\uD558\uB294 \uAC8C \uC88B\uACA0\uB2E4\u201D(\uAC15\uD55C \uAD8C\uACE0). \uBD80\uC815\uC740 had better not." },
+  { tag: "\uD45C\uD604", key: "get used to", text: "get used to ~ing \u2014 \u201C~\uC5D0 \uC775\uC219\uD574\uC9C0\uB2E4\u201D. be used to(~\uC5D0 \uC775\uC219\uD558\uB2E4)\uBCF4\uB2E4 \uBCC0\uD654\uC5D0 \uCD08\uC810." },
+  { tag: "\uD45C\uD604", key: "i'm not sure", text: "I\u2019m not sure (if/whether) ~ \u2014 \uD655\uC2E0\uC774 \uC5C6\uC744 \uB54C \uBD80\uB4DC\uB7FD\uAC8C \uB9D0\uD558\uB294 \uCCAB\uBA38\uB9AC. \uBC14\uB85C \uB4A4\uC5D0 if \uC808\uC744 \uBD99\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "it turns out", text: "It turns out (that) ~ \u2014 \u201C\uC54C\uACE0 \uBCF4\uB2C8 ~\uB354\uB77C\u201D. \uACBD\uD5D8\uB2F4\uC758 \uBC18\uC804\uC744 \uB9CC\uB4E4 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "as long as", text: "as long as ~ \u2014 \u201C~\uD558\uB294 \uD55C\u201D. \uC870\uAC74\uACFC \uAE30\uAC04 \uB450 \uB73B\uC774 \uC788\uC5B4 \uBB38\uB9E5\uC73C\uB85C \uAD6C\uBD84\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "by the time", text: "by the time ~ \u2014 \u201C~\uD560 \uB54C\uCBE4\uC5D0\uB294\u201D. \uB4A4 \uC808\uC740 \uC644\uB8CC\uD615\uC774 \uC790\uC8FC \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "so that", text: "so that ~ \u2014 \u201C~\uD558\uB3C4\uB85D\u201D. \uBAA9\uC801\uC744 \uB9D0\uD558\uB294 \uC5F0\uACB0\uC5B4\uB85C, \uB4A4\uC5D0 can/could \uAC00 \uC790\uC8FC \uBD99\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "even if", text: "even if ~ \u2014 \u201C\uC124\uB839 ~\uD558\uB354\uB77C\uB3C4\u201D. even though(\uBE44\uB85D ~\uC9C0\uB9CC)\uC640 \uB73B\uC774 \uB2E4\uB985\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "instead of", text: "instead of ~ \u2014 \u201C~ \uB300\uC2E0\uC5D0\u201D. \uB4A4\uC5D0\uB294 \uBA85\uC0AC\xB7\uB3D9\uBA85\uC0AC\uAC00 \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "thank you for", text: "Thank you for ~ing \u2014 \uACE0\uB9C8\uC6C0\uC740 for + \uBA85\uC0AC\xB7\uB3D9\uBA85\uC0AC\uB85C \uBD99\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "sorry to", text: "Sorry to ~ \u2014 \u201C~\uD574\uC11C \uC8C4\uC1A1\uD569\uB2C8\uB2E4\u201D. Sorry to bother you(\uADC0\uCC2E\uAC8C \uD574\uC11C \uC8C4\uC1A1\uD574\uC694)\uCC98\uB7FC \uC9E7\uAC8C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "excuse me", text: "Excuse me \u2014 \uB9D0\uC744 \uAC78\uAE30 \uC804 \uD55C\uB9C8\uB514. \uAE38\uC744 \uBB3C\uC744 \uB54C, \uC9C0\uB098\uAC08 \uB54C \uBAA8\uB450 \uC774\uAC78\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "can i get", text: "Can/Could I get ~? \u2014 \uC8FC\uBB38\xB7\uC694\uCCAD\uC758 \uAC00\uC7A5 \uD754\uD55C \uD2C0. please \uB97C \uB4A4\uC5D0 \uBD99\uC774\uBA74 \uACF5\uC190\uD574\uC9D1\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "could you", text: "Could you ~? \u2014 \uBD80\uD0C1\uC758 \uAE30\uBCF8\uD615. Can you \uBCF4\uB2E4 \uD55C \uB2E8\uACC4 \uACF5\uC190\uD558\uACE0, \uB4A4\uC5D0\uB294 \uB3D9\uC0AC\uC6D0\uD615\uC774 \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "can you", text: "Can you ~? \u2014 \uAC00\uAE4C\uC6B4 \uC0AC\uC774\uC758 \uBD80\uD0C1. \uACF5\uC190\uD558\uAC8C \uD558\uB824\uBA74 Could you \uB85C \uBC14\uAFC9\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "may i", text: "May I ~? \u2014 \uD5C8\uB77D\uC744 \uAD6C\uD558\uB294 \uAC00\uC7A5 \uC815\uC911\uD55C \uD2C0. May I ask ~? \uCC98\uB7FC \uC9C8\uBB38 \uC55E\uC5D0\uB3C4 \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "i'm here to", text: "I\u2019m here to ~ \u2014 \u201C~\uD558\uB7EC \uC654\uC5B4\uC694\u201D. \uCC3D\uAD6C\xB7\uC548\uB0B4\uB370\uC2A4\uD06C\uC5D0\uC11C \uC6A9\uAC74\uC744 \uBC1D\uD788\uB294 \uCCAB \uBB38\uC7A5\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "i need to", text: "I need to + \uB3D9\uC0AC\uC6D0\uD615 \u2014 \u201C~\uD574\uC57C \uD574\uC694\u201D. \uAE09\uD55C \uC6A9\uAC74\uC744 \uBA3C\uC800 \uB9D0\uD560 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "right away", text: "right away \u2014 \u201C\uBC14\uB85C, \uC989\uC2DC\u201D. right now(\uC9C0\uAE08)\uBCF4\uB2E4 \u201C\uACE7\uBC14\uB85C \uCC98\uB9AC\u201D\uC758 \uB290\uB08C\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "how about", text: "How about ~? \u2014 \uC81C\uC548\uD558\uB294 \uD2C0. \uB4A4\uC5D0\uB294 \uBA85\uC0AC\uB098 \uB3D9\uBA85\uC0AC\uAC00 \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "what about", text: "What about ~? \u2014 \uBE60\uB728\uB9B0 \uAC83\uC744 \uB418\uC9DA\uB294 \uC9C8\uBB38. \u201C~\uB294 \uC5B4\uB54C\uC694?\u201D\uB85C \uC81C\uC548\uC5D0\uB3C4 \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "sounds good", text: "Sounds good \u2014 \u201C\uC88B\uC544\uC694\u201D\uB77C\uB294 \uAC00\uC7A5 \uC9E7\uC740 \uB3D9\uC758. That sounds good to me \uB85C \uB298\uB9B4 \uC218 \uC788\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "no problem", text: "No problem \u2014 \uAC00\uBCBC\uC6B4 \uC2B9\uB099\xB7\uC0AC\uACFC \uC751\uB2F5. \uACA9\uC2DD \uC788\uB294 \uC790\uB9AC\uC5D0\uC11C\uB294 That\u2019s fine \uC73C\uB85C \uBC14\uAFC9\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "a little bit", text: "a little bit \u2014 \u201C\uC870\uAE08\u201D. \uD615\uC6A9\uC0AC\xB7\uBE44\uAD50\uAE09 \uC55E\uC5D0 \uBD99\uC5EC \uC815\uB3C4\uB97C \uBD80\uB4DC\uB7FD\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "kind of", text: "kind of \u2014 \uAD6C\uC5B4\uC5D0\uC11C \u201C\uC880, \uC5B4\uB290 \uC815\uB3C4\u201D. \uD655\uC2E0\uC744 \uB0AE\uCDB0 \uB9D0\uD560 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "at first", text: "at first \u2014 \u201C\uCC98\uC74C\uC5D0\uB294\u201D. at first ~, but ~ \uC73C\uB85C \uB300\uBE44\uB97C \uB9CC\uB4E4\uBA74 \uC774\uC57C\uAE30\uC5D0 \uD750\uB984\uC774 \uC0DD\uAE41\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "in the end", text: "in the end \u2014 \u201C\uACB0\uAD6D\u201D. finally(\uB9C8\uCE68\uB0B4)\uC640 \uB2EC\uB9AC \uACB0\uACFC\uB97C \uC815\uB9AC\uD558\uB294 \uB290\uB08C\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "ended up", text: "end up ~ing \u2014 \u201C\uACB0\uAD6D ~\uD558\uAC8C \uB418\uB2E4\u201D. \uACC4\uD68D\uACFC \uB2EC\uB77C\uC9C4 \uACB0\uACFC\uB97C \uB9D0\uD560 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "used to", text: "used to + \uB3D9\uC0AC\uC6D0\uD615 \u2014 \u201C\uC608\uC804\uC5D0\uB294 ~\uD588\uB2E4\u201D. \uC9C0\uAE08\uC740 \uC544\uB2CC \uC77C\uC5D0\uB9CC \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "such a", text: "such a + \uD615\uC6A9\uC0AC + \uBA85\uC0AC \u2014 \u201C\uC815\uB9D0 ~\uD55C\u201D. so + \uD615\uC6A9\uC0AC\uC640 \uB2EC\uB9AC \uBA85\uC0AC\uB97C \uD568\uAED8 \uAC15\uC870\uD569\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "one of the", text: "one of the + \uCD5C\uC0C1\uAE09 + \uBCF5\uC218\uBA85\uC0AC \u2014 \u201C\uAC00\uC7A5 ~\uD55C \uAC83 \uC911 \uD558\uB098\u201D. \uB4A4 \uBA85\uC0AC\uB294 \uBC18\uB4DC\uC2DC \uBCF5\uC218\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "too much", text: "too much + \uC140 \uC218 \uC5C6\uB294 \uBA85\uC0AC \u2014 \u201C\uB108\uBB34 \uB9CE\uC740\u201D. \uC140 \uC218 \uC788\uC73C\uBA74 too many." },
+  { tag: "\uD45C\uD604", key: "a couple of", text: "a couple of ~ \u2014 \u201C\uB450\uC5B4 \uAC1C\uC758\u201D. \uBA87 \uAC1C\uC778\uC9C0 \uC815\uD655\uD788 \uB9D0\uD558\uC9C0 \uC54A\uC744 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "by myself", text: "by myself \u2014 \u201C\uD63C\uC790\uC11C\u201D. on my own \uACFC \uAC19\uC740 \uB73B\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "take my time", text: "take one\u2019s time \u2014 \u201C\uC11C\uB450\uB974\uC9C0 \uC54A\uACE0 \uCC9C\uCC9C\uD788 \uD558\uB2E4\u201D. \uC5EC\uC720\uB97C \uB9D0\uD560 \uB54C \uC88B\uC740 \uD45C\uD604\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "worth", text: "be worth ~ing \u2014 \u201C~\uD560 \uAC00\uCE58\uAC00 \uC788\uB2E4\u201D. worth \uB4A4\uC5D0\uB294 \uB3D9\uBA85\uC0AC\uAC00 \uC635\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", key: "feel like", text: "feel like ~ing \u2014 \u201C~\uD558\uACE0 \uC2F6\uC740 \uAE30\uBD84\uC774\uB2E4\u201D. \uBA85\uC0AC\uB97C \uBD99\uC774\uBA74 \u201C~\uAC19\uC740 \uB290\uB08C\uC774\uB2E4\u201D." }
+];
+var WORD_LIST = WORDS.map((w) => ({ en: w.en.toLowerCase(), ko: w.ko, exEn: w.exEn, pos: w.pos })).sort(
+  (a, b) => b.en.length - a.en.length
+);
+function wordHit(low) {
+  for (const w of WORD_LIST) {
+    const escaped = w.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp("(^|[^a-z])" + escaped + "($|[^a-z])").test(low)) return w;
+  }
+  return null;
+}
+var USAGE = [
+  { tag: "\uD45C\uD604", test: /^actually\b/i, text: "Actually \uB294 \u201C\uC0AC\uC2E4\uC740\u201D \u2014 \uC55E\uB9D0\uC744 \uC0B4\uC9DD \uC815\uC815\uD558\uAC70\uB098 \uB367\uBD99\uC77C \uB54C \uBB38\uC7A5 \uB9E8 \uC55E\uC5D0 \uB461\uB2C8\uB2E4. \uB300\uB2F5\uC774 \uC560\uB9E4\uD560 \uB54C\uB3C4 \uC774 \uD55C \uB2E8\uC5B4\uB85C \uC2DC\uC791\uD558\uBA74 \uC790\uC5F0\uC2A4\uB7FD\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^well\b/i, text: "Well \uC740 \uB300\uB2F5\uC744 \uBC14\uB85C \uC815\uD558\uC9C0 \uBABB\uD588\uC744 \uB54C \uC2DC\uAC04\uC744 \uBC84\uB294 \uCCAB\uBA38\uB9AC \u2014 \u201C\uC74C, \uAE00\uC384\u201D \uC815\uB3C4\uC758 \uB290\uB08C\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^(honestly|to be honest)\b/i, text: "Honestly / To be honest \uB294 \u201C\uC194\uC9C1\uD788 \uB9D0\uD558\uBA74\u201D \u2014 \uB0B4 \uC18D\uB9C8\uC74C\uC744 \uAEBC\uB0B4\uAE30 \uC804\uC5D0 \uC4F0\uB294 \uCCAB\uBA38\uB9AC\uC785\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^not really\b/i, text: "Not really \uB294 \u201C\uADF8\uB807\uAC8C\uB294 \uC544\uB2CC\uB370\u201D \u2014 no \uBCF4\uB2E4 \uBD80\uB4DC\uB7EC\uC6B4 \uBD80\uC815\uC774\uB77C \uB300\uD654\uAC00 \uB04A\uAE30\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^(sure|of course|no problem)\b/i, text: "Sure / Of course / No problem \u2014 \uAC00\uBCBC\uC6B4 \uC2B9\uB099. \uACA9\uC2DD \uC788\uB294 \uC790\uB9AC\uC5D0\uC11C\uB294 Certainly \uB85C \uBC14\uAFC9\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^i mean\b/i, text: "I mean \uC740 \u201C\uADF8\uB7EC\uB2C8\uAE4C \uB0B4 \uB9D0\uC740\u201D \u2014 \uC55E\uB9D0\uC744 \uB2E4\uC2DC \uD480\uC5B4 \uC124\uBA85\uD560 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /^anyway\b/i, text: "Anyway \uB294 \u201C\uC5B4\uCA0C\uB4E0\u201D \u2014 \uC774\uC57C\uAE30\uB97C \uC815\uB9AC\uD558\uAC70\uB098 \uD654\uC81C\uB97C \uB3CC\uB9B4 \uB54C \uC501\uB2C8\uB2E4." },
+  { tag: "\uD45C\uD604", test: /\b(once|twice|three times)\b.*\b(a|per)\s+(day|week|month|year)\b/i, text: "once a week \xB7 twice a month \uCC98\uB7FC \uBE48\uB3C4\uB294 once/twice/three times + a(per) + \uAE30\uAC04\uC73C\uB85C \uB9D0\uD569\uB2C8\uB2E4." },
+  { tag: "\uB2E8\uC5B4", test: /\babout\s+(\d|a hundred|half)/i, text: "\uC22B\uC790 \uC55E about \uC740 \u201C\uB300\uB7B5\u201D \u2014 \uC815\uD655\uD558\uC9C0 \uC54A\uC740 \uC218\uB7C9\xB7\uC2DC\uAC04\uC744 \uBD80\uB4DC\uB7FD\uAC8C \uB9D0\uD569\uB2C8\uB2E4." },
+  { tag: "\uB2E8\uC5B4", test: /\b(kilo|kilos|pound|pounds|dollars|minutes|hours)\b/i, text: "\uB2E8\uC704\uB294 \uC22B\uC790 \uB4A4\uC5D0 \uBC14\uB85C \uBD99\uC5EC three kilos \xB7 twenty minutes \uCC98\uB7FC \uC501\uB2C8\uB2E4. \uC140 \uC218 \uC788\uC73C\uBA74 \uBCF5\uC218\uD615\uC744 \uC78A\uC9C0 \uB9C8\uC138\uC694." }
+];
+var GRAMMAR = [
+  {
+    tag: "\uBB38\uBC95",
+    test: /\bhave you ever\b/i,
+    text: "Have you ever + p.p.? \u2014 \uC9C0\uAE08\uAE4C\uC9C0\uC758 \uACBD\uD5D8\uC744 \uBB3B\uB294 \uD604\uC7AC\uC644\uB8CC. \uB2F5\uC740 I have / I\u2019ve never ~ \uB85C \uBC1B\uC2B5\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uC2DC\uC81C",
+    test: /\b(i've|you've|we've|they've|he's|she's)\s+\w+(ed|en|ne|wn|ne)\b/i,
+    text: "\uD604\uC7AC\uC644\uB8CC(have + p.p.) \u2014 \uACFC\uAC70\uC758 \uC77C\uC774 \uC9C0\uAE08\uACFC \uC774\uC5B4\uC9C8 \uB54C \uC501\uB2C8\uB2E4. when\xB7yesterday \uAC19\uC740 \uACFC\uAC70 \uD45C\uC9C0\uC640\uB294 \uD568\uAED8 \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uC2DC\uC81C",
+    test: /\b(going to|gonna)\b/i,
+    text: "be going to + \uB3D9\uC0AC\uC6D0\uD615 \u2014 \uC774\uBBF8 \uC815\uD55C \uACC4\uD68D\xB7\uC608\uCE21. \uADF8 \uC790\uB9AC\uC5D0\uC11C \uC815\uD55C \uC77C\uC740 will \uB85C \uB9D0\uD569\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uC2DC\uC81C",
+    test: /\b(would|'d)\b/i,
+    text: "would \u2014 \uC815\uC911\uD55C \uBD80\uD0C1(I\u2019d like, Would you)\uC774\uAC70\uB098 \uACFC\uAC70\uC758 \uC2B5\uAD00\xB7\uAC00\uC815. \uBB38\uB9E5\uC73C\uB85C \uACE8\uB77C \uC77D\uC2B5\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uC870\uB3D9\uC0AC",
+    test: /\b(could|can)\b/i,
+    text: "can/could \uB4A4\uC5D0\uB294 \uB3D9\uC0AC\uC6D0\uD615\uB9CC \uC635\uB2C8\uB2E4. could \uB294 \uACFC\uAC70\uBCF4\uB2E4 \u201C\uACF5\uC190\uD55C \uD604\uC7AC\u201D\uB85C \uB354 \uC790\uC8FC \uC4F0\uC785\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uC870\uB3D9\uC0AC",
+    test: /\b(must|should|might|may)\b/i,
+    text: "\uC870\uB3D9\uC0AC \uB4A4\uB294 \uB3D9\uC0AC\uC6D0\uD615 \u2014 must(\uBC18\uB4DC\uC2DC), should(\uD558\uB294 \uAC8C \uC88B\uB2E4), might/may(\uC544\uB9C8)\uB85C \uD655\uC2E0\uC758 \uAC15\uB3C4\uAC00 \uB2E4\uB985\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uBB38\uBC95",
+    test: /^(what|how|where|when|who|why|which)\b/i,
+    text: "\uC758\uBB38\uC0AC\uAC00 \uBA3C\uC800 \uC624\uB294 \uC9C8\uBB38 \u2014 \uC758\uBB38\uC0AC \uB4A4\uC5D0 \uC870\uB3D9\uC0AC\xB7be \uB3D9\uC0AC\uB97C \uB450\uACE0 \uC8FC\uC5B4\uB97C \uC138\uC6C1\uB2C8\uB2E4(Where do you ~? / How long does it take?)."
+  },
+  {
+    tag: "\uBB38\uBC95",
+    test: /\?$/,
+    text: "\uC758\uBB38\uBB38\uC740 \uC870\uB3D9\uC0AC\xB7be \uB3D9\uC0AC\uB97C \uC8FC\uC5B4 \uC55E\uC73C\uB85C \uBCF4\uB0C5\uB2C8\uB2E4. \uB300\uB2F5\uD560 \uB54C\uB294 \uC9C8\uBB38\uC758 \uC870\uB3D9\uC0AC\uB97C \uADF8\uB300\uB85C \uBC1B\uC544 \uC9E7\uAC8C \uB2F5\uD569\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uBB38\uBC95",
+    test: /\b(don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't)\b/i,
+    text: "\uCD95\uC57D \uBD80\uC815\uBB38 \u2014 \uD68C\uD654\uC5D0\uC11C\uB294 do not \uBCF4\uB2E4 don\u2019t \uD615\uD0DC\uAC00 \uAE30\uBCF8\uC785\uB2C8\uB2E4. \uC8FC\uC5B4\uAC00 3\uC778\uCE6D \uB2E8\uC218\uBA74 doesn\u2019t."
+  },
+  {
+    tag: "\uC2DC\uC81C",
+    test: /\b(was|were|did|had)\b/i,
+    text: "\uACFC\uAC70 \uC2DC\uC81C \u2014 \uC774\uBBF8 \uB05D\uB09C \uC77C. yesterday \xB7 last week \xB7 ago \uAC19\uC740 \uD45C\uC9C0\uC640 \uD568\uAED8 \uC4F0\uBA74 \uC790\uC5F0\uC2A4\uB7FD\uC2B5\uB2C8\uB2E4."
+  },
+  {
+    tag: "\uBB38\uBC95",
+    test: /\b(if|unless)\b/i,
+    text: "\uC870\uAC74\uBB38 \u2014 if \uC808\uC740 \uBBF8\uB798 \uC77C\uB3C4 \uD604\uC7AC\uD615\uC73C\uB85C \uC501\uB2C8\uB2E4. unless \uB294 \u201C~\uD558\uC9C0 \uC54A\uC73C\uBA74\u201D."
+  },
+  {
+    tag: "\uAD00\uC0AC",
+    test: /\b(a|an)\b[^.]*\bthe\b|\bthe\b/i,
+    text: "the \uB294 \uC774\uBBF8 \uC815\uD574\uC9C4 \uAC83, a/an \uC740 \uCC98\uC74C \uAEBC\uB0B4\uB294 \uAC83. \uAC19\uC740 \uBA85\uC0AC\uB97C \uB450 \uBC88\uC9F8 \uB9D0\uD560 \uB54C the \uB85C \uBC14\uB01D\uB2C8\uB2E4."
+  }
+];
+var STOP = /* @__PURE__ */ new Set([
+  "it's",
+  "i'm",
+  "you're",
+  "we're",
+  "they're",
+  "that's",
+  "there's",
+  "let's",
+  "isn't",
+  "don't",
+  "doesn't",
+  "didn't",
+  "can't",
+  "won't",
+  "couldn't",
+  "wouldn't",
+  "actually",
+  "honestly",
+  "really",
+  "maybe",
+  "usually",
+  "sometimes",
+  "probably",
+  "definitely",
+  "the",
+  "and",
+  "you",
+  "that",
+  "this",
+  "have",
+  "with",
+  "for",
+  "from",
+  "your",
+  "just",
+  "very",
+  "really",
+  "there",
+  "here",
+  "what",
+  "when",
+  "where",
+  "would",
+  "could",
+  "should",
+  "about",
+  "into",
+  "than",
+  "then",
+  "them",
+  "they",
+  "some",
+  "like",
+  "want",
+  "need",
+  "much",
+  "many",
+  "make",
+  "made",
+  "been",
+  "were",
+  "will",
+  "well",
+  "good",
+  "more",
+  "most",
+  "also",
+  "even",
+  "only",
+  "over",
+  "back",
+  "down",
+  "time",
+  "because"
+]);
+function keyPhrase(en) {
+  const words = en.replace(/[.,!?;:"]/g, " ").split(/\s+/).filter(Boolean);
+  let best = "";
+  for (let i = 0; i < words.length; i += 1) {
+    const w = words[i];
+    const clean = w.replace(/[^A-Za-z']/g, "");
+    if (clean.length < 4 || STOP.has(clean.toLowerCase())) continue;
+    const chunk = words.slice(i, Math.min(words.length, i + 2)).join(" ").replace(/[.,!?;:"]/g, "");
+    if (chunk.length > best.length) best = chunk;
+    if (clean.length > best.length) best = clean;
+  }
+  return best;
+}
+function lineNote(line) {
+  const hand = (line.note || "").trim();
+  if (hand) return { tag: "\uD45C\uD604", text: hand };
+  const en = line.en || "";
+  const low = en.toLowerCase();
+  const pat = PATTERNS.find((p) => p.key && low.indexOf(p.key.toLowerCase()) >= 0);
+  if (pat) return { tag: "\uD328\uD134", text: pat.structure + " \u2014 " + pat.point };
+  const phrase = PHRASES.find((p) => low.indexOf(p.key) >= 0);
+  if (phrase) return { tag: phrase.tag, text: phrase.text };
+  const word = wordHit(low);
+  if (word) {
+    return {
+      tag: "\uB2E8\uC5B4",
+      text: word.en + " (" + word.pos + ") " + word.ko + " \u2014 \uC608: " + word.exEn
+    };
+  }
+  const usage = USAGE.find((g) => g.test.test(en));
+  if (usage) return { tag: usage.tag, text: usage.text };
+  const rule = GRAMMAR.find((g) => g.test.test(en));
+  if (rule) return { tag: rule.tag, text: rule.text };
+  const key = keyPhrase(en) || en.trim();
+  const koShort = (line.ko || "").trim();
+  return {
+    tag: "\uD65C\uC6A9",
+    text: "\u300C" + key + "\u300D\uB97C \uD55C \uB369\uC5B4\uB9AC\uB85C \uC678\uC6CC \uB450\uC138\uC694 \u2014 " + (koShort ? "\u201C" + koShort + "\u201D" : "\uC774 \uB300\uC0AC") + "\uC5D0\uC11C \uADF8 \uBD80\uBD84\uB9CC \uB0B4 \uC0C1\uD669\uC73C\uB85C \uBC14\uAFB8\uBA74 \uAC19\uC740 \uD2C0\uB85C \uBC14\uB85C \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+  };
+}
+
 // src/lib/tts.ts
 var ttsAudio = null;
 var ttsToken = 0;
@@ -70917,7 +71371,8 @@ var SKY = {
   desk: ["#E2E7F0", "#F7F9FC"],
   hobby: ["#FFE6DE", "#FFF8F5"],
   travel: ["#D9EEFF", "#F3FAFF"],
-  phone: ["#E6E4F1", "#F8F7FC"]
+  phone: ["#E6E4F1", "#F8F7FC"],
+  stage: ["#E7E0FF", "#FBF7FF"]
 };
 var INK = "#2B3440";
 var SOFT = "#7C8795";
@@ -71104,6 +71559,19 @@ function shapes(id) {
         /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M96 52c-10 10-10 22 0 32M224 52c10 10 10 22 0 32", stroke: "#9FB6CC", strokeWidth: "4", fill: "none", strokeLinecap: "round" }),
         /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M84 40c-16 16-16 38 0 54M236 40c16 16 16 38 0 54", stroke: "#C7D8E7", strokeWidth: "4", fill: "none", strokeLinecap: "round" })
       ] });
+    case "stage":
+      return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(import_jsx_runtime20.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M120 6l30 92h-44z", fill: "#FFFFFF", opacity: "0.55" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M200 6l-30 92h44z", fill: "#FFFFFF", opacity: "0.45" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("rect", { x: "20", y: "100", width: "280", height: "8", rx: "4", fill: "#C9BFE8" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("rect", { x: "156", y: "58", width: "8", height: "42", rx: "4", fill: INK }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("rect", { x: "140", y: "96", width: "40", height: "8", rx: "4", fill: SOFT }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("circle", { cx: "160", cy: "48", r: "12", fill: INK }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M148 44a12 12 0 0 0 24 0", stroke: "#FFFFFF", strokeWidth: "2", fill: "none" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M84 62c14-10 28-10 42 0M236 62c-14-10-28-10-42 0", stroke: "#B6A8DE", strokeWidth: "4", fill: "none", strokeLinecap: "round" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("circle", { cx: "62", cy: "46", r: "6", fill: "#FFD9A0" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("circle", { cx: "252", cy: "40", r: "6", fill: "#FFD9A0" })
+      ] });
     default:
       return null;
   }
@@ -71159,8 +71627,8 @@ function TutorialTab({
   const [soonId, setSoonId] = (0, import_react13.useState)(null);
   const current = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
   const [lineIdx, setLineIdx] = (0, import_react13.useState)(0);
-  const [showKo, setShowKo] = (0, import_react13.useState)(false);
-  const [lineKo, setLineKo] = (0, import_react13.useState)({});
+  const [lineOpen, setLineOpen] = (0, import_react13.useState)({});
+  const dialogBox = (0, import_react13.useRef)(null);
   const [picks, setPicks] = (0, import_react13.useState)({});
   const [playing, setPlaying] = (0, import_react13.useState)(false);
   const playRun = (0, import_react13.useRef)(0);
@@ -71169,16 +71637,11 @@ function TutorialTab({
   (0, import_react13.useEffect)(() => {
     setSetIdx(0);
     setLineIdx(0);
-    setShowKo(false);
-    setLineKo({});
+    setLineOpen({});
     setPicks({});
   }, [lessonId]);
-  const koOf = (i) => lineKo[i] === void 0 ? showKo : lineKo[i];
-  const toggleLineKo = (i) => setLineKo((prev) => ({ ...prev, [i]: !(prev[i] === void 0 ? showKo : prev[i]) }));
-  const toggleAllKo = () => {
-    setShowKo((v) => !v);
-    setLineKo({});
-  };
+  const openOf = (i) => Boolean(lineOpen[i]);
+  const toggleLine = (i) => setLineOpen((prev) => ({ ...prev, [i]: !prev[i] }));
   const clearSafety2 = (0, import_react13.useCallback)(() => {
     if (safetyRef.current !== null) {
       clearTimeout(safetyRef.current);
@@ -71210,7 +71673,7 @@ function TutorialTab({
         return;
       }
       setLineIdx(idx);
-      setLineKo({});
+      setLineOpen({});
       const line = current.dialog[idx];
       clearSafety2();
       safetyRef.current = setTimeout(() => {
@@ -71236,11 +71699,21 @@ function TutorialTab({
     const run = playRun.current;
     setPlaying(true);
     setLineIdx(0);
-    setLineKo({});
+    setLineOpen({});
     playFrom(0, run);
   }, [current, playFrom]);
   const quiz = (0, import_react13.useMemo)(() => current ? prepareTutorialQuiz(current.quiz) : [], [current]);
   const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
+  const showAllLines = mode === "song";
+  const shownCount = showAllLines ? dialogLines.length : lineIdx + 1;
+  (0, import_react13.useEffect)(() => {
+    const box = dialogBox.current;
+    if (!box) return;
+    const fresh = box.querySelector(".is-fresh");
+    if (!fresh) return;
+    const top = fresh.offsetTop - box.clientHeight / 2;
+    if (top > 0) box.scrollTop = top;
+  }, [lineIdx, showAllLines]);
   const switchSet = () => {
     if (sets.length < 2) return;
     stopPlay();
@@ -71251,8 +71724,7 @@ function TutorialTab({
       return others[Math.floor(Math.random() * others.length)] ?? now;
     });
     setLineIdx(0);
-    setShowKo(false);
-    setLineKo({});
+    setLineOpen({});
     setPicks({});
   };
   const goNextStep = () => {
@@ -71331,8 +71803,8 @@ function TutorialTab({
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "mode-soon-note", id: "modeSoonNote", role: "status", "aria-live": "polite", children: soonId ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} \u2014 ${TUTORIAL_SOON_NOTE}` : "" })
     ] }),
     step === 2 && mode && mode !== "opic" && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "card course-card", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h2", { className: "course-h", children: mode === "feel" ? "\uC5B4\uB5A4 \uB290\uB08C \uD750\uB984\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" : "\uC5EC\uD589\uC5D0\uC11C \uB9CC\uB098\uB294 \uC0C1\uD669" }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "course-sub", children: mode === "feel" ? "\uAC10\uC815 \uD750\uB984 \xB7 \uC544\uC26C\uC6C0 \xB7 \uC8FC\uC81C \uC804\uD658 \uC911 \uD558\uB098\uB97C \uACE0\uB974\uBA74 \uADF8 \uD750\uB984\uC758 \uB300\uD654\uAC00 \uC2DC\uC791\uB3FC\uC694." : "10\uAC00\uC9C0 \uC0C1\uD669 \uC911 \uD558\uB098\uB97C \uACE0\uB974\uBA74 \uADF8 \uC7A5\uBA74\uC758 \uB300\uD654\uAC00 \uC2DC\uC791\uB3FC\uC694." }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h2", { className: "course-h", children: mode === "feel" ? "\uC5B4\uB5A4 \uB290\uB08C \uD750\uB984\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" : mode === "song" ? "\uC5B4\uB5A4 \uACE1\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" : "\uC5EC\uD589\uC5D0\uC11C \uB9CC\uB098\uB294 \uC0C1\uD669" }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "course-sub", children: mode === "feel" ? "\uAC10\uC815 \uD750\uB984 \xB7 \uC544\uC26C\uC6C0 \xB7 \uC8FC\uC81C \uC804\uD658 \uC911 \uD558\uB098\uB97C \uACE0\uB974\uBA74 \uADF8 \uD750\uB984\uC758 \uB300\uD654\uAC00 \uC2DC\uC791\uB3FC\uC694." : mode === "song" ? "\uACE1\uC744 \uACE0\uB974\uBA74 \uD30C\uD2B8\uBCC4 \uAC00\uC0AC\uB97C \uD55C \uC904\uC529 \uBCF4\uBA70 \uD45C\uD604\uC744 \uC775\uD600\uC694. \uAC00\uC0AC\uB294 \uD559\uC2B5\uD560 \uAD6C\uC808\uB9CC \uC9E7\uAC8C \uC778\uC6A9\uD588\uC5B4\uC694." : "10\uAC00\uC9C0 \uC0C1\uD669 \uC911 \uD558\uB098\uB97C \uACE0\uB974\uBA74 \uADF8 \uC7A5\uBA74\uC758 \uB300\uD654\uAC00 \uC2DC\uC791\uB3FC\uC694." }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "cat-grid", children: categories.map((c) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
         "button",
         {
@@ -71393,26 +71865,16 @@ function TutorialTab({
     step === 3 && current && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "card course-card scene-card is-art-bg", children: [
         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "scene-art-bg", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(SceneArt, { id: current.art }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "scene-body", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "scene-title", children: current.title }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "dialog-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "dialog-progress", "aria-live": "polite", children: [
-            Math.min(lineIdx, dialogLines.length - 1) + 1,
-            " / ",
-            dialogLines.length
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "scene-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "scene-top-txt", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "scene-title", children: current.title }),
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "dialog-progress", "aria-live": "polite", children: [
+              Math.min(lineIdx, dialogLines.length - 1) + 1,
+              " / ",
+              dialogLines.length
+            ] })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "dialog-tools", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-              "button",
-              {
-                className: "q-ico q-ko" + (showKo ? " is-on" : ""),
-                type: "button",
-                "aria-pressed": showKo,
-                "aria-label": showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-                title: showKo ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-                onClick: toggleAllKo,
-                children: "\uD55C"
-              }
-            ),
             /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
               "button",
               {
@@ -71428,51 +71890,62 @@ function TutorialTab({
             setSwitch(true)
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "turn-dialog", children: dialogLines.slice(0, lineIdx + 1).map((line, i) => {
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "turn-dialog is-scroll", ref: dialogBox, children: dialogLines.slice(0, shownCount).map((line, i) => {
           const isMe = line.who === mySide;
           const name = current.roles[line.who === "B" ? "b" : "a"];
           const fresh = i === lineIdx;
-          const ko = koOf(i);
-          return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "bubble-row" + (isMe ? " is-me" : " is-you") + (fresh ? " is-fresh" : ""), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-who", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
-              "div",
-              {
-                className: "bubble" + (ko ? " is-ko-open" : ""),
-                role: "button",
-                tabIndex: 0,
-                "aria-expanded": ko,
-                "aria-label": line.en + " \u2014 \uD55C\uAD6D\uC5B4 " + (ko ? "\uC228\uAE30\uAE30" : "\uBCF4\uAE30"),
-                title: ko ? "\uD55C\uAD6D\uC5B4 \uC228\uAE30\uAE30" : "\uD55C\uAD6D\uC5B4 \uBCF4\uAE30",
-                onClick: () => toggleLineKo(i),
-                onKeyDown: (e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleLineKo(i);
-                  }
-                },
-                children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-en", children: line.en }),
-                  ko ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-ko", children: line.ko }) : null,
-                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-ko-hint", "aria-hidden": "true", children: "\uD55C" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-                    "button",
-                    {
-                      className: "bubble-play",
-                      type: "button",
-                      "aria-label": "\uC774 \uB300\uC0AC \uB4E3\uAE30",
-                      onKeyDown: (e) => e.stopPropagation(),
-                      onClick: (e) => {
-                        e.stopPropagation();
-                        stopPlay();
-                        onSpeak(line.en, 1);
-                      },
-                      children: "\u{1F50A}"
+          const open = openOf(i);
+          const note = lineNote(line);
+          const partBefore = line.part && line.part !== (i > 0 ? dialogLines[i - 1].part : void 0);
+          return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_react13.Fragment, { children: [
+            partBefore ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "lyric-part", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: line.part }) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "bubble-row" + (isMe ? " is-me" : " is-you") + (fresh ? " is-fresh" : ""), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-who", children: name }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+                "div",
+                {
+                  className: "bubble" + (open ? " is-ko-open" : ""),
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-expanded": open,
+                  "aria-label": line.en + " \u2014 \uD574\uC124 " + (open ? "\uC811\uAE30" : "\uBCF4\uAE30"),
+                  title: open ? "\uD574\uC124 \uC811\uAE30" : "\uD55C\uAE00 \uD574\uC11D\uACFC \uBC30\uC6B8 \uC810 \uBCF4\uAE30",
+                  onClick: () => toggleLine(i),
+                  onKeyDown: (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleLine(i);
                     }
-                  )
-                ]
-              }
-            )
+                  },
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-en", children: line.en }),
+                    open ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "bubble-ko", children: line.ko }),
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "bubble-note", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-note-tag", children: note.tag }),
+                        note.text
+                      ] })
+                    ] }) : null,
+                    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "bubble-ko-hint", "aria-hidden": "true", children: "\uD574\uC124" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+                      "button",
+                      {
+                        className: "bubble-play",
+                        type: "button",
+                        "aria-label": "\uC774 \uB300\uC0AC \uB4E3\uAE30",
+                        onKeyDown: (e) => e.stopPropagation(),
+                        onClick: (e) => {
+                          e.stopPropagation();
+                          stopPlay();
+                          onSpeak(line.en, 1);
+                        },
+                        children: "\u{1F50A}"
+                      }
+                    )
+                  ]
+                }
+              )
+            ] })
           ] }, i);
         }) }),
         /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "turn-nav", children: [
@@ -71484,7 +71957,7 @@ function TutorialTab({
               disabled: lineIdx === 0,
               onClick: () => {
                 stopPlay();
-                setLineKo({});
+                setLineOpen({});
                 setLineIdx((v) => Math.max(0, v - 1));
               },
               children: "\u2039 Prev"
@@ -71498,7 +71971,7 @@ function TutorialTab({
               disabled: dialogDone,
               onClick: () => {
                 stopPlay();
-                setLineKo({});
+                setLineOpen({});
                 setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
               },
               children: "Next \u203A"
@@ -71524,50 +71997,45 @@ function TutorialTab({
         ] }, note.title)) })
       ] })
     ] }),
-    step === 4 && current && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "card course-card", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "course-head exam-bar practice-top", children: setSwitch(true) }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("ol", { className: "turn-quiz-list", children: quiz.map((item, qi) => {
-        const picked = picks[qi];
-        const answered = picked !== void 0;
-        const correct = answered && picked === item.answer;
-        return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("li", { className: "turn-quiz", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "turn-quiz-q", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "note-num", children: qi + 1 }),
-            item.q
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "quiz-options", children: item.options.map((opt, oi) => {
-            let cls = "quiz-opt";
-            if (answered && oi === item.answer) cls += " is-answer";
-            else if (answered && oi === picked) cls += " is-wrong";
-            return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
-              "button",
-              {
-                type: "button",
-                className: cls,
-                disabled: answered,
-                onClick: () => setPicks((prev) => ({ ...prev, [qi]: oi })),
-                children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "quiz-opt-num", "aria-hidden": "true", children: oi + 1 }),
-                  /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "quiz-opt-txt", children: opt })
-                ]
-              },
-              opt + oi
-            );
-          }) }),
-          answered ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: correct ? "quiz-inline is-right" : "quiz-inline is-wrong", role: "status", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { children: correct ? "\u2713 \uC815\uB2F5" : "\u2717 \uC624\uB2F5 \u2014 \uC815\uB2F5: " + item.options[item.answer] }),
-            " \xB7 ",
-            item.why
-          ] }) : null
-        ] }, item.q);
-      }) })
-    ] }),
-    step === 5 && current && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_jsx_runtime21.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+    step === 4 && current && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "card course-card", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "turn-quiz-wrap is-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("ol", { className: "turn-quiz-list", children: quiz.map((item, qi) => {
+      const picked = picks[qi];
+      const answered = picked !== void 0;
+      const correct = answered && picked === item.answer;
+      return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("li", { className: "turn-quiz", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "turn-quiz-q", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "note-num", children: qi + 1 }),
+          item.q
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "quiz-options", children: item.options.map((opt, oi) => {
+          let cls = "quiz-opt";
+          if (answered && oi === item.answer) cls += " is-answer";
+          else if (answered && oi === picked) cls += " is-wrong";
+          return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+            "button",
+            {
+              type: "button",
+              className: cls,
+              disabled: answered,
+              onClick: () => setPicks((prev) => ({ ...prev, [qi]: oi })),
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "quiz-opt-num", "aria-hidden": "true", children: oi + 1 }),
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "quiz-opt-txt", children: opt })
+              ]
+            },
+            opt + oi
+          );
+        }) }),
+        answered ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: correct ? "quiz-inline is-right" : "quiz-inline is-wrong", role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { children: correct ? "\u2713 \uC815\uB2F5" : "\u2717 \uC624\uB2F5 \u2014 \uC815\uB2F5: " + item.options[item.answer] }),
+          " \xB7 ",
+          item.why
+        ] }) : null
+      ] }, item.q);
+    }) }) }) }),
+    step === 5 && current && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
       PracticeStage,
       {
-        left: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "type-badge", children: "\uC2E4\uC804 \xB7 \uC751\uC6A9 \uC9C8\uBB38" }),
         question: current.real,
-        onAnother: sets.length > 1 ? switchSet : void 0,
         answer,
         submitted,
         onAnswerChange,
@@ -71576,21 +72044,11 @@ function TutorialTab({
         aiPrompt: "\uC601\uC5B4\uC2A4\uD53C\uD0B9 \uD29C\uD1A0\uB9AC\uC5BC\uC5D0\uC11C \uBC29\uAE08 \uC81C\uCD9C\uD55C \uC2E4\uC804 \uB2F5\uBCC0\uC744 \uD53C\uD074\uC774 \uAC80\uD1A0\uD574 \uC918",
         hint: "\uC81C\uCD9C\uD55C \uB2F5\uBCC0\uC740 \uC0AC\uC774\uB4DC \uBA54\uB274(\u2630) \u2192 \uAE30\uB85D \u2192 \uD29C\uD1A0\uB9AC\uC5BC \uB2F5\uBCC0\uC5D0 \uC313\uC5EC\uC694."
       }
-    ) }),
-    step < 5 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "course-next", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "btn primary full", type: "button", onClick: goNextStep, disabled: !canNext, children: step === 1 ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uCE74\uD14C\uACE0\uB9AC \uACE0\uB974\uAE30 \u2192" : step === 2 ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uAC1C\uB150 \uBCF4\uAE30 \u2192" : step === 3 ? "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uC5F0\uC2B5\uD558\uAE30 \u2192" : "\uB2E4\uC74C \uB2E8\uACC4 \xB7 \uC2E4\uC804 \uBB38\uC81C \u2192" }) }) : null,
-    step > 1 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "course-back", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
-      "button",
-      {
-        className: "counter-btn",
-        type: "button",
-        onClick: () => goStep(step - 1),
-        children: [
-          "\u2039 ",
-          STEP_LABELS2[step - 2],
-          " \uB2E8\uACC4\uB85C"
-        ]
-      }
-    ) }) : null
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "course-stepbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "btn stepbar-btn course-btn-prev", type: "button", onClick: () => goStep(step - 1), disabled: step <= 1, children: "\u2190 \uC774\uC804 \uB2E8\uACC4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { className: "btn primary stepbar-btn course-btn-next", type: "button", onClick: goNextStep, disabled: step >= 5 || !canNext, children: "\uB2E4\uC74C \uB2E8\uACC4 \u2192" })
+    ] })
   ] });
 }
 
@@ -72070,7 +72528,7 @@ function reviewAnswer(text2, item) {
 }
 
 // src/lib/exam.ts
-var STOP = /* @__PURE__ */ new Set([
+var STOP2 = /* @__PURE__ */ new Set([
   "the",
   "your",
   "you",
@@ -72138,7 +72596,7 @@ var TYPE_NAME = {
   now: "\uD604\uC7AC\xB7\uBB18\uC0AC"
 };
 function questionKeywords(qEn) {
-  const words = String(qEn).toLowerCase().replace(/[^a-z' -]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !STOP.has(w));
+  const words = String(qEn).toLowerCase().replace(/[^a-z' -]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !STOP2.has(w));
   const picked = [];
   words.forEach((w) => {
     if (picked.length < 3 && picked.indexOf(w) < 0) picked.push(w);
@@ -72326,6 +72784,7 @@ function initialState() {
 function defaultsForMode(mode) {
   if (mode === "tour") return { tutorialCat: "airport", tutorialSit: "home", tutorialStep: 2 };
   if (mode === "opic") return { tutorialCat: "desc", tutorialSit: "home", tutorialStep: 2 };
+  if (mode === "song") return { tutorialCat: "queen-bohemian", tutorialSit: "home", tutorialStep: 2 };
   return { tutorialCat: "feel-good", tutorialSit: "home", tutorialStep: 2 };
 }
 function App() {
@@ -72603,6 +73062,7 @@ function App() {
   }, [examItem.id]);
   const firstCatFor = (mode) => {
     if (mode === "feel") return { catId: FEEL_CATEGORIES[0].id, sitId: "home" };
+    if (mode === "song") return { catId: "queen-bohemian", sitId: "home" };
     if (mode === "opic") return { catId: OPIC_TYPE_CATEGORIES[0].id, sitId: OPIC_SITUATIONS_NEW[0].id };
     return { catId: TOUR_CATEGORIES[0].id, sitId: "home" };
   };
@@ -72629,11 +73089,6 @@ function App() {
   const setExamStep = (step) => {
     patch({ examStep: step });
     window.scrollTo({ top: 0, behavior: "auto" });
-  };
-  const anotherExamQuestion = () => {
-    if (examSets.length < 2) return;
-    const others = examSets.map((_, i) => i).filter((i) => i !== examSetIdx);
-    patch({ examSetIdx: others[Math.floor(Math.random() * others.length)] ?? 0, examItem: null });
   };
   const nextExamQuestion = () => {
     patch({ examSetIdx: examSets.length ? (examSetIdx + 1) % examSets.length : 0, examItem: null });
@@ -72813,7 +73268,6 @@ function App() {
             sitId: st.examSitId,
             onCat: selectExamCat,
             onSit: selectExamSit,
-            catLabel: examLesson ? examLesson.catLabel : "",
             question: examSet ? examSet.real : { qEn: "", qKo: "" },
             answer: examAnswer,
             submitted: examSubmitted,
@@ -72824,7 +73278,6 @@ function App() {
             },
             onSubmit: submitExam,
             onRetry: () => setExamSubmitted(false),
-            onAnother: anotherExamQuestion,
             onNext: nextExamQuestion,
             starred: isStar(examItem.id),
             onToggleStar: toggleStar,
@@ -72921,6 +73374,9 @@ var api = {
   tourLessons: TOUR_LESSONS,
   feelLessons: FEEL_LESSONS,
   opicLessons,
+  songLessons: SONG_LESSONS,
+  songCategories: SONG_CATEGORIES,
+  lineNote,
   opicTypes: OPIC_TYPES,
   opicSits: OPIC_SITUATIONS_NEW,
   prepareTutorialQuiz,

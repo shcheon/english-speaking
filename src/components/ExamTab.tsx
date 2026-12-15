@@ -4,6 +4,9 @@ import { OPIC_SITUATIONS_NEW } from '../data/tutorial-opic';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
+/** 실전 모드가 다루는 모드 — 튜토리얼 학습의 네 모드 중 노래는 뺀 세 개 */
+const EXAM_MODES = TUTORIAL_MODES.filter((m) => m.id !== 'song');
+
 const STEP_LABELS = ['모드', '카테고리', '실전'];
 
 interface ExamTabProps {
@@ -15,8 +18,6 @@ interface ExamTabProps {
   sitId: string;
   onCat: (catId: string) => void;
   onSit: (sitId: string) => void;
-  /** 지금 고른 조합의 레슨 이름 (실전 상단 배지에 쓴다) */
-  catLabel: string;
   question: TutorialQuestion;
   /** 모범 답변 — 튜토리얼 문제에는 없어서 비어 있다 */
   model?: { en: string; ko: string };
@@ -26,7 +27,6 @@ interface ExamTabProps {
   onAnswerChange: (value: string) => void;
   onSubmit: () => void;
   onRetry: () => void;
-  onAnother: () => void;
   onNext: () => void;
   starred: boolean;
   onToggleStar: () => void;
@@ -47,7 +47,6 @@ export default function ExamTab({
   sitId,
   onCat,
   onSit,
-  catLabel,
   question,
   model,
   answer,
@@ -56,7 +55,6 @@ export default function ExamTab({
   onAnswerChange,
   onSubmit,
   onRetry,
-  onAnother,
   onNext,
   starred,
   onToggleStar,
@@ -85,7 +83,7 @@ export default function ExamTab({
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
           <div className="mode-cards">
-            {TUTORIAL_MODES.map((m) => (
+            {EXAM_MODES.map((m) => (
               <button key={m.id} type="button" className={'mode-card' + (mode === m.id ? ' is-on' : '')} onClick={() => onMode(m.id)}>
                 <span className="mode-ico" aria-hidden="true">
                   {m.icon}
@@ -152,10 +150,7 @@ export default function ExamTab({
 
       {step === 3 && (
         <PracticeStage
-          left={<span className="type-badge">실전 · {catLabel}</span>}
           question={question}
-          onAnother={onAnother}
-          anotherLabel="다른 문제로 바꾸기"
           rightExtra={
             <button className={'q-ico star-ico' + (starred ? ' is-on' : '')} type="button" aria-label="복습장에 담기" title="복습장에 담기" onClick={onToggleStar}>
               {starred ? '★' : '☆'}

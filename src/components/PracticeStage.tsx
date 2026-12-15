@@ -2,15 +2,10 @@ import { useState, type ReactNode } from 'react';
 import TranslateHelper from './TranslateHelper';
 
 interface PracticeStageProps {
-  /** 왼쪽 위 배지·설명 (화면마다 다르다) */
-  left?: ReactNode;
-  /** 질문 — 영어/한국어 */
-  question: { qEn: string; qKo: string };
-  /** 지금 세트/문제를 다른 것으로 바꾸는 단추 (없으면 숨김) */
-  onAnother?: () => void;
-  anotherLabel?: string;
   /** 우측 아이콘 앞에 둘 것 (별표 등) */
   rightExtra?: ReactNode;
+  /** 질문 — 영어/한국어 */
+  question: { qEn: string; qKo: string };
   answer: string;
   submitted: boolean;
   onAnswerChange: (value: string) => void;
@@ -28,15 +23,15 @@ interface PracticeStageProps {
 
 /**
  * 실전 단계 — 튜토리얼 학습의 실전과 실전 모드가 **같은 컴포넌트**를 쓴다.
- * 위 한 줄: 배지 · [🔄 바꾸기] [한] [🔊] → 그 아래 바로 영어 질문 → 답변 → 제출 →
+ * 위 한 줄: [🔊] (·★) → 그 아래 바로 영어 질문 → 답변 → 제출 →
  * 🌐 한→영 도우미는 답변·제출 단추 아래. 저장 대상만 부모가 정한다(튜토리얼 답변 / 실전 기록).
+ *
+ * v2.10.0 — 배지(실전 · 응용 질문)와 🔄 다른 문제·‘한’ 버튼을 없애고,
+ * 영어 질문을 누르면 그 아래에 한글 해석이 넉넉한 간격으로 펼쳐진다(다시 누르면 접힘).
  */
 export default function PracticeStage({
-  left,
-  question,
-  onAnother,
-  anotherLabel = '다른 대화로 바꾸기',
   rightExtra,
+  question,
   answer,
   submitted,
   onAnswerChange,
@@ -51,27 +46,9 @@ export default function PracticeStage({
 
   return (
     <div className="card course-card is-exam practice-stage">
-      <div className="course-head exam-bar">
-        {left ?? <span className="type-badge">실전 · 응용 질문</span>}
-        {onAnother ? (
-          <div className="set-switch is-compact">
-            <button className="q-ico set-btn is-compact" type="button" aria-label={anotherLabel} title={anotherLabel} onClick={onAnother}>
-              🔄
-            </button>
-          </div>
-        ) : null}
+      <div className="course-head exam-bar exam-bar-tools">
         <div className="exam-q-tools">
           {rightExtra}
-          <button
-            className={'q-ico q-ko' + (showQKo ? ' is-on' : '')}
-            type="button"
-            aria-pressed={showQKo}
-            aria-label={showQKo ? '질문 한국어 숨기기' : '질문 한국어 보기'}
-            title={showQKo ? '한국어 숨기기' : '한국어 보기'}
-            onClick={() => setShowQKo((v) => !v)}
-          >
-            한
-          </button>
           <button
             className="q-ico q-play"
             type="button"
@@ -85,8 +62,24 @@ export default function PracticeStage({
       </div>
 
       <div className="exam-q-block">
-        <p className="exam-q">{question.qEn}</p>
-        {showQKo ? <p className="course-ko">{question.qKo}</p> : null}
+        <p
+          className={'exam-q is-tap' + (showQKo ? ' is-open' : '')}
+          role="button"
+          tabIndex={0}
+          aria-expanded={showQKo}
+          aria-label={question.qEn + ' — 한글 해석 ' + (showQKo ? '접기' : '보기')}
+          title={showQKo ? '한글 해석 접기' : '한글 해석 보기'}
+          onClick={() => setShowQKo((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setShowQKo((v) => !v);
+            }
+          }}
+        >
+          {question.qEn}
+        </p>
+        {showQKo ? <p className="course-ko exam-q-ko">{question.qKo}</p> : null}
       </div>
 
       <textarea

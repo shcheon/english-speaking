@@ -4,6 +4,8 @@ import { findLesson, lessonSets, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_S
 import { FEEL_LESSONS } from '../src/data/tutorial-feel';
 import { opicLessons, OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/tutorial-opic';
 import { TOUR_LESSONS } from '../src/data/tutorial-tour';
+import { SONG_CATEGORIES, SONG_LESSONS } from '../src/data/tutorial-song';
+import { lineNote } from '../src/lib/line-note';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
 import { dashboardSummary } from '../src/lib/dashboard';
 import * as cloud from '../src/lib/cloud';
@@ -26,6 +28,9 @@ export const api = {
   tourLessons: TOUR_LESSONS,
   feelLessons: FEEL_LESSONS,
   opicLessons,
+  songLessons: SONG_LESSONS,
+  songCategories: SONG_CATEGORIES,
+  lineNote,
   opicTypes: OPIC_TYPES,
   opicSits: OPIC_SITUATIONS_NEW,
   prepareTutorialQuiz,

@@ -87,6 +87,7 @@ function initialState(): AppState {
 function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
   if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'song') return { tutorialCat: 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
   return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
 }
 
@@ -427,6 +428,7 @@ export default function App() {
   /** 실전 모드 — 모드 · 카테고리 · 다른 문제로 바꾸기 */
   const firstCatFor = (mode: TutorialModeId): { catId: string; sitId: string } => {
     if (mode === 'feel') return { catId: FEEL_CATEGORIES[0].id, sitId: 'home' };
+    if (mode === 'song') return { catId: 'queen-bohemian', sitId: 'home' };
     if (mode === 'opic') return { catId: OPIC_TYPE_CATEGORIES[0].id, sitId: OPIC_SITUATIONS_NEW[0].id };
     return { catId: TOUR_CATEGORIES[0].id, sitId: 'home' };
   };
@@ -457,12 +459,6 @@ export default function App() {
   const setExamStep = (step: number) => {
     patch({ examStep: step });
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const anotherExamQuestion = () => {
-    if (examSets.length < 2) return;
-    const others = examSets.map((_, i) => i).filter((i) => i !== examSetIdx);
-    patch({ examSetIdx: others[Math.floor(Math.random() * others.length)] ?? 0, examItem: null });
   };
 
   const nextExamQuestion = () => {
@@ -668,7 +664,6 @@ export default function App() {
               sitId={st.examSitId}
               onCat={selectExamCat}
               onSit={selectExamSit}
-              catLabel={examLesson ? examLesson.catLabel : ''}
               question={examSet ? examSet.real : { qEn: '', qKo: '' }}
               answer={examAnswer}
               submitted={examSubmitted}
@@ -679,7 +674,6 @@ export default function App() {
               }}
               onSubmit={submitExam}
               onRetry={() => setExamSubmitted(false)}
-              onAnother={anotherExamQuestion}
               onNext={nextExamQuestion}
               starred={store.isStar(examItem.id)}
               onToggleStar={toggleStar}

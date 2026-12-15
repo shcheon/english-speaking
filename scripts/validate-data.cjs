@@ -27,17 +27,21 @@ ok(patterns.length === 3 * new Set(patterns.map((q) => q.term)).size, '패턴 �
   }
 });
 
-const lessons = [...api.tourLessons, ...api.feelLessons, ...api.opicLessons()];
+const lessons = [...api.tourLessons, ...api.feelLessons, ...api.opicLessons(), ...api.songLessons];
 ok(api.tourLessons.length === 10, '관광 레슨 10 (' + api.tourLessons.length + ')');
 ok(api.feelLessons.length === 3, '느낌 레슨 3');
 ok(api.opicLessons().length === 36, 'OPIC 레슨 36 (' + api.opicLessons().length + ')');
+ok(api.songLessons.length === 1, '노래 레슨 1 (' + api.songLessons.length + ')');
 ok(new Set(lessons.map((l) => l.id)).size === lessons.length, '레슨 id 중복');
+/** 노래 모드 — 가사가 길어 대사 수·세트 수 규칙이 다르다 (구간 라벨 + 줄마다 손으로 쓴 note) */
+const songIds = new Set(api.songLessons.map((l) => l.id));
+
 lessons.forEach((l) => {
-  ok(l.dialog.length === 6, l.id + ' 대화 ' + l.dialog.length);
+  ok(songIds.has(l.id) ? l.dialog.length >= 12 : l.dialog.length === 6, l.id + ' 대화 ' + l.dialog.length);
   ok(l.dialog.every((d) => d.who === 'A' || d.who === 'B'), l.id + ' 화자');
   ok(l.dialog.every((d) => d.en && d.ko), l.id + ' 대사 해석 누락');
   ok(l.notes.length >= 3, l.id + ' 설명 ' + l.notes.length);
-  ok(l.quiz.length === 3, l.id + ' 퀴즈 ' + l.quiz.length);
+  ok(songIds.has(l.id) ? l.quiz.length >= 3 && l.quiz.length <= 4 : l.quiz.length === 3, l.id + ' 퀴즈 ' + l.quiz.length);
   l.quiz.forEach((q, i) => {
     ok(q.options.length === 4, l.id + ' 퀴즈' + i + ' 보기');
     ok(q.answer >= 0 && q.answer < q.options.length, l.id + ' 퀴즈' + i + ' 정답 범위');
@@ -51,16 +55,16 @@ lessons.forEach((l) => {
 /* 대화 세트(다른 대화로 바꾸기) — 레슨마다 10세트, 세트마다 대화·연습·실전이 온전한지 */
 lessons.forEach((l) => {
   const sets = api.lessonSets(l);
-  ok(sets.length >= 10, l.id + ' 대화 세트 ' + sets.length);
+  ok(songIds.has(l.id) ? sets.length >= 1 : sets.length >= 10, l.id + ' 대화 세트 ' + sets.length);
   ok(new Set(sets.map((s) => s.dialog[0].en)).size === sets.length, l.id + ' 대화 세트 첫 대사가 서로 같음');
   ok(new Set(sets.map((s) => s.real.qEn)).size === sets.length, l.id + ' 실전 질문이 서로 같음');
   sets.forEach((s, si) => {
     const tag = l.id + ' 세트' + (si + 1);
-    ok(s.dialog.length === 6, tag + ' 대화 ' + s.dialog.length);
+    ok(songIds.has(l.id) ? s.dialog.length >= 12 : s.dialog.length === 6, tag + ' 대화 ' + s.dialog.length);
     ok(s.dialog.every((d) => (d.who === 'A' || d.who === 'B') && !!d.en && !!d.ko), tag + ' 대사');
     ok(s.notes.length >= 3, tag + ' 설명 ' + s.notes.length);
     ok(s.notes.every((n) => !!n.tag && !!n.title && !!n.body), tag + ' 설명 내용 누락');
-    ok(s.quiz.length === 3, tag + ' 퀴즈 ' + s.quiz.length);
+    ok(songIds.has(l.id) ? s.quiz.length >= 3 && s.quiz.length <= 4 : s.quiz.length === 3, tag + ' 퀴즈 ' + s.quiz.length);
     s.quiz.forEach((q, i) => {
       ok(q.options.length === 4, tag + ' 퀴즈' + i + ' 보기');
       ok(new Set(q.options).size === 4, tag + ' 퀴즈' + i + ' 보기 중복');
@@ -79,16 +83,19 @@ const positions = new Set();
 lessons.forEach((l) => api.prepareTutorialQuiz(l.quiz).forEach((q) => positions.add(q.answer)));
 ok(positions.size >= 3, '튜토리얼 정답 위치 분포 ' + [...positions].join(','));
 
-/* 준비 중 메뉴 — 영화 · 노래 · 애니메이션 · 동화 4개 (콘텐츠 없이 메뉴만) */
+/* 준비 중 메뉴 — 영화 · 애니메이션 · 동화 3개 (노래는 v2.10.0 부터 정식 모드) */
 const soon = api.tutorialSoonModes;
-ok(soon.length === 4, '준비 중 메뉴 ' + soon.length);
-ok(new Set(soon.map((m) => m.id)).size === 4, '준비 중 메뉴 id 중복');
-ok(new Set(soon.map((m) => m.label)).size === 4, '준비 중 메뉴 이름 중복');
+ok(soon.length === 3, '준비 중 메뉴 ' + soon.length);
+ok(new Set(soon.map((m) => m.id)).size === 3, '준비 중 메뉴 id 중복');
+ok(new Set(soon.map((m) => m.label)).size === 3, '준비 중 메뉴 이름 중복');
 ok(soon.every((m) => !!m.icon && !!m.label && !!m.sub), '준비 중 메뉴 내용 누락');
 ok(
-  ['영화', '노래', '애니메이션', '동화'].every((t) => soon.some((m) => m.label === t)),
+  ['영화', '애니메이션', '동화'].every((t) => soon.some((m) => m.label === t)),
   '준비 중 메뉴 이름 ' + soon.map((m) => m.label).join(','),
 );
+ok(!soon.some((m) => m.label === '노래'), '노래는 준비 중이 아니라 정식 모드');
+ok(api.tutorialModes.some((m) => m.id === 'song' && m.label === '노래'), '노래 모드 활성');
+ok(api.tutorialModes.length === 4, '튜토리얼 모드 4 (' + api.tutorialModes.length + ')');
 ok(api.tutorialSoonNote === '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.', '준비 중 안내 문구');
 ok(!soon.some((m) => m.label.indexOf('배우기') >= 0), '준비 중 메뉴 이름에 ‘배우기’ 없음 ' + soon.map((m) => m.label).join(','));
 ok(!soon.some((m) => api.tutorialModes.some((x) => x.id === m.id)), '준비 중 메뉴가 실제 모드와 겹침');
@@ -98,4 +105,28 @@ if (errors.length) {
   errors.slice(0, 30).forEach((e) => console.log(' -', e));
   process.exit(1);
 }
-console.log('데이터 검증 통과 — 단어 ' + words.length / 2 + '개/' + words.length + '문항 · 패턴 ' + patterns.length / 3 + '개/' + patterns.length + '문항 · 레슨 ' + lessons.length + '개 · 대화 세트 ' + lessons.reduce((n, l) => n + api.lessonSets(l).length, 0) + '세트');
+/* 사마다 ‘배울 점’ 한 줄 — 손으로 쓴 note 가 없으면 lib/line-note.ts 가 만들어 준다 */
+let autoNotes = 0;
+let handNotes = 0;
+lessons.forEach((l) => {
+  api.lessonSets(l).forEach((s) => {
+    s.dialog.forEach((d) => {
+      const n = api.lineNote(d);
+      ok(!!n && !!n.text && n.text.trim().length >= 8, l.id + ' 대사 학습 포인트 누락: ' + d.en);
+      ok(!!n.tag, l.id + ' 대사 학습 포인트 태그 누락: ' + d.en);
+      if (d.note) handNotes += 1;
+      else autoNotes += 1;
+    });
+  });
+});
+ok(handNotes >= 18, '손으로 쓴 노래 해설 ' + handNotes);
+ok(autoNotes > 2000, '자동 생성 학습 포인트 ' + autoNotes);
+api.songLessons[0].dialog.forEach((d) => {
+  ok(!!d.note && d.note.trim().length >= 20, '노래 대사 손글 해설: ' + d.en);
+  ok(d.en.trim().length > 0 && d.ko.trim().length > 0, '노래 대사 해석: ' + d.en);
+});
+const songParts = [...new Set(api.songLessons[0].dialog.map((d) => d.part))];
+ok(songParts.length === 6, '노래 구간 6개 (' + songParts.join(' / ') + ')');
+ok(songParts[0] === 'Ballad Intro' && songParts[5] === 'Outro', '노래 구간 순서 ' + songParts.join(' > '));
+
+console.log('데이터 검증 통과 — 단어 ' + words.length / 2 + '개/' + words.length + '문항 · 패턴 ' + patterns.length / 3 + '개/' + patterns.length + '문항 · 레슨 ' + lessons.length + '개 · 대화 세트 ' + lessons.reduce((n, l) => n + api.lessonSets(l).length, 0) + '세트 · 학습 포인트 ' + (handNotes + autoNotes) + '개(손글 ' + handNotes + '·자동 ' + autoNotes + ')');

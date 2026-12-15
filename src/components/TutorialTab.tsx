@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   categoriesForMode,
   findLesson,
@@ -12,6 +12,7 @@ import {
   type TutorialQuestion,
   type TutorialVariant,
 } from '../data/tutorial';
+import { lineNote } from '../lib/line-note';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import PracticeStage from './PracticeStage';
@@ -68,9 +69,10 @@ export default function TutorialTab({
 
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
-  const [showKo, setShowKo] = useState(false);
-  /** 말풍선별 한국어 열림 — 값이 없으면 전체 '한' 상태를 따른다 (말풍선을 누르면 그 대사만) */
-  const [lineKo, setLineKo] = useState<Record<number, boolean>>({});
+  /** 말풍선별 열림 — 누르면 그 대사 안에 한글 해석 + 배울 점이 펼쳐진다 */
+  const [lineOpen, setLineOpen] = useState<Record<number, boolean>>({});
+  /** 대화 목록 스크롤 상자 — 현재 대사가 보이도록 따라 내린다 */
+  const dialogBox = useRef<HTMLDivElement | null>(null);
   /* ---------- 연습: 문항별 고른 보기 ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
   /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
@@ -83,20 +85,13 @@ export default function TutorialTab({
   useEffect(() => {
     setSetIdx(0);
     setLineIdx(0);
-    setShowKo(false);
-    setLineKo({});
+    setLineOpen({});
     setPicks({});
   }, [lessonId]);
 
-  /** 말풍선 하나의 한국어 — 개별로 누른 값이 있으면 그 값, 없으면 전체 '한' */
-  const koOf = (i: number) => (lineKo[i] === undefined ? showKo : lineKo[i]);
-  /** 말풍선을 누르면 그 말풍선의 한국어만 열고 닫는다 */
-  const toggleLineKo = (i: number) => setLineKo((prev) => ({ ...prev, [i]: !(prev[i] === undefined ? showKo : prev[i]) }));
-  /** 전체 '한' — 켜고 끌 때 말풍선별로 눌러 둔 상태는 지우고 전체 값을 따른다 */
-  const toggleAllKo = () => {
-    setShowKo((v) => !v);
-    setLineKo({});
-  };
+  /** 말풍선 하나가 열려 있는지 — 누를 때마다 뒤집힌다 (한글 + 배울 점) */
+  const openOf = (i: number) => Boolean(lineOpen[i]);
+  const toggleLine = (i: number) => setLineOpen((prev) => ({ ...prev, [i]: !prev[i] }));
 
   const clearSafety = useCallback(() => {
     if (safetyRef.current !== null) {
@@ -136,7 +131,7 @@ export default function TutorialTab({
         return;
       }
       setLineIdx(idx);
-      setLineKo({});
+      setLineOpen({});
       const line = current.dialog[idx];
       clearSafety();
       // 끝 이벤트가 오지 않는 기기를 위해 문장 길이만큼 기다렸다가 다음으로 넘긴다.
@@ -164,12 +159,25 @@ export default function TutorialTab({
     const run = playRun.current;
     setPlaying(true);
     setLineIdx(0);
-    setLineKo({});
+    setLineOpen({});
     playFrom(0, run);
   }, [current, playFrom]);
 
   const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
   const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
+  /** 노래 모드 — 가사가 길어 처음부터 전체를 스크롤 목록에 보여 준다 (Prev/Next 도 그대로) */
+  const showAllLines = mode === 'song';
+  const shownCount = showAllLines ? dialogLines.length : lineIdx + 1;
+
+  /* 대화가 길어 상자 안에서 스크롤될 때 — 지금 대사가 보이도록 따라 내린다 */
+  useEffect(() => {
+    const box = dialogBox.current;
+    if (!box) return;
+    const fresh = box.querySelector('.is-fresh') as HTMLElement | null;
+    if (!fresh) return;
+    const top = fresh.offsetTop - box.clientHeight / 2;
+    if (top > 0) box.scrollTop = top;
+  }, [lineIdx, showAllLines]);
 
   /** 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다.
       (개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로) */
@@ -183,8 +191,7 @@ export default function TutorialTab({
       return others[Math.floor(Math.random() * others.length)] ?? now;
     });
     setLineIdx(0);
-    setShowKo(false);
-    setLineKo({});
+    setLineOpen({});
     setPicks({});
   };
 
@@ -290,11 +297,15 @@ export default function TutorialTab({
       {/* ---------- 2단계: 카테고리 ---------- */}
       {step === 2 && mode && mode !== 'opic' && (
         <div className="card course-card">
-          <h2 className="course-h">{mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : '여행에서 만나는 상황'}</h2>
+          <h2 className="course-h">
+            {mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : mode === 'song' ? '어떤 곡으로 연습할까요?' : '여행에서 만나는 상황'}
+          </h2>
           <p className="course-sub">
             {mode === 'feel'
               ? '감정 흐름 · 아쉬움 · 주제 전환 중 하나를 고르면 그 흐름의 대화가 시작돼요.'
-              : '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.'}
+              : mode === 'song'
+                ? '곡을 고르면 파트별 가사를 한 줄씩 보며 표현을 익혀요. 가사는 학습할 구절만 짧게 인용했어요.'
+                : '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.'}
           </p>
           <div className="cat-grid">
             {categories.map((c) => (
@@ -366,25 +377,16 @@ export default function TutorialTab({
             <div className="scene-art-bg" aria-hidden="true">
               <SceneArt id={current.art} />
             </div>
-            <div className="scene-body">
-              <p className="scene-title">{current.title}</p>
-            </div>
 
-            <div className="dialog-head">
-              <span className="dialog-progress" aria-live="polite">
-                {Math.min(lineIdx, dialogLines.length - 1) + 1} / {dialogLines.length}
-              </span>
+            {/* 한 줄 — 왼쪽: 상황 설명·제목 / 오른쪽: ▶⏹ 전체 듣기 · 🔄 다른 대화 */}
+            <div className="scene-top">
+              <div className="scene-top-txt">
+                <p className="scene-title">{current.title}</p>
+                <span className="dialog-progress" aria-live="polite">
+                  {Math.min(lineIdx, dialogLines.length - 1) + 1} / {dialogLines.length}
+                </span>
+              </div>
               <div className="dialog-tools">
-                <button
-                  className={'q-ico q-ko' + (showKo ? ' is-on' : '')}
-                  type="button"
-                  aria-pressed={showKo}
-                  aria-label={showKo ? '한국어 숨기기' : '한국어 보기'}
-                  title={showKo ? '한국어 숨기기' : '한국어 보기'}
-                  onClick={toggleAllKo}
-                >
-                  한
-                </button>
                 <button
                   className={'q-ico dialog-play-btn' + (playing ? ' is-on' : '')}
                   type="button"
@@ -399,50 +401,67 @@ export default function TutorialTab({
               </div>
             </div>
 
-            <div className="turn-dialog">
-              {dialogLines.slice(0, lineIdx + 1).map((line, i) => {
+            <div className="turn-dialog is-scroll" ref={dialogBox}>
+              {dialogLines.slice(0, shownCount).map((line, i) => {
                 const isMe = line.who === mySide;
                 const name = current.roles[line.who === 'B' ? 'b' : 'a'];
                 const fresh = i === lineIdx;
-                const ko = koOf(i);
+                const open = openOf(i);
+                const note = lineNote(line);
+                const partBefore = line.part && line.part !== (i > 0 ? dialogLines[i - 1].part : undefined);
                 return (
-                  <div key={i} className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}>
-                    <span className="bubble-who">{name}</span>
-                    <div
-                      className={'bubble' + (ko ? ' is-ko-open' : '')}
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={ko}
-                      aria-label={line.en + ' — 한국어 ' + (ko ? '숨기기' : '보기')}
-                      title={ko ? '한국어 숨기기' : '한국어 보기'}
-                      onClick={() => toggleLineKo(i)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          toggleLineKo(i);
-                        }
-                      }}
-                    >
-                      <p className="bubble-en">{line.en}</p>
-                      {ko ? <p className="bubble-ko">{line.ko}</p> : null}
-                      <span className="bubble-ko-hint" aria-hidden="true">
-                        한
-                      </span>
-                      <button
-                        className="bubble-play"
-                        type="button"
-                        aria-label="이 대사 듣기"
-                        onKeyDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          stopPlay();
-                          onSpeak(line.en, 1);
+                  <Fragment key={i}>
+                    {partBefore ? (
+                      <p className="lyric-part">
+                        <span>{line.part}</span>
+                      </p>
+                    ) : null}
+                    <div className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}>
+                      <span className="bubble-who">{name}</span>
+                      <div
+                        className={'bubble' + (open ? ' is-ko-open' : '')}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={open}
+                        aria-label={line.en + ' — 해설 ' + (open ? '접기' : '보기')}
+                        title={open ? '해설 접기' : '한글 해석과 배울 점 보기'}
+                        onClick={() => toggleLine(i)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            toggleLine(i);
+                          }
                         }}
                       >
-                        🔊
-                      </button>
+                        <p className="bubble-en">{line.en}</p>
+                        {open ? (
+                          <>
+                            <p className="bubble-ko">{line.ko}</p>
+                            <p className="bubble-note">
+                              <span className="bubble-note-tag">{note.tag}</span>
+                              {note.text}
+                            </p>
+                          </>
+                        ) : null}
+                        <span className="bubble-ko-hint" aria-hidden="true">
+                          해설
+                        </span>
+                        <button
+                          className="bubble-play"
+                          type="button"
+                          aria-label="이 대사 듣기"
+                          onKeyDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            stopPlay();
+                            onSpeak(line.en, 1);
+                          }}
+                        >
+                          🔊
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </Fragment>
                 );
               })}
             </div>
@@ -454,7 +473,7 @@ export default function TutorialTab({
                 disabled={lineIdx === 0}
                 onClick={() => {
                   stopPlay();
-                  setLineKo({});
+                  setLineOpen({});
                   setLineIdx((v) => Math.max(0, v - 1));
                 }}
               >
@@ -466,7 +485,7 @@ export default function TutorialTab({
                 disabled={dialogDone}
                 onClick={() => {
                   stopPlay();
-                  setLineKo({});
+                  setLineOpen({});
                   setLineIdx((v) => Math.min(dialogLines.length - 1, v + 1));
                 }}
               >
@@ -502,11 +521,8 @@ export default function TutorialTab({
       {/* ---------- 4단계: 연습 ---------- */}
       {step === 4 && current && (
         <div className="card course-card">
-          <div className="course-head exam-bar practice-top">
-            {setSwitch(true)}
-          </div>
-
-          <ol className="turn-quiz-list">
+          <div className="turn-quiz-wrap is-scroll">
+            <ol className="turn-quiz-list">
             {quiz.map((item, qi) => {
               const picked = picks[qi];
               const answered = picked !== undefined;
@@ -546,54 +562,34 @@ export default function TutorialTab({
                 </li>
               );
             })}
-          </ol>
+            </ol>
+          </div>
         </div>
       )}
 
       {/* ---------- 5단계: 실전 ---------- */}
       {step === 5 && current && (
-        <>
-          <PracticeStage
-            left={<span className="type-badge">실전 · 응용 질문</span>}
-            question={current.real}
-            onAnother={sets.length > 1 ? switchSet : undefined}
-            answer={answer}
-            submitted={submitted}
-            onAnswerChange={onAnswerChange}
-            onSubmit={() => onSubmit(current.real, current.title)}
-            onSpeak={onSpeak}
-            aiPrompt="영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
-            hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
-          />
-        </>
+        <PracticeStage
+          question={current.real}
+          answer={answer}
+          submitted={submitted}
+          onAnswerChange={onAnswerChange}
+          onSubmit={() => onSubmit(current.real, current.title)}
+          onSpeak={onSpeak}
+          aiPrompt="영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
+          hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
+        />
       )}
 
-      {/* ---------- 단계 이동 ---------- */}
-      {step < 5 ? (
-        <div className="course-next">
-          <button className="btn primary full" type="button" onClick={goNextStep} disabled={!canNext}>
-            {step === 1
-              ? '다음 단계 · 카테고리 고르기 →'
-              : step === 2
-                ? '다음 단계 · 개념 보기 →'
-                : step === 3
-                  ? '다음 단계 · 연습하기 →'
-                  : '다음 단계 · 실전 문제 →'}
-          </button>
-        </div>
-      ) : null}
-
-      {step > 1 ? (
-        <div className="course-back">
-          <button
-            className="counter-btn"
-            type="button"
-            onClick={() => goStep(step - 1)}
-          >
-            ‹ {STEP_LABELS[step - 2]} 단계로
-          </button>
-        </div>
-      ) : null}
+      {/* ---------- 단계 이동 — 한 줄 반반, 화면 아래에 붙어 있다 ---------- */}
+      <div className="course-stepbar">
+        <button className="btn stepbar-btn course-btn-prev" type="button" onClick={() => goStep(step - 1)} disabled={step <= 1}>
+          ← 이전 단계
+        </button>
+        <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={goNextStep} disabled={step >= 5 || !canNext}>
+          다음 단계 →
+        </button>
+      </div>
     </section>
   );
 }

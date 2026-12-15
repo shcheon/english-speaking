@@ -30,6 +30,7 @@ const SKY: Record<string, [string, string]> = {
   hobby: ['#FFE6DE', '#FFF8F5'],
   travel: ['#D9EEFF', '#F3FAFF'],
   phone: ['#E6E4F1', '#F8F7FC'],
+  stage: ['#E7E0FF', '#FBF7FF'],
 };
 
 const INK = '#2B3440';
@@ -253,6 +254,22 @@ function shapes(id: SceneArtId) {
           <circle cx="160" cy="98" r="4" fill="#FFFFFF" />
           <path d="M96 52c-10 10-10 22 0 32M224 52c10 10 10 22 0 32" stroke="#9FB6CC" strokeWidth="4" fill="none" strokeLinecap="round" />
           <path d="M84 40c-16 16-16 38 0 54M236 40c16 16 16 38 0 54" stroke="#C7D8E7" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </>
+      );
+    case 'stage':
+      return (
+        <>
+          {/* 무대 — 스포트라이트 두 줄기와 가운데 마이크 */}
+          <path d="M120 6l30 92h-44z" fill="#FFFFFF" opacity="0.55" />
+          <path d="M200 6l-30 92h44z" fill="#FFFFFF" opacity="0.45" />
+          <rect x="20" y="100" width="280" height="8" rx="4" fill="#C9BFE8" />
+          <rect x="156" y="58" width="8" height="42" rx="4" fill={INK} />
+          <rect x="140" y="96" width="40" height="8" rx="4" fill={SOFT} />
+          <circle cx="160" cy="48" r="12" fill={INK} />
+          <path d="M148 44a12 12 0 0 0 24 0" stroke="#FFFFFF" strokeWidth="2" fill="none" />
+          <path d="M84 62c14-10 28-10 42 0M236 62c-14-10-28-10-42 0" stroke="#B6A8DE" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <circle cx="62" cy="46" r="6" fill="#FFD9A0" />
+          <circle cx="252" cy="40" r="6" fill="#FFD9A0" />
         </>
       );
     default:

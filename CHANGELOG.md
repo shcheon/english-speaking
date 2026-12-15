@@ -3,6 +3,27 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v2.10.0 — 2026-12-15
+
+**🎵 노래 모드(Bohemian Rhapsody) · 말풍선 해설 · 화면 정리**
+
+- [Feat] 🎵 노래 모드를 정식 모드로 — Queen 「Bohemian Rhapsody」(1975, A Night at the Opera). Ballad Intro → Mama Verse → Guitar Solo / Farewell → Operatic Section → Hard Rock → Outro 여섯 구간 머리말과 함께 한 줄씩 (data/tutorial-song.ts · 미니앱 MINI.SONG_LESSONS)
+- [Feat] 가사는 저작권이 있어 전문을 싣지 않고, 구간마다 학습할 구절만 짧게 인용 — 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트(caught in a landslide · easy come, easy go · throw it all away · carry on · send shivers down my spine · face the truth · leave behind)
+- [Feat] 노래 연습 — 가사 속 핵심 표현 객관식 4문항(정답 위치는 매번 섞임) · 실전 — 배운 표현으로 자기 경험을 말하는 주관식 1문항
+- [Feat] 개념 화면 — 말풍선을 누르면 한글 해석과 함께 ‘배울 수 있는 포인트’가 그 말풍선 안에 펼쳐지고, 다시 누르면 접힘. 모든 모드·모든 대사(2,958개)에 최소 한 줄 (lib/line-note.ts — 손글 note → 패턴 45 → 회화 덩어리 → 단어 72 → 말투 → 문법 → 핵심 어구 순서로 자동 생성, 노래 18줄은 전부 손글)
+- [UI] 대화 목록을 상자 안에서 스크롤(max-height: min(52vh, 420px), 얇은 스크롤바) — 화면을 밀어내지 않는다. 노래 모드는 처음부터 전체 가사를 스크롤로 보여 주고 Prev/Next도 그대로
+- [UI] 개념 상단 ‘한’ 버튼 제거 — 상황 설명·제목(왼쪽)과 ▶⏹ 전체 듣기 · 🔄 다른 대화(오른쪽)를 한 줄에 (TutorialTab 의 scene-top · 미니앱 tutStepThreeHtml)
+- [UI] 튜토리얼 단계 버튼 — ← 이전 단계 | 다음 단계 → 를 한 줄 반반(50:50)으로, 화면 아래에 붙어 늘 보이게(position: sticky). 1단계의 이전·마지막 단계의 다음은 비활성
+- [UI] 연습 화면 — 문제 목록도 상자 안에서 스크롤(turn-quiz-wrap.is-scroll)하고 하단 단계 버튼은 그대로 보인다. 연습 상단의 🔄 바꾸기 버튼 제거
+- [UI] 실전(PracticeStage) — 🔄 바꾸기 · ‘실전 · 응용 질문’ 배지 · ‘한’ 버튼을 없애고, 영어 질문을 누르면 그 아래에 한글 해석이 넉넉한 간격(12px)으로 펼쳐진다(다시 누르면 접힘 · role=button · aria-expanded)
+- [UI] 모든 화면 맨 위의 중복 메뉴 이름 제목(h1) 제거 — 머리는 앱 이름과 연속일수만 남겨 모바일 세로 공간을 넓혔다(화면 이름은 스크린리더용 sr-only h1 으로 유지)
+- [UI] 실전 모드(ExamTab)의 모드 선택은 3개 그대로 — 노래는 튜토리얼 학습 화면에만
+- [Docs] 앱 소개·학습 방법에 노래 모드와 말풍선 해설 안내를 반영 (data/info.ts · README.md · 미니앱 INFO_DOCS)
+- [Test] scripts/validate-data.cjs — 노래 레슨 1개·구간 6개·손글 18줄·자동 생성 학습 포인트 2,940개, 준비 중 메뉴 3개(영화·애니메이션·동화)
+- [Test] scripts/dom-run.cjs 268항목 — 노래 모드 5단계·전체 가사 스크롤·구간 머리말·말풍선 해설·단계 버튼 반반·연습 스크롤·실전 배지/바꾸기/한 제거·질문 탭 해석
+- [Test] tools/mini-english-dom-run.cjs — 미니앱에서 같은 동작
+- [Infra] 버전 v2.10.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v2.9.3 — 2026-12-15
 
 **튜토리얼 모드 선택 — 7개 모드를 한 목록으로**

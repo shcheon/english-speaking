@@ -1,5 +1,6 @@
 /**
  * 튜토리얼 학습 — 모드 > 카테고리 > 개념 > 연습 > 실전 5단계.
+ * (v2.10.0 — 🎵 노래 정식 모드 추가: Queen 「Bohemian Rhapsody」)
  *
  * · 모드: 관광여행 / 느낌·경험 말하기 / OPIC 시험
  * · 카테고리: 관광여행은 10가지 상황, OPIC은 질문 유형 × 상황, 느낌·경험은 감정 흐름 · 아쉬움 · 주제 전환 3가지
@@ -12,9 +13,10 @@
 
 import { FEEL_LESSONS } from './tutorial-feel';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES, opicLessons } from './tutorial-opic';
+import { SONG_CATEGORIES, SONG_LESSONS } from './tutorial-song';
 import { TOUR_LESSONS } from './tutorial-tour';
 
-export type TutorialModeId = 'tour' | 'feel' | 'opic';
+export type TutorialModeId = 'tour' | 'feel' | 'opic' | 'song';
 
 export interface TutorialMode {
   id: TutorialModeId;
@@ -37,6 +39,13 @@ export interface TutorialLine {
   who: 'A' | 'B';
   en: string;
   ko: string;
+  /**
+   * 이 대사에서 배울 점 한 줄 — 말풍선을 누르면 한글과 함께 펼쳐진다.
+   * 없으면 lib/line-note.ts 가 문장에서 핵심 표현·문법을 찾아 만들어 준다.
+   */
+  note?: string;
+  /** 긴 대화(노래 가사)에서 구간 이름 — 값이 바뀌는 자리에 구간 머리말을 그린다 */
+  part?: string;
 }
 
 /** 개념 단계 끝에 열리는 중요 표현·문법 설명 한 칸 */
@@ -79,7 +88,8 @@ export type SceneArtId =
   | 'desk'
   | 'hobby'
   | 'travel'
-  | 'phone';
+  | 'phone'
+  | 'stage';
 
 export interface TutorialLesson {
   id: string;
@@ -137,6 +147,13 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     sub: 'IH 빈출 질문 유형 × 상황으로 답변 구조 잡기',
     skipCategory: false,
   },
+  {
+    id: 'song',
+    label: '노래',
+    icon: '🎵',
+    sub: '명곡 가사를 한 줄씩 따라 부르며 표현 익히기',
+    skipCategory: false,
+  },
 ];
 
 /**
@@ -150,10 +167,9 @@ export interface TutorialSoonMode {
   sub: string;
 }
 
-/** 모드 선택 목록에 이어 붙는 ‘다른 재미’ 4개 — 콘텐츠 준비 중 */
+/** 모드 선택 목록에 이어 붙는 ‘다른 재미’ 3개 — 콘텐츠 준비 중 (노래는 v2.10.0 부터 정식 모드) */
 export const TUTORIAL_SOON_MODES: TutorialSoonMode[] = [
   { id: 'movie', label: '영화', icon: '🎬', sub: '영화 장면의 대사를 따라 말하며 익히기' },
-  { id: 'song', label: '노래', icon: '🎵', sub: '가사를 한 줄씩 따라 부르며 표현 익히기' },
   { id: 'animation', label: '애니메이션', icon: '🎨', sub: '짧은 애니메이션 장면으로 듣고 말하기' },
   { id: 'story', label: '동화', icon: '📖', sub: '동화를 따라 읽으며 문장과 어휘 익히기' },
 ];
@@ -196,6 +212,7 @@ export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
   if (mode === 'feel') return FEEL_CATEGORIES;
+  if (mode === 'song') return SONG_CATEGORIES;
   return [];
 }
 
@@ -203,6 +220,7 @@ export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory
 export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
   if (mode === 'tour') return TOUR_LESSONS;
   if (mode === 'feel') return FEEL_LESSONS;
+  if (mode === 'song') return SONG_LESSONS;
   return opicLessons();
 }
 
@@ -215,6 +233,7 @@ export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId
     return list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
   }
   if (mode === 'feel') return list.find((l) => l.id === catId) ?? list[0];
+  if (mode === 'song') return list.find((l) => l.catId === catId) ?? list[0];
   return list.find((l) => l.catId === catId) ?? list[0];
 }
 

@@ -27,7 +27,10 @@ const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
 };
 
 /**
- * 리치봉봉과 같은 머리 — 화면에 고정된 ☰ · 앱 그림 · 앱 이름(작게) · 화면 제목 · 상태 한 줄.
+ * 리치봉봉과 같은 머리 — 화면에 고정된 ☰ · 앱 그림 · 앱 이름 · 상태 한 줄.
+ *
+ * v2.10.0 — 화면 이름 h1(대시보드·튜토리얼 학습 …)은 사이드 메뉴와 겹쳐 모바일 공간만
+ * 잡아먹어 화면에서 지우고, 화면 이름은 스크린리더용(sr-only) h1 으로만 남긴다.
  */
 export default function Header({
   view,
@@ -59,9 +62,7 @@ export default function Header({
         </span>
         <div className="brand-txt">
           <p className="brand-kicker">영어스피킹</p>
-          <div className="title-row">
-            <h1 title={`${text.title} — ${text.sub}`}>{text.title}</h1>
-          </div>
+          <h1 className="sr-only">{text.title}</h1>
           <div className="sub-row">
             <p title={`${streak}일 연속 · ${done}/${total} 마스터`}>
               🔥 {streak}일 연속 · 🏆 {done}/{total} 마스터
