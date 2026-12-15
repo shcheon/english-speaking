@@ -15,6 +15,7 @@
 
 import { lessonsOf } from './lessons';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from './opic-meta';
+import { customSongCategories, customSongLessons } from '../lib/customSongs';
 
 export type TutorialModeId = 'tour' | 'feel' | 'opic' | 'song';
 
@@ -220,18 +221,24 @@ export const SONG_CATEGORIES: TutorialCategory[] = [
   },
 ];
 
-/** 모드에 따른 카테고리 목록 */
+/**
+ * 모드에 따른 카테고리 목록.
+ * 노래는 DB 에서 받은 원곡(등록된 계정만)과 내가 추가한 곡(+ 내 노래, v3.1.0)을 함께 보여 준다.
+ * 원곡 콘텐츠를 못 받은 상태(로그인 전)면 원곡 카드는 넣지 않고 내 노래만 남긴다.
+ */
 export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
   if (mode === 'feel') return FEEL_CATEGORIES;
-  if (mode === 'song') return SONG_CATEGORIES;
+  if (mode === 'song') return [...(lessonsOf('song').length ? SONG_CATEGORIES : []), ...customSongCategories()];
   return [];
 }
 
-/** 한 모드의 모든 레슨 — contentStore 가 채운 보관함에서 읽는다 */
+/** 한 모드의 모든 레슨 — contentStore 가 채운 보관함 + 내가 추가한 노래(노래 모드) */
 export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
-  return lessonsOf(mode);
+  const own = lessonsOf(mode);
+  if (mode !== 'song') return own;
+  return [...own, ...customSongLessons()];
 }
 
 /** 모드·카테고리로 고른 레슨 — 없으면 그 모드의 첫 레슨 */

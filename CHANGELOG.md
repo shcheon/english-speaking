@@ -3,6 +3,22 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.1.0 — 2026-12-15
+
+**🎤 내 노래 직접 추가 · 다이얼로그와 한글 해석을 자동으로**
+
+- [Feat] 튜토리얼 학습 > 🎵 노래 카테고리 화면에 ‘+ 내 노래 추가’ — 로그인 여부와 상관없이 보이고, 제목과 가사를 붙여넣으면 줄마다 다이얼로그와 한글 해석을 만들어 그 곡의 개념 화면으로 바로 들어간다 (components/AddSongDialog · lib/customSongs)
+- [Feat] 붙여넣은 가사를 줄 단위로 파싱 — [Intro] · [Verse 1] · [Chorus] 처럼 대괄호로 묶은 줄은 구간(part) 머리말이 되고, 빈 줄과 영어가 없는 줄은 자동으로 정리한다. 줄마다 기존 학습 포인트 생성기(lib/line-note)로 파란 설명(note)도 함께 붙는다
+- [Feat] 해석 자동 생성 — 웹은 translate.googleapis.com(gtx, sl=en&tl=ko)을 먼저, 실패하면 MyMemory, 그래도 실패하면 원문만 두고 pending 으로 남겨 카드의 🔁 해석 다시로 나중에 채운다. 진행 상태 ‘해석 붙이는 중... (i / N)’
+- [Feat] 내 노래도 같은 5단계 — 개념(1번째 줄부터 Next · 말풍선 펼침 · 🔊) · 연습(곡의 줄에서 만든 ‘이 줄의 뜻은?’ 문항) · 실전. 만든 곡은 목록에 🎤 내 노래 카드로 뜨고 🗑️ 삭제는 한 번 묻고 지운다
+- [Feat] 내 노래는 사용자 본인 계정 데이터에만 저장 — localStorage(사용자별 칸) + es_user_progress.progress.eng_custom_songs 로 함께 올려 다른 기기에서도 같은 곡을 본다(lib/storage exportProgress·applyProgress, 처음 로그인할 때 이 기기의 곡도 계정으로 이사)
+- [Fix] 저작권 — 코드·공개 번들·기본 시드에는 다른 사람의 가사 전문을 싣지 않는다. 사용자가 직접 입력한 곡만 그 사람의 저장 공간에 남는다
+- [UI] 노래 모드의 잠금을 1단계 차단에서 카테고리 화면의 안내로 옮겼다 — 원곡(Queen)은 여전히 등록된 구글 계정만이지만, 내 노래는 로그인 없이도 바로 만들고 학습할 수 있다. 이미 고른 모드 카드를 다시 누르면 바로 다음 단계로 간다
+- [Infra] 미니앱 app.py /api/translate 가 sl·tl 로 번역 방향을 고를 수 있다(기본은 그대로 ko→en) — 미니앱은 페이지가 바깥 네트워크에 나갈 수 없어 이 백엔드로 영어 줄 → 한국어를 받는다
+- [Test] scripts/dom-run.cjs 342항목 — 내 노래 팝업 열기 · 제목/가사 입력 · 줄 수 계산 · 줄마다 번역 호출 · 개념 화면 진입(1 / 4 · 구간 머리말 · 한글 해석 · 파란 설명) · 사용자 칸 저장 · 연습 문항 · 카드/🗑️/취소 · 번역 실패 후 🔁 · 삭제 · 계정 기록 동기화
+- [Test] tools/mini-english-dom-run.cjs 239항목 — 같은 흐름을 미니앱에서(api/translate sl=en&tl=ko 호출, 곡마다 한 키 저장, 🔁 재시도, 🗑️ 삭제)
+- [Infra] 버전 v3.1.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.0.1 — 2026-12-15
 
 **⏭️ 노래도 한 줄씩 · Prev/Next 하단 고정 · 펼친 말풍선 글자 확대**

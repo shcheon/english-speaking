@@ -66,6 +66,8 @@ const K_WORD_Q = 'eng_word_q_';
 const K_PATTERN_Q = 'eng_pattern_q_';
 /** 튜토리얼 5단계 실전 답변 */
 const K_TUTORIAL_LOG = 'eng_tutorial_log';
+/** 내가 직접 추가한 노래 (v3.1.0) — 사용자별 칸에 저장되고 서버 progress 에도 함께 실린다 */
+const K_CUSTOM_SONGS = 'eng_custom_songs';
 
 export const isDone = (id: string): boolean => localStorage.getItem(K(K_DONE + id)) === '1';
 export const isStar = (id: string): boolean => localStorage.getItem(K(K_STAR + id)) === '1';
@@ -287,6 +289,88 @@ export function removeTutorialRecord(id: string): void {
   changed();
 }
 
+/* ---------- 내 노래 — 사용자가 직접 추가한 곡 (v3.1.0) ----------
+   가사는 저작권이 있어 앱에 싣지 않는다. 사용자가 붙여넣은 곡만 이 사람의 저장 공간에
+   남기고, 로그인하면 es_user_progress.progress.eng_custom_songs 로 함께 올려 다른
+   기기에서도 같은 곡을 본다. */
+
+/** 붙여넣은 가사 한 줄 — 한글 해석(ko)은 자동으로 붙는다 */
+export interface CustomSongLine {
+  en: string;
+  /** 자동으로 붙인 한글 해석 — 번역에 실패한 줄은 '' 이고 나중에 다시 시도한다 */
+  ko: string;
+  /** [Intro] · [Verse 1] 처럼 대괄호로 적은 구간 이름 */
+  part?: string;
+}
+
+/** 내가 추가한 노래 한 곡 — TutorialLesson.id 이자 🎵 노래 카테고리 id 로도 쓴다 */
+export interface CustomSong {
+  /** 'custom-song-…' */
+  id: string;
+  title: string;
+  /** 사용자가 붙여넣은 가사 원문 — 해석을 다시 붙일 때도 이 값을 쓴다 */
+  lyrics: string;
+  lines: CustomSongLine[];
+  createdAt: number;
+  updatedAt: number;
+  /** 해석을 못 붙인 줄 수 (0 이면 다시 시도할 필요가 없다) */
+  pending: number;
+}
+
+/** 저장된 값 하나를 안전한 모양으로 — 깨진 항목은 버린다 */
+function asCustomSong(raw: unknown): CustomSong | null {
+  const o = asRecord(raw);
+  const id = typeof o.id === 'string' ? o.id.trim() : '';
+  const title = typeof o.title === 'string' ? o.title.trim() : '';
+  if (!id || !title) return null;
+  const lines: CustomSongLine[] = [];
+  asArray(o.lines).forEach((item) => {
+    const line = asRecord(item);
+    const en = typeof line.en === 'string' ? line.en.trim() : '';
+    if (!en) return;
+    const ko = typeof line.ko === 'string' ? line.ko.trim() : '';
+    const part = typeof line.part === 'string' && line.part.trim() ? line.part.trim() : undefined;
+    lines.push(part ? { en, ko, part } : { en, ko });
+  });
+  if (!lines.length) return null;
+  const createdAt = typeof o.createdAt === 'number' ? o.createdAt : Date.now();
+  return {
+    id,
+    title,
+    lyrics: typeof o.lyrics === 'string' ? o.lyrics : '',
+    lines,
+    createdAt,
+    updatedAt: typeof o.updatedAt === 'number' ? o.updatedAt : createdAt,
+    pending: lines.filter((l) => !l.ko).length,
+  };
+}
+
+/** 지금 저장 공간의 내 노래 — 최근에 만든 곡이 앞 */
+export function loadCustomSongs(): CustomSong[] {
+  try {
+    const raw = localStorage.getItem(K(K_CUSTOM_SONGS));
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.map(asCustomSong).filter((s): s is CustomSong => s !== null);
+  } catch {
+    return [];
+  }
+}
+
+/** 내 노래 한 곡을 저장한다 (같은 id 는 덮어쓴다). 바뀌면 계정으로도 올라간다. */
+export function saveCustomSong(song: CustomSong): void {
+  const list = loadCustomSongs().filter((s) => s.id !== song.id);
+  list.unshift(song);
+  localStorage.setItem(K(K_CUSTOM_SONGS), JSON.stringify(list.slice(0, 60)));
+  changed();
+}
+
+/** 내 노래 한 곡을 지운다 — 되돌릴 수 없다 */
+export function removeCustomSong(id: string): void {
+  localStorage.setItem(K(K_CUSTOM_SONGS), JSON.stringify(loadCustomSongs().filter((s) => s.id !== id)));
+  changed();
+}
+
 /* ---------- 탭 기억 (세션) ---------- */
 
 /** 이번 판에서 마지막으로 보던 화면 — 처음 열면 대시보드부터. */
@@ -352,7 +436,9 @@ export interface ProgressBundle {
   eng_streak: number;
   eng_last_date: string;
   eng_best_combo: number;
-  /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) */
+  /** 사용자가 직접 추가한 노래 (v3.1.0) — 다른 기기에서도 그대로 보이게 함께 올린다 */
+  eng_custom_songs: CustomSong[];
+  /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) — 2 부터 eng_custom_songs 포함 */
   v: number;
 }
 
@@ -393,7 +479,8 @@ export function exportProgress(): ProgressBundle {
     eng_streak: getStreak(),
     eng_last_date: localStorage.getItem(K('eng_last_date')) || '',
     eng_best_combo: getBestCombo(),
-    v: 1,
+    eng_custom_songs: loadCustomSongs(),
+    v: 2,
   };
 }
 
@@ -419,6 +506,8 @@ function asRecord(value: unknown): Record<string, unknown> {
  */
 export function applyProgress(raw: unknown): void {
   const p = asRecord(raw);
+  /** 서버 기록에 내 노래가 들어 있었는지 — 없으면 이 기기의 곡을 올려 준다 */
+  let serverHadSongs = false;
   quiet = true;
   try {
     clearScope();
@@ -444,9 +533,17 @@ export function applyProgress(raw: unknown): void {
     if (typeof p.eng_streak === 'number') localStorage.setItem(K('eng_streak'), String(p.eng_streak));
     if (typeof p.eng_last_date === 'string' && p.eng_last_date) localStorage.setItem(K('eng_last_date'), p.eng_last_date);
     if (typeof p.eng_best_combo === 'number') localStorage.setItem(K('eng_best_combo'), String(p.eng_best_combo));
+    /* 내 노래 — 서버 값이 있으면 그 곡들로 맞춘다. 없으면(옛 기록) 이 기기의 곡을 그대로 두고 올린다. */
+    if (Array.isArray(p.eng_custom_songs)) {
+      const songs = p.eng_custom_songs.map(asCustomSong).filter((s): s is CustomSong => s !== null);
+      localStorage.setItem(K(K_CUSTOM_SONGS), JSON.stringify(songs));
+      serverHadSongs = true;
+    }
   } finally {
     quiet = false;
   }
+  /* 서버 기록에 내 노래 칸이 아직 없으면, 이 기기에 있던 곡을 계정으로 올린다 */
+  if (!serverHadSongs && loadCustomSongs().length) changed();
 }
 
 /** 지금 저장 공간만 비운다(다른 사람·비로그인 공간은 건드리지 않는다) */
@@ -470,6 +567,7 @@ function clearScope(): void {
       ) {
         drop.push(key);
       }
+      /* 내 노래(eng_custom_songs)는 지우지 않는다 — 서버 값이 있으면 applyProgress 가 덮어쓴다 */
     }
   } catch {
     /* 무시 */
@@ -506,6 +604,7 @@ export function copyGuestProgress(): boolean {
         bare.indexOf(K_PATTERN_Q) === 0 ||
         bare === K_TUTORIAL_LOG ||
         bare === K_EXAM_LOG ||
+        bare === K_CUSTOM_SONGS ||
         bare === 'eng_streak' ||
         bare === 'eng_last_date' ||
         bare === 'eng_best_combo';

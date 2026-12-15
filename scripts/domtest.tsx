@@ -35,7 +35,10 @@ export const api = {
   tourLessons: lessonsForMode('tour'),
   feelLessons: lessonsForMode('feel'),
   opicLessons: () => lessonsForMode('opic'),
-  songLessons: lessonsForMode('song'),
+  /** 노래는 콘텐츠가 늦게 도착하고 내가 추가한 곡도 붙으므로 그때그때 읽는다 */
+  get songLessons() {
+    return lessonsForMode('song');
+  },
   songCategories: SONG_CATEGORIES,
   lineNote,
   opicTypes: OPIC_TYPES,
@@ -64,6 +67,7 @@ export const storageApi = {
   hasProgress: storage.hasProgress,
   copyGuestProgress: storage.copyGuestProgress,
   progressStats: storage.progressStats,
+  loadCustomSongs: storage.loadCustomSongs,
 };
 
 /** 콘텐츠 저장소 통로 — 목업 행 주입·상태 확인·다시 불러오기 */

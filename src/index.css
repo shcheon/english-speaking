@@ -2887,6 +2887,123 @@ html, body {
   cursor: pointer;
 }
 
+/* ---------- 내 노래 (v3.1.0) — 2단계 카테고리 화면의 추가 단추와 내 곡 카드 ---------- */
+.my-song-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 12px;
+}
+.my-song-add {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.my-song-note {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+.my-song-status {
+  flex: 1 1 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-ink);
+  word-break: keep-all;
+}
+.mode-lock-inline { margin: 0 0 12px; }
+
+.cat-card-wrap { position: relative; display: flex; min-width: 0; }
+.cat-card-wrap .cat-card { flex: 1 1 auto; }
+.cat-card.is-mine { border-color: var(--purple); background: var(--purple-soft); }
+.cat-card.is-mine.is-on { border-color: var(--blue); background: var(--blue-soft); }
+.cat-mine-badge {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.cat-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+.cat-tool {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cat-tool:disabled { opacity: 0.5; }
+.cat-del-ask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid var(--red);
+  text-align: center;
+}
+.cat-del-ask span { flex: 1 1 100%; font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.cat-del-yes, .cat-del-no {
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cat-del-yes { border: 1px solid var(--red); background: var(--red); color: #fff; }
+.cat-del-no { border: 1px solid var(--border); background: var(--surface); color: var(--ink-sub); }
+
+.song-dialog { max-width: 430px; max-height: 88vh; overflow-y: auto; }
+.song-sub { margin: 8px 0 12px !important; font-size: 12px !important; line-height: 1.5; color: var(--ink-sub) !important; word-break: keep-all; }
+.song-label { display: block; margin: 0 0 5px; font-size: 11.5px; font-weight: 800; color: var(--ink-sub); }
+.song-input, .song-lyrics {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+}
+.song-input { height: 42px; margin-bottom: 12px; }
+.song-lyrics { min-height: 150px; line-height: 1.55; resize: vertical; }
+.song-input:focus, .song-lyrics:focus { border-color: var(--blue); background: var(--surface); }
+.song-hint { margin: 8px 0 0 !important; font-size: 11.5px !important; line-height: 1.55; color: var(--ink-muted) !important; word-break: keep-all; }
+.song-hint b { color: var(--ink-sub); }
+.song-count { margin: 10px 0 0 !important; font-size: 12px !important; font-weight: 700; color: var(--blue-ink) !important; }
+.song-error { margin: 8px 0 0 !important; font-size: 12px !important; font-weight: 700; color: var(--red) !important; }
+.song-actions { display: flex; gap: 8px; margin-top: 14px; }
+.song-actions .btn { flex: 1 1 0; height: 44px; font-size: 13px; }
+.song-actions .btn.primary { flex: 1.6 1 0; }
+
 .settings-list {
   margin: 10px 0 12px;
   padding: 0 0 0 16px;

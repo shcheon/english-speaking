@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   categoriesForMode,
   findLesson,
@@ -12,9 +12,12 @@ import {
   type TutorialQuestion,
   type TutorialVariant,
 } from '../data/tutorial';
+import { customSongIds, fillMissingTranslations } from '../lib/customSongs';
 import { lineNote } from '../lib/line-note';
+import { loadCustomSongs, removeCustomSong } from '../lib/storage';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
+import AddSongDialog from './AddSongDialog';
 import PracticeStage from './PracticeStage';
 import SceneArt from './SceneArt';
 
@@ -43,6 +46,8 @@ interface TutorialTabProps {
   signedInEmail: string | null;
   /** 잠금 안내에서 ⚙️ 설정으로 보낸다 */
   onOpenSettings: () => void;
+  /** 내 노래를 만들었을 때 — 그 곡의 개념 화면으로 바로 보낸다 (v3.1.0) */
+  onSongCreated: (songId: string) => void;
 }
 
 /**
@@ -67,6 +72,7 @@ export default function TutorialTab({
   songLocked,
   signedInEmail,
   onOpenSettings,
+  onSongCreated,
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
@@ -74,8 +80,17 @@ export default function TutorialTab({
   const [setIdx, setSetIdx] = useState(0);
   /** 1단계에서 누른 ‘준비 중’ 메뉴 — 다음 단계로 넘어가지 않고 안내만 띄운다 */
   const [soonId, setSoonId] = useState<string | null>(null);
-  /** 1단계에서 잠긴 노래 모드를 눌렀을 때 — 로그인 안내를 띄운다 */
-  const [lockOpen, setLockOpen] = useState(false);
+  /** 내 노래 추가 팝업 (v3.1.0) */
+  const [addOpen, setAddOpen] = useState(false);
+  /** 내 노래를 지우기 전 한 번 묻는 곡 id */
+  const [delId, setDelId] = useState<string | null>(null);
+  /** 해석을 다시 붙이는 중인 곡 id */
+  const [retrying, setRetrying] = useState<string | null>(null);
+  /** 내 노래 목록을 다시 읽게 하는 신호 (추가·삭제·다시 해석) */
+  const [, bumpSongs] = useReducer((n: number) => n + 1, 0);
+  const [songNote, setSongNote] = useState<string | null>(null);
+  const mySongs = mode === 'song' ? loadCustomSongs() : [];
+  const mySongIds = useMemo(() => (mode === 'song' ? customSongIds() : []), [mode, mySongs]);
   const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
 
   /* ---------- 개념: 한 대사씩 ---------- */
@@ -237,6 +252,34 @@ export default function TutorialTab({
       </div>
     ) : null;
 
+  /** 노래 카드의 해석 다시 — 번역이 비어 있는 줄만 채운다 (v3.1.0) */
+  const retryTranslation = async (id: string) => {
+    const song = loadCustomSongs().find((s) => s.id === id);
+    if (!song || retrying) return;
+    setRetrying(id);
+    setSongNote(null);
+    try {
+      const next = await fillMissingTranslations(song);
+      setSongNote(
+        next.pending > 0
+          ? `해석 ${next.pending}줄은 아직 붙지 않았어요. 잠시 뒤 🔁 를 다시 눌러 주세요.`
+          : `해석을 모두 붙였어요 — ${next.title}`,
+      );
+    } catch {
+      setSongNote('해석을 다시 붙이지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+    setRetrying(null);
+    bumpSongs();
+  };
+
+  /** 내 노래 지우기 — 한 번 더 묻고 지운다 (되돌릴 수 없다) */
+  const deleteSong = (id: string) => {
+    removeCustomSong(id);
+    setDelId(null);
+    setSongNote('내 노래를 지웠어요.');
+    bumpSongs();
+  };
+
   return (
     <section id="tab-course">
       {/* ---------- 스텝퍼 ---------- */}
@@ -273,14 +316,14 @@ export default function TutorialTab({
                   key={m.id}
                   type="button"
                   className={'mode-card' + (mode === m.id ? ' is-on' : '') + (locked ? ' is-locked' : '')}
-                  aria-describedby={locked && lockOpen ? 'modeLockNote' : undefined}
+                  aria-describedby={locked ? 'modeLockNote' : undefined}
                   onClick={() => {
-                    if (locked) {
-                      setSoonId(null);
-                      setLockOpen(true);
+                    setSoonId(null);
+                    /* 이미 고른 모드를 다시 누르면 바로 다음 단계로 (내 노래를 만들러 가는 길) */
+                    if (mode === m.id) {
+                      onStep(2);
                       return;
                     }
-                    setLockOpen(false);
                     onMode(m.id);
                   }}
                 >
@@ -321,23 +364,6 @@ export default function TutorialTab({
               ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} — ${TUTORIAL_SOON_NOTE}`
               : ''}
           </p>
-
-          {/* 노래 = 저작권 콘텐츠 — 등록된 구글 계정으로 로그인해야 열린다 */}
-          {lockOpen && songLocked ? (
-            <div className="mode-lock" id="modeLockNote" role="status" aria-live="polite">
-              <b className="mode-lock-h">🔒 등록된 구글 계정만 볼 수 있는 콘텐츠예요.</b>
-              {signedInEmail ? (
-                <p className="mode-lock-p">
-                  {signedInEmail} 계정은 아직 등록 명단에 없어요. ⚙️ 설정에서 등록된 구글 계정으로 로그인해 주세요.
-                </p>
-              ) : (
-                <p className="mode-lock-p">⚙️ 설정에서 구글 로그인해 주세요.</p>
-              )}
-              <button type="button" className="mode-lock-btn" onClick={onOpenSettings}>
-                ⚙️ 설정에서 구글 로그인
-              </button>
-            </div>
-          ) : null}
         </div>
       )}
 
@@ -351,27 +377,119 @@ export default function TutorialTab({
             {mode === 'feel'
               ? '감정 흐름 · 아쉬움 · 주제 전환 중 하나를 고르면 그 흐름의 대화가 시작돼요.'
               : mode === 'song'
-                ? '곡을 고르면 파트별 가사를 한 줄씩 보며 표현을 익혀요. 가사는 학습할 구절만 짧게 인용했어요.'
+                ? '곡을 고르면 파트별 가사를 한 줄씩 보며 표현을 익혀요. 내가 넣은 곡은 줄마다 한글 해석과 배울 점이 함께 붙어요.'
                 : '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.'}
           </p>
-          <div className="cat-grid">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={'cat-card' + (catId === c.id ? ' is-on' : '')}
-                onClick={() => {
-                  onCat(c.id);
-                  onStep(3);
-                }}
-              >
-                <span className="cat-ico" aria-hidden="true">
-                  {c.icon}
-                </span>
-                <b>{c.label}</b>
-                <i>{c.sub}</i>
+
+          {/* ---------- 내 노래 (v3.1.0) ---------- */}
+          {mode === 'song' ? (
+            <div className="my-song-bar">
+              <button className="btn primary my-song-add" type="button" onClick={() => setAddOpen(true)}>
+                + 내 노래 추가
               </button>
-            ))}
+              <span className="my-song-note">
+                제목과 가사를 붙여넣으면 다이얼로그와 한글 해석을 바로 만들어 드려요.
+              </span>
+              {songNote ? (
+                <span className="my-song-status" role="status">
+                  {songNote}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* 원곡(등록된 계정만)을 아직 못 보는 상태 — 내 노래는 그대로 쓸 수 있다 */}
+          {mode === 'song' && songLocked ? (
+            <div className="mode-lock mode-lock-inline" id="modeLockNote" role="status" aria-live="polite">
+              <b className="mode-lock-h">🔒 등록된 구글 계정만 볼 수 있는 콘텐츠예요.</b>
+              <p className="mode-lock-p">
+                {signedInEmail
+                  ? `${signedInEmail} 계정은 아직 등록 명단에 없어요. ⚙️ 설정에서 등록된 구글 계정으로 로그인하면 원곡 레슨도 볼 수 있어요. 내가 추가한 노래는 지금 바로 학습할 수 있어요.`
+                  : '⚙️ 설정에서 구글 로그인하면 원곡 레슨도 볼 수 있어요. 내가 추가한 노래는 지금 바로 학습할 수 있어요.'}
+              </p>
+              <button type="button" className="mode-lock-btn" onClick={onOpenSettings}>
+                ⚙️ 설정에서 구글 로그인
+              </button>
+            </div>
+          ) : null}
+
+          <div className="cat-grid">
+            {categories.map((c) => {
+              const mine = mode === 'song' && mySongIds.indexOf(c.id) >= 0;
+              if (!mine) {
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={'cat-card' + (catId === c.id ? ' is-on' : '')}
+                    onClick={() => {
+                      onCat(c.id);
+                      onStep(3);
+                    }}
+                  >
+                    <span className="cat-ico" aria-hidden="true">
+                      {c.icon}
+                    </span>
+                    <b>{c.label}</b>
+                    <i>{c.sub}</i>
+                  </button>
+                );
+              }
+              const mineSong = mySongs.find((s) => s.id === c.id) || null;
+              return (
+                <div className="cat-card-wrap" key={c.id}>
+                  <button
+                    type="button"
+                    className={'cat-card is-mine' + (catId === c.id ? ' is-on' : '')}
+                    onClick={() => {
+                      onCat(c.id);
+                      onStep(3);
+                    }}
+                  >
+                    <span className="cat-ico" aria-hidden="true">
+                      {c.icon}
+                    </span>
+                    <b>{c.label}</b>
+                    <i>{c.sub}</i>
+                    <span className="cat-mine-badge">내 노래</span>
+                  </button>
+                  <div className="cat-tools">
+                    {mineSong && mineSong.pending > 0 ? (
+                      <button
+                        className="cat-tool"
+                        type="button"
+                        aria-label="해석 다시 붙이기"
+                        title="해석 다시 붙이기"
+                        disabled={retrying === c.id}
+                        onClick={() => void retryTranslation(c.id)}
+                      >
+                        {retrying === c.id ? '⏳' : '🔁'}
+                      </button>
+                    ) : null}
+                    <button
+                      className="cat-tool cat-tool-del"
+                      type="button"
+                      aria-label="내 노래 삭제"
+                      title="내 노래 삭제"
+                      onClick={() => setDelId(delId === c.id ? null : c.id)}
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                  {delId === c.id ? (
+                    <div className="cat-del-ask" role="status">
+                      <span>이 곡을 지울까요?</span>
+                      <button className="cat-del-yes" type="button" onClick={() => deleteSong(c.id)}>
+                        지우기
+                      </button>
+                      <button className="cat-del-no" type="button" onClick={() => setDelId(null)}>
+                        취소
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -619,6 +737,18 @@ export default function TutorialTab({
           다음 단계 →
         </button>
       </div>
+      {/* ---------- 내 노래 추가 팝업 (v3.1.0) ---------- */}
+      {addOpen ? (
+        <AddSongDialog
+          onClose={() => setAddOpen(false)}
+          onCreated={(song) => {
+            setAddOpen(false);
+            setSongNote('“' + song.title + '” 를 추가했어요.' + (song.pending ? ` 해석 ${song.pending}줄은 🔁 로 다시 시도할 수 있어요.` : ''));
+            bumpSongs();
+            onSongCreated(song.id);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

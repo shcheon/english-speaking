@@ -88,7 +88,11 @@ function initialState(): AppState {
 function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
   if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
-  if (mode === 'song') return { tutorialCat: 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'song') {
+    /* 원곡(등록된 계정만)이 있으면 그 곡부터, 없으면 내가 추가한 첫 곡부터 */
+    const list = lessonsForMode('song');
+    return { tutorialCat: list.length ? list[0].catId : 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
+  }
   return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
 }
 
@@ -143,12 +147,13 @@ export default function App() {
   /** 노래처럼 등록된 계정만 보는 콘텐츠를 지금 볼 수 있는지 */
   const songLocked = !contentState.privateAllowed;
 
-  /* 노래 콘텐츠가 사라졌는데(로그아웃 등) 그 모드가 선택돼 있으면 1단계로 되돌린다 */
+  /* 노래 콘텐츠가 사라졌는데(로그아웃 등) 그 모드의 곡을 보던 중이면 카테고리로 되돌린다.
+     2단계는 그대로 둔다 — 그 화면에서 ‘+ 내 노래 추가’로 내 곡을 만들 수 있기 때문. */
   useEffect(() => {
-    if (st.tutorialMode === 'song' && lessonsForMode('song').length === 0) {
-      patch({ tutorialMode: null, tutorialStep: 1 });
+    if (st.tutorialMode === 'song' && lessonsForMode('song').length === 0 && st.tutorialStep > 2) {
+      patch({ tutorialStep: 2 });
     }
-  }, [contentState.privateAllowed, contentState.lessonCount, patch, st.tutorialMode]);
+  }, [contentState.privateAllowed, contentState.lessonCount, patch, st.tutorialMode, st.tutorialStep]);
 
   const notify = useCallback((text: string) => {
     toastSeq.current += 1;
@@ -378,6 +383,16 @@ export default function App() {
     patch({ tutorialStep: step });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
+  /** 내 노래를 만들었으면 그 곡의 개념 화면으로 바로 들어간다 (v3.1.0) */
+  const openCustomSong = useCallback(
+    (songId: string) => {
+      patch({ view: 'course', tutorialMode: 'song', tutorialCat: songId, tutorialSit: 'home', tutorialStep: 3 });
+      store.setSessionTab('course');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [patch],
+  );
 
   const submitTutorial = (real: TutorialQuestion, title: string) => {
     const text = tutAnswer.trim();
@@ -707,6 +722,7 @@ export default function App() {
               songLocked={songLocked}
               signedInEmail={cloudUser ? cloudUser.email : null}
               onOpenSettings={() => selectView('settings')}
+              onSongCreated={openCustomSong}
             />
           )}
 
