@@ -164,9 +164,11 @@ export default function TutorialTab({
   }, [current, playFrom]);
 
   const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
-  const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
+  const atLastLine = Boolean(current) && lineIdx >= dialogLines.length - 1;
   /** 노래 모드 — 가사가 길어 처음부터 전체를 스크롤 목록에 보여 준다 (Prev/Next 도 그대로) */
   const showAllLines = mode === 'song';
+  /** 중요 표현·문법 카드 — 마지막 대사에 닿았거나, 전체가 보이는 노래 모드 */
+  const dialogDone = atLastLine || (showAllLines && Boolean(current));
   const shownCount = showAllLines ? dialogLines.length : lineIdx + 1;
 
   /* 대화가 길어 상자 안에서 스크롤될 때 — 지금 대사가 보이도록 따라 내린다 */
@@ -482,7 +484,7 @@ export default function TutorialTab({
               <button
                 className="btn primary"
                 type="button"
-                disabled={dialogDone}
+                disabled={atLastLine}
                 onClick={() => {
                   stopPlay();
                   setLineOpen({});
