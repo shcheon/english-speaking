@@ -2761,10 +2761,12 @@ html, body {
   padding: 1px 5px;
 }
 .turn-dialog .is-me .bubble-note {
-  background: rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-sub);
 }
-.turn-dialog .is-me .bubble-note-tag { color: var(--blue-ink); background: #ffffff; }
+.turn-dialog .is-me .bubble-note-tag { color: var(--blue-ink); background: var(--blue-soft); }
+/* 해설이 펼쳐지면 오른쪽 아래 ‘해설’ 표시는 감춘다 — 해설 상자와 겹치지 않게 */
+.turn-dialog .bubble.is-ko-open .bubble-ko-hint { display: none; }
 .turn-dialog .bubble-ko { margin-top: 6px; }
 
 /* ---------- 연습: 문제 목록도 상자 안에서 스크롤 ---------- */
