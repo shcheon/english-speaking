@@ -100,7 +100,7 @@ export default function SettingsTab({
           <li>처음 한 번: content_schema.sql → seed_content_1.sql → seed_content_2.sql → seed_content_3.sql → seed_content_private.sql 순서로 실행.</li>
         </ul>
         {content.note ? <p className="share-err">{content.note}</p> : null}
-        <button type="button" className="content-gate-btn" onClick={onReloadContent}>
+        <button type="button" className="content-gate-btn is-primary" onClick={onReloadContent}>
           콘텐츠 다시 불러오기
         </button>
       </div>
