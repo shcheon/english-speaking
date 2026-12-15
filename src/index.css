@@ -1677,7 +1677,7 @@ html, body {
 
 .mode-soon-badge {
   align-self: flex-start;
-  margin-top: 3px;
+  margin-top: auto;
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--surface-alt);
