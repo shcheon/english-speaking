@@ -20,8 +20,9 @@ export default function ContentNotice({ note, onRetry, onOpenSettings }: Content
         <h2 className="content-gate-h">학습 콘텐츠를 불러오지 못했어요</h2>
         <p className="content-gate-p">{note || '잠시 뒤 다시 시도해 주세요.'}</p>
         <p className="content-gate-hint">
-          처음 한 번만 Supabase SQL Editor 에서 <b>content_schema.sql</b> → <b>seed_content.sql</b> 을 실행하면
-          단어·패턴·튜토리얼이 채워져요. 자세한 순서는 ⚙️ 설정 안내에 있어요.
+          처음 한 번만 Supabase SQL Editor 에서 <b>content_schema.sql</b> → <b>seed_content_1.sql</b> →{' '}
+          <b>seed_content_2.sql</b> → <b>seed_content_3.sql</b> → <b>seed_content_private.sql</b>(노래) 순서로 실행하면
+          단어·패턴·튜토리얼이 채워져요. 자세한 순서는 ⚙️ 설정 → 콘텐츠 안내에 있어요.
         </p>
         <div className="content-gate-actions">
           <button type="button" className="content-gate-btn is-primary" onClick={onRetry}>

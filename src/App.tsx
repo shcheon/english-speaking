@@ -603,6 +603,11 @@ export default function App() {
 
   const selectView = useCallback(
     (view: AppView) => {
+      // 콘텐츠를 아직 못 받았으면 설정(안내) 말고는 갈 곳이 없다
+      if ((contentState.status === 'error' || contentState.status === 'empty') && view !== 'settings') {
+        notify('학습 콘텐츠를 먼저 불러와야 해요. ⚙️ 설정의 콘텐츠 안내를 확인해 주세요.');
+        return;
+      }
       // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
       if (view === 'exam' && st.view !== 'exam') {
         patch({ view, examItem: null });
@@ -643,7 +648,10 @@ export default function App() {
     return <LoadingScreen leaving={bootLeaving} />;
   }
 
-  if (contentState.status === 'error' || contentState.status === 'empty') {
+  /* 콘텐츠가 없을 때는 안내 화면 — 단, ⚙️ 설정으로 들어온 경우는 그 화면을 보여 준다
+     (설정의 콘텐츠 칸에서 무엇을 실행해야 하는지 보고 '다시 불러오기'를 누를 수 있게) */
+  const contentBlocked = contentState.status === 'error' || contentState.status === 'empty';
+  if (contentBlocked && st.view !== 'settings') {
     return (
       <ContentNotice
         note={contentState.note}
