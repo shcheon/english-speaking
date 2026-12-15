@@ -5,7 +5,7 @@
     {
       "version": "v3.4.0",
       "date": "2026-12-15",
-      "title": "✨ 실전 AI 검토(Gemini) 연결 · 모델 선택 · 퀴즈 화면 정리",
+      "title": "✨ 실전 AI 검토(Gemini) 연결 · 모델 선택 · 테마 · 다이얼로그",
       "items": [
         "[Feat] ✨ AI에게 검토 받기 — 답을 제출한 뒤 이 버튼을 누르면 Google Gemini 가 ① 잘한 점 ② 못한 점 ③ 보완점 + 자연스러운 수정 문장을 한국어로 써 주고, 그 결과를 eng_exam_log 의 그 답변(aiReview)에 남겨 기록 → 실전 기록에서 다시 본다 (lib/aiReview · components/AiReviewBox · PracticeStage)",
         "[Feat] ⚙️ 설정 → 🤖 AI 검토 연결 (Google Gemini · 무료) — API 키 입력칸(비밀번호 마스킹 · 저장/지우기) + 발급 링크(aistudio.google.com/apikey) + '카드 등록 없이 무료 한도' 안내. 키는 이 기기 localStorage(eng_gemini_key)에만 두고 계정 · DB · git 에는 올리지 않는다 (components/SettingsTab)",
