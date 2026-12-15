@@ -2231,7 +2231,7 @@ html, body {
 .exam-bar { flex-wrap: nowrap; gap: 6px; align-items: center; }
 .exam-bar .exam-q-tools { margin: 0 0 0 2px; flex: none; }
 .exam-bar .set-switch.is-compact { margin: 0 0 0 auto; }
-.exam-bar .type-badge { flex: none; }
+.exam-bar .type-badge { flex: 0 1 auto; min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- 개념 — 장면 그림을 카드 배경으로 깔아 세로 공간을 아낀다 ---------- */
 .scene-card.is-art-bg { position: relative; overflow: hidden; }
