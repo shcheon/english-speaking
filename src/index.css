@@ -2238,7 +2238,8 @@ html, body {
 .scene-card.is-art-bg > *:not(.scene-art-bg) { position: relative; z-index: 1; }
 .scene-art-bg {
   position: absolute; inset: 0;
-  opacity: 0.09; pointer-events: none; z-index: 0;
+  opacity: 0.12; pointer-events: none; z-index: 0;
+  filter: blur(4px) saturate(0.9);
 }
 .scene-art-bg .scene-art { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .scene-card.is-art-bg .scene-body { padding-top: 18px; }
