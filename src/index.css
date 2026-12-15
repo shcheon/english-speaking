@@ -2798,7 +2798,8 @@ html, body {
   gap: 8px;
   margin-top: auto;
   padding: 8px 0 2px;
-  background: linear-gradient(to top, var(--bg) 62%, rgba(242, 244, 246, 0));
+  background: var(--bg);
+  box-shadow: 0 -10px 14px -10px rgba(15, 23, 42, 0.18);
 }
 .stepbar-btn { width: 100%; padding: 12px 8px; font-size: 13.5px; }
 .course-stepbar .btn[disabled] { opacity: 0.42; }
@@ -2816,6 +2817,6 @@ html, body {
 .exam-q-block { padding-bottom: 2px; }
 
 @media (prefers-color-scheme: dark) {
-  .course-stepbar { background: linear-gradient(to top, var(--bg) 62%, rgba(17, 19, 24, 0)); }
+  .course-stepbar { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.6); }
   .bubble-note { background: rgba(77, 150, 255, 0.14); }
 }
