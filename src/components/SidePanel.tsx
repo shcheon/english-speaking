@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrandMark, IconChevron, IconClose } from './Icons';
+import AccountBox from './AccountBox';
 import { APP_VERSION } from '../lib/version';
+import type { CloudUser } from '../lib/cloud';
 import type { InfoKind } from '../data/info';
 import type { AppView } from '../lib/types';
 
@@ -15,6 +17,13 @@ interface SidePanelProps {
   examCount: number;
   /** 튜토리얼 5단계 실전 답변 건수 */
   tutorialCount: number;
+  /** 구글 로그인한 사람 (없으면 null) */
+  user: CloudUser | null;
+  shareOn: boolean;
+  cloudNote: string | null;
+  cloudLoading: boolean;
+  onLogin: () => void;
+  onLogout: () => void;
   onClose: () => void;
   onSelectView: (view: AppView) => void;
   onOpenChangelog: () => void;
@@ -23,10 +32,11 @@ interface SidePanelProps {
 
 /**
  * 왼쪽에서 미끄러지는 서랍 — 리치봉봉과 같은 칸 구조.
+ * ⓪ 계정: 구글 로그인 / 로그아웃 (맨 위)
  * ① 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈)
  * ② 실전: 실전 모드(질문 → 답변 제출 → 3단 피드백)
  * ③ 복습: 표현 복습 — 맞힌 문제를 오래된 순서로 다시
- * ④ 기록: 요약 · 실전 기록 · 튜토리얼 답변
+ * ④ 기록: 요약 · 실전 기록 · 튜토리얼 답변 · 다른 사람 기록
  * 바닥: 앱 안내 세 가지 + 변경이력
  */
 export default function SidePanel({
@@ -38,6 +48,12 @@ export default function SidePanel({
   todoCount,
   examCount,
   tutorialCount,
+  user,
+  shareOn,
+  cloudNote,
+  cloudLoading,
+  onLogin,
+  onLogout,
   onClose,
   onSelectView,
   onOpenChangelog,
@@ -111,6 +127,16 @@ export default function SidePanel({
             <IconClose />
           </button>
         </div>
+
+        {/* ⓪ 계정 — 구글 로그인 / 로그아웃 */}
+        <AccountBox
+          user={user}
+          shareOn={shareOn}
+          cloudNote={cloudNote}
+          busy={cloudLoading}
+          onLogin={onLogin}
+          onLogout={onLogout}
+        />
 
         {/* ① 학습 */}
         <section className={`dr-sec${learningNow ? ' is-now' : ''}`} aria-label="학습">

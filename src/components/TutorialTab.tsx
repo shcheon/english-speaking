@@ -3,7 +3,6 @@ import {
   categoriesForMode,
   findLesson,
   lessonSets,
-  lessonsForMode,
   meSide,
   OPIC_SITUATIONS_NEW,
   TUTORIAL_MODES,
@@ -59,8 +58,6 @@ export default function TutorialTab({
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
-  const feelLessons = mode === 'feel' ? lessonsForMode('feel') : [];
-  const skipCategory = mode === 'feel';
   const sets: TutorialVariant[] = useMemo(() => (lesson ? lessonSets(lesson) : []), [lesson]);
   const [setIdx, setSetIdx] = useState(0);
   const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
@@ -160,11 +157,17 @@ export default function TutorialTab({
   const answeredCount = Object.keys(picks).length;
   const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
 
-  /** 대화 세트 바꾸기 — 개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로 */
+  /** 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다.
+      (개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로) */
   const switchSet = () => {
     if (sets.length < 2) return;
     stopPlay();
-    setSetIdx((prev) => (prev + 1) % sets.length);
+    setSetIdx((prev) => {
+      const now = Math.min(prev, sets.length - 1);
+      const others: number[] = [];
+      for (let i = 0; i < sets.length; i += 1) if (i !== now) others.push(i);
+      return others[Math.floor(Math.random() * others.length)] ?? now;
+    });
     setLineIdx(0);
     setShowKo(false);
     setShowQKo(false);
@@ -173,8 +176,7 @@ export default function TutorialTab({
 
   const goNextStep = () => {
     stopPlay();
-    const next = skipCategory && step === 1 ? 3 : Math.min(5, step + 1);
-    onStep(next);
+    onStep(Math.min(5, step + 1));
   };
 
   const goStep = (n: number) => {
@@ -184,12 +186,10 @@ export default function TutorialTab({
 
   const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
 
+  /** 다른 대화로 바꾸기 — 전체 대화 개수는 보여 주지 않고 단추만 둔다 */
   const setSwitch = (compact: boolean) =>
     sets.length > 1 ? (
       <div className={'set-switch' + (compact ? ' is-compact' : '')}>
-        <span className="set-count">
-          대화 {Math.min(setIdx, sets.length - 1) + 1} / {sets.length}
-        </span>
         <button className="btn soft set-btn" type="button" onClick={switchSet}>
           🔄 다른 대화로 바꾸기
         </button>
@@ -202,18 +202,17 @@ export default function TutorialTab({
       <ol className="stepper" aria-label="학습 단계">
         {STEP_LABELS.map((label, i) => {
           const n = i + 1;
-          const skipped = skipCategory && n === 2;
-          const state = skipped ? ' is-skip' : n === step ? ' is-now' : n < step ? ' is-done' : '';
+          const state = n === step ? ' is-now' : n < step ? ' is-done' : '';
           return (
             <li key={label} className={'step-unit' + state}>
               <button
                 type="button"
                 className="step-btn"
                 aria-current={n === step ? 'step' : undefined}
-                disabled={skipped || n > step}
+                disabled={n > step}
                 onClick={() => goStep(n)}
               >
-                <span className="step-num">{skipped ? '–' : n < step ? '✓' : n}</span>
+                <span className="step-num">{n < step ? '✓' : n}</span>
                 <span className="step-lb">{label}</span>
               </button>
             </li>
@@ -246,10 +245,14 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 2단계: 카테고리 ---------- */}
-      {step === 2 && mode === 'tour' && (
+      {step === 2 && mode && mode !== 'opic' && (
         <div className="card course-card">
-          <h2 className="course-h">여행에서 만나는 상황</h2>
-          <p className="course-sub">10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.</p>
+          <h2 className="course-h">{mode === 'feel' ? '어떤 느낌 흐름으로 연습할까요?' : '여행에서 만나는 상황'}</h2>
+          <p className="course-sub">
+            {mode === 'feel'
+              ? '감정 흐름 · 아쉬움 · 주제 전환 중 하나를 고르면 그 흐름의 대화가 시작돼요.'
+              : '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.'}
+          </p>
           <div className="cat-grid">
             {categories.map((c) => (
               <button
@@ -325,21 +328,6 @@ export default function TutorialTab({
               <p className="scene-title">{current.title}</p>
               <p className="scene-desc">{current.scene}</p>
             </div>
-
-            {skipCategory && (
-              <div className="course-list" style={{ marginTop: 10 }}>
-                {feelLessons.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    className={'course-pick' + (lesson && lesson.id === l.id ? ' is-on' : '')}
-                    onClick={() => onCat(l.id)}
-                  >
-                    <span aria-hidden="true">💭</span> {l.catLabel}
-                  </button>
-                ))}
-              </div>
-            )}
 
             {setSwitch(false)}
 
@@ -498,7 +486,7 @@ export default function TutorialTab({
       {/* ---------- 5단계: 실전 ---------- */}
       {step === 5 && current && (
         <>
-          <div className="card course-card">
+          <div className="card course-card is-exam">
             <div className="course-head">
               <span className="type-badge">실전 · 응용 질문</span>
               <span className="course-scene">{current.title}</span>
@@ -571,9 +559,7 @@ export default function TutorialTab({
         <div className="course-next">
           <button className="btn primary full" type="button" onClick={goNextStep} disabled={!canNext}>
             {step === 1
-              ? skipCategory
-                ? '다음 단계 · 개념 보기 →'
-                : '다음 단계 · 카테고리 고르기 →'
+              ? '다음 단계 · 카테고리 고르기 →'
               : step === 2
                 ? '다음 단계 · 개념 보기 →'
                 : step === 3
@@ -588,9 +574,9 @@ export default function TutorialTab({
           <button
             className="counter-btn"
             type="button"
-            onClick={() => goStep(skipCategory && step === 3 ? 1 : step - 1)}
+            onClick={() => goStep(step - 1)}
           >
-            ‹ {skipCategory && step === 3 ? '모드' : STEP_LABELS[step - 2]} 단계로
+            ‹ {STEP_LABELS[step - 2]} 단계로
           </button>
         </div>
       ) : null}

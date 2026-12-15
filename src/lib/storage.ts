@@ -1,8 +1,59 @@
 import type { ExamRecord, LessonItem, TutorialRecord } from './types';
 
 /* ==================== localStorage / sessionStorage ====================
-   기존 단일 파일 앱과 같은 키를 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
-   학습하던 기록(마스터·별표·답변·연속일수·최고 콤보)이 그대로 이어진다. */
+   기존 단일 파일 앱과 같은 키 이름을 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
+   학습하던 기록(마스터·별표·답변·연속일수·최고 콤보)이 그대로 이어진다.
+
+   구글 로그인을 붙이면서 두 가지가 늘었다.
+   · 사용자별 저장 공간 — 로그인하면 키 앞에 'u_<uuid>_' 가 붙어, 같은 브라우저를
+     여러 사람이 써도 진행 상황이 섞이지 않는다. 로그아웃하면 예전 그대로(접두어 없음).
+   · exportProgress / applyProgress — 계정(es_user_progress.progress)과 주고받는
+     한 벌의 값. 로그인·동기화는 cloud.ts 가 이 두 함수만 쓴다.
+   · setProgressListener — 기록이 바뀔 때마다 cloud.ts 가 서버 저장을 예약한다. */
+
+/** 지금 저장 공간의 접두어 — '' 이면 이 기기의 비로그인 기록. */
+let scope = '';
+
+/** 로그인한 사람의 저장 공간으로 바꾼다. null 이면 이 기기의 비로그인 저장 공간. */
+export function setUserScope(userId: string | null): void {
+  scope = userId ? 'u_' + userId + '_' : '';
+}
+
+export const getUserScope = (): string => scope;
+
+/** 접두어를 붙인 실제 저장 키 */
+const K = (name: string): string => scope + name;
+
+/** 해당 접두어로 시작하는 키만 골라낸다 (초기화·집계용) */
+function ownKeys(prefix: string): string[] {
+  const full = scope + prefix;
+  const out: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.indexOf(full) === 0) out.push(key);
+    }
+  } catch {
+    return [];
+  }
+  return out;
+}
+
+/* ---------- 기록이 바뀌었다는 신호 (cloud.ts 가 서버 저장을 예약한다) ---------- */
+
+type ProgressListener = () => void;
+let listener: ProgressListener | null = null;
+/** applyProgress 처럼 대량으로 덮어쓰는 동안에는 신호를 잠시 끈다 */
+let quiet = false;
+
+export function setProgressListener(next: ProgressListener | null): void {
+  listener = next;
+}
+
+function changed(): void {
+  if (quiet) return;
+  if (listener) listener();
+}
 
 const K_DONE = 'eng_done_';
 const K_STAR = 'eng_star_';
@@ -16,17 +67,19 @@ const K_PATTERN_Q = 'eng_pattern_q_';
 /** 튜토리얼 5단계 실전 답변 */
 const K_TUTORIAL_LOG = 'eng_tutorial_log';
 
-export const isDone = (id: string): boolean => localStorage.getItem(K_DONE + id) === '1';
-export const isStar = (id: string): boolean => localStorage.getItem(K_STAR + id) === '1';
+export const isDone = (id: string): boolean => localStorage.getItem(K(K_DONE + id)) === '1';
+export const isStar = (id: string): boolean => localStorage.getItem(K(K_STAR + id)) === '1';
 
 export function setDone(id: string, on: boolean): void {
-  if (on) localStorage.setItem(K_DONE + id, '1');
-  else localStorage.removeItem(K_DONE + id);
+  if (on) localStorage.setItem(K(K_DONE + id), '1');
+  else localStorage.removeItem(K(K_DONE + id));
+  changed();
 }
 
 export function setStar(id: string, on: boolean): void {
-  if (on) localStorage.setItem(K_STAR + id, '1');
-  else localStorage.removeItem(K_STAR + id);
+  if (on) localStorage.setItem(K(K_STAR + id), '1');
+  else localStorage.removeItem(K(K_STAR + id));
+  changed();
 }
 
 /* ---------- 연속 학습일 ---------- */
@@ -38,48 +91,52 @@ export function todayKey(): string {
 
 export function bumpStreak(): void {
   const today = todayKey();
-  const last = localStorage.getItem('eng_last_date');
-  let streak = Number(localStorage.getItem('eng_streak') || 0);
+  const last = localStorage.getItem(K('eng_last_date'));
+  let streak = Number(localStorage.getItem(K('eng_streak')) || 0);
   if (last === today) return;
   if (last) {
     const diff = (new Date(today).getTime() - new Date(last).getTime()) / 86400000;
     streak = diff === 1 ? streak + 1 : 1;
   } else streak = 1;
-  localStorage.setItem('eng_streak', String(streak));
-  localStorage.setItem('eng_last_date', today);
+  localStorage.setItem(K('eng_streak'), String(streak));
+  localStorage.setItem(K('eng_last_date'), today);
+  changed();
 }
 
-export const getStreak = (): number => Number(localStorage.getItem('eng_streak') || 0);
+export const getStreak = (): number => Number(localStorage.getItem(K('eng_streak')) || 0);
 
-export const getBestCombo = (): number => Number(localStorage.getItem('eng_best_combo') || 0);
+export const getBestCombo = (): number => Number(localStorage.getItem(K('eng_best_combo')) || 0);
 
 export function saveBestCombo(combo: number): void {
   const best = getBestCombo();
-  if (combo > best) localStorage.setItem('eng_best_combo', String(combo));
+  if (combo > best) {
+    localStorage.setItem(K('eng_best_combo'), String(combo));
+    changed();
+  }
 }
 
 /* ---------- 답변 초안 ---------- */
 
-export const getAnswer = (id: string): string => localStorage.getItem(K_ANS + id) || '';
+export const getAnswer = (id: string): string => localStorage.getItem(K(K_ANS + id)) || '';
 
 /** 입력할 때마다 저장하고, '피클 정밀 첨삭' 링크가 읽는 초안 키도 함께 남긴다. */
 export function saveAnswer(item: LessonItem, value: string): void {
-  localStorage.setItem(K_ANS + item.id, value);
+  localStorage.setItem(K(K_ANS + item.id), value);
   localStorage.setItem('eng_draft_id', item.id);
   localStorage.setItem('eng_draft_q', item.qEn);
   localStorage.setItem('eng_draft_a', value);
 }
 
 /** 피클이 남겨 둔 교정 노트 (없으면 빈 문자열) */
-export const getFeedback = (id: string): string => localStorage.getItem(K_FEEDBACK + id) || '';
+export const getFeedback = (id: string): string => localStorage.getItem(K(K_FEEDBACK + id)) || '';
 
 /* ---------- 실전 모드: 문항별 마지막 답변 · 제출 기록 ---------- */
 
-export const getExamAnswer = (id: string): string => localStorage.getItem(K_EXAM_ANS + id) || '';
+export const getExamAnswer = (id: string): string => localStorage.getItem(K(K_EXAM_ANS + id)) || '';
 
 /** 실전 답변을 남긴다. 피클 정밀 첨삭 링크가 읽는 초안 키도 함께 갱신한다. */
 export function saveExamAnswer(item: LessonItem, value: string): void {
-  localStorage.setItem(K_EXAM_ANS + item.id, value);
+  localStorage.setItem(K(K_EXAM_ANS + item.id), value);
   localStorage.setItem('eng_draft_id', item.id);
   localStorage.setItem('eng_draft_q', item.qEn);
   localStorage.setItem('eng_draft_a', value);
@@ -88,7 +145,7 @@ export function saveExamAnswer(item: LessonItem, value: string): void {
 /** 제출 기록 — 최신이 앞. 40건까지만 남긴다. */
 export function loadExamLog(): ExamRecord[] {
   try {
-    const raw = localStorage.getItem(K_EXAM_LOG);
+    const raw = localStorage.getItem(K(K_EXAM_LOG));
     const arr = raw ? JSON.parse(raw) : [];
     return Array.isArray(arr) ? (arr as ExamRecord[]) : [];
   } catch {
@@ -99,11 +156,13 @@ export function loadExamLog(): ExamRecord[] {
 export function saveExamRecord(record: ExamRecord): void {
   const list = loadExamLog().filter((x) => x.id !== record.id);
   list.unshift(record);
-  localStorage.setItem(K_EXAM_LOG, JSON.stringify(list.slice(0, 40)));
+  localStorage.setItem(K(K_EXAM_LOG), JSON.stringify(list.slice(0, 40)));
+  changed();
 }
 
 export function removeExamRecord(id: string): void {
-  localStorage.setItem(K_EXAM_LOG, JSON.stringify(loadExamLog().filter((x) => x.id !== id)));
+  localStorage.setItem(K(K_EXAM_LOG), JSON.stringify(loadExamLog().filter((x) => x.id !== id)));
+  changed();
 }
 
 /* ---------- 단어·문장 패턴 퀴즈 ----------
@@ -122,7 +181,7 @@ export interface QuizMark {
 const quizKey = (prefix: QuizPrefix, qid: string): string => (prefix === 'word' ? K_WORD_Q : K_PATTERN_Q) + qid;
 
 export function getQuizMark(prefix: QuizPrefix, qid: string): QuizMark | null {
-  const raw = localStorage.getItem(quizKey(prefix, qid));
+  const raw = localStorage.getItem(K(quizKey(prefix, qid)));
   if (!raw) return null;
   if (raw === '1') return { masteredAt: '', lastReviewedAt: '' };
   try {
@@ -142,7 +201,8 @@ export function markQuizSolved(prefix: QuizPrefix, qid: string): void {
     masteredAt: prev && prev.masteredAt ? prev.masteredAt : now,
     lastReviewedAt: now,
   };
-  localStorage.setItem(quizKey(prefix, qid), JSON.stringify(mark));
+  localStorage.setItem(K(quizKey(prefix, qid)), JSON.stringify(mark));
+  changed();
 }
 
 /** 복습에서 맞힌 문제는 마지막 학습 시각만 갱신한다 */
@@ -150,7 +210,8 @@ export function touchQuiz(prefix: QuizPrefix, qid: string): void {
   const now = new Date().toISOString();
   const prev = getQuizMark(prefix, qid);
   const mark: QuizMark = { masteredAt: prev?.masteredAt || now, lastReviewedAt: now };
-  localStorage.setItem(quizKey(prefix, qid), JSON.stringify(mark));
+  localStorage.setItem(K(quizKey(prefix, qid)), JSON.stringify(mark));
+  changed();
 }
 
 export const isWordSolved = (qid: string): boolean => getQuizMark('word', qid) !== null;
@@ -160,9 +221,8 @@ export const isPatternSolved = (qid: string): boolean => getQuizMark('pattern', 
 export function solvedQuiz(prefix: QuizPrefix): { qid: string; mark: QuizMark }[] {
   const key = prefix === 'word' ? K_WORD_Q : K_PATTERN_Q;
   const out: { qid: string; mark: QuizMark }[] = [];
-  Object.keys(localStorage).forEach((k) => {
-    if (k.indexOf(key) !== 0) return;
-    const qid = k.slice(key.length);
+  ownKeys(key).forEach((k) => {
+    const qid = k.slice((scope + key).length);
     const mark = getQuizMark(prefix, qid);
     if (mark) out.push({ qid, mark });
   });
@@ -180,17 +240,14 @@ export function solvedIds(prefix: QuizPrefix): string[] {
 }
 
 export function resetQuizProgress(): void {
-  Object.keys(localStorage).forEach((k) => {
-    if (k.indexOf(K_WORD_Q) === 0 || k.indexOf(K_PATTERN_Q) === 0) localStorage.removeItem(k);
-  });
+  ownKeys(K_WORD_Q).concat(ownKeys(K_PATTERN_Q)).forEach((k) => localStorage.removeItem(k));
+  changed();
 }
 
 /** 한 종류만 초기화 — 단어/문장 패턴 화면의 '맞힌 문제 초기화' */
 export function resetSolved(prefix: QuizPrefix): void {
-  const key = prefix === 'word' ? K_WORD_Q : K_PATTERN_Q;
-  Object.keys(localStorage).forEach((k) => {
-    if (k.indexOf(key) === 0) localStorage.removeItem(k);
-  });
+  ownKeys(prefix === 'word' ? K_WORD_Q : K_PATTERN_Q).forEach((k) => localStorage.removeItem(k));
+  changed();
 }
 
 /** ISO 시각 → YYYY-MM-DD (기록이 없으면 '기록 전') */
@@ -206,7 +263,7 @@ export function dayLabel(iso: string): string {
 /** 최신이 앞. 60건까지만 남긴다. */
 export function loadTutorialLog(): TutorialRecord[] {
   try {
-    const raw = localStorage.getItem(K_TUTORIAL_LOG);
+    const raw = localStorage.getItem(K(K_TUTORIAL_LOG));
     const arr = raw ? JSON.parse(raw) : [];
     return Array.isArray(arr) ? (arr as TutorialRecord[]) : [];
   } catch {
@@ -218,14 +275,16 @@ export function loadTutorialLog(): TutorialRecord[] {
 export function saveTutorialRecord(record: TutorialRecord): void {
   const list = loadTutorialLog().filter((x) => x.id !== record.id);
   list.unshift(record);
-  localStorage.setItem(K_TUTORIAL_LOG, JSON.stringify(list.slice(0, 60)));
+  localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(list.slice(0, 60)));
   localStorage.setItem('eng_draft_id', record.id);
   localStorage.setItem('eng_draft_q', record.qEn);
   localStorage.setItem('eng_draft_a', record.answer);
+  changed();
 }
 
 export function removeTutorialRecord(id: string): void {
-  localStorage.setItem(K_TUTORIAL_LOG, JSON.stringify(loadTutorialLog().filter((x) => x.id !== id)));
+  localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(loadTutorialLog().filter((x) => x.id !== id)));
+  changed();
 }
 
 /* ---------- 탭 기억 (세션) ---------- */
@@ -236,27 +295,263 @@ export const setSessionTab = (tab: string): void => sessionStorage.setItem('eng_
 /* ---------- 학습 기록 초기화 ---------- */
 
 export function resetProgress(): void {
-  Object.keys(localStorage).forEach((k) => {
-    if (
-      k.indexOf(K_DONE) === 0 ||
-      k.indexOf(K_STAR) === 0 ||
-      k.indexOf(K_ANS) === 0 ||
-      k.indexOf(K_FEEDBACK) === 0 ||
-      k.indexOf(K_EXAM_ANS) === 0 ||
-      k === K_EXAM_LOG ||
-      k === K_TUTORIAL_LOG ||
-      k.indexOf(K_WORD_Q) === 0 ||
-      k.indexOf(K_PATTERN_Q) === 0 ||
-      k === 'eng_gen_saved' ||
-      k === 'eng_gen_recent' ||
-      k === 'eng_streak' ||
-      k === 'eng_last_date' ||
-      k === 'eng_best_combo' ||
-      k === 'eng_draft_id' ||
-      k === 'eng_draft_q' ||
-      k === 'eng_draft_a'
-    ) {
-      localStorage.removeItem(k);
+  try {
+    const drop: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf(scope) !== 0) continue;
+      const bare = key.slice(scope.length);
+      if (
+        bare.indexOf(K_DONE) === 0 ||
+        bare.indexOf(K_STAR) === 0 ||
+        bare.indexOf(K_ANS) === 0 ||
+        bare.indexOf(K_FEEDBACK) === 0 ||
+        bare.indexOf(K_EXAM_ANS) === 0 ||
+        bare === K_EXAM_LOG ||
+        bare === K_TUTORIAL_LOG ||
+        bare.indexOf(K_WORD_Q) === 0 ||
+        bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare === 'eng_gen_saved' ||
+        bare === 'eng_gen_recent' ||
+        bare === 'eng_streak' ||
+        bare === 'eng_last_date' ||
+        bare === 'eng_best_combo' ||
+        bare === 'eng_draft_id' ||
+        bare === 'eng_draft_q' ||
+        bare === 'eng_draft_a'
+      ) {
+        drop.push(key);
+      }
     }
+    drop.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* 저장소를 못 읽어도 화면은 그대로 돈다 */
+  }
+  changed();
+}
+
+/* ====================================================================
+   계정(es_user_progress)과 주고받는 한 벌의 값
+   ==================================================================== */
+
+/** 로그인한 계정의 DB progress 칸에 담기는 모양 (jsonb) */
+export interface ProgressBundle {
+  /** 마스터한 문장 id */
+  eng_done: string[];
+  /** 별표한 문장 id */
+  eng_stars: string[];
+  /** 맞힌 단어 — qid 별 { masteredAt, lastReviewedAt } */
+  eng_words_mastered: Record<string, QuizMark>;
+  /** 맞힌 문장 패턴 — qid 별 { masteredAt, lastReviewedAt } */
+  eng_patterns_mastered: Record<string, QuizMark>;
+  /** 튜토리얼 실전 답변 (최신 30건) */
+  eng_tutorial_log: TutorialRecord[];
+  /** 실전 모드 제출 기록 (최신 20건) */
+  eng_exam_log: ExamRecord[];
+  eng_streak: number;
+  eng_last_date: string;
+  eng_best_combo: number;
+  /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) */
+  v: number;
+}
+
+/** 기록 화면·다른 사람 기록에 보이는 요약 — DB stats 칸에 담긴다 */
+export interface ProgressStats {
+  done: number;
+  total: number;
+  words: number;
+  wordsTotal: number;
+  patterns: number;
+  patternsTotal: number;
+  tutorial: number;
+  exam: number;
+  streak: number;
+  bestCombo: number;
+  /** 마지막 학습일 YYYY-MM-DD (없으면 '') */
+  lastStudyDay: string;
+  level: string;
+}
+
+/** 지금 저장 공간의 기록을 한 벌로 뽑는다 (DB 로 보낼 때) */
+export function exportProgress(): ProgressBundle {
+  const words: Record<string, QuizMark> = {};
+  solvedQuiz('word').forEach(({ qid, mark }) => {
+    words[qid] = mark;
   });
+  const patterns: Record<string, QuizMark> = {};
+  solvedQuiz('pattern').forEach(({ qid, mark }) => {
+    patterns[qid] = mark;
+  });
+  return {
+    eng_done: ALL_DONE_IDS(),
+    eng_stars: ALL_STAR_IDS(),
+    eng_words_mastered: words,
+    eng_patterns_mastered: patterns,
+    eng_tutorial_log: loadTutorialLog().slice(0, 30),
+    eng_exam_log: loadExamLog().slice(0, 20),
+    eng_streak: getStreak(),
+    eng_last_date: localStorage.getItem(K('eng_last_date')) || '',
+    eng_best_combo: getBestCombo(),
+    v: 1,
+  };
+}
+
+function ALL_DONE_IDS(): string[] {
+  return ownKeys(K_DONE).map((k) => k.slice((scope + K_DONE).length));
+}
+
+function ALL_STAR_IDS(): string[] {
+  return ownKeys(K_STAR).map((k) => k.slice((scope + K_STAR).length));
+}
+
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+/**
+ * 서버에서 받은 한 벌을 지금 저장 공간에 그대로 덮어쓴다.
+ * (덮어쓰기 전에 그 공간의 기록을 지우므로 서버가 기준이 된다)
+ */
+export function applyProgress(raw: unknown): void {
+  const p = asRecord(raw);
+  quiet = true;
+  try {
+    clearScope();
+    asArray(p.eng_done).forEach((id) => {
+      if (typeof id === 'string' && id) localStorage.setItem(K(K_DONE + id), '1');
+    });
+    asArray(p.eng_stars).forEach((id) => {
+      if (typeof id === 'string' && id) localStorage.setItem(K(K_STAR + id), '1');
+    });
+    const putMarks = (prefix: QuizPrefix, value: unknown) => {
+      const marks = asRecord(value);
+      Object.keys(marks).forEach((qid) => {
+        const mark = asRecord(marks[qid]);
+        const masteredAt = typeof mark.masteredAt === 'string' ? mark.masteredAt : '';
+        const lastReviewedAt = typeof mark.lastReviewedAt === 'string' ? mark.lastReviewedAt : masteredAt;
+        localStorage.setItem(K(quizKey(prefix, qid)), JSON.stringify({ masteredAt, lastReviewedAt }));
+      });
+    };
+    putMarks('word', p.eng_words_mastered);
+    putMarks('pattern', p.eng_patterns_mastered);
+    localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(asArray(p.eng_tutorial_log).slice(0, 60)));
+    localStorage.setItem(K(K_EXAM_LOG), JSON.stringify(asArray(p.eng_exam_log).slice(0, 40)));
+    if (typeof p.eng_streak === 'number') localStorage.setItem(K('eng_streak'), String(p.eng_streak));
+    if (typeof p.eng_last_date === 'string' && p.eng_last_date) localStorage.setItem(K('eng_last_date'), p.eng_last_date);
+    if (typeof p.eng_best_combo === 'number') localStorage.setItem(K('eng_best_combo'), String(p.eng_best_combo));
+  } finally {
+    quiet = false;
+  }
+}
+
+/** 지금 저장 공간만 비운다(다른 사람·비로그인 공간은 건드리지 않는다) */
+function clearScope(): void {
+  const drop: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf(scope) !== 0) continue;
+      const bare = key.slice(scope.length);
+      if (
+        bare.indexOf(K_DONE) === 0 ||
+        bare.indexOf(K_STAR) === 0 ||
+        bare.indexOf(K_WORD_Q) === 0 ||
+        bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare === K_TUTORIAL_LOG ||
+        bare === K_EXAM_LOG ||
+        bare === 'eng_streak' ||
+        bare === 'eng_last_date' ||
+        bare === 'eng_best_combo'
+      ) {
+        drop.push(key);
+      }
+    }
+  } catch {
+    /* 무시 */
+  }
+  drop.forEach((k) => localStorage.removeItem(k));
+}
+
+/** 지금 저장 공간에 남은 학습 기록이 있는지 */
+export function hasProgress(): boolean {
+  if (ownKeys(K_DONE).length || ownKeys(K_STAR).length) return true;
+  if (ownKeys(K_WORD_Q).length || ownKeys(K_PATTERN_Q).length) return true;
+  if (loadTutorialLog().length || loadExamLog().length) return true;
+  return false;
+}
+
+/**
+ * 비로그인으로 이 기기에 쌓인 기록을 지금(로그인) 공간으로 복사한다.
+ * 처음 로그인한 사람이 "내 기록이 사라졌다"고 느끼지 않게 하는 한 번짜리 이사.
+ * 비로그인 기록은 지우지 않는다(로그아웃하면 그대로 다시 보인다).
+ */
+export function copyGuestProgress(): boolean {
+  if (scope === '') return false;
+  let copied = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf('u_') === 0) continue;
+      if (key.indexOf('eng_draft_') === 0) continue;
+      const bare = key;
+      const isProgressKey =
+        bare.indexOf(K_DONE) === 0 ||
+        bare.indexOf(K_STAR) === 0 ||
+        bare.indexOf(K_WORD_Q) === 0 ||
+        bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare === K_TUTORIAL_LOG ||
+        bare === K_EXAM_LOG ||
+        bare === 'eng_streak' ||
+        bare === 'eng_last_date' ||
+        bare === 'eng_best_combo';
+      if (!isProgressKey) continue;
+      const value = localStorage.getItem(key);
+      if (value !== null && localStorage.getItem(scope + key) === null) {
+        localStorage.setItem(scope + key, value);
+        copied += 1;
+      }
+    }
+  } catch {
+    return copied > 0;
+  }
+  return copied > 0;
+}
+
+/** 지금 저장 공간의 요약 — DB stats 칸·다른 사람 기록 카드가 읽는다 */
+export function progressStats(totals: {
+  total: number;
+  wordsTotal: number;
+  patternsTotal: number;
+  level: (pct: number) => string;
+}): ProgressStats {
+  const done = ALL_DONE_IDS().length;
+  const words = countSolved('word');
+  const patterns = countSolved('pattern');
+  const tutorial = loadTutorialLog();
+  const exam = loadExamLog();
+  const days: string[] = [];
+  const last = localStorage.getItem(K('eng_last_date')) || '';
+  if (last) days.push(last);
+  tutorial.forEach((r) => days.push(dayLabel(new Date(r.at).toISOString())));
+  exam.forEach((r) => days.push(dayLabel(new Date(r.at).toISOString())));
+  const lastStudyDay = days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || '';
+  const pct = Math.round((done / totals.total) * 100);
+  return {
+    done,
+    total: totals.total,
+    words,
+    wordsTotal: totals.wordsTotal,
+    patterns,
+    patternsTotal: totals.patternsTotal,
+    tutorial: tutorial.length,
+    exam: exam.length,
+    streak: getStreak(),
+    bestCombo: getBestCombo(),
+    lastStudyDay,
+    level: totals.level(pct),
+  };
 }

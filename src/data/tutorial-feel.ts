@@ -1,6 +1,6 @@
 /**
  * 튜토리얼 학습 — 느낌·경험 말하기.
- * 카테고리 단계가 없고, 세 가지 대표 흐름(좋았던 일 · 아쉬움과 반전 · 주제 전환)을 바로 고른다.
+ * 카테고리 단계에서 세 가지 흐름(감정 흐름 · 아쉬움 · 주제 전환) 중 하나를 고른다.
  */
 
 import type { TutorialLesson } from './tutorial';
@@ -75,7 +75,7 @@ const FEEL_BASE: TutorialLesson[] = [
     id: 'feel-mixed',
     mode: 'feel',
     catId: 'feel-mixed',
-    catLabel: '아쉬움·반전',
+    catLabel: '아쉬움',
     title: '좋았지만 아쉬웠던 일을 균형 있게 말하기',
     scene: '동료 미나와 부산 여행 이야기',
     art: 'change',

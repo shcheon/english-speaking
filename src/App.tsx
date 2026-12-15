@@ -16,6 +16,8 @@ import { OPIC_SITUATIONS } from './data/opic';
 import { SITUATIONS } from './data/situations';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
+import * as cloud from './lib/cloud';
+import type { CloudUser } from './lib/cloud';
 import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import * as store from './lib/storage';
 import { speakText, type SpeakOptions } from './lib/tts';
@@ -72,11 +74,11 @@ function initialState(): AppState {
   };
 }
 
-/** 모드를 고르면 그 모드의 첫 카테고리·레슨으로 맞춘다 */
+/** 모드를 고르면 그 모드의 첫 카테고리·레슨으로 맞춘다 (세 모드 모두 2단계 카테고리부터) */
 function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
   if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
-  return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 3 };
+  return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
 }
 
 export default function App() {
@@ -114,6 +116,125 @@ export default function App() {
     toastSeq.current += 1;
     setToast({ text, id: toastSeq.current });
   }, []);
+
+  /* ---------- 구글 로그인 · 개인별 기록 (cloud.ts) ---------- */
+
+  const [cloudUser, setCloudUser] = useState<CloudUser | null>(null);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [shareOn, setShareOn] = useState(true);
+  const [cloudNote, setCloudNote] = useState<string | null>(null);
+  /** 이미 화면에 올린 사용자 id — 같은 로그인 알림이 두 번 와도 한 번만 처리한다 */
+  const appliedUser = useRef<string | null>(null);
+
+  /** 로그인·로그아웃 뒤 저장 공간이 바뀌었으니 이 기기 기록을 다시 읽어 화면을 그린다 */
+  const reloadLocal = useCallback(() => {
+    setTutorialLog(store.loadTutorialLog());
+    setExamLog(store.loadExamLog());
+    force();
+  }, []);
+
+  const applyUser = useCallback(
+    async (next: CloudUser | null) => {
+      if ((next ? next.id : null) === appliedUser.current) return;
+      appliedUser.current = next ? next.id : null;
+
+      store.setUserScope(next ? next.id : null);
+      cloud.setActiveUser(next, true);
+      setCloudUser(next);
+      if (!next) {
+        setShareOn(true);
+        setCloudLoading(false);
+        reloadLocal();
+        return;
+      }
+
+      setCloudLoading(true);
+      try {
+        const row = await cloud.loadRow(next.id);
+        if (row) {
+          // 계정이 기준 — 서버에 저장된 진도로 이 기기의 칸을 맞춘다
+          store.applyProgress(row.progress);
+          const open = row.share_enabled !== false;
+          setShareOn(open);
+          cloud.setActiveUser(next, open);
+        } else {
+          // 이 계정으로는 처음 — 이 기기에 쌓인 기록을 그대로 이어받는다
+          const moved = store.hasProgress() ? false : store.copyGuestProgress();
+          setShareOn(true);
+          cloud.setActiveUser(next, true);
+          await cloud.flush();
+          if (moved) notify('이 기기의 학습 기록을 내 계정으로 옮겼어요.');
+        }
+        setCloudNote(null);
+      } catch (entered) {
+        setCloudNote(entered instanceof Error ? entered.message : '계정 기록을 불러오지 못했어요.');
+      } finally {
+        setCloudLoading(false);
+        reloadLocal();
+      }
+    },
+    [notify, reloadLocal],
+  );
+
+  useEffect(() => {
+    let alive = true;
+    void cloud
+      .boot()
+      .then((user) => (alive && user ? applyUser(user) : undefined))
+      .catch(() => undefined);
+    const off = cloud.subscribe((user) => {
+      if (alive) void applyUser(user);
+    });
+    return () => {
+      alive = false;
+      off();
+    };
+  }, [applyUser]);
+
+  /** 기록이 바뀔 때마다 계정으로 저장을 예약한다 (로그인 상태에서만) */
+  useEffect(() => {
+    store.setProgressListener(() => cloud.queueSync());
+    return () => store.setProgressListener(null);
+  }, []);
+
+  useEffect(() => cloud.installExitFlush(), []);
+
+  const loginWithGoogle = useCallback(async () => {
+    try {
+      await cloud.signIn();
+    } catch (erred) {
+      notify(erred instanceof Error ? erred.message : 'Google 로그인을 시작하지 못했어요.');
+    }
+  }, [notify]);
+
+  const logoutNow = useCallback(async () => {
+    try {
+      await cloud.signOut();
+    } catch (erred) {
+      notify(erred instanceof Error ? erred.message : '로그아웃하지 못했어요.');
+      return;
+    }
+    await applyUser(null);
+    notify('로그아웃했어요. 이 기기의 기록으로 돌아왔어요.');
+  }, [applyUser, notify]);
+
+  const toggleShare = useCallback(async () => {
+    if (!cloudUser) {
+      notify('구글 로그인 후에 기록 공유를 바꿀 수 있어요.');
+      return;
+    }
+    const next = !shareOn;
+    setShareOn(next);
+    cloud.setActiveUser(cloudUser, next);
+    try {
+      await cloud.setShare(next);
+      notify(next ? '내 기록 공유를 켰어요. 다른 사람이 내 요약을 볼 수 있어요.' : '내 기록 공유를 껐어요. 이제 나만 볼 수 있어요.');
+    } catch (erred) {
+      setShareOn(!next);
+      cloud.setActiveUser(cloudUser, !next);
+      notify(erred instanceof Error ? erred.message : '공유 설정을 저장하지 못했어요.');
+    }
+  }, [cloudUser, notify, shareOn]);
 
   useEffect(() => {
     try {
@@ -530,6 +651,12 @@ export default function App() {
               onPracticeWeak={practiceWeak}
               tutorialRecords={tutorialLog}
               onRemoveTutorial={removeTutorialRecord}
+              user={cloudUser}
+              shareOn={shareOn}
+              onToggleShare={toggleShare}
+              onLogin={loginWithGoogle}
+              cloudNote={cloudNote}
+              cloudLoading={cloudLoading}
             />
           )}
         </div>
@@ -545,6 +672,12 @@ export default function App() {
           todoCount={todoCount}
           examCount={examLog.length}
           tutorialCount={tutorialLog.length}
+          user={cloudUser}
+          shareOn={shareOn}
+          cloudNote={cloudNote}
+          cloudLoading={cloudLoading}
+          onLogin={loginWithGoogle}
+          onLogout={logoutNow}
           onClose={closeSide}
           onSelectView={selectView}
           onOpenChangelog={() => {

@@ -23,7 +23,61 @@ global.cancelAnimationFrame = (id) => clearTimeout(id);
 global.IS_REACT_ACT_ENVIRONMENT = false;
 dom.window.scrollTo = () => {};
 
-const { mount, api } = require('../tmp/domtest.bundle.cjs');
+const { mount, api, cloudApi, storageApi } = require('../tmp/domtest.bundle.cjs');
+
+/* ---------- 가짜 계정 서버 — 진짜 Supabase 대신 시험이 끼운다 ---------- */
+const fakeRows = new Map();
+let fakeSigned = null;
+let fakeNotify = null;
+const USER_ME = { id: 'u-test-1', email: 'me@test.dev', name: '나테스트', avatar: '' };
+const USER_B = { id: 'u-test-2', email: 'b@test.dev', name: '비테스트', avatar: '' };
+const fakeBackend = {
+  async currentUser() {
+    return fakeSigned;
+  },
+  async signIn() {
+    fakeSigned = USER_ME;
+    if (fakeNotify) fakeNotify(fakeSigned);
+  },
+  async signOut() {
+    fakeSigned = null;
+    if (fakeNotify) fakeNotify(null);
+  },
+  async loadRow(userId) {
+    return fakeRows.get(userId) || null;
+  },
+  async saveRow(user, progress, stats, share) {
+    fakeRows.set(user.id, {
+      user_id: user.id,
+      email: user.email,
+      display_name: user.name,
+      avatar_url: user.avatar,
+      stats,
+      progress,
+      share_enabled: share,
+      updated_at: new Date().toISOString(),
+    });
+  },
+  async listRows() {
+    return Array.from(fakeRows.values()).filter((row) => row.share_enabled !== false);
+  },
+  async setShare(userId, on) {
+    const row = fakeRows.get(userId);
+    if (row) row.share_enabled = on;
+  },
+  subscribe(cb) {
+    fakeNotify = cb;
+    return () => {
+      fakeNotify = null;
+    };
+  },
+};
+cloudApi.setBackend(fakeBackend);
+/** 시험이 다른 사람으로 로그인시킬 때 */
+function signInAs(user) {
+  fakeSigned = user;
+  if (fakeNotify) fakeNotify(user);
+}
 
 const results = [];
 function check(name, ok, detail) {
@@ -70,7 +124,7 @@ async function goTo(label) {
   const drawer = await openMenu();
   const target =
     label === '기록'
-      ? drawer.querySelector('.dr-me')
+      ? drawer.querySelector('.dr-sec[aria-label="기록"] .dr-me-btn')
       : Array.from(drawer.querySelectorAll('.dr-quick')).find((b) => text(b).indexOf(label) >= 0);
   await click(target);
 }
@@ -101,6 +155,8 @@ async function answerQuiz(card) {
   check('복습 필요만 제거', text(drawer).indexOf('복습 필요만') < 0);
   check('실전 기록 메뉴 제거', text(drawer).indexOf('실전 기록') < 0, text(drawer).slice(-160));
   check('표현 복습 메뉴', text(drawer).indexOf('표현 복습') >= 0);
+  check('계정 칸 — 구글 로그인 단추', text(drawer.querySelector('.dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(drawer.querySelector('.dr-account')).slice(0, 80));
+  check('계정 칸은 서랍 맨 위', text(drawer.querySelector('.dr-sec') && drawer.querySelector('.dr-sec').previousElementSibling).indexOf('Google로 로그인') >= 0, text(drawer.querySelector('.dr-sec').previousElementSibling).slice(0, 60));
   await click(drawer.querySelector('.drawer-backdrop'));
 
   /* ---------- 3. 단어 퀴즈 ---------- */
@@ -221,21 +277,30 @@ async function answerQuiz(card) {
   check('핵심 설명 4개', all('.notes-card .note-list li').length === 4, String(all('.notes-card .note-list li').length));
   check('핵심 설명 태그', has('패턴') && has('관사'), text(document.querySelector('.notes-card')));
 
-  /* ---------- 6-1. 다른 대화로 바꾸기 — 개념·연습·실전이 함께 바뀐다 ---------- */
+  /* ---------- 6-1. 다른 대화로 바꾸기 — 무작위 · 개수는 숨김 · 개념·연습·실전이 함께 바뀐다 ---------- */
   const hotelSets = api.lessonSets(hotelLesson);
   check('대화 세트 3개', hotelSets.length === 3, String(hotelSets.length));
-  check('대화 1 / 3 표시', has('1 / 3'), text(document.querySelector('.set-count')));
-  const sceneBefore = text(document.querySelector('.scene-desc'));
-  await click(document.querySelector('.set-switch .set-btn'));
-  check('다른 대화 → 2 / 3', has('2 / 3'), text(document.querySelector('.set-count')));
-  check('다른 대화 → 장면이 바뀐다', text(document.querySelector('.scene-desc')) !== sceneBefore && has(hotelSets[1].scene.slice(0, 14)), text(document.querySelector('.scene-desc')));
-  check('다른 대화 → 대화 처음부터', has('1 / 6'), text(document.querySelector('.dialog-progress')));
-  check('다른 대화 → 그 세트의 첫 대사', has(hotelSets[1].dialog[0].en.slice(0, 20)), text(document.querySelector('.turn-dialog')));
-  await click(document.querySelector('.set-switch .set-btn'));
-  check('다시 누르면 3 / 3', has('3 / 3'), text(document.querySelector('.set-count')));
-  await click(document.querySelector('.set-switch .set-btn'));
-  check('한 바퀴 돌면 1 / 3', has('1 / 3'), text(document.querySelector('.set-count')));
-  await click(document.querySelector('.set-switch .set-btn'));
+  const sceneNow = () => text(document.querySelector('.scene-desc'));
+  const setIndexOf = (scene) => hotelSets.findIndex((s) => s.scene.replace(/\s+/g, ' ').trim() === scene);
+  check('전체 대화 개수는 보이지 않는다', !document.querySelector('.set-count') && !/대화\s*\d+\s*\/\s*\d+/.test(text(document.querySelector('.set-switch'))), text(document.querySelector('.set-switch')));
+  check('바꾸기 단추는 있다', has('다른 대화로 바꾸기'));
+  const seenSets = new Set([setIndexOf(sceneNow())]);
+  let sameAsBefore = 0;
+  for (let i = 0; i < 12; i += 1) {
+    const before = setIndexOf(sceneNow());
+    await click(document.querySelector('.set-switch .set-btn'));
+    const after = setIndexOf(sceneNow());
+    if (after === before) sameAsBefore += 1;
+    seenSets.add(after);
+    if (i === 0) {
+      check('다른 대화 → 장면이 바뀐다', after >= 0 && after !== before, before + ' → ' + after + ' / ' + sceneNow());
+      check('다른 대화 → 대화 처음부터', /^1 \/ \d+$/.test(text(document.querySelector('.dialog-progress'))), text(document.querySelector('.dialog-progress')));
+      check('다른 대화 → 그 세트의 첫 대사', has(hotelSets[after].dialog[0].en.slice(0, 20)), text(document.querySelector('.turn-dialog')).slice(0, 80));
+    }
+  }
+  check('무작위 — 바로 앞 세트를 다시 고르지 않는다', sameAsBefore === 0, '같은 세트 ' + sameAsBefore + '회');
+  check('무작위 — 세 세트가 모두 나온다', seenSets.size === 3, Array.from(seenSets).join(','));
+  const tourSet = hotelSets[setIndexOf(sceneNow())];
 
   /* ---------- 6-2. 전체 듣기 — 한 대사씩 자동으로 넘어간다 ---------- */
   const synth = {
@@ -276,12 +341,11 @@ async function answerQuiz(card) {
   delete global.SpeechSynthesisUtterance;
   delete dom.window.speechSynthesis;
 
-  /* 4단계 연습 — 고른 세트(2/3)의 문항이어야 한다 */
-  const tourSet = hotelSets[1];
+  /* 4단계 연습 — 고른 세트의 문항이어야 한다 */
   await click(btn('다음 단계 · 연습하기'));
   check('연습 문항 3개', all('.turn-quiz').length === 3, String(all('.turn-quiz').length));
   check('연습도 같은 세트', has(tourSet.quiz[0].q.slice(0, 16)), text(document.querySelector('.turn-quiz')));
-  check('연습 화면에 세트 표시', has('2 / 3'), text(document.querySelector('#tab-course .set-switch')));
+  check('연습 화면에도 개수 없이 바꾸기만', !!document.querySelector('#tab-course .set-switch .set-btn') && !document.querySelector('#tab-course .set-count'), text(document.querySelector('#tab-course .set-switch')));
   const prepared = api.prepareTutorialQuiz(tourSet.quiz);
   for (let i = 0; i < prepared.length; i += 1) {
     const item = document.querySelectorAll('.turn-quiz')[i];
@@ -300,6 +364,7 @@ async function answerQuiz(card) {
   check('듣기 아이콘 aria-label', document.querySelector('.exam-q-tools .q-play').getAttribute('aria-label') === '질문 듣기');
   check('한국어 아이콘 = 한', text(document.querySelector('.exam-q-tools .q-ko')) === '한', text(document.querySelector('.exam-q-tools .q-ko')));
   check('천천히 듣기 제거', !has('0.8x'));
+  check('실전 카드 = 위 여백 줄어든 모양(is-exam)', !!document.querySelector('#tab-course .course-card.is-exam'), 'is-exam');
   await click(document.querySelector('.exam-q-tools .q-ko'));
   check('질문 한국어 보기', text(document.querySelector('.exam-q-block')).indexOf(tourSet.real.qKo.slice(0, 12)) >= 0, text(document.querySelector('.exam-q-block')).slice(0, 60));
   check('한국어 아이콘 켜짐 표시', !!document.querySelector('.exam-q-tools .q-ko.is-on'));
@@ -351,14 +416,19 @@ async function answerQuiz(card) {
   const promptLink = Array.from(document.querySelectorAll('a')).find((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0);
   check('피클 AI 검토 링크', !!promptLink, promptLink ? promptLink.getAttribute('href') : 'none');
 
-  /* ---------- 7. 느낌·경험 — 카테고리 생략 ---------- */
+  /* ---------- 7. 느낌·경험 — 카테고리에서 감정 흐름 · 아쉬움 · 주제 전환 ---------- */
   await click(all('.stepper .step-btn')[0]);
   await click(btn('느낌·경험 말하기'));
-  check('느낌·경험은 바로 개념', has('1 / 6') && !!document.querySelector('.scene-art'), text(document.querySelector('.dialog-progress')));
-  check('스텝퍼 카테고리 생략 표시', !!document.querySelector('.step-unit.is-skip'), 'is-skip');
-  check('느낌 첫 대사 이름 = 나', text(document.querySelector('.turn-dialog .bubble-who')) === '나', text(document.querySelector('.turn-dialog .bubble-who')));
+  check('느낌·경험도 2단계 카테고리', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('스텝퍼 생략 없음', all('.step-unit.is-skip').length === 0, String(all('.step-unit.is-skip').length));
+  check('느낌·경험 카테고리 3개', all('.cat-card').length === 3, String(all('.cat-card').length));
+  check('느낌·경험 카테고리 이름', has('감정 흐름') && has('아쉬움') && has('주제 전환'));
+  await click(btn('아쉬움', document.querySelector('.cat-grid')));
+  const mixed = api.feelLessons.find((l) => l.id === 'feel-mixed');
+  check('아쉬움 → 개념 대화', !!document.querySelector('.scene-art') && has(mixed.scene.slice(0, 10)), text(document.querySelector('.scene-desc')));
+  check('아쉬움 첫 대사 이름 = Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')) === 'Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')));
   await click(btn('Next'));
-  check('느낌 상대 이름 = Jenny(친구)', all('.turn-dialog .bubble-who').map(text).indexOf('Jenny(친구)') >= 0, all('.turn-dialog .bubble-who').map(text).join(','));
+  check('아쉬움 다음 대사 = 나', all('.turn-dialog .bubble-who').map(text).indexOf('나') >= 0, all('.turn-dialog .bubble-who').map(text).join(','));
 
   /* ---------- 8. OPIC — 유형 × 상황 ---------- */
   await click(all('.stepper .step-btn')[0]);
@@ -380,7 +450,9 @@ async function answerQuiz(card) {
   check('사이드 메뉴 이름 = 기록', text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')).indexOf('기록') >= 0, text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')));
   await click(document.querySelector('.drawer-backdrop'));
   check('기록 화면 제목', text(document.querySelector('.title-row h1')) === '기록', text(document.querySelector('.title-row h1')));
-  check('기록 세그먼트 3개', all('#tab-stats .seg-btn').length === 3, String(all('#tab-stats .seg-btn').length));
+  check('기록 세그먼트 4개', all('#tab-stats .seg-btn').length === 4, String(all('#tab-stats .seg-btn').length));
+  check('다른 사람 기록 탭 이름', has('다른 사람 기록'), all('#tab-stats .seg-btn').map(text).join(','));
+  check('내 기록 공유 스위치(로그인 전 = 꺼짐)', !!document.querySelector('#tab-stats .share-switch') && document.querySelector('#tab-stats .share-switch').disabled && !document.querySelector('#tab-stats .share-switch.is-on'), text(document.querySelector('#tab-stats .share-card')));
   check('맞힌 단어 목록', has('맞힌 단어'));
   check('맞힌 날짜 표시', /\d{4}-\d{2}-\d{2}/.test(text(document.querySelector('.master-list'))), text(document.querySelector('.master-list')).slice(0, 80));
   check('맞힌 문장 패턴 목록', has('맞힌 문장 패턴'));
@@ -388,6 +460,9 @@ async function answerQuiz(card) {
   check('튜토리얼 답변 세그먼트', has('quiet room'), text(document.querySelector('#tab-stats')).slice(0, 200));
   await click(btn('실전 기록', document.querySelector('#tab-stats .seg-row')));
   check('실전 기록 세그먼트', has('실전 기록 0건'), text(document.querySelector('#tab-stats')).slice(0, 160));
+  await click(btn('다른 사람 기록', document.querySelector('#tab-stats .seg-row')));
+  check('로그인 전 다른 사람 기록 → 안내', !!document.querySelector('#tab-stats .others-guest') && has('구글 로그인 후 다른 사람의 기록을 볼 수 있어요'), text(document.querySelector('#tab-stats .others-guest')).slice(0, 90));
+  check('로그인 전 다른 사람 기록 → 로그인 단추', !!btn('Google로 로그인', document.querySelector('#tab-stats .others-guest')));
 
   /* ---------- 10. 초기화 (단어 화면에서 그 종류만) ---------- */
   await goTo('단어');
@@ -399,6 +474,74 @@ async function answerQuiz(card) {
   /* ---------- 11. 음성 실패 안내 (jsdom 에는 speechSynthesis 가 없다) ---------- */
   await click(document.querySelector('.quiz-card .bubble-play'));
   check('음성 실패 안내', has('음성을 재생하지 못했어요.'), text(document.querySelector('.toast')));
+
+  /* ---------- 12. 구글 로그인 · 계정별 저장 · 다른 사람 기록 ---------- */
+  const guestTutorial = (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length;
+  check('로그인 전 저장 공간 = 이 기기', storageApi.getUserScope() === '', storageApi.getUserScope());
+
+  let acctDrawer = await openMenu();
+  await click(btn('Google로 로그인', acctDrawer.querySelector('.dr-account')));
+  await sleep(140);
+  acctDrawer = document.querySelector('.drawer-wrap');
+  const acctText = text(acctDrawer.querySelector('.dr-account'));
+  check('로그인 후 이름·이메일', acctText.indexOf('나테스트') >= 0 && acctText.indexOf('me@test.dev') >= 0, acctText.slice(0, 90));
+  check('로그인 후 로그아웃 단추', !!btn('로그아웃', acctDrawer.querySelector('.dr-account')));
+  check('저장 공간이 계정별로 나뉜다', storageApi.getUserScope() === 'u_' + USER_ME.id + '_', storageApi.getUserScope());
+  check('계정 기록이 서버에 저장', fakeRows.has(USER_ME.id) && !!fakeRows.get(USER_ME.id).stats, JSON.stringify(fakeRows.get(USER_ME.id) || {}).slice(0, 80));
+  check('이 기기 기록을 계정으로 이사', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_') === 0).length + '개');
+  check('이사해도 이 기기 기록은 남는다', (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, guestTutorial + '건');
+  await click(document.querySelector('.drawer-backdrop'));
+
+  await goTo('기록');
+  await sleep(80);
+  check('기록 요약 — 공유 스위치 켜짐', !!document.querySelector('#tab-stats .share-switch.is-on'), text(document.querySelector('#tab-stats .share-card')).slice(0, 80));
+  await click(document.querySelector('#tab-stats .share-switch'));
+  await sleep(80);
+  check('공유를 끄면 서버에도 꺼진다', fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled === false, String(fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled));
+  check('공유 끔 안내', has('내 기록은 나만 볼 수 있어요.'), text(document.querySelector('#tab-stats .share-card')));
+  await click(document.querySelector('#tab-stats .share-switch'));
+  await sleep(80);
+  check('공유를 다시 켜면 서버에도 켜진다', fakeRows.get(USER_ME.id).share_enabled === true, String(fakeRows.get(USER_ME.id).share_enabled));
+
+  await click(btn('다른 사람 기록', document.querySelector('#tab-stats .seg-row')));
+  await sleep(100);
+  check('로그인 후 다른 사람 기록 — 나는 빠진다', has('아직 기록을 공유한 사람이 없어요'), text(document.querySelector('#tab-stats')).slice(0, 140));
+
+  fakeRows.set('u-selin', {
+    user_id: 'u-selin',
+    email: 'selin@test.dev',
+    display_name: '정세린',
+    avatar_url: null,
+    stats: { done: 42, total: 120, words: 31, wordsTotal: 48, patterns: 18, patternsTotal: 30, tutorial: 5, exam: 2, streak: 7, lastStudyDay: '2026-12-15', level: 'OPIc IH 근접 🔥' },
+    progress: {
+      eng_tutorial_log: [
+        { id: 't1', qEn: 'How was your weekend?', answer: 'It was relaxing. I went hiking with my family.', modeLabel: '느낌·경험 말하기', catLabel: '감정 흐름', at: Date.now() },
+      ],
+    },
+    share_enabled: true,
+    updated_at: '2026-12-15T00:00:00.000Z',
+  });
+  await click(btn('새로고침'));
+  await sleep(100);
+  check('공유한 사람이 목록에 나온다', has('정세린') && has('단어 31') && has('🔥 7일 연속'), text(document.querySelector('.others-list')).slice(0, 130));
+  await click(document.querySelector('.others-list .others-row'));
+  await wait();
+  check('사람을 누르면 최근 답변', has('최근 튜토리얼 답변') && has('went hiking'), text(document.querySelector('.others-detail')).slice(0, 130));
+  check('펼치면 레벨·요약', has('현재 레벨 · OPIc IH 근접') && has('맞힌 단어'), text(document.querySelector('.others-detail')).slice(0, 130));
+
+  let outDrawer = await openMenu();
+  await click(btn('로그아웃', outDrawer.querySelector('.dr-account')));
+  await sleep(140);
+  check('로그아웃하면 이 기기 기록으로 돌아온다', storageApi.getUserScope() === '' && (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, storageApi.getUserScope());
+  outDrawer = document.querySelector('.drawer-wrap') || outDrawer;
+  check('로그아웃 후 다시 로그인 단추', text(outDrawer.querySelector('.dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(outDrawer.querySelector('.dr-account')).slice(0, 60));
+  await click(document.querySelector('.drawer-backdrop'));
+
+  signInAs(USER_B);
+  await sleep(160);
+  check('다른 사람은 자기 칸을 쓴다', storageApi.getUserScope() === 'u_' + USER_B.id + '_', storageApi.getUserScope());
+  check('앞사람 칸은 그대로 남는다', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_u-test-1_') === 0).length + '개');
+  check('앞사람 서버 기록도 그대로', !!fakeRows.get(USER_ME.id) && !!fakeRows.get(USER_B.id), Array.from(fakeRows.keys()).join(','));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

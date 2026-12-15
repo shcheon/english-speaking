@@ -3,11 +3,13 @@ import { PATTERNS } from '../data/patterns';
 import { SITUATIONS } from '../data/situations';
 import { WORDS } from '../data/words';
 import { ALL_ITEMS } from '../lib/items';
+import type { CloudUser } from '../lib/cloud';
 import type { WeaknessSummary } from '../lib/exam';
 import { questionByQid } from '../lib/quiz';
 import { dayLabel, getBestCombo, isDone, solvedQuiz } from '../lib/storage';
 import type { ExamRecord, TutorialRecord, WeakTagId } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
+import OthersTab from './OthersTab';
 
 interface StatsTabProps {
   onReset: () => void;
@@ -22,12 +24,21 @@ interface StatsTabProps {
   /** 튜토리얼 5단계 실전 답변 */
   tutorialRecords: TutorialRecord[];
   onRemoveTutorial: (id: string) => void;
+  /** 구글 로그인한 사람 (없으면 null) */
+  user: CloudUser | null;
+  /** 내 기록 공유(share_enabled) 켜짐 여부 */
+  shareOn: boolean;
+  onToggleShare: () => void;
+  onLogin: () => void;
+  cloudNote: string | null;
+  cloudLoading: boolean;
 }
 
 const SEGMENTS = [
   { id: 'summary', label: '요약' },
   { id: 'exam', label: '실전 기록' },
   { id: 'tutorial', label: '튜토리얼 답변' },
+  { id: 'others', label: '👥 다른 사람 기록' },
 ] as const;
 
 type Segment = (typeof SEGMENTS)[number]['id'];
@@ -59,6 +70,12 @@ export default function StatsTab({
   onPracticeWeak,
   tutorialRecords,
   onRemoveTutorial,
+  user,
+  shareOn,
+  onToggleShare,
+  onLogin,
+  cloudNote,
+  cloudLoading,
 }: StatsTabProps) {
   const [segment, setSegment] = useState<Segment>('summary');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -82,7 +99,7 @@ export default function StatsTab({
 
   return (
     <section id="tab-stats">
-      <div className="seg-row" role="tablist" aria-label="학습 기록 보기">
+      <div className="seg-row is-scroll" role="tablist" aria-label="학습 기록 보기">
         {SEGMENTS.map((s) => (
           <button
             key={s.id}
@@ -99,6 +116,33 @@ export default function StatsTab({
 
       {segment === 'summary' && (
         <>
+          <div className="card share-card">
+            <div className="share-row">
+              <span className="share-title">내 기록 공유</span>
+              <button
+                className={'share-switch' + (shareOn && user ? ' is-on' : '')}
+                type="button"
+                role="switch"
+                aria-checked={Boolean(user) && shareOn}
+                aria-label="내 기록 공유"
+                disabled={!user}
+                onClick={onToggleShare}
+              >
+                <span className="share-knob" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="share-note">
+              {!user
+                ? '구글 로그인하면 다른 사람에게 내 학습 요약을 보여 줄 수 있어요.'
+                : cloudLoading
+                  ? '계정 기록을 불러오는 중…'
+                  : shareOn
+                    ? '다른 사람이 내 학습 요약을 볼 수 있어요 — 기록 → 👥 다른 사람 기록'
+                    : '내 기록은 나만 볼 수 있어요.'}
+            </p>
+            {cloudNote ? <p className="share-err">{cloudNote}</p> : null}
+          </div>
+
           <div
             className="card"
             style={{ background: 'linear-gradient(135deg,#3182F6 0%,#1B64DA 100%)', color: '#fff', border: 0 }}
@@ -286,6 +330,8 @@ export default function StatsTab({
           </a>
         </div>
       )}
+
+      {segment === 'others' && <OthersTab user={user} onLogin={onLogin} cloudNote={cloudNote} />}
     </section>
   );
 }

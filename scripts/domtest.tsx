@@ -5,6 +5,8 @@ import { FEEL_LESSONS } from '../src/data/tutorial-feel';
 import { opicLessons, OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/tutorial-opic';
 import { TOUR_LESSONS } from '../src/data/tutorial-tour';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
+import * as cloud from '../src/lib/cloud';
+import * as storage from '../src/lib/storage';
 
 /** 통합 시험용 마운트 (CSS import 없이 App 만 올린다) */
 export function mount(container: HTMLElement) {
@@ -27,4 +29,22 @@ export const api = {
   solvedQuestions,
   wordQuestions,
   patternQuestions,
+};
+
+/** 시험이 가짜 계정 서버를 끼우고, 저장 공간이 사람별로 나뉘는지 들여다보는 통로 */
+export const cloudApi = {
+  setBackend: cloud.setBackend,
+  activeUser: cloud.activeUser,
+  flush: cloud.flush,
+  currentStats: cloud.currentStats,
+  listOthers: cloud.listOthers,
+};
+
+export const storageApi = {
+  setUserScope: storage.setUserScope,
+  getUserScope: storage.getUserScope,
+  exportProgress: storage.exportProgress,
+  hasProgress: storage.hasProgress,
+  copyGuestProgress: storage.copyGuestProgress,
+  progressStats: storage.progressStats,
 };

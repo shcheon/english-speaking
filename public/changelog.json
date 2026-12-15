@@ -3,6 +3,24 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "v2.7.0",
+      "date": "2026-12-15",
+      "title": "구글 로그인 · 계정별 진도 · 다른 사람 기록",
+      "items": [
+        "[Feat] 구글 로그인 — 사이드 서랍 맨 위 계정 칸(AccountBox): 로그인 전 ‘Google로 로그인’ 단추, 로그인 후 프로필 사진·이름·이메일·로그아웃. lib/supabase.ts 가 commonDB(리치봉봉과 같은 Supabase 프로젝트)에 붙고 세션은 es_auth_v1 에 남음",
+        "[Feat] 계정별 진도 저장 — lib/storage.ts 가 로그인한 사람의 저장 공간을 u_<uuid>_ 접두어로 나눠 쓰고(비로그인은 예전 그대로), exportProgress·applyProgress 로 계정과 한 벌씩 주고받음. 처음 로그인하면 이 기기에 쌓인 기록을 그 계정으로 한 번 옮김",
+        "[Feat] lib/cloud.ts — es_user_progress upsert(기록이 바뀌면 0.7초 모아서, 페이지를 닫을 때 남은 것까지), 로그인·로그아웃·공유 토글·다른 사람 목록. 시험에서는 같은 약속을 지키는 가짜 백엔드를 끼울 수 있게 분리",
+        "[Feat] 기록 → 👥 다른 사람 기록(OthersTab) — 공유를 켠 사람의 이름·이메일·단어/패턴/튜토리얼/실전 수·최근 학습일·연속일을 보여 주고, 누르면 레벨·요약과 최근 튜토리얼·실전 답변까지 펼침. 로그인 전에는 안내와 로그인 단추",
+        "[Feat] 내 기록 공유 스위치 — 기록 → 요약 맨 위에서 share_enabled 를 켜고 끔(끄면 아무도 내 요약을 볼 수 없음). 기록 세그먼트가 4개가 되어 seg-row.is-scroll 로 옆으로 밀림",
+        "[Feat] 느낌·경험 말하기도 카테고리 단계 — 감정 흐름 · 아쉬움 · 주제 전환 3가지 중 하나를 고르고 개념으로. 스텝퍼 생략 표시를 없애고 세 모드 모두 모드 → 카테고리 → 개념 → 연습 → 실전",
+        "[UI] 🔄 다른 대화로 바꾸기 — 순서대로가 아니라 지금 세트를 뺀 나머지 중에서 무작위로. 전체 대화 개수(n / 3) 표시는 없애고 단추만 남김",
+        "[UI] 실전 5단계 위 여백 축소 — course-card.is-exam 으로 카드 위 패딩·머리·질문 도구·질문 사이 간격을 줄여 단추와 질문을 위로 붙임",
+        "[Infra] supabase/english_speaking.sql — es_user_progress 표(progress jsonb·stats jsonb·share_enabled) + RLS(본인 CRUD, 로그인 사용자는 share_enabled 행 SELECT) + updated_at 트리거",
+        "[Test] scripts/dom-run.cjs 148항목 — 가짜 계정 서버로 로그인/로그아웃·계정별 저장 공간·이 기기 기록 이사·공유 토글·다른 사람 기록 목록/펼침·무작위 대화 전환(개수 숨김)·느낌 카테고리 3선택·실전 is-exam 확인. tmp/domtest.bundle.cjs 에 cloudApi·storageApi 통로 추가",
+        "[Docs] README·앱 소개·기록과 개인정보 — 구글 로그인으로 무엇이 어디에 저장되고 누가 볼 수 있는지, Supabase SQL 실행·Redirect URL 설정 절차"
+      ]
+    },
+    {
       "version": "v2.6.1",
       "date": "2026-12-15",
       "title": "튜토리얼 대화 3세트 · 카카오톡형 말풍선 · 전체 듣기",

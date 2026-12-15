@@ -2,7 +2,7 @@
  * 튜토리얼 학습 — 모드 > 카테고리 > 개념 > 연습 > 실전 5단계.
  *
  * · 모드: 관광여행 / 느낌·경험 말하기 / OPIC 시험
- * · 카테고리: 관광여행은 10가지 상황, OPIC은 질문 유형 × 상황, 느낌·경험은 카테고리 없이 바로 개념
+ * · 카테고리: 관광여행은 10가지 상황, OPIC은 질문 유형 × 상황, 느낌·경험은 감정 흐름 · 아쉬움 · 주제 전환 3가지
  * · 개념: 역할명이 붙은 대화를 한 대사씩(Prev/Next) 보고, 끝나면 중요 표현·문법 설명이 열린다
  * · 연습: 표현·패턴·시제·관사를 묻는 객관식 3~4문항
  * · 실전: 응용 질문에 주관식으로 답하고 localStorage 에 쌓아 두었다가 피클에게 검토를 맡긴다
@@ -21,7 +21,7 @@ export interface TutorialMode {
   label: string;
   icon: string;
   sub: string;
-  /** 카테고리 단계를 건너뛰는 모드 (느낌·경험) */
+  /** 세 모드 모두 5단계(모드 → 카테고리 → 개념 → 연습 → 실전)로 같다 */
   skipCategory: boolean;
 }
 
@@ -128,7 +128,7 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     label: '느낌·경험 말하기',
     icon: '💭',
     sub: '좋았던 일·아쉬웠던 일을 감정과 이유까지 붙여 말하기',
-    skipCategory: true,
+    skipCategory: false,
   },
   {
     id: 'opic',
@@ -153,6 +153,13 @@ export const TOUR_CATEGORIES: TutorialCategory[] = [
   { id: 'smalltalk', label: '현지인 스몰토크', icon: '💬', sub: '첫인상 · 추천 · 날씨 이야기' },
 ];
 
+/** 느낌·경험 3가지 흐름 — 감정 흐름 · 아쉬움 · 주제 전환 */
+export const FEEL_CATEGORIES: TutorialCategory[] = [
+  { id: 'feel-good', label: '감정 흐름', icon: '😊', sub: '좋았던 일을 감정과 이유까지 붙여 말하기' },
+  { id: 'feel-mixed', label: '아쉬움', icon: '😕', sub: '아쉬웠던 일을 반전과 함께 균형 있게 말하기' },
+  { id: 'feel-switch', label: '주제 전환', icon: '🔁', sub: '내 이야기에서 상대 이야기로 자연스럽게 넘기기' },
+];
+
 export const OPIC_TYPE_CATEGORIES: TutorialCategory[] = OPIC_TYPES.map((t) => ({
   id: t.id,
   label: t.label,
@@ -162,10 +169,11 @@ export const OPIC_TYPE_CATEGORIES: TutorialCategory[] = OPIC_TYPES.map((t) => ({
 
 export { OPIC_SITUATIONS_NEW };
 
-/** 모드에 따른 카테고리 목록 — 느낌·경험은 카테고리가 없다 */
+/** 모드에 따른 카테고리 목록 */
 export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
+  if (mode === 'feel') return FEEL_CATEGORIES;
   return [];
 }
 
