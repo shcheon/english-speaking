@@ -3090,6 +3090,8 @@ html, body {
 }
 .cat-edit-input:focus { border-color: var(--blue); }
 .cat-edit-acts { flex: 0 0 auto; display: flex; gap: 5px; }
+/* 저장은 지우기가 아니라 고치는 일 — 빨강 대신 파랑 */
+.cat-edit-ask .cat-del-yes { border-color: var(--blue); background: var(--blue); }
 
 /* 모드 카드 — 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
 .mode-card.is-user-only { border-style: dashed; }
