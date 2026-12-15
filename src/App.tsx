@@ -6,14 +6,27 @@ import InfoDialog from './components/InfoDialog';
 import LoadingScreen from './components/LoadingScreen';
 import PatternsTab from './components/PatternsTab';
 import ReviewTab from './components/ReviewTab';
+import SettingsTab from './components/SettingsTab';
 import SidePanel from './components/SidePanel';
 import StatsTab from './components/StatsTab';
 import Toast from './components/Toast';
 import TutorialTab from './components/TutorialTab';
 import WordsTab from './components/WordsTab';
-import { findLesson, TUTORIAL_MODES, type TutorialModeId, type TutorialQuestion } from './data/tutorial';
-import { OPIC_SITUATIONS } from './data/opic';
-import { SITUATIONS } from './data/situations';
+import {
+  FEEL_CATEGORIES,
+  findLesson,
+  lessonSets,
+  OPIC_TYPE_CATEGORIES,
+  TOUR_CATEGORIES,
+  TUTORIAL_MODES,
+  type TutorialLesson,
+  type TutorialModeId,
+  type TutorialQuestion,
+} from './data/tutorial';
+import { OPIC_SITUATIONS_NEW } from './data/tutorial-opic';
+import { FEEL_LESSONS } from './data/tutorial-feel';
+import { TOUR_LESSONS } from './data/tutorial-tour';
+import { opicLessons } from './data/tutorial-opic';
 import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
 import * as cloud from './lib/cloud';
@@ -26,7 +39,6 @@ import type {
   ExamFeedback,
   ExamRecord,
   LessonItem,
-  SituationCategory,
   TutorialRecord,
   WeakTagId,
 } from './lib/types';
@@ -39,25 +51,17 @@ interface AppState {
   tutorialCat: string;
   tutorialSit: string;
   tutorialStep: number;
-  /** 실전 모드 — 트랙과 지금 고른 상황(OPIc은 유형 묶음) */
-  examTrack: 'daily' | 'opic';
+  /** 실전 모드 — 모드 · 단계 · 고른 카테고리/상황 · 대화 세트 번호 */
+  examMode: TutorialModeId;
+  examStep: number;
   examCatId: string;
-  /** 실전 모드에서 지금 받은 질문의 번호 (상황 안에서) */
-  examQIdx: number;
+  examSitId: string;
+  examSetIdx: number;
   /** 상황 목록 대신 따로 띄운 문제 — 복습장에서 가져온 문장. 다음 질문으로 넘어가면 지운다. */
   examItem: LessonItem | null;
 }
 
-/** 트랙은 세션 동안 기억한다 — 새로 고쳐도 방금 고른 트랙으로 열린다. */
-function readTrack(key: string): 'daily' | 'opic' {
-  try {
-    return sessionStorage.getItem(key) === 'opic' ? 'opic' : 'daily';
-  } catch {
-    return 'daily';
-  }
-}
-
-const VIEWS: AppView[] = ['course', 'words', 'patterns', 'exam', 'review', 'stats'];
+const VIEWS: AppView[] = ['course', 'words', 'patterns', 'exam', 'review', 'stats', 'settings'];
 
 function initialState(): AppState {
   const savedView = store.getSessionTab();
@@ -67,9 +71,11 @@ function initialState(): AppState {
     tutorialCat: 'airport',
     tutorialSit: 'home',
     tutorialStep: 1,
-    examTrack: readTrack('eng_exam_track'),
+    examMode: 'tour',
+    examStep: 1,
     examCatId: 'airport',
-    examQIdx: 0,
+    examSitId: 'home',
+    examSetIdx: 0,
     examItem: null,
   };
 }
@@ -237,14 +243,6 @@ export default function App() {
   }, [cloudUser, notify, shareOn]);
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem('eng_exam_track', st.examTrack);
-    } catch {
-      /* 기억 못 해도 이번 화면은 그대로 돈다 */
-    }
-  }, [st.examTrack]);
-
-  useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 1900);
     return () => window.clearTimeout(t);
@@ -381,19 +379,36 @@ export default function App() {
 
   /* ---------- 실전 모드의 지금 질문 ---------- */
 
-  const examCats = useMemo<SituationCategory[]>(
-    () => (st.examTrack === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic')),
-    [st.examTrack],
-  );
-  const examCat = useMemo(
-    () => examCats.find((c) => c.id === st.examCatId) ?? examCats[0],
-    [examCats, st.examCatId],
-  );
-  const examQIdx = st.examQIdx < examCat.items.length ? st.examQIdx : 0;
-  const examItem = useMemo<LessonItem>(
-    () => st.examItem ?? { ...examCat.items[examQIdx], catId: examCat.id, catLabel: examCat.label },
-    [st.examItem, examCat, examQIdx],
-  );
+  /** 지금 실전 모드가 가리키는 레슨 — 모드별 카테고리에서 찾는다 */
+  const examLesson = useMemo<TutorialLesson | null>(() => {
+    if (st.examItem) return null;
+    if (st.examMode === 'tour') return TOUR_LESSONS.find((l) => l.catId === st.examCatId) ?? TOUR_LESSONS[0];
+    if (st.examMode === 'feel') return FEEL_LESSONS.find((l) => l.id === st.examCatId) ?? FEEL_LESSONS[0];
+    const list = opicLessons();
+    return list.find((l) => l.id === 'opic-' + st.examCatId + '-' + st.examSitId) ?? list[0];
+  }, [st.examMode, st.examCatId, st.examSitId, st.examItem]);
+
+  const examSets = useMemo(() => (examLesson ? lessonSets(examLesson) : []), [examLesson]);
+  const examSetIdx = examSets.length ? Math.min(st.examSetIdx, examSets.length - 1) : 0;
+  const examSet = examSets[examSetIdx] ?? null;
+
+  const examItem = useMemo<LessonItem>(() => {
+    if (st.examItem) return st.examItem;
+    const lesson = examLesson;
+    const q = examSet ? examSet.real : { qEn: '', qKo: '' };
+    return {
+      id: 'tut-q-' + (lesson ? lesson.id : 'none') + '-' + examSetIdx,
+      catId: lesson ? lesson.catId : 'airport',
+      catLabel: lesson ? lesson.catLabel : '',
+      qEn: q.qEn,
+      qKo: q.qKo,
+      en: '',
+      ko: '',
+      vocab: '',
+      tip: '',
+      type: 'now',
+    };
+  }, [st.examItem, examLesson, examSet, examSetIdx]);
 
   /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
   useEffect(() => {
@@ -404,37 +419,49 @@ export default function App() {
 
   /* ---------- 실전 모드 ---------- */
 
-  /** 아직 마스터하지 않은 문장 중에서 하나 — 다 했으면 전체에서 */
-  const pickExamIdx = (c: SituationCategory): number => {
-    const pending = c.items.map((it, i) => (store.isDone(it.id) ? -1 : i)).filter((i) => i >= 0);
-    const pool = pending.length ? pending : c.items.map((_, i) => i);
-    return pool[Math.floor(Math.random() * pool.length)] ?? 0;
+  /** 실전 모드 — 모드 · 카테고리 · 다른 문제로 바꾸기 */
+  const firstCatFor = (mode: TutorialModeId): { catId: string; sitId: string } => {
+    if (mode === 'feel') return { catId: FEEL_CATEGORIES[0].id, sitId: 'home' };
+    if (mode === 'opic') return { catId: OPIC_TYPE_CATEGORIES[0].id, sitId: OPIC_SITUATIONS_NEW[0].id };
+    return { catId: TOUR_CATEGORIES[0].id, sitId: 'home' };
   };
 
-  const selectExamCat = (catId: string) => {
-    const target = examCats.find((c) => c.id === catId) || examCats[0];
-    patch({ examCatId: target.id, examQIdx: pickExamIdx(target), examItem: null });
+  const setExamMode = (mode: TutorialModeId) => {
+    const first = firstCatFor(mode);
+    const same = st.examMode === mode;
+    patch({
+      examMode: mode,
+      examStep: 2,
+      examCatId: same ? st.examCatId : first.catId,
+      examSitId: same ? st.examSitId : first.sitId,
+      examSetIdx: same ? st.examSetIdx : 0,
+      examItem: null,
+    });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const setExamTrack = (track: 'daily' | 'opic') => {
-    if (st.examTrack === track) return;
-    const cats = track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
-    const first = cats[0];
-    patch({ examTrack: track, examCatId: first.id, examQIdx: pickExamIdx(first), examItem: null });
+  const selectExamCat = (catId: string) => {
+    patch({ examCatId: catId, examSetIdx: 0, examItem: null });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const selectExamSit = (sitId: string) => {
+    patch({ examSitId: sitId, examSetIdx: 0, examItem: null });
+  };
+
+  const setExamStep = (step: number) => {
+    patch({ examStep: step });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const anotherExamQuestion = () => {
-    const next = pickExamIdx(examCat);
-    patch({
-      examItem: null,
-      examQIdx: next === examQIdx && examCat.items.length > 1 ? (next + 1) % examCat.items.length : next,
-    });
+    if (examSets.length < 2) return;
+    const others = examSets.map((_, i) => i).filter((i) => i !== examSetIdx);
+    patch({ examSetIdx: others[Math.floor(Math.random() * others.length)] ?? 0, examItem: null });
   };
 
   const nextExamQuestion = () => {
-    patch({ examItem: null, examQIdx: (examQIdx + 1) % examCat.items.length });
+    patch({ examSetIdx: examSets.length ? (examSetIdx + 1) % examSets.length : 0, examItem: null });
   };
 
   const submitExam = () => {
@@ -474,13 +501,15 @@ export default function App() {
   const practiceWeak = (id: WeakTagId) => {
     const target = WEAK_TARGET[id];
     if (target.view === 'exam') {
-      const cats = target.track === 'opic' ? OPIC_SITUATIONS : SITUATIONS.filter((c) => c.id !== 'opic');
-      const c = cats.find((x) => x.id === target.catId) ?? cats[0];
+      const mode: TutorialModeId = target.track === 'opic' ? 'opic' : 'tour';
+      const first = firstCatFor(mode);
       patch({
         view: 'exam',
-        examTrack: target.track ?? 'daily',
-        examCatId: c.id,
-        examQIdx: pickExamIdx(c),
+        examMode: mode,
+        examStep: 2,
+        examCatId: target.catId && target.track !== 'opic' ? target.catId : first.catId,
+        examSitId: first.sitId,
+        examSetIdx: 0,
         examItem: null,
       });
       store.setSessionTab('exam');
@@ -541,7 +570,7 @@ export default function App() {
     (view: AppView) => {
       // 실전 모드로 들어올 때는 그 상황에서 아직 안 한 질문을 새로 받는다.
       if (view === 'exam' && st.view !== 'exam') {
-        patch({ view, examQIdx: pickExamIdx(examCat), examItem: null });
+        patch({ view, examItem: null });
       } else {
         patch({ view });
       }
@@ -550,7 +579,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [patch, st.view, examCat],
+    [patch, st.view],
   );
 
   const closeSide = useCallback(() => {
@@ -605,29 +634,30 @@ export default function App() {
 
           {st.view === 'exam' && (
             <ExamTab
-              cats={examCats}
-              track={st.examTrack}
-              onSetTrack={setExamTrack}
-              cat={examCat}
-              item={examItem}
-              custom={st.examItem !== null}
-              index={examQIdx + 1}
+              mode={st.examMode}
+              onMode={setExamMode}
+              step={st.examStep}
+              onStep={setExamStep}
+              catId={st.examCatId}
+              sitId={st.examSitId}
+              onCat={selectExamCat}
+              onSit={selectExamSit}
+              catLabel={examLesson ? examLesson.catLabel : ''}
+              question={examSet ? examSet.real : { qEn: '', qKo: '' }}
               answer={examAnswer}
               submitted={examSubmitted}
               feedback={examFeedback}
-              onSelectCat={selectExamCat}
-              onAnother={anotherExamQuestion}
-              onSpeak={say}
               onAnswerChange={(value) => {
                 setExamAnswer(value);
                 store.saveExamAnswer(examItem, value);
               }}
               onSubmit={submitExam}
               onRetry={() => setExamSubmitted(false)}
+              onAnother={anotherExamQuestion}
               onNext={nextExamQuestion}
               starred={store.isStar(examItem.id)}
               onToggleStar={toggleStar}
-              onNotice={notify}
+              onSpeak={say}
             />
           )}
 
@@ -637,6 +667,18 @@ export default function App() {
               onJumpTo={practice}
               onGoWords={() => selectView('words')}
               onGoPatterns={() => selectView('patterns')}
+            />
+          )}
+
+          {st.view === 'settings' && (
+            <SettingsTab
+              user={cloudUser}
+              shareOn={shareOn}
+              cloudNote={cloudNote}
+              cloudLoading={cloudLoading}
+              onLogin={loginWithGoogle}
+              onLogout={logoutNow}
+              onToggleShare={toggleShare}
             />
           )}
 
@@ -672,12 +714,6 @@ export default function App() {
           todoCount={todoCount}
           examCount={examLog.length}
           tutorialCount={tutorialLog.length}
-          user={cloudUser}
-          shareOn={shareOn}
-          cloudNote={cloudNote}
-          cloudLoading={cloudLoading}
-          onLogin={loginWithGoogle}
-          onLogout={logoutNow}
           onClose={closeSide}
           onSelectView={selectView}
           onOpenChangelog={() => {

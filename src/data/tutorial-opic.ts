@@ -5,6 +5,7 @@
  */
 
 import type { TutorialCategory, TutorialLesson, TutorialLine, TutorialNote, TutorialQuestion, TutorialQuiz, TutorialVariant, SceneArtId } from './tutorial';
+import { SITUATION_MORE, TYPE_MORE } from './tutorial-opic-more';
 import { REAL_EXTRA, SITUATION_EXTRA, TYPE_EXTRA } from './tutorial-opic-variants';
 
 export interface OpicType {
@@ -510,7 +511,10 @@ const REAL_QUESTIONS: Record<string, Record<string, TutorialQuestion>> = {
   },
 };
 
-/** 유형 × 상황 36개 레슨 — 상황 대화 3세트 × 유형 해설 3세트로 대화를 바꿔 볼 수 있다 */
+/**
+ * 유형 × 상황 36개 레슨 — 상황 대화 10세트 × 유형 흐름 10개로 대화를 바꿔 볼 수 있다.
+ * 대화는 상황에서(상황 대화 10세트), 중요 표현·연습·실전 질문은 유형에서(유형 흐름 10개) 온다.
+ */
 export function opicLessons(): TutorialLesson[] {
   const list: TutorialLesson[] = [];
   OPIC_TYPES.forEach((type) => {
@@ -519,19 +523,28 @@ export function opicLessons(): TutorialLesson[] {
       const typeContent = TYPE_CONTENT[type.id];
       const real = REAL_QUESTIONS[type.id][sit.id];
       const title = sit.label + ' · ' + type.label;
-      const sitSets = SITUATION_EXTRA[sit.id] || [];
-      const typeSets = TYPE_EXTRA[type.id] || [];
+      /* 상황 대화 10세트 — 기본 1 + 기존 추가 2 + 더 쓴 7 */
+      const sitList = [content, ...(SITUATION_EXTRA[sit.id] || []), ...(SITUATION_MORE[sit.id] || [])];
+      /* 유형 흐름 10개 — 기본 1 + 기존 추가 2(상황별 실전 질문 포함) + 더 쓴 7 */
       const realSets = (REAL_EXTRA[type.id] && REAL_EXTRA[type.id][sit.id]) || [];
-      const variants: TutorialVariant[] = sitSets.map((set, k) => ({
-        title,
-        scene: set.scene,
-        art: set.art,
-        roles: { a: 'Ava(면접관)', b: '응시자(나)' },
-        dialog: set.dialog,
-        notes: (typeSets[k] || typeContent).notes,
-        quiz: (typeSets[k] || typeContent).quiz,
-        real: realSets[k] || real,
-      }));
+      const flows = [
+        { notes: typeContent.notes, quiz: typeContent.quiz, real },
+        ...(TYPE_EXTRA[type.id] || []).map((set, k) => ({ notes: set.notes, quiz: set.quiz, real: realSets[k] || real })),
+        ...(TYPE_MORE[type.id] || []),
+      ];
+      const variants: TutorialVariant[] = sitList.slice(1).map((set, k) => {
+        const flow = flows[k + 1] || flows[flows.length - 1];
+        return {
+          title,
+          scene: set.scene,
+          art: set.art,
+          roles: { a: 'Ava(면접관)', b: '응시자(나)' },
+          dialog: set.dialog,
+          notes: flow.notes,
+          quiz: flow.quiz,
+          real: flow.real,
+        };
+      });
       list.push({
         id: 'opic-' + type.id + '-' + sit.id,
         mode: 'opic',

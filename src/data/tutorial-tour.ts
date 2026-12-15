@@ -4,6 +4,7 @@
  */
 
 import type { TutorialLesson } from './tutorial';
+import { TOUR_MORE } from './tutorial-tour-more';
 import { TOUR_VARIANTS } from './tutorial-tour-variants';
 
 const TOUR_BASE: TutorialLesson[] = [
@@ -661,8 +662,8 @@ const TOUR_BASE: TutorialLesson[] = [
   },
 ];
 
-/** 다른 대화 세트(개념·연습·실전이 함께 바뀐다)를 붙인 관광여행 레슨 */
+/** 다른 대화 세트(개념·연습·실전이 함께 바뀐다)를 붙인 관광여행 레슨 — 레슨마다 10세트 */
 export const TOUR_LESSONS: TutorialLesson[] = TOUR_BASE.map((lesson) => ({
   ...lesson,
-  variants: TOUR_VARIANTS[lesson.id] || [],
+  variants: [...(TOUR_VARIANTS[lesson.id] || []), ...(TOUR_MORE[lesson.id] || [])],
 }));

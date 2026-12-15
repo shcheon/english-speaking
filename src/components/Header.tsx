@@ -22,6 +22,7 @@ const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
   exam: { title: '실전 모드', sub: '상황을 고르면 질문이 나와요 · 제출하면 세 가지로 채점' },
   review: { title: '표현 복습', sub: '맞힌 문제를 마지막 학습일이 오래된 순서로 다시 풀기' },
   stats: { title: '기록', sub: '요약 · 실전 기록 · 튜토리얼 답변' },
+  settings: { title: '설정', sub: '구글 로그인 · 내 기록 공유 · 앱 정보' },
 };
 
 /**

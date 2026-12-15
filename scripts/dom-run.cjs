@@ -115,7 +115,14 @@ async function click(el) {
 async function openMenu() {
   const menu = document.querySelector('.menu-btn');
   if (menu) await click(menu);
-  const wrap = document.querySelector('.drawer-wrap');
+  let wrap = document.querySelector('.drawer-wrap');
+  if (!wrap) {
+    // 화면을 막 바꾼 직후에는 첫 클릭이 삼켜질 때가 있다 — 한 번 더 눌러 본다
+    await sleep(120);
+    const again = document.querySelector('.menu-btn');
+    if (again) await click(again);
+    wrap = document.querySelector('.drawer-wrap');
+  }
   if (!wrap || !wrap.querySelector('.drawer')) throw new Error('서랍이 열리지 않았습니다');
   return wrap;
 }
@@ -155,8 +162,8 @@ async function answerQuiz(card) {
   check('복습 필요만 제거', text(drawer).indexOf('복습 필요만') < 0);
   check('실전 기록 메뉴 제거', text(drawer).indexOf('실전 기록') < 0, text(drawer).slice(-160));
   check('표현 복습 메뉴', text(drawer).indexOf('표현 복습') >= 0);
-  check('계정 칸 — 구글 로그인 단추', text(drawer.querySelector('.dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(drawer.querySelector('.dr-account')).slice(0, 80));
-  check('계정 칸은 서랍 맨 위', text(drawer.querySelector('.dr-sec') && drawer.querySelector('.dr-sec').previousElementSibling).indexOf('Google로 로그인') >= 0, text(drawer.querySelector('.dr-sec').previousElementSibling).slice(0, 60));
+  check('설정 메뉴가 서랍에 있다', all('.dr-quick-title').map(text).some((t) => t.indexOf('설정') >= 0), all('.dr-quick-title').map(text).join(','));
+  check('계정 칸은 서랍에서 빠졌다', !drawer.querySelector('.dr-account'), text(drawer).slice(0, 60));
   await click(drawer.querySelector('.drawer-backdrop'));
 
   /* ---------- 3. 단어 퀴즈 ---------- */
@@ -262,9 +269,9 @@ async function answerQuiz(card) {
   await click(btn('Next'));
   check('Next → 2 / 6', has('2 / 6'), text(document.querySelector('.dialog-progress')));
   check('Next → 두 대사', all('.turn-dialog .bubble-row').length === 2, String(all('.turn-dialog .bubble-row').length));
-  await click(btn('한국어 보기'));
+  await click(document.querySelector('.dialog-tools .q-ko'));
   check('한국어 보기 켜짐', all('.turn-dialog .bubble-ko').length === 2, String(all('.turn-dialog .bubble-ko').length));
-  await click(btn('한국어 숨기기'));
+  await click(document.querySelector('.dialog-tools .q-ko'));
   check('한국어 다시 숨김', all('.turn-dialog .bubble-ko').length === 0);
   await click(btn('‹ Prev'));
   check('Prev → 1 / 6', has('1 / 6'), text(document.querySelector('.dialog-progress')));
@@ -276,14 +283,15 @@ async function answerQuiz(card) {
   check('대화 끝나면 핵심 설명', !!document.querySelector('.notes-card'));
   check('핵심 설명 4개', all('.notes-card .note-list li').length === 4, String(all('.notes-card .note-list li').length));
   check('핵심 설명 태그', has('패턴') && has('관사'), text(document.querySelector('.notes-card')));
+  check('개념 — 한·재생·바꾸기가 한 줄', !!document.querySelector('.dialog-head .dialog-tools .set-btn') && !!document.querySelector('.dialog-head .dialog-progress'), text(document.querySelector('.dialog-head')).slice(0, 60));
 
   /* ---------- 6-1. 다른 대화로 바꾸기 — 무작위 · 개수는 숨김 · 개념·연습·실전이 함께 바뀐다 ---------- */
   const hotelSets = api.lessonSets(hotelLesson);
-  check('대화 세트 3개', hotelSets.length === 3, String(hotelSets.length));
-  const sceneNow = () => text(document.querySelector('.scene-desc'));
-  const setIndexOf = (scene) => hotelSets.findIndex((s) => s.scene.replace(/\s+/g, ' ').trim() === scene);
+  check('대화 세트 10개', hotelSets.length === 10, String(hotelSets.length));
+  const sceneNow = () => text(document.querySelector('.scene-title'));
+  const setIndexOf = (title) => hotelSets.findIndex((s) => s.title.replace(/\s+/g, ' ').trim() === title);
   check('전체 대화 개수는 보이지 않는다', !document.querySelector('.set-count') && !/대화\s*\d+\s*\/\s*\d+/.test(text(document.querySelector('.set-switch'))), text(document.querySelector('.set-switch')));
-  check('바꾸기 단추는 있다', has('다른 대화로 바꾸기'));
+  check('바꾸기 단추는 아이콘이다', !!document.querySelector('.set-switch .set-btn[aria-label="다른 대화로 바꾸기"]'), text(document.querySelector('.set-switch .set-btn')));
   const seenSets = new Set([setIndexOf(sceneNow())]);
   let sameAsBefore = 0;
   for (let i = 0; i < 12; i += 1) {
@@ -299,7 +307,7 @@ async function answerQuiz(card) {
     }
   }
   check('무작위 — 바로 앞 세트를 다시 고르지 않는다', sameAsBefore === 0, '같은 세트 ' + sameAsBefore + '회');
-  check('무작위 — 세 세트가 모두 나온다', seenSets.size === 3, Array.from(seenSets).join(','));
+  check('무작위 — 여러 세트가 골고루 나온다', seenSets.size >= 4, Array.from(seenSets).join(','));
   const tourSet = hotelSets[setIndexOf(sceneNow())];
 
   /* ---------- 6-2. 전체 듣기 — 한 대사씩 자동으로 넘어간다 ---------- */
@@ -325,19 +333,19 @@ async function answerQuiz(card) {
     this.lang = 'en-US';
     this.rate = 1;
   };
-  await click(btn('전체 듣기'));
-  check('전체 듣기 → 정지 버튼', has('정지') && !!document.querySelector('.dialog-play-btn.is-on'), text(document.querySelector('.dialog-play-btn')));
+  await click(document.querySelector('.dialog-play-btn'));
+  check('전체 듣기 → 정지 아이콘', !!document.querySelector('.dialog-play-btn.is-on') && document.querySelector('.dialog-play-btn').getAttribute('aria-label') === '전체 듣기 정지', String(document.querySelector('.dialog-play-btn').getAttribute('aria-label')));
   await sleep(120);
   const autoProgress = text(document.querySelector('.dialog-progress'));
   check('전체 듣기 → 다음 대사로 자동 진행', autoProgress !== '1 / 6', autoProgress);
   const playingBubbles = all('.turn-dialog .bubble-row').length;
   check('자동 진행 → 말풍선이 이어서 쌓임', playingBubbles > 1, String(playingBubbles));
-  await click(btn('정지'));
+  await click(document.querySelector('.dialog-play-btn'));
   const stoppedAt = text(document.querySelector('.dialog-progress'));
   const stoppedBubbles = all('.turn-dialog .bubble-row').length;
   await sleep(140);
   check('정지하면 그 자리에서 멈춤', text(document.querySelector('.dialog-progress')) === stoppedAt && all('.turn-dialog .bubble-row').length === stoppedBubbles, stoppedAt + ' → ' + text(document.querySelector('.dialog-progress')));
-  check('정지 → 전체 듣기 버튼으로', has('전체 듣기'), text(document.querySelector('.dialog-play-btn')));
+  check('정지 → 전체 듣기 아이콘으로', document.querySelector('.dialog-play-btn').getAttribute('aria-label') === '전체 듣기', String(document.querySelector('.dialog-play-btn').getAttribute('aria-label')));
   delete global.SpeechSynthesisUtterance;
   delete dom.window.speechSynthesis;
 
@@ -346,6 +354,7 @@ async function answerQuiz(card) {
   check('연습 문항 3개', all('.turn-quiz').length === 3, String(all('.turn-quiz').length));
   check('연습도 같은 세트', has(tourSet.quiz[0].q.slice(0, 16)), text(document.querySelector('.turn-quiz')));
   check('연습 화면에도 개수 없이 바꾸기만', !!document.querySelector('#tab-course .set-switch .set-btn') && !document.querySelector('#tab-course .set-count'), text(document.querySelector('#tab-course .set-switch')));
+  check('연습 — 바꾸기 단추는 진행 표시 줄 오른쪽', !!document.querySelector('#tab-course .course-head .set-btn'), text(document.querySelector('#tab-course .course-head')).slice(0, 60));
   const prepared = api.prepareTutorialQuiz(tourSet.quiz);
   for (let i = 0; i < prepared.length; i += 1) {
     const item = document.querySelectorAll('.turn-quiz')[i];
@@ -354,13 +363,14 @@ async function answerQuiz(card) {
     await click(opts[prepared[i].answer]);
     check('연습 즉시 해설 ' + i, text(item).indexOf('정답') >= 0 && text(item).indexOf(prepared[i].why.slice(0, 12)) >= 0, text(item).slice(0, 90));
   }
-  check('연습 정답 3', has('정답 3'), text(document.querySelector('.course-head')));
+  check('연습 — 배지·카운트 없음', text(document.querySelector('#tab-course .course-head')).trim() === '' || !has('응답 ·'), text(document.querySelector('#tab-course .course-head')).slice(0, 60));
 
   /* 5단계 실전 */
   await click(btn('다음 단계 · 실전 문제'));
   check('실전 질문 = 같은 세트', has(tourSet.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
   check('실전 질문은 영어만', !document.querySelector('#tab-course .exam-q-block .course-ko'));
   check('질문 도구는 우측 상단 아이콘 2개', all('.exam-q-tools .q-ico').length === 2, String(all('.exam-q-tools .q-ico').length));
+  check('실전 — 바꾸기·한·🔊 가 한 줄', !!document.querySelector('#tab-course .exam-bar .set-btn') && !!document.querySelector('#tab-course .exam-bar .exam-q-tools'), text(document.querySelector('#tab-course .exam-bar')).slice(0, 80));
   check('듣기 아이콘 aria-label', document.querySelector('.exam-q-tools .q-play').getAttribute('aria-label') === '질문 듣기');
   check('한국어 아이콘 = 한', text(document.querySelector('.exam-q-tools .q-ko')) === '한', text(document.querySelector('.exam-q-tools .q-ko')));
   check('천천히 듣기 제거', !has('0.8x'));
@@ -425,7 +435,7 @@ async function answerQuiz(card) {
   check('느낌·경험 카테고리 이름', has('감정 흐름') && has('아쉬움') && has('주제 전환'));
   await click(btn('아쉬움', document.querySelector('.cat-grid')));
   const mixed = api.feelLessons.find((l) => l.id === 'feel-mixed');
-  check('아쉬움 → 개념 대화', !!document.querySelector('.scene-art') && has(mixed.scene.slice(0, 10)), text(document.querySelector('.scene-desc')));
+  check('아쉬움 → 개념 대화', !!document.querySelector('.scene-art') && has(mixed.title.slice(0, 10)), text(document.querySelector('.scene-title')));
   check('아쉬움 첫 대사 이름 = Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')) === 'Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')));
   await click(btn('Next'));
   check('아쉬움 다음 대사 = 나', all('.turn-dialog .bubble-who').map(text).indexOf('나') >= 0, all('.turn-dialog .bubble-who').map(text).join(','));
@@ -479,18 +489,28 @@ async function answerQuiz(card) {
   const guestTutorial = (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length;
   check('로그인 전 저장 공간 = 이 기기', storageApi.getUserScope() === '', storageApi.getUserScope());
 
-  let acctDrawer = await openMenu();
-  await click(btn('Google로 로그인', acctDrawer.querySelector('.dr-account')));
-  await sleep(140);
-  acctDrawer = document.querySelector('.drawer-wrap');
-  const acctText = text(acctDrawer.querySelector('.dr-account'));
+  await goTo('설정');
+  check('설정 화면', text(document.querySelector('.title-row h1')) === '설정', text(document.querySelector('.title-row h1')));
+  check('설정 화면 — 로그인 전 안내', text(document.querySelector('#tab-settings')).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings')).slice(0, 80));
+  check('설정 화면 — 공유 스위치는 로그인 전 꺼짐', !!document.querySelector('#tab-settings .share-switch') && document.querySelector('#tab-settings .share-switch').disabled, text(document.querySelector('#tab-settings .share-card')));
+  await click(btn('Google로 로그인', document.querySelector('#tab-settings .dr-account')));
+  await sleep(160);
+  const acctText = text(document.querySelector('#tab-settings .dr-account'));
   check('로그인 후 이름·이메일', acctText.indexOf('나테스트') >= 0 && acctText.indexOf('me@test.dev') >= 0, acctText.slice(0, 90));
-  check('로그인 후 로그아웃 단추', !!btn('로그아웃', acctDrawer.querySelector('.dr-account')));
+  check('로그인 후 로그아웃 단추', !!btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
+  check('로그인 후 설정의 공유 스위치 켜짐', !!document.querySelector('#tab-settings .share-switch.is-on'), text(document.querySelector('#tab-settings .share-card')).slice(0, 80));
   check('저장 공간이 계정별로 나뉜다', storageApi.getUserScope() === 'u_' + USER_ME.id + '_', storageApi.getUserScope());
   check('계정 기록이 서버에 저장', fakeRows.has(USER_ME.id) && !!fakeRows.get(USER_ME.id).stats, JSON.stringify(fakeRows.get(USER_ME.id) || {}).slice(0, 80));
   check('이 기기 기록을 계정으로 이사', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_') === 0).length + '개');
   check('이사해도 이 기기 기록은 남는다', (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, guestTutorial + '건');
-  await click(document.querySelector('.drawer-backdrop'));
+
+  /* 설정에서도 공유를 끄고 켤 수 있다 */
+  await click(document.querySelector('#tab-settings .share-switch'));
+  await sleep(80);
+  check('설정에서 공유 끄기 → 서버 반영', fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled === false, String(fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled));
+  await click(document.querySelector('#tab-settings .share-switch'));
+  await sleep(80);
+  check('설정에서 공유 다시 켜기', fakeRows.get(USER_ME.id).share_enabled === true, String(fakeRows.get(USER_ME.id).share_enabled));
 
   await goTo('기록');
   await sleep(80);
@@ -529,19 +549,45 @@ async function answerQuiz(card) {
   check('사람을 누르면 최근 답변', has('최근 튜토리얼 답변') && has('went hiking'), text(document.querySelector('.others-detail')).slice(0, 130));
   check('펼치면 레벨·요약', has('현재 레벨 · OPIc IH 근접') && has('맞힌 단어'), text(document.querySelector('.others-detail')).slice(0, 130));
 
-  let outDrawer = await openMenu();
-  await click(btn('로그아웃', outDrawer.querySelector('.dr-account')));
+  await goTo('설정');
+  await click(btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
   await sleep(140);
   check('로그아웃하면 이 기기 기록으로 돌아온다', storageApi.getUserScope() === '' && (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, storageApi.getUserScope());
-  outDrawer = document.querySelector('.drawer-wrap') || outDrawer;
-  check('로그아웃 후 다시 로그인 단추', text(outDrawer.querySelector('.dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(outDrawer.querySelector('.dr-account')).slice(0, 60));
-  await click(document.querySelector('.drawer-backdrop'));
+  check('로그아웃 후 다시 로그인 단추', text(document.querySelector('#tab-settings .dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings .dr-account')).slice(0, 60));
 
   signInAs(USER_B);
   await sleep(160);
   check('다른 사람은 자기 칸을 쓴다', storageApi.getUserScope() === 'u_' + USER_B.id + '_', storageApi.getUserScope());
   check('앞사람 칸은 그대로 남는다', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_u-test-1_') === 0).length + '개');
   check('앞사람 서버 기록도 그대로', !!fakeRows.get(USER_ME.id) && !!fakeRows.get(USER_B.id), Array.from(fakeRows.keys()).join(','));
+
+  /* ---------- 13. 실전 모드 — 모드 > 카테고리 > 실전 (튜토리얼과 같은 컴포넌트) ---------- */
+  await goTo('실전 모드');
+  check('실전 모드 스텝퍼 3단계', all('#tab-exam .step-unit').length === 3, String(all('#tab-exam .step-unit').length));
+  check('실전 모드 1단계 = 모드 카드 3개', all('#tab-exam .mode-card').length === 3, String(all('#tab-exam .mode-card').length));
+  check('모드 화면 설명 문구 없음', !document.querySelector('#tab-exam .course-sub') && !has('모드를 고르면 그 모드에 맞는'), text(document.querySelector('#tab-exam .course-card')).slice(0, 60));
+  await click(document.querySelector('#tab-exam .mode-card'));
+  check('모드 → 카테고리 10개', all('#tab-exam .cat-card').length === 10, String(all('#tab-exam .cat-card').length));
+  await click(document.querySelector('#tab-exam .cat-card'));
+  check('실전 = 튜토리얼과 같은 컴포넌트', !!document.querySelector('#tab-exam .practice-stage .exam-bar .exam-q-tools'), 'practice-stage');
+  check(
+    '실전 상단 = 바꾸기·한·🔊 아이콘',
+    !!document.querySelector('#tab-exam .exam-bar [aria-label="다른 문제로 바꾸기"]') &&
+      !!document.querySelector('#tab-exam .exam-bar .q-ko') &&
+      !!document.querySelector('#tab-exam .exam-bar .q-play'),
+    text(document.querySelector('#tab-exam .exam-bar')).slice(0, 40),
+  );
+  check('도우미는 제출 단추 아래', (() => { const stage = document.querySelector('#tab-exam .practice-stage'); const kids = Array.from(stage.children); const submit = kids.findIndex((el) => el.tagName === 'BUTTON' && text(el).indexOf('제출') >= 0); const helper = kids.findIndex((el) => el.classList.contains('tr-helper')); return submit >= 0 && helper > submit; })(), 'order');
+  setTextarea(document.querySelector('#tab-exam .exam-answer'), 'I live in a small apartment near the river, and I usually walk along the river in the evening.');
+  await wait();
+  await click(btn('답변 제출하고 기록에 남기기', document.querySelector('#tab-exam')));
+  check('실전 모드 제출 → 3단 피드백', !!document.querySelector('#tab-exam .fb-group.good') && !!document.querySelector('#tab-exam .fb-group.weak') && !!document.querySelector('#tab-exam .fb-group.fix'), 'fb');
+  check(
+    '실전 모드 기록 저장',
+    Object.keys(ls).some((k) => k.slice(-'eng_exam_log'.length) === 'eng_exam_log'),
+    Object.keys(ls).filter((k) => k.indexOf('exam') >= 0).join(','),
+  );
+  check('실전 모드 — AI 첨삭 링크', Array.from(document.querySelectorAll('#tab-exam a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'link');
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

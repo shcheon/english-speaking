@@ -2023,6 +2023,9 @@ html, body {
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dialog-progress { font-size: 12px; font-weight: 800; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
 .dialog-ko-btn { padding: 5px 10px; font-size: 11.5px; }
+/* 개념 도구 — 실전과 같은 작은 아이콘 버튼 */
+.dialog-tools .q-ico { width: 30px; height: 30px; }
+.set-switch .q-ico.set-btn { width: 30px; height: 30px; font-size: 14px; }
 .turn-dialog { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
 .bubble-row.is-fresh .bubble { box-shadow: 0 0 0 2px var(--blue); }
 /* 역할명 배지 — A/B 대신 '여행객(나)' 같은 이름이 들어가므로 알약 모양으로 */
@@ -2217,8 +2220,37 @@ html, body {
 
 /* ---------- 대화 세트 전환 (개념·연습·실전 공통) ---------- */
 .set-switch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 16px 0; }
-.set-switch.is-compact { margin: 0 0 12px; }
-.set-btn { padding: 6px 10px; font-size: 11.5px; white-space: nowrap; }
+.set-switch.is-compact { margin: 0 0 0 auto; }
+.set-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; }
+
+/* 개념 — 진행 표시·듣기·한국어와 같은 줄 오른쪽 끝 */
+.dialog-head .set-switch.is-compact { margin: 0; }
+/* 연습 — 진행 표시 줄 오른쪽 끝 */
+.course-head .set-switch.is-compact { margin: 0 0 0 auto; }
+/* 실전 — 배지 오른쪽에 바꾸기 + 한/🔊 아이콘을 한 줄로 */
+.exam-bar { flex-wrap: nowrap; gap: 6px; align-items: center; }
+.exam-bar .exam-q-tools { margin: 0 0 0 2px; flex: none; }
+.exam-bar .set-switch.is-compact { margin: 0 0 0 auto; }
+.exam-bar .type-badge { flex: none; }
+
+/* ---------- 개념 — 장면 그림을 카드 배경으로 깔아 세로 공간을 아낀다 ---------- */
+.scene-card.is-art-bg { position: relative; overflow: hidden; }
+.scene-card.is-art-bg > *:not(.scene-art-bg) { position: relative; z-index: 1; }
+.scene-art-bg { position: absolute; inset: 0; opacity: 0.14; pointer-events: none; z-index: 0; }
+.scene-art-bg .scene-art { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.scene-card.is-art-bg .scene-body { padding-top: 14px; }
+
+/* ---------- 연습 — 배지·카운트 없이 바꾸기만 오른쪽에 ---------- */
+.practice-top { justify-content: flex-end; margin-bottom: 6px; min-height: 0; }
+.practice-top .set-switch.is-compact { margin: 0 0 0 auto; }
+
+/* ---------- 실전 공통(튜토리얼·실전 모드) — 도우미는 답변·제출 아래 ---------- */
+.practice-stage .exam-q-block { margin-bottom: 10px; }
+.practice-stage .answer-box { margin-bottom: 10px; }
+.practice-stage .tr-helper { margin: 12px 0 4px; }
+.practice-stage .exam-result { margin-top: 12px; }
+.exam-fb { margin-top: 14px; }
+.star-ico { font-size: 15px; }
 
 /* ---------- 실전 5단계 — 위 여백을 줄여 단추·질문을 위로 붙인다 ---------- */
 .course-card.is-exam { padding-top: 12px; }
@@ -2372,6 +2404,12 @@ html, body {
 .share-switch.is-on .share-knob { left: 21px; }
 .share-note { margin: 7px 0 0; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
 .share-err { margin: 6px 0 0; font-size: 11.5px; color: var(--red); line-height: 1.45; word-break: keep-all; }
+
+/* ---------- 설정 화면 (계정 · 내 기록 공유 · 앱 정보) ---------- */
+.settings-acct .dr-account { margin: 0; padding: 0; border: 0; background: transparent; }
+.settings-acct .acct-title { font-size: 14px; }
+.settings-card .course-head { margin-bottom: 8px; }
+#tab-settings .share-card { margin-top: 12px; }
 
 /* ---------- 기록 세그먼트가 4개일 때 — 넘치지 않고 옆으로 밀린다 ---------- */
 .seg-row.is-scroll {

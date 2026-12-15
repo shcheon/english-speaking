@@ -4,6 +4,7 @@
  */
 
 import type { TutorialLesson } from './tutorial';
+import { FEEL_MORE } from './tutorial-feel-more';
 import { FEEL_VARIANTS } from './tutorial-feel-variants';
 
 const FEEL_BASE: TutorialLesson[] = [
@@ -201,8 +202,8 @@ const FEEL_BASE: TutorialLesson[] = [
   },
 ];
 
-/** 다른 대화 세트를 붙인 느낌·경험 레슨 */
+/** 다른 대화 세트를 붙인 느낌·경험 레슨 — 카테고리마다 10세트 */
 export const FEEL_LESSONS: TutorialLesson[] = FEEL_BASE.map((lesson) => ({
   ...lesson,
-  variants: FEEL_VARIANTS[lesson.id] || [],
+  variants: [...(FEEL_VARIANTS[lesson.id] || []), ...(FEEL_MORE[lesson.id] || [])],
 }));

@@ -12,8 +12,8 @@ import {
 } from '../data/tutorial';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
+import PracticeStage from './PracticeStage';
 import SceneArt from './SceneArt';
-import TranslateHelper from './TranslateHelper';
 
 const STEP_LABELS = ['모드', '카테고리', '개념', '연습', '실전'];
 
@@ -65,8 +65,6 @@ export default function TutorialTab({
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
   const [showKo, setShowKo] = useState(false);
-  /* ---------- 실전: 질문 한국어 보기 ---------- */
-  const [showQKo, setShowQKo] = useState(false);
   /* ---------- 연습: 문항별 고른 보기 ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
   /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
@@ -80,7 +78,6 @@ export default function TutorialTab({
     setSetIdx(0);
     setLineIdx(0);
     setShowKo(false);
-    setShowQKo(false);
     setPicks({});
   }, [lessonId]);
 
@@ -153,8 +150,6 @@ export default function TutorialTab({
   }, [current, playFrom]);
 
   const quiz = useMemo(() => (current ? prepareTutorialQuiz(current.quiz) : []), [current]);
-  const rightCount = quiz.filter((item, i) => picks[i] === item.answer).length;
-  const answeredCount = Object.keys(picks).length;
   const dialogDone = Boolean(current) && lineIdx >= dialogLines.length - 1;
 
   /** 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다.
@@ -170,7 +165,6 @@ export default function TutorialTab({
     });
     setLineIdx(0);
     setShowKo(false);
-    setShowQKo(false);
     setPicks({});
   };
 
@@ -187,11 +181,18 @@ export default function TutorialTab({
   const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
 
   /** 다른 대화로 바꾸기 — 전체 대화 개수는 보여 주지 않고 단추만 둔다 */
+  /** 다른 대화로 바꾸기 — 모든 화면에서 아이콘 하나 (aria-label·title 로 뜻을 남긴다) */
   const setSwitch = (compact: boolean) =>
     sets.length > 1 ? (
       <div className={'set-switch' + (compact ? ' is-compact' : '')}>
-        <button className="btn soft set-btn" type="button" onClick={switchSet}>
-          🔄 다른 대화로 바꾸기
+        <button
+          className={'q-ico set-btn' + (compact ? ' is-compact' : '')}
+          type="button"
+          aria-label="다른 대화로 바꾸기"
+          title="다른 대화로 바꾸기"
+          onClick={switchSet}
+        >
+          🔄
         </button>
       </div>
     ) : null;
@@ -224,7 +225,6 @@ export default function TutorialTab({
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
-          <p className="course-sub">모드를 고르면 그 모드에 맞는 카테고리와 대화가 이어져요.</p>
           <div className="mode-cards">
             {TUTORIAL_MODES.map((m) => (
               <button
@@ -319,17 +319,13 @@ export default function TutorialTab({
       {/* ---------- 3단계: 개념 ---------- */}
       {step === 3 && current && (
         <>
-          <div className="card course-card scene-card">
-            <div className="scene-head">
+          <div className="card course-card scene-card is-art-bg">
+            <div className="scene-art-bg" aria-hidden="true">
               <SceneArt id={current.art} />
-              <span className="type-badge scene-badge">{lesson ? lesson.catLabel : ''}</span>
             </div>
             <div className="scene-body">
               <p className="scene-title">{current.title}</p>
-              <p className="scene-desc">{current.scene}</p>
             </div>
-
-            {setSwitch(false)}
 
             <div className="dialog-head">
               <span className="dialog-progress" aria-live="polite">
@@ -337,16 +333,26 @@ export default function TutorialTab({
               </span>
               <div className="dialog-tools">
                 <button
-                  className={'btn soft dialog-play-btn' + (playing ? ' is-on' : '')}
+                  className={'q-ico q-ko' + (showKo ? ' is-on' : '')}
+                  type="button"
+                  aria-pressed={showKo}
+                  aria-label={showKo ? '한국어 숨기기' : '한국어 보기'}
+                  title={showKo ? '한국어 숨기기' : '한국어 보기'}
+                  onClick={() => setShowKo((v) => !v)}
+                >
+                  한
+                </button>
+                <button
+                  className={'q-ico dialog-play-btn' + (playing ? ' is-on' : '')}
                   type="button"
                   aria-pressed={playing}
+                  aria-label={playing ? '전체 듣기 정지' : '전체 듣기'}
+                  title={playing ? '전체 듣기 정지' : '전체 듣기'}
                   onClick={() => (playing ? stopPlay() : startPlay())}
                 >
-                  {playing ? '⏹ 정지' : '▶ 전체 듣기'}
+                  {playing ? '⏹' : '▶'}
                 </button>
-                <button className="btn soft dialog-ko-btn" type="button" onClick={() => setShowKo((v) => !v)}>
-                  {showKo ? '한국어 숨기기' : '한국어 보기'}
-                </button>
+                {setSwitch(true)}
               </div>
             </div>
 
@@ -431,13 +437,9 @@ export default function TutorialTab({
       {/* ---------- 4단계: 연습 ---------- */}
       {step === 4 && current && (
         <div className="card course-card">
-          <div className="course-head">
-            <span className="type-badge">연습 · 객관식</span>
-            <span className="course-scene">
-              {answeredCount}/{quiz.length} 응답 · 정답 {rightCount}
-            </span>
+          <div className="course-head exam-bar practice-top">
+            {setSwitch(true)}
           </div>
-          {setSwitch(true)}
 
           <ol className="turn-quiz-list">
             {quiz.map((item, qi) => {
@@ -486,71 +488,18 @@ export default function TutorialTab({
       {/* ---------- 5단계: 실전 ---------- */}
       {step === 5 && current && (
         <>
-          <div className="card course-card is-exam">
-            <div className="course-head">
-              <span className="type-badge">실전 · 응용 질문</span>
-              <span className="course-scene">{current.title}</span>
-            </div>
-            {setSwitch(true)}
-
-            <div className="exam-q-block">
-              <div className="exam-q-tools">
-                <button
-                  className={'q-ico q-ko' + (showQKo ? ' is-on' : '')}
-                  type="button"
-                  aria-pressed={showQKo}
-                  aria-label={showQKo ? '질문 한국어 숨기기' : '질문 한국어 보기'}
-                  title={showQKo ? '한국어 숨기기' : '한국어 보기'}
-                  onClick={() => setShowQKo((v) => !v)}
-                >
-                  한
-                </button>
-                <button
-                  className="q-ico q-play"
-                  type="button"
-                  aria-label="질문 듣기"
-                  title="질문 듣기"
-                  onClick={() => onSpeak(current.real.qEn, 1)}
-                >
-                  🔊
-                </button>
-              </div>
-              <p className="exam-q">{current.real.qEn}</p>
-              {showQKo ? <p className="course-ko">{current.real.qKo}</p> : null}
-            </div>
-
-            <TranslateHelper onSpeak={onSpeak} onInsert={(en) => onAnswerChange(answer.trim() ? answer.replace(/\s+$/, '') + ' ' + en : en)} />
-
-            <textarea
-              className="answer-box exam-answer"
-              value={answer}
-              onChange={(e) => onAnswerChange(e.target.value)}
-              placeholder="배운 표현을 넣어 영어로 답해 보세요. 제출하면 기록에 남아 피클에게 검토를 맡길 수 있어요."
-              aria-label="튜토리얼 실전 답변"
-            />
-
-            <button className="btn primary full" type="button" onClick={() => onSubmit(current.real, current.title)} disabled={submitted}>
-              {submitted ? '제출 완료 ✓' : '답변 제출하고 기록에 남기기'}
-            </button>
-
-            {submitted ? (
-              <div className="exam-result">
-                <div className="exam-result-meta">
-                  ✓ 기록에 저장했어요 — 질문 · 내 답변 · 모드/카테고리 · 날짜를 함께 남겼어요.
-                </div>
-                <a
-                  className="btn soft full"
-                  style={{ marginTop: 8 }}
-                  href="prompt:영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
-                >
-                  ✨ 피클에게 AI 검토받기
-                </a>
-              </div>
-            ) : (
-              <p className="exam-hint">제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요.</p>
-            )}
-          </div>
-
+          <PracticeStage
+            left={<span className="type-badge">실전 · 응용 질문</span>}
+            question={current.real}
+            onAnother={sets.length > 1 ? switchSet : undefined}
+            answer={answer}
+            submitted={submitted}
+            onAnswerChange={onAnswerChange}
+            onSubmit={() => onSubmit(current.real, current.title)}
+            onSpeak={onSpeak}
+            aiPrompt="영어스피킹 튜토리얼에서 방금 제출한 실전 답변을 피클이 검토해 줘"
+            hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
+          />
         </>
       )}
 
