@@ -3,6 +3,21 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v2.9.3 — 2026-12-15
+
+**튜토리얼 모드 선택 — 7개 모드를 한 목록으로**
+
+- [UI] ‘다른 방법으로도 배워요’ 제목과 점선 구분선을 없애고, 준비 중 4개(🎬 영화 · 🎵 노래 · 🎨 애니메이션 · 📖 동화)를 기존 3개 모드와 같은 그리드에 이어 붙였다 — ‘준비 중’ 배지와 점선 테두리로만 구분 (TutorialTab · 미니앱 tutStepOneHtml)
+- [UI] 준비 중 메뉴 이름을 ‘영화로 배우기’ → ‘영화’ 처럼 짧게 바꿨다 (data/tutorial.ts 의 TUTORIAL_SOON_MODES · 미니앱 MINI.TUTORIAL_SOON_MODES)
+- [UI] 7개 카드가 같은 목록이라 카드마다의 설명 길이에 맞춰 줄 간격을 맞추었다 — 준비 중 카드는 이름이 짧아져 한 줄로 들어간다
+- [Fix] 준비 중 카드를 눌러도 다음 단계로 넘어가지 않는다 — 누른 카드만 파랗게 잡히고 목록 아래에 “콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.” 안내만 (role="status" · aria-live)
+- [UI] 실전 모드(ExamTab)의 모드 선택은 그대로 3개 — 준비 중 메뉴는 튜토리얼 학습 화면에만
+- [Docs] 학습 방법 안내의 메뉴 이름·설명을 통합 목록에 맞게 고쳤다 (data/info.ts · 미니앱 INFO_DOCS)
+- [Test] scripts/dom-run.cjs — 모드 카드 7개가 한 목록인지, 구분 제목이 없는지, 새 이름·아이콘·배지·클릭해도 1단계 유지·안내 문구·실전 모드에는 없음
+- [Test] tools/mini-english-dom-run.cjs — 미니앱에서 같은 동작
+- [Test] scripts/validate-data.cjs — 준비 중 메뉴 4개 이름(영화·노래·애니메이션·동화)과 안내 문구
+- [Infra] 버전 v2.9.3 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts·changelog.json·CHANGELOG.md) 동기화
+
 ## v2.9.2 — 2026-12-15
 
 **튜토리얼 모드에 영화·노래·애니메이션·동화 메뉴 (준비 중)**

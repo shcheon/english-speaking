@@ -45088,6 +45088,23 @@ function BrandMark({ className }) {
 // src/data/changelog.ts
 var CHANGELOG = [
   {
+    version: "v2.9.3",
+    date: "2026-12-15",
+    title: "\uD29C\uD1A0\uB9AC\uC5BC \uBAA8\uB4DC \uC120\uD0DD \u2014 7\uAC1C \uBAA8\uB4DC\uB97C \uD55C \uBAA9\uB85D\uC73C\uB85C",
+    items: [
+      "[UI] \u2018\uB2E4\uB978 \uBC29\uBC95\uC73C\uB85C\uB3C4 \uBC30\uC6CC\uC694\u2019 \uC81C\uBAA9\uACFC \uC810\uC120 \uAD6C\uBD84\uC120\uC744 \uC5C6\uC560\uACE0, \uC900\uBE44 \uC911 4\uAC1C(\u{1F3AC} \uC601\uD654 \xB7 \u{1F3B5} \uB178\uB798 \xB7 \u{1F3A8} \uC560\uB2C8\uBA54\uC774\uC158 \xB7 \u{1F4D6} \uB3D9\uD654)\uB97C \uAE30\uC874 3\uAC1C \uBAA8\uB4DC\uC640 \uAC19\uC740 \uADF8\uB9AC\uB4DC\uC5D0 \uC774\uC5B4 \uBD99\uC600\uB2E4 \u2014 \u2018\uC900\uBE44 \uC911\u2019 \uBC30\uC9C0\uC640 \uC810\uC120 \uD14C\uB450\uB9AC\uB85C\uB9CC \uAD6C\uBD84 (TutorialTab \xB7 \uBBF8\uB2C8\uC571 tutStepOneHtml)",
+      "[UI] \uC900\uBE44 \uC911 \uBA54\uB274 \uC774\uB984\uC744 \u2018\uC601\uD654\uB85C \uBC30\uC6B0\uAE30\u2019 \u2192 \u2018\uC601\uD654\u2019 \uCC98\uB7FC \uC9E7\uAC8C \uBC14\uAFE8\uB2E4 (data/tutorial.ts \uC758 TUTORIAL_SOON_MODES \xB7 \uBBF8\uB2C8\uC571 MINI.TUTORIAL_SOON_MODES)",
+      "[UI] 7\uAC1C \uCE74\uB4DC\uAC00 \uAC19\uC740 \uBAA9\uB85D\uC774\uB77C \uCE74\uB4DC\uB9C8\uB2E4\uC758 \uC124\uBA85 \uAE38\uC774\uC5D0 \uB9DE\uCDB0 \uC904 \uAC04\uACA9\uC744 \uB9DE\uCDC4\uB2E4 \u2014 \uC900\uBE44 \uC911 \uCE74\uB4DC\uB294 \uC774\uB984\uC774 \uC9E7\uC544\uC838 \uD55C \uC904\uB85C \uB4E4\uC5B4\uAC04\uB2E4",
+      '[Fix] \uC900\uBE44 \uC911 \uCE74\uB4DC\uB97C \uB20C\uB7EC\uB3C4 \uB2E4\uC74C \uB2E8\uACC4\uB85C \uB118\uC5B4\uAC00\uC9C0 \uC54A\uB294\uB2E4 \u2014 \uB204\uB978 \uCE74\uB4DC\uB9CC \uD30C\uB797\uAC8C \uC7A0\uAE30\uACE0 \uBAA9\uB85D \uC544\uB798\uC5D0 \u201C\uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uC5D0\uC694. \uACE7 \uCD94\uAC00\uB420 \uC608\uC815\uC785\uB2C8\uB2E4.\u201D \uC548\uB0B4\uB9CC (role="status" \xB7 aria-live)',
+      "[UI] \uC2E4\uC804 \uBAA8\uB4DC(ExamTab)\uC758 \uBAA8\uB4DC \uC120\uD0DD\uC740 \uADF8\uB300\uB85C 3\uAC1C \u2014 \uC900\uBE44 \uC911 \uBA54\uB274\uB294 \uD29C\uD1A0\uB9AC\uC5BC \uD559\uC2B5 \uD654\uBA74\uC5D0\uB9CC",
+      "[Docs] \uD559\uC2B5 \uBC29\uBC95 \uC548\uB0B4\uC758 \uBA54\uB274 \uC774\uB984\xB7\uC124\uBA85\uC744 \uD1B5\uD569 \uBAA9\uB85D\uC5D0 \uB9DE\uAC8C \uACE0\uCCE4\uB2E4 (data/info.ts \xB7 \uBBF8\uB2C8\uC571 INFO_DOCS)",
+      "[Test] scripts/dom-run.cjs \u2014 \uBAA8\uB4DC \uCE74\uB4DC 7\uAC1C\uAC00 \uD55C \uBAA9\uB85D\uC778\uC9C0, \uAD6C\uBD84 \uC81C\uBAA9\uC774 \uC5C6\uB294\uC9C0, \uC0C8 \uC774\uB984\xB7\uC544\uC774\uCF58\xB7\uBC30\uC9C0\xB7\uD074\uB9AD\uD574\uB3C4 1\uB2E8\uACC4 \uC720\uC9C0\xB7\uC548\uB0B4 \uBB38\uAD6C\xB7\uC2E4\uC804 \uBAA8\uB4DC\uC5D0\uB294 \uC5C6\uC74C",
+      "[Test] tools/mini-english-dom-run.cjs \u2014 \uBBF8\uB2C8\uC571\uC5D0\uC11C \uAC19\uC740 \uB3D9\uC791",
+      "[Test] scripts/validate-data.cjs \u2014 \uC900\uBE44 \uC911 \uBA54\uB274 4\uAC1C \uC774\uB984(\uC601\uD654\xB7\uB178\uB798\xB7\uC560\uB2C8\uBA54\uC774\uC158\xB7\uB3D9\uD654)\uACFC \uC548\uB0B4 \uBB38\uAD6C",
+      "[Infra] \uBC84\uC804 v2.9.3 \u2014 version.ts \xB7 package.json \xB7 \uBBF8\uB2C8\uC571 APP_VERSION \uACFC \uBCC0\uACBD\uC774\uB825(\uC571 \uC548 changelog.ts\xB7changelog.json\xB7CHANGELOG.md) \uB3D9\uAE30\uD654"
+    ]
+  },
+  {
     version: "v2.9.2",
     date: "2026-12-15",
     title: "\uD29C\uD1A0\uB9AC\uC5BC \uBAA8\uB4DC\uC5D0 \uC601\uD654\xB7\uB178\uB798\xB7\uC560\uB2C8\uBA54\uC774\uC158\xB7\uB3D9\uD654 \uBA54\uB274 (\uC900\uBE44 \uC911)",
@@ -45351,7 +45368,7 @@ var CHANGELOG = [
 ];
 
 // src/lib/version.ts
-var APP_VERSION = "v2.9.2";
+var APP_VERSION = "v2.9.3";
 
 // src/components/ChangelogDialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
@@ -68956,10 +68973,10 @@ var TUTORIAL_MODES = [
   }
 ];
 var TUTORIAL_SOON_MODES = [
-  { id: "movie", label: "\uC601\uD654\uB85C \uBC30\uC6B0\uAE30", icon: "\u{1F3AC}", sub: "\uC601\uD654 \uC7A5\uBA74\uC758 \uB300\uC0AC\uB97C \uB530\uB77C \uB9D0\uD558\uBA70 \uC775\uD788\uAE30" },
-  { id: "song", label: "\uB178\uB798\uB85C \uBC30\uC6B0\uAE30", icon: "\u{1F3B5}", sub: "\uAC00\uC0AC\uB97C \uD55C \uC904\uC529 \uB530\uB77C \uBD80\uB974\uBA70 \uD45C\uD604 \uC775\uD788\uAE30" },
-  { id: "animation", label: "\uC560\uB2C8\uBA54\uC774\uC158\uC73C\uB85C \uBC30\uC6B0\uAE30", icon: "\u{1F3A8}", sub: "\uC9E7\uC740 \uC560\uB2C8\uBA54\uC774\uC158 \uC7A5\uBA74\uC73C\uB85C \uB4E3\uACE0 \uB9D0\uD558\uAE30" },
-  { id: "story", label: "\uB3D9\uD654\uB85C \uBC30\uC6B0\uAE30", icon: "\u{1F4D6}", sub: "\uB3D9\uD654\uB97C \uB530\uB77C \uC77D\uC73C\uBA70 \uBB38\uC7A5\uACFC \uC5B4\uD718 \uC775\uD788\uAE30" }
+  { id: "movie", label: "\uC601\uD654", icon: "\u{1F3AC}", sub: "\uC601\uD654 \uC7A5\uBA74\uC758 \uB300\uC0AC\uB97C \uB530\uB77C \uB9D0\uD558\uBA70 \uC775\uD788\uAE30" },
+  { id: "song", label: "\uB178\uB798", icon: "\u{1F3B5}", sub: "\uAC00\uC0AC\uB97C \uD55C \uC904\uC529 \uB530\uB77C \uBD80\uB974\uBA70 \uD45C\uD604 \uC775\uD788\uAE30" },
+  { id: "animation", label: "\uC560\uB2C8\uBA54\uC774\uC158", icon: "\u{1F3A8}", sub: "\uC9E7\uC740 \uC560\uB2C8\uBA54\uC774\uC158 \uC7A5\uBA74\uC73C\uB85C \uB4E3\uACE0 \uB9D0\uD558\uAE30" },
+  { id: "story", label: "\uB3D9\uD654", icon: "\u{1F4D6}", sub: "\uB3D9\uD654\uB97C \uB530\uB77C \uC77D\uC73C\uBA70 \uBB38\uC7A5\uACFC \uC5B4\uD718 \uC775\uD788\uAE30" }
 ];
 var TUTORIAL_SOON_NOTE = "\uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uC5D0\uC694. \uACE7 \uCD94\uAC00\uB420 \uC608\uC815\uC785\uB2C8\uB2E4.";
 var TOUR_CATEGORIES = [
@@ -69257,7 +69274,7 @@ var INFO_DOCS = {
         list: [
           "\u{1F3E0} \uB300\uC2DC\uBCF4\uB4DC \u2014 \uC571\uC744 \uC5F4\uBA74 \uCC98\uC74C \uBCF4\uC774\uB294 \uD654\uBA74: \uC624\uB298 \uD47C \uBB38\uC81C\xB7\uC5F0\uC18D \uD559\uC2B5\uC77C\xB7\uBCF5\uC2B5\uD560 \uD45C\uD604\xB7\uBE60\uB978 \uC2DC\uC791 4\uAC1C\xB7\uC804\uCCB4 \uC9C4\uB3C4\xB7\uB2E4\uB978 \uC0AC\uB78C \uC9C4\uB3C4",
           "\uD29C\uD1A0\uB9AC\uC5BC \uD559\uC2B5 5\uB2E8\uACC4 \u2014 \uBAA8\uB4DC(\uAD00\uAD11\uC5EC\uD589 / \uB290\uB08C\xB7\uACBD\uD5D8 \uB9D0\uD558\uAE30 / OPIC \uC2DC\uD5D8) \u2192 \uCE74\uD14C\uACE0\uB9AC \u2192 \uAC1C\uB150 \u2192 \uC5F0\uC2B5 \u2192 \uC2E4\uC804",
-          "\u{1F3AC} \uC601\uD654 \xB7 \u{1F3B5} \uB178\uB798 \xB7 \u{1F3A8} \uC560\uB2C8\uBA54\uC774\uC158 \xB7 \u{1F4D6} \uB3D9\uD654\uB85C \uBC30\uC6B0\uAE30 \u2014 \uD29C\uD1A0\uB9AC\uC5BC \uBAA8\uB4DC \uD654\uBA74 \uC544\uB798 \uBA54\uB274\uB85C \uBA3C\uC800 \uCD94\uAC00(\uCF58\uD150\uCE20 \uC900\uBE44 \uC911, \uB204\uB974\uBA74 \uC548\uB0B4\uB9CC)",
+          "\u{1F3AC} \uC601\uD654 \xB7 \u{1F3B5} \uB178\uB798 \xB7 \u{1F3A8} \uC560\uB2C8\uBA54\uC774\uC158 \xB7 \u{1F4D6} \uB3D9\uD654 \u2014 \uBAA8\uB4DC \uC120\uD0DD \uBAA9\uB85D\uC5D0 \uC774\uC5B4\uC11C \uBCF4\uC774\uACE0(\uCF58\uD150\uCE20 \uC900\uBE44 \uC911, \uB204\uB974\uBA74 \uC548\uB0B4\uB9CC)",
           "\uAC1C\uB150\uC740 \uCE74\uCE74\uC624\uD1A1\uCC98\uB7FC \uB9D0\uD48D\uC120\uC73C\uB85C \uB41C \uB300\uD654\uB97C \uD55C \uB300\uC0AC\uC529(Prev\xB7Next) \uBCF4\uACE0 \u2014 \uC0C1\uB300\uB294 \uC67C\uCABD \uD68C\uC0C9, \uB098\uB294 \uC624\uB978\uCABD \uD30C\uB780 \uB9D0\uD48D\uC120, \uB9D0\uD48D\uC120 \uC704\uC5D0 \uC774\uB984 \uD55C \uC904 \xB7 \uB9D0\uD48D\uC120\uC744 \uB204\uB974\uBA74 \uADF8 \uB300\uC0AC\uB9CC \uD55C\uAD6D\uC5B4(\uC624\uB978\uCABD \uC544\uB798 \uD55C \uD45C\uC2DC) \xB7 \uC804\uCCB4 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30 \uD1A0\uAE00 \xB7 \uB300\uD654\uB97C \uB05D\uAE4C\uC9C0 \uBCF4\uBA74 \uC911\uC694 \uD45C\uD604\xB7\uBB38\uBC95 \uC124\uBA85\uC774 \uC5F4\uB9BC",
           "\u{1F504} \uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30 \u2014 \uB808\uC2A8\uB9C8\uB2E4 \uB300\uD654 10\uC138\uD2B8, \uB204\uB974\uBA74 \uAC1C\uB150\xB7\uC5F0\uC2B5\xB7\uC2E4\uC804\uC774 \uD55C \uBB36\uC74C\uC73C\uB85C \uBC14\uB01C(\uB204\uB97C \uB54C\uB9C8\uB2E4 \uBB34\uC791\uC704\uB85C \uB2E4\uB978 \uC138\uD2B8)",
           "\uAD6C\uAE00 \uB85C\uADF8\uC778 \u2014 \u2699\uFE0F \uC124\uC815\uC5D0\uC11C \uB85C\uADF8\uC778\uD558\uBA74 \uC9C4\uB3C4\uAC00 \uB0B4 \uACC4\uC815\uC5D0 \uC800\uC7A5\uB3FC \uAE30\uAE30\uB97C \uBC14\uAFD4\uB3C4 \uC774\uC5B4\uC9C0\uACE0, \uAE30\uB85D \u2192 \u{1F465} \uB2E4\uB978 \uC0AC\uB78C \uAE30\uB85D\uC5D0\uC11C \uACF5\uC720\uB97C \uCF20 \uC0AC\uB78C\uB4E4\uC758 \uD559\uC2B5 \uC694\uC57D\xB7\uCD5C\uADFC \uB2F5\uBCC0\uC744 \uBCFC \uC218 \uC788\uC74C",
@@ -69299,7 +69316,7 @@ var INFO_DOCS = {
         heading: "\uD559\uC2B5 \uC21C\uC11C \u2014 \uD55C \uBC14\uD034",
         list: [
           "\u{1F393} \uD29C\uD1A0\uB9AC\uC5BC \uD559\uC2B5 5\uB2E8\uACC4 \u2014 \uBAA8\uB4DC(\uAD00\uAD11\uC5EC\uD589 \xB7 \uB290\uB08C\xB7\uACBD\uD5D8 \xB7 OPIC) \u2192 \uCE74\uD14C\uACE0\uB9AC \u2192 \uAC1C\uB150 \u2192 \uC5F0\uC2B5 \u2192 \uC2E4\uC804. \uAC1C\uB150\uC740 \uCE74\uCE74\uC624\uD1A1\uD615 \uB9D0\uD48D\uC120 \uB300\uD654(Prev\xB7Next \xB7 \u25B6 \uC804\uCCB4 \uB4E3\uAE30 \xB7 \uB9D0\uD48D\uC120\uC744 \uB204\uB974\uBA74 \uADF8 \uB300\uC0AC\uB9CC \uD55C\uAD6D\uC5B4 \xB7 \uC804\uCCB4 \uD55C\uAD6D\uC5B4 \uBCF4\uAE30 \xB7 \u{1F504} \uB2E4\uB978 \uB300\uD654\uB85C \uBC14\uAFB8\uAE30), \uC5F0\uC2B5\uC740 \uAC1D\uAD00\uC2DD 3\uBB38\uD56D, \uC2E4\uC804\uC740 \uC751\uC6A9 \uC9C8\uBB38\uC5D0 \uC8FC\uAD00\uC2DD \uB2F5\uBCC0 + \u{1F310} \uD55C\u2192\uC601 \uB3C4\uC6B0\uBBF8.",
-          "\u{1F3AC} \uC601\uD654 \xB7 \u{1F3B5} \uB178\uB798 \xB7 \u{1F3A8} \uC560\uB2C8\uBA54\uC774\uC158 \xB7 \u{1F4D6} \uB3D9\uD654\uB85C \uBC30\uC6B0\uAE30 \u2014 \uD29C\uD1A0\uB9AC\uC5BC \uBAA8\uB4DC \uD654\uBA74 \uC544\uB798\uC5D0 \uBA54\uB274\uB9CC \uBA3C\uC800 \uC5F4\uC5B4 \uB450\uC5C8\uC5B4\uC694. \uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uB77C \uB204\uB974\uBA74 \u201C\uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uC5D0\uC694\u201D \uC548\uB0B4\uB9CC \uBCF4\uC5EC\uC694.",
+          "\u{1F3AC} \uC601\uD654 \xB7 \u{1F3B5} \uB178\uB798 \xB7 \u{1F3A8} \uC560\uB2C8\uBA54\uC774\uC158 \xB7 \u{1F4D6} \uB3D9\uD654 \u2014 \uBAA8\uB4DC \uC120\uD0DD \uBAA9\uB85D \uB05D\uC5D0 \uD568\uAED8 \uC788\uC5B4\uC694. \uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uB77C \uB204\uB974\uBA74 \u201C\uCF58\uD150\uCE20\uB97C \uC900\uBE44 \uC911\uC774\uC5D0\uC694\u201D \uC548\uB0B4\uB9CC \uBCF4\uC5EC\uC694.",
           "\u{1F4D6} \uB2E8\uC5B4 & \u{1F9E9} \uBB38\uC7A5 \uD328\uD134 \u2014 4\uC9C0\uC120\uB2E4 \uD034\uC988\uB85C \uC775\uD600\uC694. \uD55C \uBC88 \uB9DE\uD78C \uBB38\uC81C\uB294 \uB2E4\uC2DC \uB098\uC624\uC9C0 \uC54A\uACE0, \uB9DE\uD78C \uB0A0\uC9DC\uC640 \uD568\uAED8 \uAE30\uB85D\uC5D0 \uC313\uC5EC\uC694(\uB2E8\uC5B4 72\uAC1C \xB7 \uBB38\uC7A5 \uD328\uD134 45\uAC1C).",
           "\u{1F3A4} \uC2E4\uC804 \uBAA8\uB4DC 3\uB2E8\uACC4 \u2014 \uBAA8\uB4DC \u2192 \uCE74\uD14C\uACE0\uB9AC \u2192 \uC2E4\uC804 \uC9C8\uBB38. \uB2F5\uBCC0\uC744 \uC81C\uCD9C\uD558\uBA74 \u2460 \uC798\uD55C \uC810 \u2461 \uC544\uC26C\uC6B4 \uC810 \u2462 \uBCF4\uC644\uC810\uACFC \uBAA8\uBC94 \uB2F5\uBCC0\uC744 \uD568\uAED8 \uBCF4\uC5EC \uC8FC\uACE0, \uC9C0\uB09C \uB2F5\uBCC0\uC740 \uAE30\uB85D \u2192 \uC2E4\uC804 \uAE30\uB85D\uC5D0 \uB0A8\uC544\uC694.",
           "\u{1F501} \uD45C\uD604 \uBCF5\uC2B5 \u2014 \uC774\uBBF8 \uB9DE\uD78C \uB2E8\uC5B4\xB7\uBB38\uC7A5 \uD328\uD134\uC744 \uB9C8\uC9C0\uB9C9 \uD559\uC2B5\uC77C\uC774 \uAC00\uC7A5 \uC624\uB798\uB41C \uBB38\uC81C\uBD80\uD130 \uB2E4\uC2DC \uB0B4\uC694(\uAC04\uACA9 \uBC18\uBCF5). \uBCC4\uD45C \uBB38\uC7A5 \uB2E4\uC2DC \uC5F0\uC2B5\uB3C4 \uAC19\uC740 \uD654\uBA74\uC5D0 \uC788\uC5B4\uC694.",
@@ -71279,23 +71296,22 @@ function TutorialTab({
     }) }),
     step === 1 && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "card course-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h2", { className: "course-h", children: "\uC5B4\uB5A4 \uC0C1\uD669\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "mode-cards", children: TUTORIAL_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
-        "button",
-        {
-          type: "button",
-          className: "mode-card" + (mode === m.id ? " is-on" : ""),
-          onClick: () => onMode(m.id),
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "mode-ico", "aria-hidden": "true", children: m.icon }),
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { children: m.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", { children: m.sub })
-          ]
-        },
-        m.id
-      )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "mode-soon", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "mode-soon-h", children: "\uB2E4\uB978 \uBC29\uBC95\uC73C\uB85C\uB3C4 \uBC30\uC6CC\uC694" }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "mode-cards mode-cards-soon", children: TUTORIAL_SOON_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "mode-cards", children: [
+        TUTORIAL_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "mode-card" + (mode === m.id ? " is-on" : ""),
+            onClick: () => onMode(m.id),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "mode-ico", "aria-hidden": "true", children: m.icon }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { children: m.label }),
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", { children: m.sub })
+            ]
+          },
+          m.id
+        )),
+        TUTORIAL_SOON_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
           "button",
           {
             type: "button",
@@ -71310,9 +71326,9 @@ function TutorialTab({
             ]
           },
           m.id
-        )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "mode-soon-note", id: "modeSoonNote", role: "status", "aria-live": "polite", children: soonId ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} \u2014 ${TUTORIAL_SOON_NOTE}` : "" })
-      ] })
+        ))
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "mode-soon-note", id: "modeSoonNote", role: "status", "aria-live": "polite", children: soonId ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} \u2014 ${TUTORIAL_SOON_NOTE}` : "" })
     ] }),
     step === 2 && mode && mode !== "opic" && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "card course-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h2", { className: "course-h", children: mode === "feel" ? "\uC5B4\uB5A4 \uB290\uB08C \uD750\uB984\uC73C\uB85C \uC5F0\uC2B5\uD560\uAE4C\uC694?" : "\uC5EC\uD589\uC5D0\uC11C \uB9CC\uB098\uB294 \uC0C1\uD669" }),

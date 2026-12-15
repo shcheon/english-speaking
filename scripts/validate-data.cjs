@@ -86,10 +86,11 @@ ok(new Set(soon.map((m) => m.id)).size === 4, '준비 중 메뉴 id 중복');
 ok(new Set(soon.map((m) => m.label)).size === 4, '준비 중 메뉴 이름 중복');
 ok(soon.every((m) => !!m.icon && !!m.label && !!m.sub), '준비 중 메뉴 내용 누락');
 ok(
-  ['영화로 배우기', '노래로 배우기', '애니메이션으로 배우기', '동화로 배우기'].every((t) => soon.some((m) => m.label === t)),
+  ['영화', '노래', '애니메이션', '동화'].every((t) => soon.some((m) => m.label === t)),
   '준비 중 메뉴 이름 ' + soon.map((m) => m.label).join(','),
 );
 ok(api.tutorialSoonNote === '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.', '준비 중 안내 문구');
+ok(!soon.some((m) => m.label.indexOf('배우기') >= 0), '준비 중 메뉴 이름에 ‘배우기’ 없음 ' + soon.map((m) => m.label).join(','));
 ok(!soon.some((m) => api.tutorialModes.some((x) => x.id === m.id)), '준비 중 메뉴가 실제 모드와 겹침');
 
 if (errors.length) {

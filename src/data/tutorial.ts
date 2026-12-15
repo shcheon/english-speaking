@@ -150,12 +150,12 @@ export interface TutorialSoonMode {
   sub: string;
 }
 
-/** 튜토리얼 모드 화면 아래에 놓는 ‘다른 재미로 배우기’ 4개 — 콘텐츠 준비 중 */
+/** 모드 선택 목록에 이어 붙는 ‘다른 재미’ 4개 — 콘텐츠 준비 중 */
 export const TUTORIAL_SOON_MODES: TutorialSoonMode[] = [
-  { id: 'movie', label: '영화로 배우기', icon: '🎬', sub: '영화 장면의 대사를 따라 말하며 익히기' },
-  { id: 'song', label: '노래로 배우기', icon: '🎵', sub: '가사를 한 줄씩 따라 부르며 표현 익히기' },
-  { id: 'animation', label: '애니메이션으로 배우기', icon: '🎨', sub: '짧은 애니메이션 장면으로 듣고 말하기' },
-  { id: 'story', label: '동화로 배우기', icon: '📖', sub: '동화를 따라 읽으며 문장과 어휘 익히기' },
+  { id: 'movie', label: '영화', icon: '🎬', sub: '영화 장면의 대사를 따라 말하며 익히기' },
+  { id: 'song', label: '노래', icon: '🎵', sub: '가사를 한 줄씩 따라 부르며 표현 익히기' },
+  { id: 'animation', label: '애니메이션', icon: '🎨', sub: '짧은 애니메이션 장면으로 듣고 말하기' },
+  { id: 'story', label: '동화', icon: '📖', sub: '동화를 따라 읽으며 문장과 어휘 익히기' },
 ];
 
 /** 준비 중 메뉴를 눌렀을 때 보여 주는 안내 */

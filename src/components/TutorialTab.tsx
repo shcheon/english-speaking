@@ -260,35 +260,30 @@ export default function TutorialTab({
                 <i>{m.sub}</i>
               </button>
             ))}
-          </div>
 
-          {/* 다른 방법으로 배우기 — 콘텐츠 준비 중, 메뉴만 먼저 보여 준다 */}
-          <div className="mode-soon">
-            <p className="mode-soon-h">다른 방법으로도 배워요</p>
-            <div className="mode-cards mode-cards-soon">
-              {TUTORIAL_SOON_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={'mode-card is-soon' + (soonId === m.id ? ' is-soon-on' : '')}
-                  aria-describedby="modeSoonNote"
-                  onClick={() => setSoonId(m.id)}
-                >
-                  <span className="mode-ico" aria-hidden="true">
-                    {m.icon}
-                  </span>
-                  <b>{m.label}</b>
-                  <i>{m.sub}</i>
-                  <span className="mode-soon-badge">준비 중</span>
-                </button>
-              ))}
-            </div>
-            <p className="mode-soon-note" id="modeSoonNote" role="status" aria-live="polite">
-              {soonId
-                ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} — ${TUTORIAL_SOON_NOTE}`
-                : ''}
-            </p>
+            {/* 콘텐츠 준비 중인 4개도 같은 목록에 이어서 — 배지로만 구분한다 */}
+            {TUTORIAL_SOON_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={'mode-card is-soon' + (soonId === m.id ? ' is-soon-on' : '')}
+                aria-describedby="modeSoonNote"
+                onClick={() => setSoonId(m.id)}
+              >
+                <span className="mode-ico" aria-hidden="true">
+                  {m.icon}
+                </span>
+                <b>{m.label}</b>
+                <i>{m.sub}</i>
+                <span className="mode-soon-badge">준비 중</span>
+              </button>
+            ))}
           </div>
+          <p className="mode-soon-note" id="modeSoonNote" role="status" aria-live="polite">
+            {soonId
+              ? `${(TUTORIAL_SOON_MODES.find((m) => m.id === soonId) || TUTORIAL_SOON_MODES[0]).label} — ${TUTORIAL_SOON_NOTE}`
+              : ''}
+          </p>
         </div>
       )}
 
