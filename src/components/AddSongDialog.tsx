@@ -1,124 +1,124 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createCustomSong, MAX_SONG_LINES, parseSongLyrics } from '../lib/customSongs';
-import type { CustomSong } from '../lib/storage';
+import { MAX_SONG_LINES, parseCustomLines } from '../lib/customSongs';
+import type { CustomItemMode } from '../lib/types';
 import { IconClose } from './Icons';
 
 interface AddSongDialogProps {
+  /** 어느 모드에 넣는 항목인지 — 노래면 가사, 나머지는 화자: 대사 (v3.2.0) */
+  mode: CustomItemMode;
   onClose: () => void;
-  /** 다이얼로그 · 해석을 다 만들었을 때 — 곡의 개념 화면으로 바로 보낸다 */
-  onCreated: (song: CustomSong) => void;
+  /**
+   * 추가를 누른 순간 — 팝업은 바로 닫히고, 해석 붙이기는 백그라운드로 이어진다.
+   * (진행 상태는 App 위쪽 진행 바가 보여 준다)
+   */
+  onSubmit: (draft: { title: string; lyrics: string }) => void;
 }
 
 /**
- * 내 노래 추가 (v3.1.0) — 제목과 가사를 받아 줄마다 한글 해석 · 학습 포인트를 붙인다.
- * 입력한 가사는 이 사람의 저장 공간에만 남는다(코드·번들·기본 시드에 싣지 않는다).
+ * 내 노래 · 내 다이얼로그 추가 (v3.1.0 · v3.2.0 모든 모드).
+ * 제목과 가사/대사를 받아 줄마다 한글 해석 · 학습 포인트를 붙인다.
+ * 입력한 글은 이 사람의 저장 공간(과 등록 계정끼리의 공유 표)에만 남는다.
  */
-export default function AddSongDialog({ onClose, onCreated }: AddSongDialogProps) {
+export default function AddSongDialog({ mode, onClose, onSubmit }: AddSongDialogProps) {
   const [title, setTitle] = useState('');
   const [lyrics, setLyrics] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(0);
-  const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const draft = useMemo(() => parseSongLyrics(lyrics), [lyrics]);
+  const song = mode === 'song';
+  const draft = useMemo(() => parseCustomLines(lyrics, mode), [lyrics, mode]);
 
   useEffect(() => {
     document.body.classList.add('is-locked');
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !busy) onClose();
+      if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.classList.remove('is-locked');
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [busy, onClose]);
+  }, [onClose]);
 
-  const submit = async () => {
-    if (busy) return;
+  const submit = () => {
     if (!draft.length) {
-      setError('가사에 영어 줄이 없어요. 노래 가사를 한 줄씩 붙여넣어 주세요.');
+      setError(
+        song
+          ? '가사에 영어 줄이 없어요. 노래 가사를 한 줄씩 붙여넣어 주세요.'
+          : '대사에 영어 줄이 없어요. ‘화자: 대사’ 형식으로 한 줄씩 붙여넣어 주세요.',
+      );
       return;
     }
-    setBusy(true);
     setError(null);
-    setDone(0);
-    setTotal(draft.length);
-    try {
-      const song = await createCustomSong({
-        title,
-        lyrics,
-        onProgress: (i, n) => {
-          setDone(i);
-          setTotal(n);
-        },
-      });
-      onCreated(song);
-    } catch (thrown) {
-      setError(thrown instanceof Error ? thrown.message : '내 노래를 만들지 못했어요.');
-      setBusy(false);
-    }
+    onSubmit({ title, lyrics });
   };
 
   return (
     <div className="dialog-wrap">
-      <button className="backdrop" type="button" aria-label="닫기" onClick={() => (busy ? undefined : onClose())} />
+      <button className="backdrop" type="button" aria-label="닫기" onClick={onClose} />
       <div className="dialog song-dialog" role="dialog" aria-modal="true" aria-labelledby="songAddTitle">
         <div className="invite-head">
-          <h3 id="songAddTitle">🎤 내 노래 추가</h3>
-          <button className="icon-btn" type="button" aria-label="닫기" onClick={onClose} disabled={busy}>
+          <h3 id="songAddTitle">{song ? '🎤 내 노래 추가' : '💬 내 다이얼로그 추가'}</h3>
+          <button className="icon-btn" type="button" aria-label="닫기" onClick={onClose}>
             <IconClose />
           </button>
         </div>
         <p className="song-sub">
-          제목과 가사를 붙여넣으면 줄마다 한글 해석과 학습 포인트를 붙여 다이얼로그를 만들어 드려요.
+          {song
+            ? '제목과 가사를 붙여넣으면 줄마다 한글 해석과 학습 포인트를 붙여 다이얼로그를 만들어 드려요.'
+            : '제목과 대사를 붙여넣으면 줄마다 한글 해석과 학습 포인트를 붙여 카톡처럼 말풍선을 나눠 드려요.'}
         </p>
 
         <label className="song-label" htmlFor="songTitle">
-          노래 제목
+          {song ? '노래 제목' : '다이얼로그 제목'}
         </label>
         <input
           id="songTitle"
           className="song-input"
           type="text"
           value={title}
-          disabled={busy}
-          placeholder="예) My Song"
+          placeholder={song ? '예) My Song' : '예) 호텔 체크인'}
           maxLength={40}
           onChange={(event) => setTitle(event.target.value)}
         />
 
         <label className="song-label" htmlFor="songLyrics">
-          가사
+          {song ? '가사' : '대사'}
         </label>
         <textarea
           id="songLyrics"
           className="song-lyrics"
           value={lyrics}
-          disabled={busy}
-          placeholder={'[Verse 1]\nI was wondering if you could stay\nWe could take our time tonight\n\n[Chorus]\nHold on, we are almost home'}
+          placeholder={
+            song
+              ? '[Verse 1]\nI was wondering if you could stay\nWe could take our time tonight\n\n[Chorus]\nHold on, we are almost home'
+              : '직원: Good evening. How can I help you?\n나: I have a reservation under the name Kim.\n직원: Let me check that for you.'
+          }
           onChange={(event) => setLyrics(event.target.value)}
         />
         <p className="song-hint">
-          [Intro] · [Verse 1] · [Chorus] 처럼 <b>대괄호로 묶은 줄</b>은 구간 머리말이 되고, 빈 줄은 자동으로 정리돼요.
-          가사는 내 계정에만 저장되고 앱에는 싣지 않아요.
+          {song ? (
+            <>
+              [Intro] · [Verse 1] · [Chorus] 처럼 <b>대괄호로 묶은 줄</b>은 구간 머리말이 되고, 빈 줄은 자동으로
+              정리돼요. 가사는 내 계정에만 저장되고 앱에는 싣지 않아요.
+            </>
+          ) : (
+            <>
+              <b>화자: 대사</b> 처럼 콜론으로 나누면 화자가 그대로 말풍선에 붙어요. 화자를 적지 않은 줄은 앞
+              화자의 대사로 이어지고, [Scene 1] 같은 대괄호 줄은 구간 머리말이 돼요.
+            </>
+          )}
         </p>
 
         <p className="song-count" role="status" aria-live="polite">
-          {busy
-            ? `해석 붙이는 중... (${done} / ${total})`
-            : draft.length
-              ? `영어 ${draft.length}줄 · 최대 ${MAX_SONG_LINES}줄`
-              : '가사를 붙여넣으면 줄 수가 여기에 보여요.'}
+          {draft.length ? `영어 ${draft.length}줄 · 최대 ${MAX_SONG_LINES}줄` : '대사를 붙여넣으면 줄 수가 여기에 보여요.'}
         </p>
         {error ? <p className="song-error" role="status">{error}</p> : null}
 
         <div className="song-actions">
-          <button className="btn soft" type="button" onClick={onClose} disabled={busy}>
+          <button className="btn soft" type="button" onClick={onClose}>
             취소
           </button>
-          <button className="btn primary" type="button" onClick={() => void submit()} disabled={busy || !draft.length}>
+          <button className="btn primary" type="button" onClick={submit} disabled={!draft.length}>
             ✨ 다이얼로그 · 해석 만들기
           </button>
         </div>

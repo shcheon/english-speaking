@@ -1,18 +1,22 @@
 /**
- * 내 노래 — 사용자가 붙여넣은 가사로 다이얼로그 · 한글 해석 · 학습 포인트를 만든다 (v3.1.0).
+ * 내가 추가한 다이얼로그 — 붙여넣은 대사로 다이얼로그 · 한글 해석 · 학습 포인트를 만든다 (v3.2.0).
  *
  * 저작권: 앱 코드·공개 번들·기본 시드에는 다른 사람의 가사 전문을 싣지 않는다.
- * 사용자가 직접 넣은 가사는 그 사람의 저장 공간(localStorage · es_user_progress)에만 남고,
- * 여기서는 입력을 줄 단위로 나눠 번역만 붙인다.
+ * 사용자가 직접 넣은 대사는 그 사람의 저장 공간(localStorage · es_user_progress)에만 남고,
+ * 등록된 구글 계정끼리는 es_shared_songs 표로만 주고받는다.
  *
- *  ① 사용자가 붙여넣은 가사를 줄 단위로 나눈다.
- *     - `[Intro]` · `[Verse 1]` · `[Chorus]` 처럼 대괄호만 있는 줄은 구간(part) 머리말이 된다.
+ *  ① 붙여넣은 글을 줄 단위로 나눈다.
+ *     - `[Intro]` · `[Verse 1]` 처럼 대괄호만 있는 줄은 구간(part) 머리말이 된다.
+ *     - 대화 모드(v3.2.0)에서는 `직원: How can I help you?` 처럼 화자 이름을 앞에 붙이면
+ *       그 이름을 화자(speaker)로 삼아 카톡형 말풍선으로 나눈다.
  *     - 빈 줄은 버리고, 영어 글자가 없는 줄도 버린다.
  *  ② 줄마다 한글 해석을 붙인다 — 웹은 구글 번역(gtx), 실패하면 MyMemory, 그래도 실패하면
  *     원문만 두고 pending 으로 남겨 '🔁 해석 다시'로 나중에 채운다.
  *  ③ 줄마다 배울 점(note)은 lib/line-note.ts 규칙이 그대로 만든다 — 말풍선을 누르면
  *     영어 · 한글 해석 · 파란 설명이 함께 펼쳐진다.
- *  ④ 연습(4단계) 문항과 실전(5단계) 질문도 곡에서 바로 만든다.
+ *  ④ 연습(4단계) 문항과 실전(5단계) 질문도 여기서 바로 만든다.
+ *  ⑤ 내가 넣은 항목은 그 모드(tour · feel · opic · song · movie · anime · fairytale)의
+ *     카테고리 목록에만 뜨고, 다른 등록 계정이 공유한 항목은 '공유' 배지를 달고 함께 뜬다.
  */
 
 import type {
@@ -22,10 +26,17 @@ import type {
   TutorialQuestion,
   TutorialQuiz,
 } from '../data/tutorial';
+import { asCustomItemMode, type CustomItemMode } from './types';
 import { lineNote } from './line-note';
-import { loadCustomSongs, saveCustomSong, type CustomSong, type CustomSongLine } from './storage';
+import {
+  loadCustomSongs,
+  removeCustomSong,
+  saveCustomSong,
+  type CustomSong,
+  type CustomSongLine,
+} from './storage';
 
-/** 한 곡에 넣을 수 있는 최대 줄 수 — 한 줄씩 번역하므로 너무 길면 오래 걸린다 */
+/** 한 항목에 넣을 수 있는 최대 줄 수 — 한 줄씩 번역하므로 너무 길면 오래 걸린다 */
 export const MAX_SONG_LINES = 120;
 /** 한 줄 최대 글자 수 (넘으면 잘라 낸다) */
 const MAX_LINE_CHARS = 240;
@@ -33,17 +44,64 @@ const MAX_LINE_CHARS = 240;
 const MAX_TITLE_CHARS = 40;
 
 /** 해석을 붙이지 못한 줄에 말풍선이 보여 주는 안내 */
-const MISSING_KO = '해석을 아직 붙이지 못했어요 — 🎵 노래 목록에서 🔁 해석 다시를 눌러 채울 수 있어요.';
+const MISSING_KO = '해석을 아직 붙이지 못했어요 — 목록에서 🔁 해석 다시를 눌러 채울 수 있어요.';
 
-/** 붙여넣은 가사에서 뽑아낸 한 줄 (번역 전) */
+/** 붙여넣은 글에서 뽑아낸 한 줄 (번역 전) */
 export interface SongDraftLine {
   en: string;
   /** [Verse 1] 처럼 그 줄 위에 있던 구간 이름 (없으면 null) */
   part: string | null;
+  /** 대화 모드에서 이 줄을 말하는 사람 (없으면 앞 줄 화자를 그대로 잇는다) */
+  speaker?: string;
 }
 
 const PART_LINE = /^\[([^\]]{1,40})\]$/;
 const PART_INLINE = /^\[([^\]]{1,40})\]\s*(.+)$/;
+/** `직원: 대사` · `Alice: line` — 콜론(전각 포함) 앞의 짧은 이름을 화자로 본다 */
+const SPEAKER_LINE = /^([^:：]{1,16})[:：]\s*(.+)$/;
+
+/** 모드마다 카테고리 카드에 쓰는 이름표 */
+const MODE_ICON: Record<CustomItemMode, string> = {
+  tour: '✈️',
+  feel: '💭',
+  opic: '🎯',
+  song: '🎤',
+  movie: '🎬',
+  anime: '🎨',
+  fairytale: '📖',
+};
+
+/** 모드마다 개념 화면 배경 그림 */
+const MODE_ART: Record<CustomItemMode, TutorialLesson['art']> = {
+  tour: 'talk',
+  feel: 'memory',
+  opic: 'phone',
+  song: 'stage',
+  movie: 'stage',
+  anime: 'stage',
+  fairytale: 'room',
+};
+
+/** 노래 모드에서만 '노래', 나머지는 '다이얼로그' */
+export function itemNoun(mode: CustomItemMode): string {
+  return mode === 'song' ? '노래' : '다이얼로그';
+}
+
+/** 내가 넣은 항목의 배지 — '내 노래' · '내 다이얼로그' */
+export function mineBadge(mode: CustomItemMode): string {
+  return '내 ' + itemNoun(mode);
+}
+
+/** 남이 공유한 항목의 배지 — '공유된 노래 · 이름' */
+export function sharedBadge(mode: CustomItemMode, owner: string): string {
+  const name = String(owner || '').trim() || '등록 계정';
+  return '공유된 ' + itemNoun(mode) + ' · ' + name;
+}
+
+/** 곡의 모드 — v3.1.0 의 곡은 mode 칸이 없으므로 'song' */
+export function itemModeOf(song: CustomSong): CustomItemMode {
+  return asCustomItemMode(song.mode);
+}
 
 /**
  * 붙여넣은 가사를 줄 단위로 나눈다.
@@ -76,10 +134,65 @@ export function parseSongLyrics(raw: string): SongDraftLine[] {
   return out;
 }
 
-/** 제목 다듬기 — 비어 있으면 '내 노래' */
-export function cleanSongTitle(title: string): string {
+/** 콜론 앞 이름이 화자로 보이는지 — 한두 낱말짜리 짧은 이름만 (문장 속 콜론은 화자가 아니다) */
+function looksLikeSpeaker(name: string): boolean {
+  const text = name.replace(/\s+/g, ' ').trim();
+  if (!text || text.length > 16) return false;
+  if (/[.!?,;'"“”]$/.test(text)) return false;
+  return text.split(' ').length <= 2;
+}
+
+/**
+ * 붙여넣은 대사를 줄 단위로 나눈다 (대화 모드, v3.2.0).
+ * `Alice: Hello there` 처럼 콜론 앞에 짧은 이름이 있으면 화자로 보고,
+ * 화자 없이 이어지는 줄은 바로 앞 화자의 대사로 잇는다.
+ */
+export function parseDialogScript(raw: string): SongDraftLine[] {
+  const out: SongDraftLine[] = [];
+  let part: string | null = null;
+  let speaker: string | undefined;
+  const rows = String(raw || '').split(/\r?\n/);
+  for (let i = 0; i < rows.length; i += 1) {
+    let text = rows[i].replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    const head = text.match(PART_LINE);
+    if (head) {
+      part = head[1].replace(/\s+/g, ' ').trim();
+      continue;
+    }
+    const inline = text.match(PART_INLINE);
+    if (inline) {
+      part = inline[1].replace(/\s+/g, ' ').trim();
+      text = inline[2].trim();
+      if (!text) continue;
+    }
+    const named = text.match(SPEAKER_LINE);
+    if (named && looksLikeSpeaker(named[1])) {
+      const next = named[2].trim();
+      /* 콜론 뒤가 영어 대사일 때만 화자 표시로 인정한다 */
+      if (/[A-Za-z]/.test(next)) {
+        speaker = named[1].replace(/\s+/g, ' ').trim();
+        text = next;
+      }
+    }
+    if (!/[A-Za-z]/.test(text)) continue;
+    if (text.length > MAX_LINE_CHARS) text = text.slice(0, MAX_LINE_CHARS).trim();
+    if (speaker) out.push({ en: text, part, speaker });
+    else out.push({ en: text, part });
+    if (out.length >= MAX_SONG_LINES) break;
+  }
+  return out;
+}
+
+/** 모드에 맞는 줄 나누기 — 노래는 가사 그대로, 나머지 모드는 화자까지 읽는다 */
+export function parseCustomLines(raw: string, mode: CustomItemMode = 'song'): SongDraftLine[] {
+  return mode === 'song' ? parseSongLyrics(raw) : parseDialogScript(raw);
+}
+
+/** 제목 다듬기 — 비어 있으면 '내 노래' / '내 다이얼로그' */
+export function cleanSongTitle(title: string, mode: CustomItemMode = 'song'): string {
   const text = String(title || '').replace(/\s+/g, ' ').trim();
-  if (!text) return '내 노래';
+  if (!text) return '내 ' + itemNoun(mode);
   return text.length > MAX_TITLE_CHARS ? text.slice(0, MAX_TITLE_CHARS).trim() : text;
 }
 
@@ -147,14 +260,15 @@ export async function translateEnToKo(text: string): Promise<string> {
 
 /* ==================== 연습 · 실전 문항 만들기 ==================== */
 
-/** 곡의 줄에서 연습 문항을 만든다 — “이 줄의 뜻은?” 4지선다 (최대 3문항) */
-function quizFor(lines: CustomSongLine[]): TutorialQuiz[] {
+/** 줄에서 연습 문항을 만든다 — “이 줄의 뜻은?” 4지선다 (최대 3문항) */
+function quizFor(lines: CustomSongLine[], mode: CustomItemMode): TutorialQuiz[] {
   const pool = lines.filter((l) => l.ko);
   if (pool.length < 2) return [];
   const picks: CustomSongLine[] = [];
   const step = Math.max(1, Math.floor(pool.length / 3));
   for (let i = 0; i < pool.length && picks.length < 3; i += step) picks.push(pool[i]);
   const built: TutorialQuiz[] = [];
+  const what = mode === 'song' ? '줄' : '대사';
   picks.forEach((line) => {
     const others: string[] = [];
     pool.forEach((other) => {
@@ -164,7 +278,7 @@ function quizFor(lines: CustomSongLine[]): TutorialQuiz[] {
     if (options.length < 2) return;
     const en = line.en.length > 70 ? line.en.slice(0, 70).trim() + '…' : line.en;
     built.push({
-      q: '이 줄의 뜻으로 알맞은 것은? “' + en + '”',
+      q: '이 ' + what + '의 뜻으로 알맞은 것은? “' + en + '”',
       options,
       answer: 0,
       why: lineNote({ who: 'A', en: line.en, ko: line.ko }).text,
@@ -173,11 +287,19 @@ function quizFor(lines: CustomSongLine[]): TutorialQuiz[] {
   return built;
 }
 
-/** 5단계 실전 질문 — 가사에서 고른 표현으로 내 이야기를 말해 본다 */
-const REAL_QUESTION: TutorialQuestion = {
-  qEn: 'Which line from this song do you like the most? Say it out loud and tell me why you like it.',
-  qKo: '이 노래에서 가장 마음에 드는 줄을 골라 소리 내어 읽고, 왜 좋은지 말해 보세요.',
-};
+/** 5단계 실전 질문 — 노래는 가사에서, 대화는 대사에서 표현을 골라 말해 본다 */
+function realQuestion(mode: CustomItemMode): TutorialQuestion {
+  if (mode === 'song') {
+    return {
+      qEn: 'Which line from this song do you like the most? Say it out loud and tell me why you like it.',
+      qKo: '이 노래에서 가장 마음에 드는 줄을 골라 소리 내어 읽고, 왜 좋은지 말해 보세요.',
+    };
+  }
+  return {
+    qEn: 'Pick one line from this dialogue you could use in real life, say it out loud, and tell me when you would use it.',
+    qKo: '이 대화에서 실제로 써먹고 싶은 대사를 하나 골라 소리 내어 읽고, 언제 쓰면 좋을지 말해 보세요.',
+  };
+}
 
 /** 구간 이름 모으기 (등장 순서 그대로) */
 function partsOf(lines: CustomSongLine[]): string[] {
@@ -188,75 +310,186 @@ function partsOf(lines: CustomSongLine[]): string[] {
   return parts;
 }
 
-/** 내 노래 한 곡 → 튜토리얼 레슨 (개념 · 연습 · 실전이 같은 5단계를 그대로 쓴다) */
-export function lessonOfSong(song: CustomSong): TutorialLesson {
+/** 화자 이름 모으기 (등장 순서 그대로) */
+function speakersOf(lines: CustomSongLine[]): string[] {
+  const names: string[] = [];
+  lines.forEach((l) => {
+    if (l.speaker && names.indexOf(l.speaker) < 0) names.push(l.speaker);
+  });
+  return names;
+}
+
+/** 내가 추가한 항목 한 곡 → 튜토리얼 레슨 (개념 · 연습 · 실전이 같은 5단계를 그대로 쓴다) */
+export function lessonOfSong(song: CustomSong, extra?: { owner?: string; shared?: boolean }): TutorialLesson {
+  const mode = itemModeOf(song);
   const parts = partsOf(song.lines);
-  const dialog: TutorialLine[] = song.lines.map((line) => ({
-    who: 'A',
-    en: line.en,
-    ko: line.ko || MISSING_KO,
-    part: line.part,
-  }));
-  return {
+  const base = {
     id: song.id,
-    mode: 'song',
+    mode,
     catId: song.id,
     catLabel: song.title,
     title: song.title,
+    art: MODE_ART[mode],
+    notes: [],
+    quiz: quizFor(song.lines, mode),
+    real: realQuestion(mode),
+    custom: true as const,
+    shared: Boolean(extra && extra.shared),
+    owner: extra && extra.owner ? extra.owner : '',
+  };
+
+  if (mode === 'song') {
+    const dialog: TutorialLine[] = song.lines.map((line) => ({
+      who: 'A',
+      en: line.en,
+      ko: line.ko || MISSING_KO,
+      part: line.part,
+    }));
+    return {
+      ...base,
+      scene:
+        '내가 추가한 노래 · ' +
+        song.lines.length +
+        '줄' +
+        (parts.length ? ' · ' + parts.join(' → ') : ''),
+      roles: { a: '나(가사)', b: '노래' },
+      dialog,
+      mySide: 'A',
+    };
+  }
+
+  /* 대화 모드 — 첫 화자가 왼쪽, 두 번째 화자가 내 쪽(오른쪽) 말풍선이 된다 */
+  const speakers = speakersOf(song.lines);
+  const mySide: 'A' | 'B' = speakers.length >= 2 ? 'B' : 'A';
+  const roles = { a: speakers[0] || '나', b: speakers[1] || '나' };
+  const dialog: TutorialLine[] = song.lines.map((line) => {
+    const who: 'A' | 'B' = line.speaker && speakers.length >= 2 && line.speaker !== speakers[0] ? 'B' : 'A';
+    return {
+      who,
+      en: line.en,
+      ko: line.ko || MISSING_KO,
+      part: line.part,
+      ...(line.speaker ? { speaker: line.speaker } : {}),
+    };
+  });
+  return {
+    ...base,
     scene:
-      '내가 추가한 노래 · ' +
+      '내가 추가한 다이얼로그 · ' +
       song.lines.length +
       '줄' +
-      (parts.length ? ' · ' + parts.join(' → ') : ''),
-    art: 'stage',
-    roles: { a: '나(가사)', b: '노래' },
+      (speakers.length ? ' · ' + speakers.join(' ↔ ') : ''),
+    roles,
     dialog,
-    notes: [],
-    quiz: quizFor(song.lines),
-    real: REAL_QUESTION,
+    mySide,
   };
 }
 
-/** 내 노래 카테고리 카드 — 곡 하나가 카테고리 하나 */
-export function customSongCategories(): TutorialCategory[] {
-  return loadCustomSongs().map((song) => {
+/* ==================== 목록 — 내 것 + 다른 계정이 공유한 것 ==================== */
+
+/** 다른 등록 계정이 공유한 항목 — 로그인·동기화할 때 App 이 채운다 */
+export interface SharedEntry {
+  song: CustomSong;
+  ownerId: string;
+  ownerName: string;
+}
+
+let sharedEntries: SharedEntry[] = [];
+
+/** 공유 항목을 갈아 끼운다 (로그아웃·미등록 계정이면 빈 배열) */
+export function setSharedSongs(list: SharedEntry[]): void {
+  sharedEntries = Array.isArray(list) ? list.slice() : [];
+  cache = null;
+}
+
+export function getSharedSongs(): SharedEntry[] {
+  return sharedEntries.slice();
+}
+
+/** 지금 모드의 내 항목 — 최근에 만든 것이 앞 */
+export function mySongsOf(mode: CustomItemMode): CustomSong[] {
+  return loadCustomSongs().filter((song) => itemModeOf(song) === mode);
+}
+
+/** 지금 모드에서 남이 공유한 항목 — 내가 이미 가진 id 는 뺀다 */
+export function sharedOf(mode: CustomItemMode): SharedEntry[] {
+  const mine = loadCustomSongs().map((s) => s.id);
+  return sharedEntries.filter((entry) => itemModeOf(entry.song) === mode && mine.indexOf(entry.song.id) < 0);
+}
+
+/** 내 항목 카테고리 카드 — 항목 하나가 카테고리 하나 */
+export function customSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
+  return mySongsOf(mode).map((song) => {
     const parts = partsOf(song.lines);
     return {
       id: song.id,
       label: song.title,
-      icon: '🎤',
+      icon: MODE_ICON[mode],
       sub:
         song.lines.length +
         '줄' +
         (parts.length ? ' · ' + parts.slice(0, 3).join(' · ') : '') +
         (song.pending > 0 ? ' · 해석 ' + song.pending + '줄 남음' : ' · 해석 완료'),
+      badge: mineBadge(mode),
+      mine: true,
     };
   });
 }
 
-/** 레슨 목록 캐시 — 곡이 바뀌지 않았으면 줄마다 note 를 다시 만들지 않는다 */
+/** 다른 등록 계정이 공유한 항목 카드 — 작성자 이름을 배지로 보여 준다 */
+export function sharedSongCategories(mode: CustomItemMode = 'song'): TutorialCategory[] {
+  return sharedOf(mode).map((entry) => {
+    const parts = partsOf(entry.song.lines);
+    return {
+      id: entry.song.id,
+      label: entry.song.title,
+      icon: MODE_ICON[mode],
+      sub:
+        entry.song.lines.length +
+        '줄' +
+        (parts.length ? ' · ' + parts.slice(0, 3).join(' · ') : '') +
+        (entry.song.pending > 0 ? ' · 해석 ' + entry.song.pending + '줄 남음' : ' · 해석 완료'),
+      badge: sharedBadge(mode, entry.ownerName),
+      shared: true,
+      owner: entry.ownerName,
+    };
+  });
+}
+
+/** 레슨 목록 캐시 — 항목이 바뀌지 않았으면 줄마다 note 를 다시 만들지 않는다 */
 let cache: { key: string; list: TutorialLesson[] } | null = null;
 
-/** 내 노래 전부를 튜토리얼 레슨으로 */
-export function customSongLessons(): TutorialLesson[] {
-  const songs = loadCustomSongs();
-  const key = songs.map((s) => s.id + ':' + s.updatedAt + ':' + s.pending).join(',');
+/** 지금 모드의 레슨 — 내 것 다음에 남이 공유한 것 */
+export function customSongLessons(mode: CustomItemMode = 'song'): TutorialLesson[] {
+  const mine = mySongsOf(mode);
+  const shared = sharedOf(mode);
+  const key =
+    mode +
+    '|' +
+    mine.map((s) => s.id + ':' + s.updatedAt + ':' + s.pending + ':' + s.title).join(',') +
+    '|' +
+    shared.map((e) => e.song.id + ':' + e.song.updatedAt + ':' + e.ownerName).join(',');
   if (cache && cache.key === key) return cache.list;
-  const list = songs.map(lessonOfSong);
+  const list = [
+    ...mine.map((song) => lessonOfSong(song)),
+    ...shared.map((entry) => lessonOfSong(entry.song, { owner: entry.ownerName, shared: true })),
+  ];
   cache = { key, list };
   return list;
 }
 
-/** 내 노래 id 목록 — 카테고리 카드에 삭제·다시 해석 단추를 달지 판단한다 */
-export function customSongIds(): string[] {
-  return loadCustomSongs().map((s) => s.id);
+/** 지금 모드에서 내가 넣은 항목 id — 카드에 삭제·수정 단추를 달지 판단한다 */
+export function customSongIds(mode: CustomItemMode = 'song'): string[] {
+  return mySongsOf(mode).map((s) => s.id);
 }
 
-/* ==================== 만들기 · 다시 해석 ==================== */
+/* ==================== 만들기 · 고치기 · 다시 해석 ==================== */
 
 export interface BuildSongOptions {
   title: string;
   lyrics: string;
+  /** 어느 모드에 넣는 항목인지 — 기본은 노래 (v3.2.0) */
+  mode?: CustomItemMode;
   /** 영어 줄 → 한국어. 시험·미니앱이 다른 번역기를 끼울 수 있게 열어 둔다 */
   translate?: (en: string) => Promise<string>;
   /** 진행 상태 — 해석 붙이는 중... (i / N) */
@@ -264,14 +497,20 @@ export interface BuildSongOptions {
 }
 
 /**
- * 제목·가사로 내 노래 한 곡을 만들어 저장한다.
+ * 제목·대사로 내 항목 하나를 만들어 저장한다.
  * 줄마다 번역을 붙이고, 실패한 줄은 빈 해석 + pending 으로 남긴다.
+ * (번역이 다 끝나야 저장하므로, 만드는 동안에는 목록에 나타나지 않는다)
  */
 export async function createCustomSong(opts: BuildSongOptions): Promise<CustomSong> {
-  const title = cleanSongTitle(opts.title);
-  const drafts = parseSongLyrics(opts.lyrics);
+  const mode = opts.mode || 'song';
+  const title = cleanSongTitle(opts.title, mode);
+  const drafts = parseCustomLines(opts.lyrics, mode);
   if (!drafts.length) {
-    throw new Error('가사에 영어 줄이 없어요. 노래 가사를 한 줄씩 붙여넣어 주세요.');
+    throw new Error(
+      mode === 'song'
+        ? '가사에 영어 줄이 없어요. 노래 가사를 한 줄씩 붙여넣어 주세요.'
+        : '대사에 영어 줄이 없어요. ‘화자: 대사’ 형식으로 한 줄씩 붙여넣어 주세요.',
+    );
   }
   const translate = opts.translate || translateEnToKo;
   const memo = new Map<string, string>();
@@ -287,13 +526,19 @@ export async function createCustomSong(opts: BuildSongOptions): Promise<CustomSo
       }
       if (ko) memo.set(draft.en, ko);
     }
-    lines.push(draft.part ? { en: draft.en, ko, part: draft.part } : { en: draft.en, ko });
+    lines.push({
+      en: draft.en,
+      ko,
+      ...(draft.part ? { part: draft.part } : {}),
+      ...(draft.speaker ? { speaker: draft.speaker } : {}),
+    });
     if (opts.onProgress) opts.onProgress(i + 1, drafts.length);
   }
   const now = Date.now();
   const song: CustomSong = {
     id: nextSongId(),
     title,
+    mode,
     lyrics: String(opts.lyrics || ''),
     lines,
     createdAt: now,
@@ -301,6 +546,7 @@ export async function createCustomSong(opts: BuildSongOptions): Promise<CustomSo
     pending: lines.filter((l) => !l.ko).length,
   };
   saveCustomSong(song);
+  cache = null;
   return song;
 }
 
@@ -328,7 +574,12 @@ export async function fillMissingTranslations(
       }
       if (ko) memo.set(line.en, ko);
     }
-    lines.push(line.part ? { en: line.en, ko, part: line.part } : { en: line.en, ko });
+    lines.push({
+      en: line.en,
+      ko,
+      ...(line.part ? { part: line.part } : {}),
+      ...(line.speaker ? { speaker: line.speaker } : {}),
+    });
   }
   const next: CustomSong = {
     ...song,
@@ -337,5 +588,26 @@ export async function fillMissingTranslations(
     pending: lines.filter((l) => !l.ko).length,
   };
   saveCustomSong(next);
+  cache = null;
   return next;
+}
+
+/**
+ * 제목만 바꾼다 (v3.2.0 — 카드의 ✏️). 본문·해석·줄은 그대로 두고 title 만 갱신한다.
+ * 빈 제목이면 바꾸지 않고 그대로 돌려준다.
+ */
+export function renameCustomSong(id: string, title: string, mode: CustomItemMode = 'song'): CustomSong | null {
+  const song = loadCustomSongs().find((s) => s.id === id);
+  if (!song) return null;
+  const clean = cleanSongTitle(title, itemModeOf(song) || mode);
+  const next: CustomSong = { ...song, title: clean, updatedAt: Date.now() };
+  saveCustomSong(next);
+  cache = null;
+  return next;
+}
+
+/** 내 항목 하나 지우기 — 저장 공간에서 빼고 목록 캐시도 비운다 */
+export function dropCustomSong(id: string): void {
+  removeCustomSong(id);
+  cache = null;
 }

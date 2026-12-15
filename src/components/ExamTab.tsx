@@ -4,8 +4,8 @@ import { OPIC_SITUATIONS_NEW } from '../data/opic-meta';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
-/** 실전 모드가 다루는 모드 — 튜토리얼 학습의 네 모드 중 노래는 뺀 세 개 */
-const EXAM_MODES = TUTORIAL_MODES.filter((m) => m.id !== 'song');
+/** 실전 모드가 다루는 모드 — 기본 콘텐츠가 있는 세 모드(관광 · 느낌 · OPIC). 노래와 내 다이얼로그 모드는 뺀다 */
+const EXAM_MODES = TUTORIAL_MODES.filter((m) => m.builtin && m.id !== 'song');
 
 const STEP_LABELS = ['모드', '카테고리', '실전'];
 

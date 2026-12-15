@@ -7,7 +7,9 @@ OPIc IH를 목표로 **튜토리얼 5단계 → 단어·문장 패턴 퀴즈 →
 - **튜토리얼 학습 5단계** — 모드(관광여행 · 느낌·경험 · OPIC 시험 · 🎵 노래) → 카테고리 → 개념 → 연습 → 실전
   - 관광여행 10상황 · 느낌·경험 3레슨 · OPIC 질문 유형 6 × 상황 6 = 36레슨 · **노래 1곡(Queen 「Bohemian Rhapsody」)**
   - 🎵 **노래 모드(v2.10.0 · v3.0.0 부터 DB 전용)** — 가사를 여섯 구간(Ballad Intro · Mama Verse · Guitar Solo / Farewell · Operatic Section · Hard Rock · Outro)으로 나눠 한 줄씩. 가사 전문은 저작권이 있어 싣지 않고 **구간마다 학습할 구절만 짧게 인용**하며, 인용한 줄마다 한국어 해석과 직접 쓴 학습 포인트가 붙습니다. **노래는 저작권 콘텐츠라 Supabase DB 에만 있고, 등록된 구글 계정(`es_allowed_users`)으로 로그인했을 때만 열립니다** — 앱 번들·저장소·미니앱에는 가사가 없습니다
-  - 🎤 **내 노래 직접 추가(v3.1.0)** — 노래 카테고리 화면의 **`+ 내 노래 추가`** 를 눌러 제목·가사를 붙여넣으면, `[Intro]`·`[Verse 1]`·`[Chorus]` 같은 대괄호 줄을 구간 머리말로 삼아 **줄마다 다이얼로그 · 한글 해석 · 학습 포인트를 자동으로 만들어** 그 곡의 개념 화면으로 바로 들어갑니다. 해석은 구글 번역(실패 시 MyMemory), 못 붙인 줄은 `🔁 해석 다시` 로 채웁니다. 내 노래는 **그 사람의 저장 공간(사용자별 localStorage · 계정 로그인 시 `es_user_progress.progress.eng_custom_songs`)에만** 남고, 코드·공개 번들·기본 시드에는 다른 사람 가사를 싣지 않습니다
+  - 🎤 **내 노래 · 내 다이얼로그 추가(v3.1.0 · v3.2.0 모든 모드)** — 카테고리 화면 **오른쪽 아래 동그란 `+`** 를 누르고 제목과 가사(또는 대사)를 붙여넣으면, `[Intro]`·`[Verse 1]`·`[Chorus]` 같은 대괄호 줄을 구간 머리말로 삼아 **줄마다 다이얼로그 · 한글 해석 · 학습 포인트를 자동으로** 만들어 그 항목의 개념 화면으로 들어갑니다. 대화 모드에서는 `직원: How can I help you?` 처럼 **화자 이름을 콜론 앞에** 적으면 카톡형 말풍선으로 나뉘고(첫 화자 왼쪽 · 두 번째 화자 내 쪽), 화자를 적지 않은 줄은 앞 화자로 이어집니다. 추가를 누르면 **팝업이 바로 닫히고 해석은 백그라운드로** 진행되며, 화면 위쪽 얇은 진행 바(`✨ “제목” 해석 붙이는 중... (12/40)`)가 끝나면 `✅ … 만들었어요 [열기]` 안내가 잠깐 뜹니다. 내 항목 카드에는 `✏️`(제목만 수정) · `🗑️`(한 번 묻고 삭제)가 붙고, 해석을 못 붙인 줄은 `🔁 해석 다시` 로 채웁니다. 내 노래·다이얼로그는 **그 사람의 저장 공간(사용자별 localStorage · 계정 로그인 시 `es_user_progress.progress.eng_custom_songs`)에만** 남고, 코드·공개 번들·기본 시드에는 다른 사람 가사를 싣지 않습니다
+  - 🎬 **영화 · 🎨 애니메이션 · 📖 동화도 정식 모드(v3.2.0)** — 기본 콘텐츠는 준비 중이지만 ‘준비 중’으로 막지 않고 **2단계 카테고리로 들어가** 내가 넣은 다이얼로그로 바로 학습합니다(배지 `내 다이얼로그`).
+  - 👥 **등록 계정끼리 공유(v3.2.0)** — 등록된 구글 계정(`es_allowed_users`)으로 로그인하면 내가 넣은 노래·다이얼로그가 **`es_shared_songs`** 표에 올라가 다른 등록 계정의 같은 모드 목록에 `공유된 노래 · <작성자>` 배지로 함께 뜨고, 눌러서 개념·연습·실전을 그대로 학습할 수 있습니다. 남의 항목에는 `✏️`·`🗑️` 가 없고, 비로그인·미등록 계정에는 RLS 가 아무 줄도 내려 주지 않아 남의 항목이 절대 보이지 않습니다.
   - 모드 화면 아래 **🎬 영화 · 🎨 애니메이션 · 📖 동화** 메뉴 3개 — 콘텐츠 준비 중이라 `준비 중` 배지만 달고 누르면 안내만 뜸(다음 단계로 넘어가지 않음)
   - 역할명이 붙은 대화를 보며, **말풍선을 누르면 그 안에 한국어 해석 + “배울 수 있는 포인트”**가 함께 펼쳐짐 — 모든 모드·모든 대사(2,958개)에 최소 한 줄(`src/lib/line-note.ts` 가 패턴 45 → 회화 덩어리 → 단어 72 → 말투 → 문법 → 핵심 어구 순서로 채움). v3.0.0 부터 **개념 화면 아래의 ‘중요 표현·문법’ 카드는 없고**, 설명은 말풍선 안에서만 보입니다(한글 해석 15px · 학습 포인트는 파란색 `#1B64DA` 13.5px)
   - 대화 목록은 상자 안에서 스크롤(`max-height: min(52vh, 420px)`) — 노래는 처음부터 전체 가사가 보이고 Prev/Next 도 그대로. 상단은 제목·진행(왼쪽) + `▶/⏹` · `🔄`(오른쪽) 한 줄
@@ -29,7 +31,7 @@ OPIc IH를 목표로 **튜토리얼 5단계 → 단어·문장 패턴 퀴즈 →
 | 언어 | TypeScript 5.6 (`strict`, `noUnusedLocals`, `noUnusedParameters`) |
 | 빌드 | Vite 5 (`base: '/english-speaking/'`) |
 | 배포 | GitHub Actions → GitHub Pages |
-| 상태 저장 | 로그인 전 `localStorage` · 구글 로그인 시 Supabase `es_user_progress` (계정별 진도) |
+| 상태 저장 | 로그인 전 `localStorage` · 구글 로그인 시 Supabase `es_user_progress` (계정별 진도) · `es_shared_songs` (등록 계정끼리 내 노래·다이얼로그, v3.2.0) |
 | 학습 콘텐츠 | Supabase `es_content_items` (단어·패턴·300문장·OPIc·튜토리얼 레슨) — 앱은 REST 로 받아 `localStorage`(`es_content_cache_v1`)에 공개 콘텐츠만 캐시 |
 | 번들 | v3.0.0 에서 앱 코드 162KB · React 142KB · supabase-js 212KB 로 분리(이전 1,007KB 한 덩어리) |
 
@@ -244,6 +246,12 @@ v3.0.0 부터 단어 72 · 문장 패턴 45 · 300문장 · OPIc 21 · 튜토리
 표가 비어 있으면 앱은 빈 화면 대신 **“학습 콘텐츠를 불러오지 못했어요”** 안내와 ‘다시 불러오기’·‘⚙️ 설정 열기’를 보여 줍니다.
 등록 계정을 늘리려면 `es_allowed_users` 에 이메일 한 줄을 넣으면 됩니다(예: 세린 님 계정).
 
+### 등록 계정끼리 공유 표 (v3.2.0 · 한 번만)
+
+4. **내 노래·다이얼로그 공유** — `supabase/shared_songs.sql`
+   `es_shared_songs`(id · owner_id · owner_email · owner_name · title · mode · song jsonb) 표와 RLS. 등록된 계정(`es_is_allowed()`)은 등록 계정들이 올린 줄을 모두 읽고, 쓰기·수정·삭제는 내 줄(`auth.uid() = owner_id`)만 됩니다. `anon` 에는 권한을 주지 않습니다.
+   이 파일을 아직 실행하지 않아도 앱은 그대로 동작합니다(공유만 꺼지고, 카테고리 화면에 “shared_songs.sql 을 실행하세요” 안내 한 줄).
+
 접속 정보는 `src/lib/supabase.ts` 의 기본값(리치봉봉과 같은 commonDB 의 URL·publishable key)을 쓰고, `.env` 에 `VITE_SUPABASE_URL` · `VITE_SUPABASE_ANON_KEY` 가 있으면 그 값을 먼저 씁니다.
 표가 아직 없으면 계정 칸과 기록 → 요약에 “아직 계정 저장 표가 없어요. Supabase SQL Editor 에서 supabase/english_speaking.sql 을 실행해 주세요.” 가 보입니다.
 
@@ -291,6 +299,7 @@ english-speaking/
 ├── ci/github-pages-deploy.yml  # Pages 배포 워크플로 (`.github/workflows/deploy.yml` 로 복사해 활성화)
 ├── supabase/english_speaking.sql # es_user_progress 표 + RLS 정책 (Supabase SQL Editor 에서 실행)
 ├── supabase/content_schema.sql  # es_content_items · es_allowed_users 표 + RLS (v3.0.0)
+├── supabase/shared_songs.sql    # es_shared_songs — 등록 계정끼리 내 노래·다이얼로그 공유 (v3.2.0)
 ├── supabase/seed_content_1~3.sql # 공개 학습 콘텐츠 seed (v3.0.0 · build-seed-sql.mjs 가 생성)
 ├── content/                     # seed 원본 (단어·패턴·300문장·레슨) — 앱 번들에는 들어가지 않음
 ├── content/private/             # 노래 가사 원본 — 저작권 때문에 .gitignore (DB 에만)

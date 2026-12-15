@@ -138,7 +138,15 @@ function payloadOf<T>(row: ContentRow): T | null {
  * 레슨은 sort_order(받은 순서)를 지켜 모드별로 나눠 넣는다.
  */
 export function applyContentRows(rows: ContentRow[]): void {
-  const lessons: Record<string, TutorialLesson[]> = { tour: [], feel: [], opic: [], song: [] };
+  const lessons: Record<string, TutorialLesson[]> = {
+    tour: [],
+    feel: [],
+    opic: [],
+    song: [],
+    movie: [],
+    anime: [],
+    fairytale: [],
+  };
   let privateAllowed = false;
 
   rows.forEach((row) => {

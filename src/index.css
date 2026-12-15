@@ -3004,6 +3004,170 @@ html, body {
 .song-actions .btn { flex: 1 1 0; height: 44px; font-size: 13px; }
 .song-actions .btn.primary { flex: 1.6 1 0; }
 
+/* ==================== v3.2.0 — 모든 모드의 내 다이얼로그 · 공유 · 제목 수정 · 백그라운드 진행 ==================== */
+
+/* 카테고리 화면 오른쪽 아래 동그란 + (FAB) — 단계 버튼·콘텐츠를 가리지 않는 자리 */
+.fab-add {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #3182f6;
+  color: #fff;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 52px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -6px rgba(49, 130, 246, 0.65), 0 2px 6px rgba(15, 23, 42, 0.16);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fab-add span { display: block; margin-top: -2px; }
+.fab-add:active { transform: scale(0.93); background: #1f6fe0; box-shadow: 0 4px 10px -4px rgba(49, 130, 246, 0.6); }
+.fab-add:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* 남이 공유한 항목 — 내 것과 구분되는 배지 */
+.cat-card.is-shared { border-color: var(--border); background: var(--surface); }
+.cat-shared-badge {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: var(--blue-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.my-song-shared-note {
+  flex: 1 1 100%;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #b25e00;
+  word-break: keep-all;
+}
+
+/* 제목만 고치는 작은 창 — 카드 위에 겹쳐 열린다 */
+.cat-edit-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--blue);
+  text-align: center;
+}
+.cat-edit-label { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-sub); }
+.cat-edit-input {
+  flex: 1 1 90px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+.cat-edit-input:focus { border-color: var(--blue); }
+.cat-edit-acts { flex: 0 0 auto; display: flex; gap: 5px; }
+
+/* 모드 카드 — 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
+.mode-card.is-user-only { border-style: dashed; }
+.mode-card.is-user-only .mode-soon-badge {
+  background: #eef4ff;
+  border-color: #cfe0fb;
+  color: var(--blue-ink);
+}
+
+/* 백그라운드 생성 진행 바 — 헤더 바로 아래, 모든 화면에서 보인다 */
+.job-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 8px;
+  padding: 8px 14px 10px;
+  border-radius: 12px;
+  background: #eef5ff;
+  border: 1px solid #cfe0fb;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.3);
+}
+.job-bar.is-done { background: #eefaf1; border-color: #c9ecd4; }
+.job-bar-row { display: flex; align-items: center; gap: 8px; }
+.job-bar-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--blue-ink);
+  word-break: keep-all;
+}
+.job-bar.is-done .job-bar-txt { color: #157347; }
+.job-bar-pct { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--blue-ink); font-variant-numeric: tabular-nums; }
+.job-bar-track {
+  margin-top: 7px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(49, 130, 246, 0.2);
+  overflow: hidden;
+}
+.job-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #3182f6;
+  transition: width 0.25s ease;
+}
+.job-bar-open {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid #3182f6;
+  border-radius: 9px;
+  background: #3182f6;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.job-bar-x {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
+  .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
+  .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
+  .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
+}
+
 .settings-list {
   margin: 10px 0 12px;
   padding: 0 0 0 16px;

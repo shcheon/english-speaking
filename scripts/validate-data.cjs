@@ -95,10 +95,14 @@ ok(
 );
 ok(!soon.some((m) => m.label === '노래'), '노래는 준비 중이 아니라 정식 모드');
 ok(api.tutorialModes.some((m) => m.id === 'song' && m.label === '노래'), '노래 모드 활성');
-ok(api.tutorialModes.length === 4, '튜토리얼 모드 4 (' + api.tutorialModes.length + ')');
+/* v3.2.0 — 영화 · 애니메이션 · 동화도 정식 모드(기본 콘텐츠만 없음). 모두 2단계 카테고리로 들어간다 */
+ok(api.tutorialModes.length === 7, '튜토리얼 모드 7 (' + api.tutorialModes.length + ')');
+ok(api.tutorialModes.filter((m) => m.builtin).length === 4, '기본 콘텐츠 있는 모드 4');
+ok(api.tutorialModes.filter((m) => !m.builtin).length === 3, '내 다이얼로그로만 채우는 모드 3');
+ok(api.tutorialModes.every((m) => m.skipCategory === false), '모든 모드가 카테고리 단계를 거친다');
 ok(api.tutorialSoonNote === '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.', '준비 중 안내 문구');
 ok(!soon.some((m) => m.label.indexOf('배우기') >= 0), '준비 중 메뉴 이름에 ‘배우기’ 없음 ' + soon.map((m) => m.label).join(','));
-ok(!soon.some((m) => api.tutorialModes.some((x) => x.id === m.id)), '준비 중 메뉴가 실제 모드와 겹침');
+ok(soon.every((m) => api.tutorialModes.some((x) => x.id === m.id)), '기본 콘텐츠 없는 메뉴가 실제 모드와 같은 id');
 
 if (errors.length) {
   console.log('데이터 오류 ' + errors.length + '건');

@@ -15,17 +15,24 @@
 
 import { lessonsOf } from './lessons';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from './opic-meta';
-import { customSongCategories, customSongLessons } from '../lib/customSongs';
+import { customSongCategories, customSongLessons, sharedSongCategories } from '../lib/customSongs';
+import type { CustomItemMode } from '../lib/types';
 
-export type TutorialModeId = 'tour' | 'feel' | 'opic' | 'song';
+/** 모든 모드 — 내가 추가한 다이얼로그를 넣는 모드와 같은 값이다 (v3.2.0) */
+export type TutorialModeId = CustomItemMode;
 
 export interface TutorialMode {
   id: TutorialModeId;
   label: string;
   icon: string;
   sub: string;
-  /** 세 모드 모두 5단계(모드 → 카테고리 → 개념 → 연습 → 실전)로 같다 */
+  /** 모드마다 5단계(모드 → 카테고리 → 개념 → 연습 → 실전)로 같다 */
   skipCategory: boolean;
+  /**
+   * 기본 콘텐츠(DB 레슨)가 있는 모드인지 — 영화 · 애니메이션 · 동화는 기본 콘텐츠 없이
+   * 사용자가 추가한 다이얼로그로만 채운다 (v3.2.0)
+   */
+  builtin: boolean;
 }
 
 export interface TutorialCategory {
@@ -33,6 +40,14 @@ export interface TutorialCategory {
   label: string;
   icon: string;
   sub: string;
+  /** 카드 위에 붙는 작은 배지 — '내 노래' · '공유된 다이얼로그 · 이름' (v3.2.0) */
+  badge?: string;
+  /** 내가 추가한 항목 */
+  mine?: boolean;
+  /** 다른 등록 계정이 공유한 항목 */
+  shared?: boolean;
+  /** 공유한 사람 이름 */
+  owner?: string;
 }
 
 export interface TutorialLine {
@@ -47,6 +62,8 @@ export interface TutorialLine {
   note?: string;
   /** 긴 대화(노래 가사)에서 구간 이름 — 값이 바뀌는 자리에 구간 머리말을 그린다 */
   part?: string;
+  /** 이 대사를 말하는 사람 — 내가 넣은 다이얼로그에서 화자 이름을 그대로 보여 준다 (v3.2.0) */
+  speaker?: string;
 }
 
 /** 개념 단계 끝에 열리는 중요 표현·문법 설명 한 칸 */
@@ -111,6 +128,14 @@ export interface TutorialLesson {
   real: TutorialQuestion;
   /** 첫 세트(레슨 자체) 말고 더 있는 대화 세트 — 개념·연습·실전이 함께 바뀐다 */
   variants?: TutorialVariant[];
+  /** 내가 추가한 다이얼로그인지 (v3.2.0) */
+  custom?: boolean;
+  /** 다른 등록 계정이 공유한 항목인지 */
+  shared?: boolean;
+  /** 공유한 사람 이름 */
+  owner?: string;
+  /** 오른쪽(내 말풍선)이 어느 역할인지 — 없으면 이름으로 판단한다 */
+  mySide?: 'A' | 'B';
 }
 
 /** 같은 레슨의 다른 대화 세트 — 대화·중요 표현·연습·실전 질문을 한 묶음으로 바꾼다 */
@@ -124,6 +149,8 @@ export interface TutorialVariant {
   notes: TutorialNote[];
   quiz: TutorialQuiz[];
   real: TutorialQuestion;
+  /** 오른쪽(내 말풍선)이 어느 역할인지 — 없으면 이름으로 판단한다 */
+  mySide?: 'A' | 'B';
 }
 
 export const TUTORIAL_MODES: TutorialMode[] = [
@@ -133,6 +160,7 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     icon: '✈️',
     sub: '공항·호텔·식당·길 찾기까지 여행에서 만나는 상황 대화',
     skipCategory: false,
+    builtin: true,
   },
   {
     id: 'feel',
@@ -140,6 +168,7 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     icon: '💭',
     sub: '좋았던 일·아쉬웠던 일을 감정과 이유까지 붙여 말하기',
     skipCategory: false,
+    builtin: true,
   },
   {
     id: 'opic',
@@ -147,6 +176,7 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     icon: '🎯',
     sub: 'IH 빈출 질문 유형 × 상황으로 답변 구조 잡기',
     skipCategory: false,
+    builtin: true,
   },
   {
     id: 'song',
@@ -154,12 +184,37 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     icon: '🎵',
     sub: '명곡 가사를 한 줄씩 따라 부르며 표현 익히기',
     skipCategory: false,
+    builtin: true,
+  },
+  {
+    id: 'movie',
+    label: '영화',
+    icon: '🎬',
+    sub: '영화 장면의 대사를 따라 말하며 익히기',
+    skipCategory: false,
+    builtin: false,
+  },
+  {
+    id: 'anime',
+    label: '애니메이션',
+    icon: '🎨',
+    sub: '짧은 애니메이션 장면으로 듣고 말하기',
+    skipCategory: false,
+    builtin: false,
+  },
+  {
+    id: 'fairytale',
+    label: '동화',
+    icon: '📖',
+    sub: '동화를 따라 읽으며 문장과 어휘 익히기',
+    skipCategory: false,
+    builtin: false,
   },
 ];
 
 /**
- * 아직 콘텐츠가 없는 학습 방식 — 메뉴만 먼저 열어 둔다.
- * 고르면 다음 단계로 넘어가지 않고 준비 중 안내만 보여 준다.
+ * 기본 콘텐츠가 아직 없는 학습 방식 — 메뉴는 열려 있고, 내가 추가한 다이얼로그로 바로 학습한다.
+ * (v3.2.0 부터 '준비 중'으로 막지 않고 2단계 카테고리로 들어간다)
  */
 export interface TutorialSoonMode {
   id: string;
@@ -168,15 +223,24 @@ export interface TutorialSoonMode {
   sub: string;
 }
 
-/** 모드 선택 목록에 이어 붙는 ‘다른 재미’ 3개 — 콘텐츠 준비 중 (노래는 v2.10.0 부터 정식 모드) */
-export const TUTORIAL_SOON_MODES: TutorialSoonMode[] = [
-  { id: 'movie', label: '영화', icon: '🎬', sub: '영화 장면의 대사를 따라 말하며 익히기' },
-  { id: 'animation', label: '애니메이션', icon: '🎨', sub: '짧은 애니메이션 장면으로 듣고 말하기' },
-  { id: 'story', label: '동화', icon: '📖', sub: '동화를 따라 읽으며 문장과 어휘 익히기' },
-];
+export const TUTORIAL_SOON_MODES: TutorialSoonMode[] = TUTORIAL_MODES.filter((m) => !m.builtin).map((m) => ({
+  id: m.id,
+  label: m.label,
+  icon: m.icon,
+  sub: m.sub,
+}));
 
-/** 준비 중 메뉴를 눌렀을 때 보여 주는 안내 */
+/** 기본 콘텐츠가 없는 모드의 카테고리 화면에 붙는 안내 */
 export const TUTORIAL_SOON_NOTE = '콘텐츠를 준비 중이에요. 곧 추가될 예정입니다.';
+
+/** 기본 콘텐츠가 없는 모드에서 내 다이얼로그로 시작하도록 안내하는 한 줄 (v3.2.0) */
+export const TUTORIAL_USER_ONLY_NOTE = '기본 콘텐츠를 준비하는 동안, 오른쪽 아래 + 로 내 다이얼로그를 추가하면 바로 학습할 수 있어요.';
+
+/** 이 모드에 기본 콘텐츠가 있는지 */
+export function modeHasBuiltin(mode: TutorialModeId): boolean {
+  const found = TUTORIAL_MODES.find((m) => m.id === mode);
+  return Boolean(found && found.builtin);
+}
 
 /** 관광여행 10가지 상황 — 여행에서 접할 법한 순서대로 */
 export const TOUR_CATEGORIES: TutorialCategory[] = [
@@ -223,22 +287,29 @@ export const SONG_CATEGORIES: TutorialCategory[] = [
 
 /**
  * 모드에 따른 카테고리 목록.
- * 노래는 DB 에서 받은 원곡(등록된 계정만)과 내가 추가한 곡(+ 내 노래, v3.1.0)을 함께 보여 준다.
- * 원곡 콘텐츠를 못 받은 상태(로그인 전)면 원곡 카드는 넣지 않고 내 노래만 남긴다.
+ * 기본 콘텐츠가 있는 모드는 DB 레슨 카테고리를 먼저 보여 주고,
+ * 그 뒤에 내가 추가한 항목(v3.2.0 — 모든 모드)과 다른 등록 계정이 공유한 항목을 잇는다.
+ * 영화 · 애니메이션 · 동화는 기본 카테고리 없이 내 항목만으로 채운다.
  */
 export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
+  const builtin = builtinCategories(mode);
+  if (!mode) return builtin;
+  return [...builtin, ...customSongCategories(mode), ...sharedSongCategories(mode)];
+}
+
+/** 기본 콘텐츠의 카테고리만 — DB 레슨이 없으면 노래 원곡 카드는 넣지 않는다 */
+function builtinCategories(mode: TutorialModeId | null): TutorialCategory[] {
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
   if (mode === 'feel') return FEEL_CATEGORIES;
-  if (mode === 'song') return [...(lessonsOf('song').length ? SONG_CATEGORIES : []), ...customSongCategories()];
+  if (mode === 'song') return lessonsOf('song').length ? SONG_CATEGORIES : [];
   return [];
 }
 
-/** 한 모드의 모든 레슨 — contentStore 가 채운 보관함 + 내가 추가한 노래(노래 모드) */
+/** 한 모드의 모든 레슨 — contentStore 가 채운 보관함 + 내가 추가한 항목 + 공유 받은 항목 */
 export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
   const own = lessonsOf(mode);
-  if (mode !== 'song') return own;
-  return [...own, ...customSongLessons()];
+  return [...own, ...customSongLessons(mode)];
 }
 
 /** 모드·카테고리로 고른 레슨 — 없으면 그 모드의 첫 레슨 */
@@ -246,6 +317,9 @@ export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId
   if (!mode) return null;
   const list = lessonsForMode(mode);
   if (!list.length) return null;
+  /* 내가 추가했거나 공유 받은 항목 — id 가 곧 카테고리 id */
+  const custom = list.find((l) => l.custom && l.id === catId);
+  if (custom) return custom;
   if (mode === 'opic') {
     return list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
   }
@@ -277,6 +351,12 @@ export function lessonSets(lesson: TutorialLesson): TutorialVariant[] {
     notes: lesson.notes,
     quiz: lesson.quiz,
     real: lesson.real,
+    ...(lesson.mySide ? { mySide: lesson.mySide } : {}),
   };
   return [base, ...(lesson.variants || [])];
+}
+
+/** 이 대화 세트에서 오른쪽(내 말풍선)이 어느 역할인지 — 세트가 정해 두었으면 그 값을 쓴다 */
+export function mySideOf(set: TutorialVariant): 'A' | 'B' {
+  return set.mySide || meSide(set.roles);
 }

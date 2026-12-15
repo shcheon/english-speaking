@@ -9,6 +9,8 @@ import { dashboardSummary } from '../src/lib/dashboard';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
 import * as content from '../src/lib/contentStore';
+import * as customSongs from '../src/lib/customSongs';
+import * as shared from '../src/lib/sharedSongs';
 
 /**
  * v3.0.0 — 콘텐츠가 DB 로 옮겨져서, 시험은 진짜 Supabase 대신
@@ -68,6 +70,20 @@ export const storageApi = {
   copyGuestProgress: storage.copyGuestProgress,
   progressStats: storage.progressStats,
   loadCustomSongs: storage.loadCustomSongs,
+};
+
+/** 등록 계정끼리 함께 보는 내 다이얼로그(es_shared_songs) 통로 — v3.2.0 */
+export const sharedApi = {
+  /** 지금 로그인한 사람으로 공유 표를 다시 읽어 온다 (가짜 백엔드가 끼워져 있다) */
+  sync: async () => {
+    const list = await shared.syncShared(cloud.activeUser());
+    customSongs.setSharedSongs(list);
+    return list;
+  },
+  entries: () => customSongs.getSharedSongs(),
+  set: (list: Parameters<typeof customSongs.setSharedSongs>[0]) => customSongs.setSharedSongs(list),
+  note: () => shared.sharedNote(),
+  lessonsOf: (mode: Parameters<typeof customSongs.customSongLessons>[0]) => customSongs.customSongLessons(mode),
 };
 
 /** 콘텐츠 저장소 통로 — 목업 행 주입·상태 확인·다시 불러오기 */

@@ -3,6 +3,25 @@
   "updated": "2026-12-15",
   "versions": [
     {
+      "version": "v3.2.0",
+      "date": "2026-12-15",
+      "title": "👥 등록 계정끼리 내 노래·다이얼로그 공유 · 모든 모드에서 + 로 추가",
+      "items": [
+        "[Feat] 등록된 구글 계정끼리 내가 추가한 항목을 함께 본다 — 새 표 es_shared_songs(id · owner_id · owner_email · owner_name · title · mode · song jsonb)와 supabase/shared_songs.sql. RLS 는 읽기가 public.es_is_allowed() 인 계정, 쓰기가 auth.uid() = owner_id 인 줄만 (lib/sharedSongs · lib/cloud)",
+        "[Feat] 로그인 + 등록 계정이면 내 항목을 표에 업서트하고 남의 항목을 목록에 함께 그린다 — ‘공유된 노래 · <작성자>’ 배지, 누르면 개념·연습·실전을 그대로 학습. 남의 항목에는 ✏️·🗑️ 를 달지 않는다 (components/TutorialTab)",
+        "[Feat] ✏️ 제목 수정 — 내 카드에서 제목만 바꾸면 본문·해석은 그대로 두고 localStorage · es_user_progress · es_shared_songs 가 함께 갱신된다 (lib/customSongs renameCustomSong)",
+        "[Feat] 모든 모드에서 + 로 내 다이얼로그 추가 — 관광여행 · 느낌·경험 · OPIC · 노래 · 영화 · 애니메이션 · 동화. ‘화자: 대사’ 형식이면 화자 이름을 읽어 카톡형 말풍선으로 나누고(첫 화자 왼쪽 · 두 번째 화자 내 쪽), 화자를 적지 않은 줄은 앞 화자로 잇는다 (lib/customSongs parseDialogScript)",
+        "[Feat] 영화 · 애니메이션 · 동화를 정식 모드로 — ‘준비 중’으로 막지 않고 2단계 카테고리로 들어가 내 다이얼로그로 바로 학습한다 (mode movie · anime · fairytale)",
+        "[Feat] CustomSong 에 mode 칸 — 항목이 들어간 모드의 카테고리에만 뜨고, es_shared_songs 에도 mode 를 함께 저장해 모드별로 공유된다",
+        "[UI] 추가 단추를 카테고리 화면 오른쪽 아래 동그란 + (FAB · #3182F6 · safe-area · 단계 버튼 위)로 옮겼다 — 모든 모드에서 같은 자리",
+        "[UI] 추가를 누르면 팝업이 바로 닫히고 해석은 백그라운드로 — 헤더 아래 얇은 진행 바 + ‘✨ “<제목>” 해석 붙이는 중... (12/40)’ + %, 끝나면 ‘✅ … 만들었어요 [열기]’ 안내 뒤 자동으로 정리된다 (App 진행 바)",
+        "[Fix] es_shared_songs 가 아직 없어도(shared_songs.sql 미실행 · 404/PGRST205/42P01) 앱이 깨지지 않고 로컬·계정 기록 동작을 그대로 지키며 안내 한 줄만 남긴다",
+        "[Test] scripts/dom-run.cjs 399항목 — 공유 노래·다이얼로그 로드, 남의 항목 도구 숨김, 미등록(공개 행만) 차단, SQL 미실행 폴백, 모든 모드 FAB · 화자 파싱, ✏️ 제목 수정, 백그라운드 진행 바·완료 안내",
+        "[Test] tools/mini-english-dom-run.cjs 276항목 — 같은 흐름을 미니앱에서(FAB · 즉시 닫힘 · 상단 진행 바 · ✏️ · 모든 모드)",
+        "[Infra] 버전 v3.2.0 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.1.0",
       "date": "2026-12-15",
       "title": "🎤 내 노래 직접 추가 · 다이얼로그와 한글 해석을 자동으로",

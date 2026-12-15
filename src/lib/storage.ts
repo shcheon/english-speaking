@@ -1,4 +1,4 @@
-import type { ExamRecord, LessonItem, TutorialRecord } from './types';
+import { asCustomItemMode, type CustomItemMode, type ExamRecord, type LessonItem, type TutorialRecord } from './types';
 
 /* ==================== localStorage / sessionStorage ====================
    기존 단일 파일 앱과 같은 키 이름을 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
@@ -294,27 +294,34 @@ export function removeTutorialRecord(id: string): void {
    남기고, 로그인하면 es_user_progress.progress.eng_custom_songs 로 함께 올려 다른
    기기에서도 같은 곡을 본다. */
 
-/** 붙여넣은 가사 한 줄 — 한글 해석(ko)은 자동으로 붙는다 */
+/** 붙여넣은 가사·대사 한 줄 — 한글 해석(ko)은 자동으로 붙는다 */
 export interface CustomSongLine {
   en: string;
   /** 자동으로 붙인 한글 해석 — 번역에 실패한 줄은 '' 이고 나중에 다시 시도한다 */
   ko: string;
   /** [Intro] · [Verse 1] 처럼 대괄호로 적은 구간 이름 */
   part?: string;
+  /** 대화 모드에서 이 줄을 말하는 사람 — '직원: How can I help you?' 의 앞부분 (v3.2.0) */
+  speaker?: string;
 }
 
-/** 내가 추가한 노래 한 곡 — TutorialLesson.id 이자 🎵 노래 카테고리 id 로도 쓴다 */
+/**
+ * 내가 추가한 항목 한 곡 — TutorialLesson.id 이자 카테고리 id 로도 쓴다.
+ * v3.2.0 부터 노래뿐 아니라 모든 모드의 다이얼로그도 같은 모양으로 담는다.
+ */
 export interface CustomSong {
   /** 'custom-song-…' */
   id: string;
   title: string;
-  /** 사용자가 붙여넣은 가사 원문 — 해석을 다시 붙일 때도 이 값을 쓴다 */
+  /** 사용자가 붙여넣은 가사·대사 원문 — 해석을 다시 붙일 때도 이 값을 쓴다 */
   lyrics: string;
   lines: CustomSongLine[];
   createdAt: number;
   updatedAt: number;
   /** 해석을 못 붙인 줄 수 (0 이면 다시 시도할 필요가 없다) */
   pending: number;
+  /** 어느 모드에서 만든 항목인지 — 없으면 v3.1.0 의 노래 (v3.2.0) */
+  mode?: CustomItemMode;
 }
 
 /** 저장된 값 하나를 안전한 모양으로 — 깨진 항목은 버린다 */
@@ -330,7 +337,13 @@ function asCustomSong(raw: unknown): CustomSong | null {
     if (!en) return;
     const ko = typeof line.ko === 'string' ? line.ko.trim() : '';
     const part = typeof line.part === 'string' && line.part.trim() ? line.part.trim() : undefined;
-    lines.push(part ? { en, ko, part } : { en, ko });
+    const speaker = typeof line.speaker === 'string' && line.speaker.trim() ? line.speaker.trim() : undefined;
+    lines.push({
+      en,
+      ko,
+      ...(part ? { part } : {}),
+      ...(speaker ? { speaker } : {}),
+    });
   });
   if (!lines.length) return null;
   const createdAt = typeof o.createdAt === 'number' ? o.createdAt : Date.now();
@@ -342,6 +355,7 @@ function asCustomSong(raw: unknown): CustomSong | null {
     createdAt,
     updatedAt: typeof o.updatedAt === 'number' ? o.updatedAt : createdAt,
     pending: lines.filter((l) => !l.ko).length,
+    mode: asCustomItemMode(o.mode),
   };
 }
 

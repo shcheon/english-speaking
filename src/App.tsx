@@ -34,6 +34,9 @@ import * as content from './lib/contentStore';
 import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
 import type { CloudUser } from './lib/cloud';
+import { createCustomSong, itemNoun, setSharedSongs } from './lib/customSongs';
+import * as sharedSongs from './lib/sharedSongs';
+import type { CustomItemMode } from './lib/types';
 import { gradeAnswer, WEAK_TARGET, weaknessSummary } from './lib/exam';
 import * as store from './lib/storage';
 import { speakText, type SpeakOptions } from './lib/tts';
@@ -84,16 +87,18 @@ function initialState(): AppState {
   };
 }
 
-/** 모드를 고르면 그 모드의 첫 카테고리·레슨으로 맞춘다 (세 모드 모두 2단계 카테고리부터) */
+/**
+ * 모드를 고르면 그 모드의 첫 카테고리·레슨으로 맞춘다 (모든 모드가 2단계 카테고리부터).
+ * 기본 콘텐츠가 없거나 아직 안 받은 모드는 내가 추가한 첫 항목으로, 그것도 없으면 빈 목록으로 둔다.
+ */
 function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
+  const list = lessonsForMode(mode);
+  if (list.length) return { tutorialCat: list[0].catId, tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
-  if (mode === 'song') {
-    /* 원곡(등록된 계정만)이 있으면 그 곡부터, 없으면 내가 추가한 첫 곡부터 */
-    const list = lessonsForMode('song');
-    return { tutorialCat: list.length ? list[0].catId : 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
-  }
-  return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'feel') return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'song') return { tutorialCat: 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
+  return { tutorialCat: '', tutorialSit: 'home', tutorialStep: 2 };
 }
 
 export default function App() {
@@ -102,6 +107,17 @@ export default function App() {
   const [, force] = useReducer((n: number) => n + 1, 0);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const toastSeq = useRef(0);
+
+  /**
+   * 백그라운드로 다이얼로그 · 해석을 만드는 중 (v3.2.0) — 위쪽 진행 바로 보여 준다.
+   * 팝업은 추가를 누른 순간 닫히고, 사용자는 다른 화면에서 학습을 이어 갈 수 있다.
+   */
+  const [job, setJob] = useState<{ title: string; done: number; total: number } | null>(null);
+  /** 방금 만든 항목 — 잠깐 '열기' 안내를 띄운다 */
+  const [made, setMade] = useState<{ id: string; title: string; mode: CustomItemMode; pending: number } | null>(null);
+  const jobSeq = useRef(0);
+  /** 공유 표(es_shared_songs)를 못 쓸 때의 한 줄 안내 */
+  const [sharedNote, setSharedNote] = useState<string | null>(null);
 
   /** 튜토리얼 5단계 실전 — 입력 · 제출 여부 · 쌓인 답변 */
   const [tutAnswer, setTutAnswer] = useState('');
@@ -150,7 +166,7 @@ export default function App() {
   /* 노래 콘텐츠가 사라졌는데(로그아웃 등) 그 모드의 곡을 보던 중이면 카테고리로 되돌린다.
      2단계는 그대로 둔다 — 그 화면에서 ‘+ 내 노래 추가’로 내 곡을 만들 수 있기 때문. */
   useEffect(() => {
-    if (st.tutorialMode === 'song' && lessonsForMode('song').length === 0 && st.tutorialStep > 2) {
+    if (st.tutorialMode && st.tutorialStep > 2 && lessonsForMode(st.tutorialMode).length === 0) {
       patch({ tutorialStep: 2 });
     }
   }, [contentState.privateAllowed, contentState.lessonCount, patch, st.tutorialMode, st.tutorialStep]);
@@ -281,6 +297,112 @@ export default function App() {
     }
   }, [cloudUser, notify, shareOn]);
 
+  /* ---------- 등록된 계정끼리 내 다이얼로그 공유 (v3.2.0) ---------- */
+
+  /* 로그인 + 등록 계정일 때만 es_shared_songs 를 본다. 미등록·비로그인은 RLS 가 막으므로 비운다. */
+  useEffect(() => {
+    let alive = true;
+    if (!cloudUser || !contentState.privateAllowed) {
+      setSharedSongs([]);
+      setSharedNote(null);
+      return () => {
+        alive = false;
+      };
+    }
+    void sharedSongs
+      .syncShared(cloudUser)
+      .then((entries) => {
+        if (!alive) return;
+        setSharedSongs(entries);
+        setSharedNote(sharedSongs.sharedNote());
+        force();
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [cloudUser, contentState.privateAllowed]);
+
+  /** 내 항목을 공유 표에도 올린다 (만들기 · 다시 해석 · 제목 수정) */
+  const pushToShared = useCallback(
+    (song: Parameters<typeof sharedSongs.pushShared>[0]) => {
+      if (!cloudUser || !contentState.privateAllowed) return;
+      void sharedSongs
+        .pushShared(song, cloudUser)
+        .then(() => setSharedNote(sharedSongs.sharedNote()))
+        .catch(() => undefined);
+    },
+    [cloudUser, contentState.privateAllowed],
+  );
+
+  /** 내 항목을 공유 표에서도 지운다 (🗑️) */
+  const dropFromShared = useCallback(
+    (id: string) => {
+      if (!cloudUser || !contentState.privateAllowed) return;
+      void sharedSongs
+        .dropShared(id, cloudUser)
+        .then(() => setSharedNote(sharedSongs.sharedNote()))
+        .catch(() => undefined);
+    },
+    [cloudUser, contentState.privateAllowed],
+  );
+
+  /** 내가 추가한 항목으로 바로 들어간다 (만든 뒤 '열기' · 지금 그 항목의 개념 화면) */
+  const openCustomItem = useCallback(
+    (mode: CustomItemMode, itemId: string) => {
+      patch({ view: 'course', tutorialMode: mode, tutorialCat: itemId, tutorialSit: 'home', tutorialStep: 3 });
+      store.setSessionTab('course');
+      setMade(null);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [patch],
+  );
+
+  /**
+   * 카테고리 화면의 + 로 들어온 추가 요청 — 팝업은 이미 닫혔고,
+   * 여기서 줄마다 해석을 붙이는 일을 백그라운드로 이어 간다.
+   */
+  const startCustomItem = useCallback(
+    (draft: { title: string; lyrics: string }) => {
+      const mode = st.tutorialMode;
+      if (!mode) return;
+      const title = (draft.title || '').trim() || '내 ' + itemNoun(mode);
+      jobSeq.current += 1;
+      const run = jobSeq.current;
+      setMade(null);
+      setJob({ title, done: 0, total: 0 });
+      void (async () => {
+        try {
+          const song = await createCustomSong({
+            title: draft.title,
+            lyrics: draft.lyrics,
+            mode,
+            onProgress: (done, total) => {
+              if (run !== jobSeq.current) return;
+              setJob({ title, done, total });
+            },
+          });
+          if (run !== jobSeq.current) return;
+          setJob(null);
+          setMade({ id: song.id, title: song.title, mode, pending: song.pending });
+          pushToShared(song);
+          force();
+          notify(
+            song.pending > 0
+              ? `“${song.title}” 를 만들었어요. 해석 ${song.pending}줄은 🔁 로 채울 수 있어요.`
+              : `“${song.title}” 다이얼로그와 해석을 만들었어요.`,
+          );
+          window.setTimeout(() => setMade((cur) => (cur && cur.id === song.id ? null : cur)), 7000);
+        } catch (thrown) {
+          if (run !== jobSeq.current) return;
+          setJob(null);
+          notify(thrown instanceof Error ? thrown.message : '다이얼로그를 만들지 못했어요.');
+        }
+      })();
+    },
+    [notify, pushToShared, st.tutorialMode],
+  );
+
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 1900);
@@ -383,16 +505,6 @@ export default function App() {
     patch({ tutorialStep: step });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
-
-  /** 내 노래를 만들었으면 그 곡의 개념 화면으로 바로 들어간다 (v3.1.0) */
-  const openCustomSong = useCallback(
-    (songId: string) => {
-      patch({ view: 'course', tutorialMode: 'song', tutorialCat: songId, tutorialSit: 'home', tutorialStep: 3 });
-      store.setSessionTab('course');
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    [patch],
-  );
 
   const submitTutorial = (real: TutorialQuestion, title: string) => {
     const text = tutAnswer.trim();
@@ -692,6 +804,41 @@ export default function App() {
           onOpenMenu={() => setSideOpen(true)}
         />
 
+        {/* ---------- 백그라운드 생성 진행 바 (v3.2.0) — 모든 화면 · 단계에서 보인다 ---------- */}
+        {job ? (
+          <div className="job-bar" role="status" aria-live="polite">
+            <div className="job-bar-row">
+              <span className="job-bar-txt">
+                ✨ “{job.title}” 해석 붙이는 중...
+                {job.total ? ` (${job.done}/${job.total})` : ''}
+              </span>
+              <span className="job-bar-pct">{job.total ? Math.round((job.done / job.total) * 100) : 0}%</span>
+            </div>
+            <div className="job-bar-track">
+              <span
+                className="job-bar-fill"
+                style={{ width: (job.total ? Math.round((job.done / job.total) * 100) : 6) + '%' }}
+              />
+            </div>
+          </div>
+        ) : null}
+        {made ? (
+          <div className="job-bar is-done" role="status" aria-live="polite">
+            <div className="job-bar-row">
+              <span className="job-bar-txt">
+                ✅ “{made.title}” {itemNoun(made.mode)}를 만들었어요
+                {made.pending ? ` — 해석 ${made.pending}줄은 🔁 로 채울 수 있어요` : ''}
+              </span>
+              <button className="job-bar-open" type="button" onClick={() => openCustomItem(made.mode, made.id)}>
+                열기
+              </button>
+              <button className="job-bar-x" type="button" aria-label="완료 안내 닫기" onClick={() => setMade(null)}>
+                ✕
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <div className="view-fade" key={st.view}>
           {st.view === 'dashboard' && (
             <DashboardTab
@@ -722,7 +869,10 @@ export default function App() {
               songLocked={songLocked}
               signedInEmail={cloudUser ? cloudUser.email : null}
               onOpenSettings={() => selectView('settings')}
-              onSongCreated={openCustomSong}
+              onAddItem={startCustomItem}
+              onItemSaved={pushToShared}
+              onItemDeleted={dropFromShared}
+              sharedNote={sharedNote}
             />
           )}
 

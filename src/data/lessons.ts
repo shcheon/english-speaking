@@ -13,6 +13,9 @@ export const LESSON_BUCKETS: Record<TutorialModeId, TutorialLesson[]> = {
   feel: [],
   opic: [],
   song: [],
+  movie: [],
+  anime: [],
+  fairytale: [],
 };
 
 /** 한 모드의 레슨 목록 (없으면 빈 배열) */

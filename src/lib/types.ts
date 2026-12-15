@@ -1,6 +1,27 @@
 /** 실전 모드 트랙 — 일상·여행용과 OPIc 시험 대비용 */
 export type CourseTrack = 'daily' | 'opic';
 
+/**
+ * 내가 직접 추가한 다이얼로그를 넣은 모드 (v3.2.0).
+ * tour · feel · opic · song 은 기본 콘텐츠가 있는 모드, movie · anime · fairytale 은
+ * 기본 콘텐츠 없이 내가 넣은 다이얼로그로만 채우는 모드다.
+ * (lib/storage 의 CustomSong.mode · es_shared_songs.mode 와 같은 값)
+ */
+export type CustomItemMode = 'tour' | 'feel' | 'opic' | 'song' | 'movie' | 'anime' | 'fairytale';
+
+/** 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
+export const USER_ONLY_MODES: CustomItemMode[] = ['movie', 'anime', 'fairytale'];
+
+/** 어떤 값이든 안전하게 CustomItemMode 로 — 모르는 값(v3.1.0 의 곡)은 'song' */
+export function asCustomItemMode(value: unknown): CustomItemMode {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (text === 'movie' || text === 'anime' || text === 'fairytale' || text === 'tour' || text === 'feel' || text === 'opic' || text === 'song') {
+    return text;
+  }
+  /* v3.1.0 까지의 내 노래는 mode 칸이 없다 — 노래로 본다 */
+  return 'song';
+}
+
 /** 화면 — 리치봉봉처럼 사이드 서랍에서 고르는 화면들 (실전 기록·튜토리얼 답변은 내 기록 안에서 본다) */
 export type AppView = 'dashboard' | 'course' | 'words' | 'patterns' | 'exam' | 'review' | 'stats' | 'settings';
 

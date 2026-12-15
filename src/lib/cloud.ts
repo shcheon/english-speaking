@@ -20,6 +20,9 @@ import * as store from './storage';
 import type { ProgressStats } from './storage';
 import { redirectUrl, supabase, TABLE } from './supabase';
 
+/** 등록 계정끼리 내 다이얼로그를 함께 보는 표 (supabase/shared_songs.sql 이 만든다) */
+export const SHARED_TABLE = 'es_shared_songs';
+
 export interface CloudUser {
   id: string;
   email: string;
@@ -49,6 +52,28 @@ export interface CloudBackend {
   listRows(): Promise<RemoteRow[]>;
   setShare(userId: string, on: boolean): Promise<void>;
   subscribe(cb: (user: CloudUser | null) => void): () => void;
+  /**
+   * 등록 계정끼리 함께 보는 내 다이얼로그 (v3.2.0).
+   * 시험의 가짜 백엔드가 끼지 않을 수 있어 비워 둘 수 있다 — 없으면 공유는 조용히 건너뛴다.
+   */
+  listSharedSongs?(): Promise<SharedSongRow[]>;
+  saveSharedSong?(row: SharedSongRow): Promise<void>;
+  removeSharedSong?(id: string): Promise<void>;
+}
+
+/** es_shared_songs 한 줄 — 내가 추가한 다이얼로그 하나 */
+export interface SharedSongRow {
+  id: string;
+  owner_id: string;
+  owner_email: string | null;
+  owner_name: string | null;
+  title: string;
+  /** 어느 모드에 넣은 항목인지 (v3.2.0) — tour · feel · opic · song · movie · anime · fairytale */
+  mode: string | null;
+  /** CustomSong 한 벌 (줄마다 en · ko · part · speaker) */
+  song: unknown;
+  created_at?: string;
+  updated_at?: string;
 }
 
 function messageOf(error: unknown, fallback: string): string {
@@ -161,6 +186,40 @@ export const supabaseBackend: CloudBackend = {
     });
     return () => data.subscription.unsubscribe();
   },
+
+  /* ---------- es_shared_songs (v3.2.0) — 등록된 구글 계정끼리 내 다이얼로그 ---------- */
+
+  async listSharedSongs() {
+    const { data, error } = await supabase
+      .from(SHARED_TABLE)
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .limit(200);
+    if (error) throw new Error(rowError(error));
+    return (Array.isArray(data) ? data : []) as SharedSongRow[];
+  },
+
+  async saveSharedSong(row) {
+    const { error } = await supabase.from(SHARED_TABLE).upsert(
+      {
+        id: row.id,
+        owner_id: row.owner_id,
+        owner_email: row.owner_email,
+        owner_name: row.owner_name,
+        title: row.title,
+        mode: row.mode,
+        song: row.song,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' },
+    );
+    if (error) throw new Error(rowError(error));
+  },
+
+  async removeSharedSong(id) {
+    const { error } = await supabase.from(SHARED_TABLE).delete().eq('id', id);
+    if (error) throw new Error(rowError(error));
+  },
 };
 
 let backend: CloudBackend = supabaseBackend;
@@ -231,6 +290,26 @@ export async function setShare(on: boolean): Promise<void> {
   if (!active) throw new Error('구글 로그인 후에 공유를 바꿀 수 있어요.');
   await backend.setShare(active.id, on);
   shareFlag = on;
+}
+
+/* ------------------------------------------------- 등록 계정끼리 내 다이얼로그 (v3.2.0) */
+
+const NO_SHARED_BACKEND = '이 앱에서는 공유 표를 쓰지 않아요.';
+
+/** 등록된 계정들이 올린 내 다이얼로그 — RLS 가 미등록 계정에는 아무 줄도 주지 않는다 */
+export async function listShared(): Promise<SharedSongRow[]> {
+  if (!backend.listSharedSongs) return [];
+  return backend.listSharedSongs();
+}
+
+export async function saveShared(row: SharedSongRow): Promise<void> {
+  if (!backend.saveSharedSong) throw new Error(NO_SHARED_BACKEND);
+  await backend.saveSharedSong(row);
+}
+
+export async function removeShared(id: string): Promise<void> {
+  if (!backend.removeSharedSong) throw new Error(NO_SHARED_BACKEND);
+  await backend.removeSharedSong(id);
 }
 
 /* --------------------------------------------------------------- 동기화 */
