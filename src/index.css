@@ -2236,9 +2236,14 @@ html, body {
 /* ---------- 개념 — 장면 그림을 카드 배경으로 깔아 세로 공간을 아낀다 ---------- */
 .scene-card.is-art-bg { position: relative; overflow: hidden; }
 .scene-card.is-art-bg > *:not(.scene-art-bg) { position: relative; z-index: 1; }
-.scene-art-bg { position: absolute; inset: 0; opacity: 0.14; pointer-events: none; z-index: 0; }
-.scene-art-bg .scene-art { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
-.scene-card.is-art-bg .scene-body { padding-top: 14px; }
+.scene-art-bg {
+  position: absolute; left: 0; right: 0; top: 0; height: 116px;
+  opacity: 0.18; pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.scene-art-bg .scene-art { width: 100%; height: 116px; aspect-ratio: auto; border-radius: 0; }
+.scene-card.is-art-bg .scene-body { padding-top: 18px; }
 
 /* ---------- 연습 — 배지·카운트 없이 바꾸기만 오른쪽에 ---------- */
 .practice-top { justify-content: flex-end; margin-bottom: 6px; min-height: 0; }
