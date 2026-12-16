@@ -665,6 +665,13 @@ async function answerQuiz(card) {
   await click(all('.stepper .step-btn')[0]);
   check('머리 — 화면 이름 제목은 화면에서 빠지고 sr-only 로만', !!document.querySelector('.brand h1.sr-only') && !document.querySelector('.title-row') && !document.querySelector('.brand .title-row'), text(document.querySelector('.brand')));
   check('머리 — 앱 이름과 연속일수만', has('영어스피킹') && /\d+일 연속/.test(text(document.querySelector('.brand'))), text(document.querySelector('.brand')).slice(0, 60));
+  /* v3.5.3 — 머리 배지도 300문장이 아니라 튜토리얼 레슨 */
+  const headTut = api.tutorialProgress();
+  check(
+    '머리 — 진도 배지 = 레슨 완료/전체 (300문장 표기 없음)',
+    has('🏆 레슨 ' + headTut.done + '/' + headTut.total) && text(document.querySelector('.brand')).indexOf('마스터') < 0,
+    text(document.querySelector('.brand')).slice(0, 70),
+  );
   await click(btn('노래', document.querySelector('#tab-course .mode-cards')));
   check('노래 모드 → 2단계 카테고리', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('노래 카테고리 1개', all('#tab-course .cat-card').length === 1, String(all('#tab-course .cat-card').length));
@@ -746,6 +753,52 @@ async function answerQuiz(card) {
   check('기록 — 진행 막대 폭', !!document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width === tutProg.pct + '%', String(document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width));
   check('기록 — 모드별 진행 줄', all('#tab-stats .prog-row').length === tutProg.modes.length && all('#tab-stats .prog-row').length > 0, String(all('#tab-stats .prog-row').length));
   check('기록 — 완료한 레슨이 1개로 잡힌다', tutProg.done === 1 && text(document.querySelector('#tab-stats')).indexOf('1/' + tutProg.total) >= 0, JSON.stringify(tutProg).slice(0, 140));
+
+  /* v3.5.3 — 맨 위 레벨 카드는 300문장이 아니라 튜토리얼 레슨 기준 */
+  const lvNow = api.lessonLevel(tutProg.done, tutProg.total);
+  const lvCard = document.querySelector('#tab-stats .level-card');
+  check('레벨 카드 — 기록 맨 위 카드', !!lvCard, lvCard ? text(lvCard).slice(0, 80) : 'none');
+  check(
+    '레벨 카드 — 현재 레벨은 레슨 비율로 매긴다',
+    !!lvCard && text(lvCard.querySelector('.level-rank')).indexOf('현재 레벨 · ' + lvNow.name) >= 0,
+    lvCard ? text(lvCard.querySelector('.level-rank')) : 'none',
+  );
+  check(
+    '레벨 카드 — 완료/전체 레슨 + 튜토리얼 전체 %',
+    !!lvCard && text(lvCard.querySelector('.level-main')).indexOf(tutProg.done + '/' + tutProg.total + ' 레슨 완료 · 튜토리얼 전체 ' + tutProg.pct + '%') >= 0,
+    lvCard ? text(lvCard.querySelector('.level-main')) : 'none',
+  );
+  check(
+    '레벨 카드 — 다음 레벨까지 남은 레슨',
+    !!lvCard && text(lvCard.querySelector('.level-next')).indexOf('다음 레벨 ' + lvNow.nextName + '까지 ' + lvNow.toNext + '레슨') >= 0,
+    lvCard ? text(lvCard.querySelector('.level-next')) : 'none',
+  );
+  check(
+    '레벨 카드 — 막대 폭 = 튜토리얼 진행율',
+    !!lvCard && lvCard.querySelector('.level-bar').style.width === tutProg.pct + '%',
+    lvCard ? lvCard.querySelector('.level-bar').style.width : 'none',
+  );
+  check(
+    '레벨 카드 — 옛 300문장 표기 없음',
+    !!lvCard && text(lvCard).indexOf('문장 마스터') < 0 && text(lvCard).indexOf('목표') < 0,
+    lvCard ? text(lvCard) : 'none',
+  );
+  check(
+    '기록 — 화면 어디에도 옛 문장 마스터 표기 없음',
+    text(document.querySelector('#tab-stats .level-card')).indexOf('문장 마스터') < 0 &&
+      text(document.querySelector('#tab-stats')).indexOf('문장 마스터') < 0,
+    text(document.querySelector('#tab-stats')).slice(0, 120),
+  );
+
+  /* v3.5.3 — 레벨 문턱 (레슨 비율 0·10·30·55·80%) */
+  const ll = api.lessonLevel;
+  check('레벨 문턱 — 0/50 = 워밍업 🌱 · 다음까지 5레슨', ll(0, 50).name === '워밍업 🌱' && ll(0, 50).toNext === 5 && ll(0, 50).nextName === '말문 트임 💬', JSON.stringify(ll(0, 50)));
+  check('레벨 문턱 — 5/50(10%) = 말문 트임 💬', ll(5, 50).name === '말문 트임 💬' && ll(5, 50).toNext === 10, JSON.stringify(ll(5, 50)));
+  check('레벨 문턱 — 15/50(30%) = 여행 프리패스 ✈️', ll(15, 50).name === '여행 프리패스 ✈️' && ll(15, 50).toNext === 13, JSON.stringify(ll(15, 50)));
+  check('레벨 문턱 — 반올림 보정 27/50(54%) = 여행 · 다음까지 1레슨', ll(27, 50).name === '여행 프리패스 ✈️' && ll(27, 50).toNext === 1 && ll(27, 50).nextAt === 28, JSON.stringify(ll(27, 50)));
+  check('레벨 문턱 — 28/50(56%) = OPIc IH 근접 🔥', ll(28, 50).name === 'OPIc IH 근접 🔥', JSON.stringify(ll(28, 50)));
+  check('레벨 문턱 — 40/50(80%) = IH 마스터 👑 · 다음 레벨 없음', ll(40, 50).name === 'IH 마스터 👑' && ll(40, 50).nextName === '' && ll(40, 50).toNext === 0, JSON.stringify(ll(40, 50)));
+  check('레벨 문턱 — 레슨이 없으면 워밍업 · 다음 없음', ll(0, 0).name === '워밍업 🌱' && ll(0, 0).toNext === 0 && ll(0, 0).pct === 0, JSON.stringify(ll(0, 0)));
   await click(btn('튜토리얼 답변', document.querySelector('#tab-stats .seg-row')));
   check('튜토리얼 답변 세그먼트', has('quiet room'), text(document.querySelector('#tab-stats')).slice(0, 200));
   await click(btn('실전 기록', document.querySelector('#tab-stats .seg-row')));
@@ -762,6 +815,12 @@ async function answerQuiz(card) {
   check('오늘 단어·패턴 수', has('단어 ' + sum.today.words) && has('패턴 ' + sum.today.patterns), text(document.querySelector('#tab-dashboard .dash-today')));
   check('복습 대기 수', has('복습할 표현 ' + sum.due.total + '개'), text(document.querySelector('#tab-dashboard .dash-review')).slice(0, 80));
   check('전체 진도 반영', has(sum.words.done + '/' + sum.words.total) && has(sum.patterns.done + '/' + sum.patterns.total), text(document.querySelector('#tab-dashboard .dash-prog')));
+  /* v3.5.3 — 대시보드 전체 진도 머리도 레슨 기준 */
+  check(
+    '대시보드 — 전체 진도 머리 = 레슨 완료/전체',
+    sum.lessons.done > 0 && has('레슨 ' + sum.lessons.done + '/' + sum.lessons.total + ' 완료') && text(document.querySelector('#tab-dashboard .dash-prog')).indexOf('마스터') < 0,
+    text(document.querySelector('#tab-dashboard .dash-prog')).slice(0, 90),
+  );
   check('진도 막대 폭', (() => {
     const rows = all('#tab-dashboard .dash-prog-row');
     if (rows.length !== 2) return false;
@@ -925,7 +984,8 @@ async function answerQuiz(card) {
     email: 'selin@test.dev',
     display_name: '정세린',
     avatar_url: null,
-    stats: { done: 42, total: 120, words: 31, wordsTotal: 48, patterns: 18, patternsTotal: 30, tutorial: 5, exam: 2, streak: 7, lastStudyDay: '2026-12-15', level: 'OPIc IH 근접 🔥' },
+    /* v3.5.3 — 레슨 기준 요약: 완료 12 / 전체 40 = 30% = 여행 프리패스 ✈️ */
+    stats: { done: 42, total: 120, words: 31, wordsTotal: 48, patterns: 18, patternsTotal: 30, tutorial: 5, tutDone: 12, tutTotal: 40, exam: 2, streak: 7, lastStudyDay: '2026-12-15', level: '여행 프리패스 ✈️' },
     progress: {
       eng_tutorial_log: [
         { id: 't1', qEn: 'How was your weekend?', answer: 'It was relaxing. I went hiking with my family.', modeLabel: '느낌·경험 말하기', catLabel: '감정 흐름', at: Date.now() },
@@ -940,7 +1000,42 @@ async function answerQuiz(card) {
   await click(document.querySelector('.others-list .others-row'));
   await wait();
   check('사람을 누르면 최근 답변', has('최근 튜토리얼 답변') && has('went hiking'), text(document.querySelector('.others-detail')).slice(0, 130));
-  check('펼치면 레벨·요약', has('현재 레벨 · OPIc IH 근접') && has('맞힌 단어'), text(document.querySelector('.others-detail')).slice(0, 130));
+  check('펼치면 레벨·요약', has('현재 레벨 · 여행 프리패스') && has('맞힌 단어'), text(document.querySelector('.others-detail')).slice(0, 130));
+  /* v3.5.3 — 다른 사람 요약도 문장이 아니라 튜토리얼 레슨 */
+  check(
+    '다른 사람 — 완료 레슨/전체 표시',
+    has('완료 레슨 / 40') && has('12'),
+    text(document.querySelector('.others-sum')).slice(0, 120),
+  );
+  check(
+    '다른 사람 — 옛 마스터 문장 표기 없음',
+    text(document.querySelector('.others-detail')).indexOf('마스터 문장') < 0,
+    text(document.querySelector('.others-detail')).slice(0, 80),
+  );
+
+  /* 옛 행(stats 에 tutDone 없음) — progress.eng_tut_done 을 세어 레슨 수를 보여 준다 */
+  fakeRows.set('u-old', {
+    user_id: 'u-old',
+    email: 'old@test.dev',
+    display_name: '옛기록',
+    avatar_url: null,
+    stats: { done: 9, total: 300, words: 4, patterns: 1, tutorial: 0, exam: 0, streak: 1, lastStudyDay: '2026-12-10', level: '워밍업 🌱' },
+    progress: { eng_tut_done: ['tour-airport', 'feel-mixed', 'opic-t1'] },
+    share_enabled: true,
+    updated_at: '2026-12-10T00:00:00.000Z',
+  });
+  await click(btn('새로고침'));
+  await sleep(120);
+  const oldRow = Array.from(document.querySelectorAll('.others-item')).find((li) => text(li).indexOf('옛기록') >= 0);
+  if (oldRow) await click(oldRow.querySelector('.others-row'));
+  await wait();
+  const oldSum = oldRow ? oldRow.querySelector('.others-sum > div') : null;
+  check(
+    '옛 행 — eng_tut_done 을 세어 완료 레슨 3',
+    !!oldSum && text(oldSum) === '3완료 레슨',
+    oldSum ? text(oldSum) : 'none',
+  );
+  fakeRows.delete('u-old');
 
   /* 대시보드 — 함께 배우는 사람 카드 → 기록 → 다른 사람 기록 */
   await goTo('대시보드');

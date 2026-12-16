@@ -13,9 +13,9 @@ import { WORDS } from '../data/words';
 import { examQuestionsFor } from '../data/exam-bank';
 import { categoriesForMode, lessonsForMode, TUTORIAL_MODES, type TutorialModeId } from '../data/tutorial';
 import { getSharedSongs, mySongsOf, sharedOf } from './customSongs';
-import { ALL_ITEMS } from './items';
 import { questionByQid } from './quiz';
-import { dayLabel, getStreak, isDone, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
+import { dayLabel, getStreak, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
+import { tutorialProgress } from './tutorialProgress';
 
 /** 오늘 푼 문제·남긴 답변 수 */
 export interface TodaySummary {
@@ -53,8 +53,8 @@ export interface DashboardSummary {
   /** 단어 72 · 문장 패턴 45 */
   words: MasterSummary;
   patterns: MasterSummary;
-  /** 원본 300문장 마스터 — 작은 글씨로 함께 보여 준다 */
-  sentences: MasterSummary;
+  /** 튜토리얼 레슨 완료 — 앱 전체 진도는 레슨 기준 (v3.5.3, 옛 300문장 마스터 자리) */
+  lessons: MasterSummary;
 }
 
 /** ISO 시각 → YYYY-MM-DD (storage.dayLabel 과 같은 규칙) */
@@ -119,6 +119,9 @@ export function dashboardSummary(): DashboardSummary {  const today = todayKey()
     .filter((d) => !!d)
     .sort()[0];
 
+  /* 레슨 진행율 — 튜토리얼 레슨이 도착한 뒤 매번 그때그때 읽는다 (v3.5.3) */
+  const tut = tutorialProgress();
+
   return {
     streak: getStreak(),
     today: {
@@ -136,7 +139,7 @@ export function dashboardSummary(): DashboardSummary {  const today = todayKey()
     },
     words: { done: masteredTerms('word'), total: WORDS.length },
     patterns: { done: masteredTerms('pattern'), total: PATTERNS.length },
-    sentences: { done: ALL_ITEMS.filter((it) => isDone(it.id)).length, total: ALL_ITEMS.length },
+    lessons: { done: tut.done, total: tut.total },
   };
 }
 

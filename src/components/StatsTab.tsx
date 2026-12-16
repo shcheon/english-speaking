@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
-import { ALL_ITEMS } from '../lib/items';
 import { contentSummary } from '../lib/dashboard';
 import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
+import { lessonLevel } from '../lib/lessonLevel';
 import { questionByQid } from '../lib/quiz';
-import { dayLabel, getBestCombo, isDone, solvedQuiz } from '../lib/storage';
+import { dayLabel, getBestCombo, solvedQuiz } from '../lib/storage';
 import { tutorialProgress } from '../lib/tutorialProgress';
 import type { ExamRecord, TutorialRecord } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
@@ -88,24 +88,21 @@ export default function StatsTab({
   const [, setContentRev] = useState(0);
   useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
 
-  const doneCount = ALL_ITEMS.filter((it) => isDone(it.id)).length;
   const bestCombo = getBestCombo();
-  const pctAll = Math.round((doneCount / ALL_ITEMS.length) * 100);
-  const rank =
-    pctAll >= 80
-      ? 'IH 마스터 👑'
-      : pctAll >= 55
-        ? 'OPIc IH 근접 🔥'
-        : pctAll >= 30
-          ? '여행 프리패스 ✈️'
-          : pctAll >= 10
-            ? '말문 트임 💬'
-            : '워밍업 🌱';
 
   const words = masteredList('word');
   const patterns = masteredList('pattern');
   /* v3.5.2 — 상황별 문장 대신 '튜토리얼 학습 진행율' (실전 답변까지 낸 레슨 수) */
   const tut = tutorialProgress();
+  /* v3.5.3 — 레벨도 300문장이 아니라 튜토리얼 레슨 완료 수로 매긴다 */
+  const lv = lessonLevel(tut.done, tut.total);
+  const levelNote = !tut.total
+    ? '레슨이 도착하면 진행율이 바로 보여요'
+    : tut.done >= tut.total
+      ? '튜토리얼 전체 완료 — 모든 레슨을 마쳤어요 🎉'
+      : lv.nextName
+        ? '다음 레벨 ' + lv.nextName + '까지 ' + lv.toNext + '레슨'
+        : '남은 레슨 ' + (tut.total - tut.done) + '개';
 
   /**
    * 맞힌 단어 / 맞힌 문장 패턴 카드 (v3.5.2)
@@ -206,15 +203,25 @@ export default function StatsTab({
           </div>
 
           <div
-            className="card"
+            className="card level-card"
             style={{ background: 'linear-gradient(135deg,#3182F6 0%,#1B64DA 100%)', color: '#fff', border: 0 }}
           >
-            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 3 }}>현재 레벨 · {rank}</div>
-            <div style={{ fontSize: 19, fontWeight: 800, marginBottom: 8 }}>
-              {doneCount}문장 마스터 · 목표 {ALL_ITEMS.length}문장 ({pctAll}%)
+            <div className="level-rank" style={{ fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 3 }}>
+              현재 레벨 · {lv.name}
+            </div>
+            <div className="level-main" style={{ fontSize: 19, fontWeight: 800, marginBottom: 4 }}>
+              {tut.total
+                ? tut.done + '/' + tut.total + ' 레슨 완료 · 튜토리얼 전체 ' + tut.pct + '%'
+                : '튜토리얼 레슨을 불러오는 중이에요'}
+            </div>
+            <div className="level-next" style={{ fontSize: 12, fontWeight: 600, opacity: 0.9, marginBottom: 8 }}>
+              {levelNote}
             </div>
             <div style={{ height: 8, background: 'rgba(255,255,255,0.24)', borderRadius: 99, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: pctAll + '%', background: '#fff', borderRadius: 99 }} />
+              <div
+                className="level-bar"
+                style={{ height: '100%', width: tut.pct + '%', background: '#fff', borderRadius: 99 }}
+              />
             </div>
           </div>
 

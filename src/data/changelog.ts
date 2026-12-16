@@ -14,6 +14,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.5.3',
+    date: '2026-12-16',
+    title: "📊 레벨 카드를 튜토리얼 레슨 기준으로 — 레벨 · 다음 레벨까지 남은 레슨 · 머리·대시보드·다른 사람 기록까지 레슨 기준 통일",
+    items: [
+      "[Feat] lib/lessonLevel.ts 신설 — 레벨을 옛 300문장 마스터 비율에서 튜토리얼 레슨 완료 비율로 옮겼다. 문턱은 워밍업 🌱 0% · 말문 트임 💬 10% · 여행 프리패스 ✈️ 30% · OPIc IH 근접 🔥 55% · IH 마스터 👑 80%. lessonLevel(done, total) 이 지금 레벨 · 다음 레벨 · 다음 레벨에 닿는 레슨 수(nextAt) · 남은 레슨(toNext)을 돌려주고, 레슨이 늘어도 문턱이 같이 움직이도록 레슨 개수가 아니라 비율로 잡았다. 반올림 때문에 한 레슨 모자라는 경우(50레슨 중 27 = 54%)를 while 로 보정해 28레슨에서 55%가 되게 한다 (lib/lessonLevel · 미니앱 index.html)",
+      "[UI] 기록 요약 맨 위 레벨 카드 — '12문장 마스터 · 목표 300문장 (4%)' 대신 '12/66 레슨 완료 · 튜토리얼 전체 18%' 와 '다음 레벨 여행 프리패스 ✈️까지 3레슨'(맨 위 레벨이면 '남은 레슨 N개', 레슨을 모두 마치면 '튜토리얼 전체 완료 — 모든 레슨을 마쳤어요 🎉', 레슨이 아직 없으면 불러오는 중 안내)를 보여 주고, 진행 막대 폭은 튜토리얼 진행율을 쓴다 (.level-card · .level-rank · .level-main · .level-next · .level-bar) (components/StatsTab · 미니앱 renderStats)",
+      "[UI] 머리 배지 — '🏆 12/300 마스터' 를 '🏆 레슨 12/66' 로. Header 의 done·total 프롭을 lessonDone·lessonTotal 로 바꾸고 App 이 lib/tutorialProgress 값을 넘긴다 (components/Header · App · 미니앱 renderHeader)",
+      "[UI] 대시보드 전체 진도 머리 — '문장 12/300 마스터' 를 '레슨 12/66 완료' 로. lib/dashboard 의 DashboardSummary.sentences 를 lessons 로 바꿔 tutorialProgress 를 읽는다 (lib/dashboard · components/DashboardTab · 미니앱 dashboardSummary)",
+      "[UI] 사이드 서랍 — '남은 문장 N' 을 '남은 레슨 N' 으로 (components/SidePanel · App · 미니앱 renderDrawerState)",
+      "[UI] 다른 사람 기록 — 요약 첫 칸을 '마스터 문장 / 300' 에서 '완료 레슨 / 66' 로 바꾸고(stats.tutDone·tutTotal, 칸이 없는 옛 행은 progress.eng_tut_done 목록을 세어 표시), 레벨도 저장된 문자열 대신 레슨 비율로 다시 계산한다 (components/OthersTab)",
+      "[Feat] 계정 요약 stats — tutDone · tutTotal 칸 추가, level 은 lessonLevel(레슨 완료 비율) 로 기록. 300문장 비율로 레벨을 매기던 cloud.levelOf 를 지웠다 (lib/storage progressStats · lib/cloud currentStats)",
+      "[Docs] 앱 소개·학습 방법 — 전체 진도·기록 안내를 레슨 기준으로 고치고 레벨 카드 설명 줄을 더했다 (data/info · 미니앱 INFO_DOCS)",
+      "[Test] scripts/dom-run.cjs 541항목 · tools/mini-english-dom-run.cjs 380항목 — 레벨 문턱 7가지(0/50 · 5/50 · 15/50 · 27/50 반올림 보정 · 28/50 · 40/50 · 0/0), 기록 레벨 카드 문구·막대 폭·옛 문장 마스터 표기 없음, 머리·대시보드 레슨 표기, 다른 사람 완료 레슨/레벨과 옛 행 eng_tut_done 계산 확인",
+      "[Infra] 버전 v3.5.3 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화",
+    ],
+  },
+  {
     version: 'v3.5.2',
     date: '2026-12-16',
     title: '✅ 튜토리얼 학습 완료 처리 · 기록 화면 정리 — 튜토리얼 학습 진행율 · 접히는 맞힌 목록 · 메뉴 4칸',

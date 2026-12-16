@@ -1,4 +1,5 @@
 import { asCustomItemMode, type AiReview, type CustomItemMode, type ExamRecord, type LessonItem, type TutorialRecord } from './types';
+import { lessonLevel } from './lessonLevel';
 
 /* ==================== localStorage / sessionStorage ====================
    기존 단일 파일 앱과 같은 키 이름을 그대로 쓴다. 그래서 미니앱·웹 어느 쪽에서
@@ -513,18 +514,24 @@ export interface ProgressBundle {
 
 /** 기록 화면·다른 사람 기록에 보이는 요약 — DB stats 칸에 담긴다 */
 export interface ProgressStats {
+  /** 원본 300문장 중 마스터한 수 — 옛 기준(남겨 둔다) */
   done: number;
   total: number;
   words: number;
   wordsTotal: number;
   patterns: number;
   patternsTotal: number;
+  /** 튜토리얼 5단계 실전 답변 건수 */
   tutorial: number;
+  /** 튜토리얼 레슨 완료 수 / 전체 레슨 수 — 레벨 기준 (v3.5.3) */
+  tutDone: number;
+  tutTotal: number;
   exam: number;
   streak: number;
   bestCombo: number;
   /** 마지막 학습일 YYYY-MM-DD (없으면 '') */
   lastStudyDay: string;
+  /** 지금 레벨 — 튜토리얼 레슨 완료 비율로 매긴다 (v3.5.3) */
   level: string;
 }
 
@@ -702,7 +709,8 @@ export function progressStats(totals: {
   total: number;
   wordsTotal: number;
   patternsTotal: number;
-  level: (pct: number) => string;
+  /** 튜토리얼 레슨 진행 (v3.5.3) — 레벨을 레슨 비율로 매긴다 */
+  lessons?: { done: number; total: number };
 }): ProgressStats {
   const done = ALL_DONE_IDS().length;
   const words = countSolved('word');
@@ -715,7 +723,8 @@ export function progressStats(totals: {
   tutorial.forEach((r) => days.push(dayLabel(new Date(r.at).toISOString())));
   exam.forEach((r) => days.push(dayLabel(new Date(r.at).toISOString())));
   const lastStudyDay = days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() || '';
-  const pct = Math.round((done / totals.total) * 100);
+  /* v3.5.3 — 레벨은 옛 300문장 비율이 아니라 튜토리얼 레슨 비율로 매긴다 */
+  const lessons = totals.lessons ?? { done: 0, total: 0 };
   return {
     done,
     total: totals.total,
@@ -724,10 +733,12 @@ export function progressStats(totals: {
     patterns,
     patternsTotal: totals.patternsTotal,
     tutorial: tutorial.length,
+    tutDone: lessons.done,
+    tutTotal: lessons.total,
     exam: exam.length,
     streak: getStreak(),
     bestCombo: getBestCombo(),
     lastStudyDay,
-    level: totals.level(pct),
+    level: lessonLevel(lessons.done, lessons.total).name,
   };
 }

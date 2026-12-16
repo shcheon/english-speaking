@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as cloud from '../lib/cloud';
 import type { CloudUser, RemoteRow } from '../lib/cloud';
+import { lessonLevel } from '../lib/lessonLevel';
 import type { ProgressStats } from '../lib/storage';
 
 interface OthersTabProps {
@@ -23,6 +24,24 @@ function stat(row: RemoteRow): Partial<ProgressStats> {
 
 function num(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * 그 사람이 마친 튜토리얼 레슨 수 (v3.5.3).
+ * stats.tutDone 이 있으면 그 값을, 없으면(옛 행) progress.eng_tut_done 목록을 센다.
+ */
+function lessonDoneOf(row: RemoteRow, s: Partial<ProgressStats>): number {
+  if (typeof s.tutDone === 'number') return num(s.tutDone);
+  const progress = (row.progress ?? {}) as Record<string, unknown>;
+  const list = progress['eng_tut_done'];
+  return Array.isArray(list) ? list.filter((id) => typeof id === 'string' && id).length : 0;
+}
+
+/** 레벨 — 옛 행(레슨 전체 수가 없음)만 저장된 레벨 이름을 그대로 쓴다 */
+function levelOfRow(row: RemoteRow, s: Partial<ProgressStats>): string {
+  const total = num(s.tutTotal);
+  if (total > 0) return lessonLevel(lessonDoneOf(row, s), total).name;
+  return typeof s.level === 'string' && s.level ? s.level : '워밍업 🌱';
 }
 
 function text(value: unknown, limit = 160): string {
@@ -153,8 +172,8 @@ export default function OthersTab({ user, onLogin, cloudNote }: OthersTabProps) 
                   <div className="others-detail">
                     <div className="others-sum">
                       <div>
-                        <b>{num(s.done)}</b>
-                        <i>마스터 문장 / {num(s.total)}</i>
+                        <b>{lessonDoneOf(row, s)}</b>
+                        <i>{num(s.tutTotal) ? '완료 레슨 / ' + num(s.tutTotal) : '완료 레슨'}</i>
                       </div>
                       <div>
                         <b>{num(s.words)}</b>
@@ -169,7 +188,7 @@ export default function OthersTab({ user, onLogin, cloudNote }: OthersTabProps) 
                         <i>연속 학습</i>
                       </div>
                     </div>
-                    <p className="others-level">현재 레벨 · {s.level || '워밍업 🌱'}</p>
+                    <p className="others-level">현재 레벨 · {levelOfRow(row, s)}</p>
 
                     {tutorial.length === 0 && exam.length === 0 ? (
                       <p className="others-sub" style={{ margin: '8px 0 0' }}>

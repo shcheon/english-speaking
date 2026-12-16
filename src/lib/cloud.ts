@@ -17,6 +17,7 @@ import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
 import { ALL_ITEMS } from './items';
 import * as store from './storage';
+import { tutorialProgress } from './tutorialProgress';
 import type { ProgressStats } from './storage';
 import { redirectUrl, supabase, TABLE } from './supabase';
 
@@ -251,21 +252,15 @@ export function setActiveUser(user: CloudUser | null, share = true): void {
 
 export const activeUser = (): CloudUser | null => active;
 
-export function levelOf(pct: number): string {
-  if (pct >= 80) return 'IH 마스터 👑';
-  if (pct >= 55) return 'OPIc IH 근접 🔥';
-  if (pct >= 30) return '여행 프리패스 ✈️';
-  if (pct >= 10) return '말문 트임 💬';
-  return '워밍업 🌱';
-}
-
 /** 지금 기록의 요약 — DB stats 칸과 다른 사람 기록 카드가 같은 값을 본다 */
 export function currentStats(): ProgressStats {
+  /* v3.5.3 — 레벨은 튜토리얼 레슨 완료 비율로 매긴다 (lib/lessonLevel, storage.progressStats 안에서) */
+  const tut = tutorialProgress();
   return store.progressStats({
     total: ALL_ITEMS.length,
     wordsTotal: WORDS.length,
     patternsTotal: PATTERNS.length,
-    level: levelOf,
+    lessons: { done: tut.done, total: tut.total },
   });
 }
 

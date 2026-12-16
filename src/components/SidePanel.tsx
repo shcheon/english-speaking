@@ -7,7 +7,8 @@ import type { AppView } from '../lib/types';
 interface SidePanelProps {
   view: AppView;
   streak: number;
-  todoCount: number;
+  /** 아직 마치지 않은 튜토리얼 레슨 수 (v3.5.3 — 레슨 기준) */
+  todoLessons: number;
   /** 실전 모드에서 제출한 건수 — 기록 요약에 보인다 */
   examCount: number;
   /** 튜토리얼 5단계 실전 답변 건수 */
@@ -29,7 +30,7 @@ interface SidePanelProps {
 export default function SidePanel({
   view,
   streak,
-  todoCount,
+  todoLessons,
   examCount,
   tutorialCount,
   onClose,
@@ -226,7 +227,7 @@ export default function SidePanel({
             <span className="dr-m-txt">
               <span className="dr-m-name">연속 {streak}일째</span>
               <span className="dr-m-mail">
-                실전 {examCount}건 · 튜토리얼 답변 {tutorialCount}건 · 남은 문장 {todoCount}
+                실전 {examCount}건 · 튜토리얼 답변 {tutorialCount}건 · 남은 레슨 {todoLessons}
               </span>
             </span>
             <span className="chev" aria-hidden="true">

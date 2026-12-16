@@ -6,8 +6,9 @@ interface HeaderProps {
   /** 지금 보고 있는 화면 — 제목·소개 문구가 함께 바뀐다. */
   view: AppView;
   streak: number;
-  done: number;
-  total: number;
+  /** 튜토리얼 레슨 완료 수 — 앱 전체 진도는 레슨 기준 (v3.5.3) */
+  lessonDone: number;
+  lessonTotal: number;
   onOpenMenu: () => void;
   /** 서랍이 열려 있는지 — ☰ 의 aria-expanded */
   menuOpen: boolean;
@@ -35,8 +36,8 @@ const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
 export default function Header({
   view,
   streak,
-  done,
-  total,
+  lessonDone,
+  lessonTotal,
   onOpenMenu,
   menuOpen,
   menuBtnRef,
@@ -64,8 +65,8 @@ export default function Header({
           <p className="brand-kicker">영어스피킹</p>
           <h1 className="sr-only">{text.title}</h1>
           <div className="sub-row">
-            <p title={`${streak}일 연속 · ${done}/${total} 마스터`}>
-              🔥 {streak}일 연속 · 🏆 {done}/{total} 마스터
+            <p title={`${streak}일 연속 · 튜토리얼 레슨 ${lessonDone}/${lessonTotal} 완료`}>
+              🔥 {streak}일 연속 · 🏆 레슨 {lessonDone}/{lessonTotal}
             </p>
           </div>
         </div>

@@ -183,7 +183,7 @@ export default function DashboardTab({
       <div className="card dash-prog">
         <div className="dash-card-head">
           <h3>전체 진도</h3>
-          <span>문장 {summary.sentences.done}/{summary.sentences.total} 마스터</span>
+          <span>레슨 {summary.lessons.done}/{summary.lessons.total} 완료</span>
         </div>
 
         <div className="dash-prog-row">

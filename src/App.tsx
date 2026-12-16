@@ -41,6 +41,7 @@ import * as sharedSongs from './lib/sharedSongs';
 import type { CustomItemMode } from './lib/types';
 import { gradeAnswer, questionTypeOf } from './lib/exam';
 import * as store from './lib/storage';
+import { tutorialProgress } from './lib/tutorialProgress';
 import * as ai from './lib/aiReview';
 import * as theme from './lib/theme';
 import type { AiState } from './components/PracticeStage';
@@ -880,8 +881,9 @@ export default function App() {
   /* ---------- 머리에 보이는 지표 ---------- */
 
   const streak = store.getStreak();
-  const doneCount = ALL_ITEMS.filter((it) => store.isDone(it.id)).length;
-  const todoCount = ALL_ITEMS.length - doneCount;
+  /* v3.5.3 — 머리·서랍의 진도도 튜토리얼 레슨 기준 (옛 300문장 기준을 걷어냈다) */
+  const tut = tutorialProgress();
+  const todoLessons = Math.max(0, tut.total - tut.done);
 
   if (showBoot || contentState.status === 'idle' || contentState.status === 'loading') {
     return <LoadingScreen leaving={bootLeaving} />;
@@ -909,8 +911,8 @@ export default function App() {
         <Header
           view={st.view}
           streak={streak}
-          done={doneCount}
-          total={ALL_ITEMS.length}
+          lessonDone={tut.done}
+          lessonTotal={tut.total}
           menuBtnRef={menuBtnRef}
           menuOpen={sideOpen}
           onOpenMenu={() => setSideOpen(true)}
@@ -1089,7 +1091,7 @@ export default function App() {
         <SidePanel
           view={st.view}
           streak={streak}
-          todoCount={todoCount}
+          todoLessons={todoLessons}
           examCount={examLog.length}
           tutorialCount={tutorialLog.length}
           onClose={closeSide}

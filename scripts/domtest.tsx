@@ -10,6 +10,7 @@ import { examQuestionsFor, TOUR_EXAM, FEEL_EXAM } from '../src/data/exam-bank';
 import { createCustomCategory, createCustomSong } from '../src/lib/customSongs';
 import { dashboardSummary } from '../src/lib/dashboard';
 import { tutorialProgress } from '../src/lib/tutorialProgress';
+import { lessonLevel } from '../src/lib/lessonLevel';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
 import * as content from '../src/lib/contentStore';
@@ -68,6 +69,7 @@ export const api = {
   patternQuestions,
   dashboardSummary,
   tutorialProgress,
+  lessonLevel,
 };
 
 /** 시험이 가짜 계정 서버를 끼우고, 저장 공간이 사람별로 나뉘는지 들여다보는 통로 */
