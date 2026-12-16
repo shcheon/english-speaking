@@ -161,6 +161,19 @@ async function answerQuiz(card) {
   return { qid, q, options };
 }
 
+/**
+ * 지금 화면에 보이는 대화 세트 (v3.5.6)
+ * — 레슨에 들어올 때 시작 세트가 무작위라, 0번이 아니라 장면 제목으로 찾는다.
+ */
+const shownSet = (lesson) => {
+  const sets = api.lessonSets(lesson);
+  const title = text(document.querySelector('#tab-course .scene-title') || document.querySelector('.scene-title'));
+  return sets.find((s) => s.title.replace(/\s+/g, ' ').trim() === title) || sets[0];
+};
+/** 대사 한 줄의 화자 이름 — 그 세트의 역할 이름 */
+const speakerOf = (set, line) => (line.who === 'B' ? set.roles.b : set.roles.a);
+const sceneTitleNow = () => text(document.querySelector('.scene-title'));
+
 (async () => {
   mount(document.getElementById('root'));
   await sleep(1400);
@@ -415,16 +428,16 @@ async function answerQuiz(card) {
   /* ---------- 6-0. 말풍선을 누르면 그 말풍선 안에만 한국어 (v2.9.1) ---------- */
   const bubbles = () => all('.turn-dialog .bubble');
   const koNow = () => all('.turn-dialog .bubble-ko').map(text);
-  const hotelSet0 = api.lessonSets(hotelLesson)[0];
+  const hotelSetNow = shownSet(hotelLesson);
   check('말풍선마다 ‘해설’ 힌트', bubbles().length === 2 && bubbles().every((b) => b.querySelector('.bubble-ko-hint') && text(b.querySelector('.bubble-ko-hint')) === '해설'), bubbles().map((b) => text(b.querySelector('.bubble-ko-hint'))).join(','));
   check('말풍선은 누를 수 있는 단추', bubbles().every((b) => b.getAttribute('role') === 'button' && b.getAttribute('tabindex') === '0' && b.getAttribute('aria-expanded') === 'false'), bubbles().map((b) => b.getAttribute('role') + '/' + b.getAttribute('tabindex')).join(','));
   await click(bubbles()[0]);
-  check('말풍선 클릭 → 그 말풍선에만 한국어', koNow().length === 1 && koNow()[0] === hotelSet0.dialog[0].ko, koNow().join(' | '));
+  check('말풍선 클릭 → 그 말풍선에만 한국어', koNow().length === 1 && koNow()[0] === hotelSetNow.dialog[0].ko, koNow().join(' | '));
   check('연 말풍선만 aria-expanded', bubbles()[0].getAttribute('aria-expanded') === 'true' && !bubbles()[1].querySelector('.bubble-ko'), String(bubbles()[0].getAttribute('aria-expanded')));
   await click(bubbles()[0]);
   check('다시 클릭 → 한국어 숨김', all('.turn-dialog .bubble-ko').length === 0, koNow().join(' | '));
   await click(bubbles()[1]);
-  check('다른 말풍선은 따로 열린다', koNow().length === 1 && koNow()[0] === hotelSet0.dialog[1].ko, koNow().join(' | '));
+  check('다른 말풍선은 따로 열린다', koNow().length === 1 && koNow()[0] === hotelSetNow.dialog[1].ko, koNow().join(' | '));
   await click(bubbles()[0]);
   check('두 말풍선을 각각 열 수 있다', all('.turn-dialog .bubble-ko').length === 2, koNow().join(' | '));
 
@@ -651,8 +664,13 @@ async function answerQuiz(card) {
   check('느낌·경험 카테고리 이름', has('감정 흐름') && has('아쉬움') && has('주제 전환'));
   await click(btn('아쉬움', document.querySelector('.cat-grid')));
   const mixed = api.feelLessons.find((l) => l.id === 'feel-mixed');
-  check('아쉬움 → 개념 대화', !!document.querySelector('.scene-art') && has(mixed.title.slice(0, 10)), text(document.querySelector('.scene-title')));
-  check('아쉬움 첫 대사 이름 = Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')) === 'Mina(동료)', text(document.querySelector('.turn-dialog .bubble-who')));
+  const mixedNow = shownSet(mixed);
+  check(
+    '아쉬움 → 개념 대화',
+    !!document.querySelector('.scene-art') && api.lessonSets(mixed).some((s) => s.title.replace(/\s+/g, ' ').trim() === sceneTitleNow()),
+    sceneTitleNow(),
+  );
+  check('아쉬움 첫 대사 이름 = 세트의 첫 화자', text(document.querySelector('.turn-dialog .bubble-who')) === speakerOf(mixedNow, mixedNow.dialog[0]), text(document.querySelector('.turn-dialog .bubble-who')));
   await click(btn('Next'));
   check('아쉬움 다음 대사 = 나', all('.turn-dialog .bubble-who').map(text).indexOf('나') >= 0, all('.turn-dialog .bubble-who').map(text).join(','));
 
@@ -1830,6 +1848,46 @@ async function answerQuiz(card) {
     /display\s*:\s*flex/.test(logHeadBlock) && /flex-wrap\s*:\s*wrap/.test(logTagsBlock) && /min-width\s*:\s*0/.test(logTagsBlock),
     logHeadBlock.slice(0, 80) + ' / ' + logTagsBlock.slice(0, 80),
   );
+
+  /* ---------- 19. v3.5.6 — 레슨에 들어올 때 대화를 무작위로 고른다 ---------- */
+  /* 단위 — pickSetIndex: 0번 고정이 아니라 균등 무작위, 직전 세트는 피한다 */
+  const avoidPicks = Array.from({ length: 400 }, () => api.pickSetIndex(12, 3));
+  check('pickSetIndex — 직전 세트(3번)는 다시 고르지 않는다', avoidPicks.every((n) => n !== 3), Array.from(new Set(avoidPicks)).sort((a, b) => a - b).join(','));
+  check('pickSetIndex — 0 ~ total-1 범위의 정수', avoidPicks.every((n) => Number.isInteger(n) && n >= 0 && n < 12), String(avoidPicks.slice(0, 8)));
+  check('pickSetIndex — 11가지 세트가 골고루 나온다', new Set(avoidPicks).size === 11, String(new Set(avoidPicks).size));
+  check('pickSetIndex — 세트가 0~1개면 0번', api.pickSetIndex(0) === 0 && api.pickSetIndex(1, 0) === 0, String(api.pickSetIndex(1, 0)));
+
+  /* 화면 — 호텔 카테고리를 다시 눌러도 늘 0번이 아니라 다른 대화로 시작 */
+  await goTo('튜토리얼 학습');
+  await click(all('#tab-course .stepper .step-btn')[0]);
+  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  const hotelCard = () => Array.from(document.querySelectorAll('#tab-course .cat-card')).find((c) => text(c).indexOf('호텔 체크인') >= 0);
+  const hotelLessonNow = api.findLesson('tour', 'hotel', 'home');
+  const hotelNowSets = api.lessonSets(hotelLessonNow);
+  const enterTitles = [];
+  for (let i = 0; i < 8; i += 1) {
+    if (text(document.querySelector('.step-unit.is-now .step-lb')) !== '카테고리') await click(all('#tab-course .stepper .step-btn')[1]);
+    await click(hotelCard());
+    enterTitles.push(sceneTitleNow());
+    if (i === 0) check('카테고리를 고르면 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
+  }
+  check(
+    '들어올 때마다 늘 0번 대화로 시작하지는 않는다',
+    enterTitles.some((t) => t !== hotelNowSets[0].title.replace(/\s+/g, ' ').trim()),
+    enterTitles.join(' / '),
+  );
+  let enterRepeat = 0;
+  for (let i = 1; i < enterTitles.length; i += 1) if (enterTitles[i] === enterTitles[i - 1]) enterRepeat += 1;
+  check('같은 카테고리를 다시 눌러도 직전 대화와 다르다', enterRepeat === 0, enterRepeat + '회 겹침 · ' + enterTitles.join(' / '));
+  check('무작위로 골라도 그 레슨의 세트 중 하나', hotelNowSets.some((s) => s.title.replace(/\s+/g, ' ').trim() === sceneTitleNow()), sceneTitleNow());
+
+  /* 단계를 오가도 고른 대화는 그대로 — 다이얼로그 → 연습 → 실전 → 다이얼로그 */
+  const keepTitle = sceneTitleNow();
+  await click(all('#tab-course .stepper .step-btn')[3]);
+  await click(all('#tab-course .stepper .step-btn')[4]);
+  await click(all('#tab-course .stepper .step-btn')[2]);
+  check('연습·실전을 다녀와도 같은 대화 세트', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그' && sceneTitleNow() === keepTitle, keepTitle + ' → ' + sceneTitleNow());
+  check('레슨에 다시 들어와도 대화 진행은 처음부터', /^1 \/ \d+$/.test(text(document.querySelector('.dialog-progress'))), text(document.querySelector('.dialog-progress')));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

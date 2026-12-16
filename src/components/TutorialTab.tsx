@@ -5,6 +5,7 @@ import {
   lessonSets,
   meSide,
   modeHasBuiltin,
+  pickSetIndex,
   OPIC_SITUATIONS_NEW,
   TUTORIAL_MODES,
   TUTORIAL_SOON_NOTE,
@@ -175,7 +176,15 @@ export default function TutorialTab({
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
   const sets: TutorialVariant[] = useMemo(() => (lesson ? lessonSets(lesson) : []), [lesson]);
+  /**
+   * 지금 보여 주는 대화 세트. v3.5.6 — 레슨에 들어올 때마다 늘 0번이 아니라
+   * 사용 가능한 세트(레슨 + variants + 내가 추가한 다이얼로그) 중 무작위로 하나를 고른다.
+   */
   const [setIdx, setSetIdx] = useState(0);
+  /** 같은 카테고리 카드를 다시 눌러도 새 대화로 시작하게 하는 신호 (v3.5.6) */
+  const [enterSeq, setEnterSeq] = useState(0);
+  /** 마지막으로 고른 세트 — 같은 레슨을 다시 열 때 그 번호를 피하려고 (v3.5.6) */
+  const lastSet = useRef<{ lessonId: string; idx: number } | null>(null);
   /** 내 다이얼로그 추가 팝업 (v3.1.0 · 모든 모드 v3.2.0) */
   const [addOpen, setAddOpen] = useState(false);
   /** + 를 눌렀을 때 뜨는 두 갈래 (새 카테고리 / 이 카테고리에 다이얼로그) — v3.3.0 */
@@ -217,7 +226,12 @@ export default function TutorialTab({
   const lessonId = lesson ? lesson.id : '';
   useEffect(() => {
     const focus = focusSetId ? sets.findIndex((set) => set.id === focusSetId) : -1;
-    setSetIdx(focus >= 0 ? focus : 0);
+    /* v3.5.6 — 방금 만든 항목(focusSetId)이 아니면 새 레슨마다 무작위 세트로 시작한다.
+       같은 레슨을 다시 열었을 때는 직전 세트를 피해 또 같은 대화가 나오지 않게 한다. */
+    const avoid = lastSet.current && lastSet.current.lessonId === lessonId ? lastSet.current.idx : undefined;
+    const pick = focus >= 0 ? Math.min(focus, sets.length - 1) : pickSetIndex(sets.length, avoid);
+    setSetIdx(pick);
+    lastSet.current = { lessonId, idx: pick };
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
@@ -226,7 +240,15 @@ export default function TutorialTab({
     setAsk(null);
     // 방금 만든 항목(focusSetId)이 있으면 그 세트를 펼친다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonId, focusSetId]);
+  }, [lessonId, focusSetId, enterSeq]);
+
+  /**
+   * 레슨을 새로 연다 (v3.5.6) — 카테고리 카드를 고를 때마다 새 대화 세트로 시작한다.
+   * 이미 그 카테고리면 lessonId 가 그대로라 enterSeq 로 위 효과를 한 번 더 돌린다.
+   */
+  const enterLesson = (nextCatId: string) => {
+    if (nextCatId === catId) setEnterSeq((n) => n + 1);
+  };
 
   /** 말풍선 하나가 열려 있는지 — 누를 때마다 뒤집힌다 (한글 + 배울 점) */
   const openOf = (i: number) => Boolean(lineOpen[i]);
@@ -336,12 +358,11 @@ export default function TutorialTab({
   const switchSet = () => {
     if (sets.length < 2) return;
     stopPlay();
-    setSetIdx((prev) => {
-      const now = Math.min(prev, sets.length - 1);
-      const others: number[] = [];
-      for (let i = 0; i < sets.length; i += 1) if (i !== now) others.push(i);
-      return others[Math.floor(Math.random() * others.length)] ?? now;
-    });
+    const now = Math.min(setIdx, sets.length - 1);
+    const next = pickSetIndex(sets.length, now);
+    setSetIdx(next);
+    /* 다음에 이 레슨을 다시 열 때도 방금 본 세트는 피한다 (v3.5.6) */
+    lastSet.current = { lessonId, idx: next };
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
@@ -445,6 +466,7 @@ export default function TutorialTab({
         type="button"
         className={'cat-card' + (mine ? ' is-mine' : '') + (c.shared ? ' is-shared' : '') + (catId === c.id ? ' is-on' : '')}
         onClick={() => {
+          enterLesson(c.id);
           onCat(c.id);
           /* 빈 카테고리(다이얼로그 0개)를 누르면 그 카테고리에 다이얼로그를 넣는 팝업을 연다 */
           const empties = mode ? customItemCountFor(mode, c.id) : 0;
@@ -773,7 +795,10 @@ export default function TutorialTab({
                 key={s.id}
                 type="button"
                 className={'course-pick' + (sitId === s.id ? ' is-on' : '')}
-                onClick={() => onSit(s.id)}
+                onClick={() => {
+                  if (s.id === sitId) setEnterSeq((n) => n + 1);
+                  onSit(s.id);
+                }}
               >
                 <span aria-hidden="true">{s.icon}</span> {s.label}
               </button>

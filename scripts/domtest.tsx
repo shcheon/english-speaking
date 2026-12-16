@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from '../src/App';
 import { buildContentRows } from '../content/rows';
-import { findLesson, lessonSets, lessonsForMode, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, MOVIE_CATEGORIES, ANIME_CATEGORIES, FAIRYTALE_CATEGORIES, type TutorialModeId } from '../src/data/tutorial';
+import { findLesson, lessonSets, lessonsForMode, pickSetIndex, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, MOVIE_CATEGORIES, ANIME_CATEGORIES, FAIRYTALE_CATEGORIES, type TutorialModeId } from '../src/data/tutorial';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/opic-meta';
 import { lineNote } from '../src/lib/line-note';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
@@ -39,6 +39,7 @@ export const api = {
   tutorialSoonModes: TUTORIAL_SOON_MODES,
   tutorialSoonNote: TUTORIAL_SOON_NOTE,
   lessonSets,
+  pickSetIndex,
   tourLessons: lessonsForMode('tour'),
   feelLessons: lessonsForMode('feel'),
   opicLessons: () => lessonsForMode('opic'),

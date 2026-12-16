@@ -402,6 +402,20 @@ export function lessonSets(lesson: TutorialLesson): TutorialVariant[] {
   return [base, ...(lesson.variants || [])];
 }
 
+/**
+ * 새로 들어온 레슨에서 첫 대화 세트를 고른다 (v3.5.6)
+ * — 늘 0번(첫 세트)에서 시작하던 것을 균등 무작위로 바꾸고,
+ *   같은 레슨을 다시 열면 직전에 보던 세트는 피한다 (avoid).
+ */
+export function pickSetIndex(total: number, avoid?: number): number {
+  if (total <= 1) return 0;
+  const pick = Math.floor(Math.random() * total);
+  if (typeof avoid !== 'number' || pick !== avoid) return pick;
+  /* 겹치면 avoid 를 뺀 나머지에서 한 번 더 고른다 — 0..total-2 를 avoid 위로 밀어 올린다 */
+  const again = Math.floor(Math.random() * (total - 1));
+  return again >= avoid ? again + 1 : again;
+}
+
 /** 이 대화 세트에서 오른쪽(내 말풍선)이 어느 역할인지 — 세트가 정해 두었으면 그 값을 쓴다 */
 export function mySideOf(set: TutorialVariant): 'A' | 'B' {
   return set.mySide || meSide(set.roles);
