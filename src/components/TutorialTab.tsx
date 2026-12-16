@@ -997,6 +997,8 @@ export default function TutorialTab({
               ? '✓ 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
               : undefined
           }
+          doneLabel={lesson && isTutDone(lesson.id) ? '✓ 학습 완료' : undefined}
+          celebrate={!!lesson && isTutDone(lesson.id)}
           hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
           ai={ai}
           onAiReview={onAiReview}

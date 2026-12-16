@@ -18,6 +18,10 @@
   --red-soft: #FFE9EE;
   --border: #E5E8EB;
   --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  /* v3.5.4 — ☰ 메뉴 단추 바탕·그림자. 기기 설정(prefers-color-scheme)이 아니라
+     지금 화면 테마(html[data-theme])를 따라간다. */
+  --menu-bg: rgba(255, 255, 255, 0.94);
+  --menu-shadow: 0 2px 12px rgba(25, 31, 40, 0.1);
   --radius: 20px;
   --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
 }
@@ -45,6 +49,8 @@
   --red-soft: #FFE9EE;
   --border: #E5E8EB;
   --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  --menu-bg: rgba(255, 255, 255, 0.94);
+  --menu-shadow: 0 2px 12px rgba(25, 31, 40, 0.1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -67,6 +73,8 @@
   --red-soft: rgba(251, 113, 133, 0.16);
   --border: #2B313D;
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --menu-bg: rgba(27, 31, 39, 0.94);
+  --menu-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 /* 고른 값이 없을 때만 기기 설정을 따른다 (화이트를 골랐으면 기기가 다크여도 화이트) */
 @media (prefers-color-scheme: dark) {
@@ -90,6 +98,8 @@
     --red-soft: rgba(251, 113, 133, 0.16);
     --border: #2B313D;
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --menu-bg: rgba(27, 31, 39, 0.94);
+    --menu-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -578,33 +588,35 @@ html, body {
   border-radius: 50%;
   padding: 0;
   cursor: pointer;
-  border: 0;
-  background: rgba(255, 255, 255, 0.94);
+  /* iOS Safari 기본 button 모양(회색 바탕·검정 글자)을 끄고 테마 색을 그대로 쓴다 */
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  border: 1px solid var(--border);
+  background: var(--menu-bg);
   color: var(--ink);
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 12px rgba(25, 31, 40, 0.1);
+  box-shadow: var(--menu-shadow);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   transition: transform 0.16s ease, background 0.16s ease;
 }
 
-@media (prefers-color-scheme: dark) {
-  .menu-btn {
-    background: rgba(27, 31, 39, 0.94);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-  }
-}
-
+/* v3.5.4 — 바탕·그림자·아이콘 색은 :root 테마 토큰(--menu-bg · --menu-shadow · --ink)을
+   그대로 쓴다. 기기 다크 모드(prefers-color-scheme)만 보던 규칙을 없애
+   화이트 모드인데 ☰ 만 까맣게 보이던 문제를 막는다. */
 .menu-btn:active {
   transform: scale(0.94);
   background: var(--surface-alt);
+  color: var(--ink);
 }
 
 .menu-btn svg {
   width: 17px;
   height: 17px;
   display: block;
+  color: inherit;
 }
 
 /* ---------- 화면 전환 (fade-in) ---------- */
@@ -2408,8 +2420,10 @@ html, body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .seg-btn.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+/* v3.5.4 — 다크는 고른 테마([data-theme=dark])일 때도, 기기 설정일 때도 같은 값을 쓴다 */
+:root[data-theme="dark"] .seg-btn.is-on { background: var(--surface-alt); box-shadow: none; }
 @media (prefers-color-scheme: dark) {
-  .seg-btn.is-on { background: var(--surface-alt); box-shadow: none; }
+  :root:not([data-theme]) .seg-btn.is-on { background: var(--surface-alt); box-shadow: none; }
 }
 .review-note { margin: 0 0 9px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
 
@@ -2846,11 +2860,15 @@ html, body {
 .oa-a { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: break-word; }
 .oa-meta { margin: 3px 0 0; font-size: 10.5px; color: var(--ink-muted); }
 
+:root[data-theme="dark"] .dr-account { background: var(--surface-alt); }
+:root[data-theme="dark"] .share-switch { background: var(--surface); }
+:root[data-theme="dark"] .share-knob { background: #F2F4F6; }
+:root[data-theme="dark"] .others-sum > div { background: var(--surface-alt); }
 @media (prefers-color-scheme: dark) {
-  .dr-account { background: var(--surface-alt); }
-  .share-switch { background: var(--surface); }
-  .share-knob { background: #F2F4F6; }
-  .others-sum > div { background: var(--surface-alt); }
+  :root:not([data-theme]) .dr-account { background: var(--surface-alt); }
+  :root:not([data-theme]) .share-switch { background: var(--surface); }
+  :root:not([data-theme]) .share-knob { background: #F2F4F6; }
+  :root:not([data-theme]) .others-sum > div { background: var(--surface-alt); }
 }
 
 /* ====================================================================
@@ -2964,10 +2982,13 @@ html, body {
 .dash-guest-acts { display: flex; gap: 8px; }
 .dash-guest-acts .btn { flex: 1 1 0; padding: 9px 10px; font-size: 12.5px; }
 
+:root[data-theme="dark"] .dash-review-ico { background: var(--blue-soft); }
+:root[data-theme="dark"] .dash-fill { background: var(--blue); }
+:root[data-theme="dark"] .dash-fill.is-purple { background: var(--purple); }
 @media (prefers-color-scheme: dark) {
-  .dash-review-ico { background: var(--blue-soft); }
-  .dash-fill { background: var(--blue); }
-  .dash-fill.is-purple { background: var(--purple); }
+  :root:not([data-theme]) .dash-review-ico { background: var(--blue-soft); }
+  :root:not([data-theme]) .dash-fill { background: var(--blue); }
+  :root:not([data-theme]) .dash-fill.is-purple { background: var(--purple); }
 }
 
 /* ==========================================================================
@@ -3129,9 +3150,11 @@ html, body {
 .exam-q-ko { margin-top: 12px; font-size: 12.5px; line-height: 1.55; }
 .exam-q-block { padding-bottom: 2px; }
 
+:root[data-theme="dark"] .course-stepbar { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.6); }
+:root[data-theme="dark"] .bubble-note { background: rgba(77, 150, 255, 0.14); }
 @media (prefers-color-scheme: dark) {
-  .course-stepbar { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.6); }
-  .bubble-note { background: rgba(77, 150, 255, 0.14); }
+  :root:not([data-theme]) .course-stepbar { box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.6); }
+  :root:not([data-theme]) .bubble-note { background: rgba(77, 150, 255, 0.14); }
 }
 
 /* ==================== v3.0.0 — 콘텐츠 안내 · 노래 잠금 ==================== */
@@ -3475,11 +3498,15 @@ html, body {
   font-size: 12px;
   cursor: pointer;
 }
+:root[data-theme="dark"] .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
+:root[data-theme="dark"] .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
+:root[data-theme="dark"] .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
+:root[data-theme="dark"] .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
 @media (prefers-color-scheme: dark) {
-  .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
-  .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
-  .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
-  .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
+  :root:not([data-theme]) .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
+  :root:not([data-theme]) .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
+  :root:not([data-theme]) .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
+  :root:not([data-theme]) .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
 }
 
 .settings-list {
@@ -3664,4 +3691,89 @@ html, body {
    좌우를 6px 로 맞춰 양쪽 23px — 대화 목록이 상자 안에서 좌우 같은 여백을 갖는다. */
 .turn-dialog.is-scroll {
   padding: 3px 6px;
+}
+
+/* ==========================================================================
+   v3.5.4 — 🎉 학습 완료! 축하 배너 (튜토리얼 실전 답변 제출 직후)
+   화면 가운데에 카드가 튀어 오르 듯 나타났다가 2.8초 뒤 사라진다.
+   바탕·글자는 테마 토큰을 써서 화이트·다크 모드 모두에서 대비가 살아난다.
+   ========================================================================== */
+.done-cheer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+.done-cheer-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.done-cheer-confetti i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cheerFall 1.9s ease-in both;
+}
+.done-cheer-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 220px;
+  max-width: 300px;
+  padding: 20px 26px 18px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.45), 0 0 0 4px var(--blue-soft);
+  text-align: center;
+  animation: cheerPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both, cheerOut 0.35s ease 2.35s forwards;
+}
+.done-cheer-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+  animation: cheerBounce 0.9s ease 0.1s both;
+}
+.done-cheer-title {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--blue-ink);
+}
+.done-cheer-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+@keyframes cheerPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.72); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cheerOut {
+  to { opacity: 0; transform: translateY(-12px) scale(0.96); }
+}
+@keyframes cheerBounce {
+  0% { transform: scale(0.4) rotate(-12deg); }
+  50% { transform: scale(1.18) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes cheerFall {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(58vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-cheer-card,
+  .done-cheer-emoji,
+  .done-cheer-confetti i { animation: none; }
+  .done-cheer-confetti { display: none; }
 }

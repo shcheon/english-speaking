@@ -609,6 +609,15 @@ async function answerQuiz(card) {
   /* v3.5.2 — 실전 답변까지 내면 그 레슨은 학습 완료 (레슨 하나 = 1개, 중복 없음) */
   check('튜토리얼 실전 제출 → 학습 완료 저장', ls.getItem('eng_tut_done_' + hotelLesson.id) === '1', String(ls.getItem('eng_tut_done_' + hotelLesson.id)));
   check('완료 표시 — 실전 결과에 학습 완료 안내', has('이 레슨을 학습 완료로 저장했어요'), text(document.querySelector('#tab-course .exam-result')).slice(0, 90));
+  /* v3.5.4 — 제출 직후 🎉 학습 완료! 축하 배너 + 답변 버튼 표기 '✓ 학습 완료' */
+  const tutCheer = document.querySelector('#tab-course .done-cheer');
+  check('축하 배너 — 🎉 학습 완료! 표시', !!tutCheer && text(tutCheer).indexOf('🎉') >= 0 && text(tutCheer).indexOf('학습 완료!') >= 0, text(tutCheer).slice(0, 60));
+  check('축하 배너 — 색종이 조각 12개', !!tutCheer && tutCheer.querySelectorAll('.done-cheer-confetti i').length === 12, tutCheer ? String(tutCheer.querySelectorAll('.done-cheer-confetti i').length) : 'none');
+  check('축하 배너 — 카드 · 안내 문구', !!tutCheer && !!tutCheer.querySelector('.done-cheer-card') && text(tutCheer).indexOf('이 레슨을 모두 마쳤어요') >= 0, tutCheer ? text(tutCheer.querySelector('.done-cheer-card')) : 'none');
+  const tutSubmitBtn = btn('학습 완료', document.querySelector('#tab-course .practice-stage'));
+  check('제출 뒤 답변 버튼 표기 = ✓ 학습 완료', !!tutSubmitBtn && text(tutSubmitBtn) === '✓ 학습 완료' && tutSubmitBtn.disabled, tutSubmitBtn ? text(tutSubmitBtn) : 'none');
+  const cssNow = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
+  check('CSS — 축하 배너 테마 토큰 + 튀어오름/사라짐 애니메이션 (v3.5.4)', /\.done-cheer-card\s*\{[^}]*background:\s*var\(--surface\)/.test(cssNow) && /\.done-cheer-title\s*\{[^}]*color:\s*var\(--blue-ink\)/.test(cssNow) && /@keyframes cheerPop/.test(cssNow) && /@keyframes cheerOut/.test(cssNow), 'cheer css');
   check('같은 레슨은 두 번 세지 않는다', storageApi.markTutDone(hotelLesson.id) === false && api.tutorialProgress().done === 1, JSON.stringify(api.tutorialProgress()));
   check('학습 완료는 진행율에 반영', api.tutorialProgress().done === 1 && api.tutorialProgress().total > 1, JSON.stringify(api.tutorialProgress()).slice(0, 120));
   /* v3.4.0 — 제출 직후에는 저장 확인과 ✨ AI에게 검토 받기 버튼만. 3단 상자는 AI 검토를 받아야 나온다 */
@@ -1723,6 +1732,21 @@ async function answerQuiz(card) {
     /\.turn-dialog \.bubble-row\s*\{[^}]*align-items:\s*flex-start/i.test(css),
     'bubble-row align'
   );
+
+  /* ---------- 17. v3.5.4 — ☰ 메뉴 버튼 색상이 화면 테마(라이트·다크)를 따른다 ---------- */
+  const menuBlock = (/\.menu-btn\s*\{([^}]*)\}/.exec(css) || [null, ''])[1];
+  check('CSS — ☰ 바탕 = 테마 변수 --menu-bg (v3.5.4)', /background\s*:\s*var\(--menu-bg\)/.test(menuBlock), menuBlock.slice(0, 80));
+  check('CSS — ☰ 아이콘 색 = 테마 변수 --ink (v3.5.4)', /(?:^|[;\s])color\s*:\s*var\(--ink\)/.test(menuBlock), 'color');
+  check('CSS — ☰ iOS Safari 기본 button 모양 끄기 (v3.5.4)', /-webkit-appearance\s*:\s*none/.test(menuBlock) && /(?:^|[;\s])appearance\s*:\s*none/.test(menuBlock), 'appearance');
+  const lightTokens = (css.match(/:root\[data-theme="light"\]\s*\{([^}]*)\}/) || [null, ''])[1];
+  const darkTokens = (css.match(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/) || [null, ''])[1];
+  check('CSS — 라이트 테마 --menu-bg 흰 바탕 (v3.5.4)', /--menu-bg\s*:\s*rgba\(255,\s*255,\s*255/.test(lightTokens), 'light --menu-bg');
+  check('CSS — 라이트 테마 --ink 어두운 글자 (v3.5.4)', /--ink\s*:\s*#191F28/i.test(lightTokens), 'light --ink');
+  check('CSS — 다크 테마 --menu-bg 어두운 바탕 (v3.5.4)', /--menu-bg\s*:\s*rgba\(27,\s*31,\s*39/.test(darkTokens), 'dark --menu-bg');
+  check('CSS — 다크 테마 --ink 밝은 글자 (v3.5.4)', /--ink\s*:\s*#F2F4F6/i.test(darkTokens), 'dark --ink');
+  const darkMediaBlocks = css.match(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}/g) || [];
+  check('CSS — ☰ 규칙이 기기 다크 모드에만 매여 있지 않음 (v3.5.4)', darkMediaBlocks.length > 0 && darkMediaBlocks.every((b) => b.indexOf('.menu-btn') < 0), 'media .menu-btn');
+  check('CSS — 다크 미디어 규칙은 고른 테마가 없는 기기에만 (v3.5.4)', darkMediaBlocks.length > 0 && darkMediaBlocks.every((b) => b.indexOf(':root:not([data-theme])') >= 0), 'scope');
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

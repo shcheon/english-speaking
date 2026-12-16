@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import TranslateHelper from './TranslateHelper';
 import AiReviewBox from './AiReviewBox';
 import { API_KEY_URL } from '../lib/aiReview';
@@ -24,6 +24,10 @@ interface PracticeStageProps {
   onSpeak: (text: string, rate: number) => void;
   /** 제출 뒤 저장 안내 한 줄 */
   savedNote?: string;
+  /** 제출한 뒤 버튼에 보여 줄 완료 문구 — 없으면 '제출 완료 ✓' (v3.5.4 — 튜토리얼은 '✓ 학습 완료') */
+  doneLabel?: string;
+  /** 튜토리얼 실전을 마치면 🎉 학습 완료! 축하 배너를 잠깐 보여 준다 (v3.5.4) */
+  celebrate?: boolean;
   /** '🔄 질문 바꾸기' — 지금 카테고리의 다른 질문으로 (v3.3.0) */
   onChangeQuestion?: () => void;
   /** 남은 질문 수 — 버튼 옆 작은 글씨 (없으면 안 보인다) */
@@ -60,6 +64,8 @@ export default function PracticeStage({
   onSubmit,
   onSpeak,
   savedNote,
+  doneLabel,
+  celebrate,
   onChangeQuestion,
   questionCount,
   ai,
@@ -72,6 +78,16 @@ export default function PracticeStage({
   const [showQKo, setShowQKo] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
+
+  /* v3.5.4 — 튜토리얼 실전 답변을 제출하면 🎉 학습 완료! 축하 배너를 2.8초 동안 띄운다.
+     celebrate 가 false → true 로 바뀌는 순간(제출 직후) 한 번만 나타난다. */
+  const [showCheer, setShowCheer] = useState(false);
+  useEffect(() => {
+    if (!celebrate) return;
+    setShowCheer(true);
+    const timer = window.setTimeout(() => setShowCheer(false), 2800);
+    return () => window.clearTimeout(timer);
+  }, [celebrate]);
 
   /** 복사가 막힌 브라우저(아이폰 사파리 밖 등)에서는 프롬프트를 그대로 보여 준다 */
   const copyPrompt = async () => {
@@ -146,7 +162,7 @@ export default function PracticeStage({
       />
 
       <button className="btn primary full" type="button" onClick={onSubmit} disabled={submitted}>
-        {submitted ? '제출 완료 ✓' : '답변 제출하고 기록에 남기기'}
+        {submitted ? doneLabel ?? '제출 완료 ✓' : '답변 제출하고 기록에 남기기'}
       </button>
 
       <TranslateHelper
@@ -210,6 +226,42 @@ export default function PracticeStage({
       ) : null}
 
       {children}
+
+      {showCheer ? (
+        <div className="done-cheer" role="status" aria-live="polite">
+          <div className="done-cheer-confetti" aria-hidden="true">
+            {CHEER_CONFETTI.map((p, i) => (
+              <i
+                key={i}
+                style={{ left: p.x + '%', background: p.c, animationDelay: p.d + 's' }}
+              />
+            ))}
+          </div>
+          <div className="done-cheer-card">
+            <span className="done-cheer-emoji" aria-hidden="true">
+              🎉
+            </span>
+            <b className="done-cheer-title">학습 완료!</b>
+            <span className="done-cheer-sub">이 레슨을 모두 마쳤어요</span>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
+
+/** v3.5.4 — 🎉 학습 완료! 축하 배너의 색종이 조각 12개 (왼쪽 위치 % · 색 · 시작 지연) */
+const CHEER_CONFETTI = [
+  { x: 6, d: 0.0, c: '#3182F6' },
+  { x: 14, d: 0.18, c: '#F59E0B' },
+  { x: 23, d: 0.05, c: '#00B386' },
+  { x: 32, d: 0.26, c: '#7C3AED' },
+  { x: 41, d: 0.12, c: '#E11D48' },
+  { x: 50, d: 0.02, c: '#3182F6' },
+  { x: 58, d: 0.22, c: '#F59E0B' },
+  { x: 67, d: 0.09, c: '#00B386' },
+  { x: 76, d: 0.3, c: '#7C3AED' },
+  { x: 84, d: 0.14, c: '#E11D48' },
+  { x: 92, d: 0.06, c: '#3182F6' },
+  { x: 28, d: 0.34, c: '#FBBF24' },
+];

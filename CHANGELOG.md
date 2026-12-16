@@ -3,6 +3,20 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.5.4 — 2026-12-16
+
+**🎨 ☰ 메뉴 버튼 색상 수정 — 기기 설정이 아니라 화면 테마(화이트·다크)를 따르게 · iOS 기본 버튼 모양 제거**
+
+- [Fix] 상단 고정 ☰ 메뉴 버튼(.menu-btn) 바탕이 rgba(255, 255, 255, 0.94)로 박혀 있고, 다크 전환만 @media (prefers-color-scheme: dark)로 해 기기 설정에만 반응했다. 화면을 ☀️ 화이트 모드로 둬도 아이폰이 다크 모드면 ☰ 원이 #1B1F27로 까맣게 칠해지고 그 위 아이콘은 --ink(#191F28)라 검은 덩어리로 보였고, 반대로 🌙 다크 모드를 골라도 기기가 라이트면 흰 원 위 밝은 아이콘이 되어 거의 보이지 않았다 (src/index.css · 미니앱 index.html)
+- [Fix] :root · :root[data-theme="light"] · :root[data-theme="dark"] · @media (prefers-color-scheme: dark) :root:not([data-theme]) 에 --menu-bg(라이트 rgba(255,255,255,0.94) · 다크 rgba(27,31,39,0.94)) · --menu-shadow 토큰을 추가하고, .menu-btn 은 background: var(--menu-bg) · color: var(--ink) · border: 1px solid var(--border) · box-shadow: var(--menu-shadow) 로 화면 테마 토큰만 읽는다
+- [Fix] iOS Safari 기본 <button> 모양(회색 바탕·검정 글자)이 남지 않도록 .menu-btn 에 -webkit-appearance: none; appearance: none; font: inherit; 를 명시하고, 아이콘 SVG(stroke="currentColor")는 .menu-btn svg { color: inherit } 로 테마 글자색을 따라가게 했다
+- [UI] 머리·사이드 패널의 아이콘 단추(.head-icon · .icon-btn · .drawer-head .icon-btn)는 이미 var(--surface) · var(--ink-sub) · var(--border) 를 쓰고 있어 양쪽 테마 모두 그대로 대비가 살아난다 — 색 고정값 없음을 확인
+- [Fix] 기기 설정만 보던 나머지 다크 규칙 5묶음(.seg-btn.is-on · .dr-account/.share-switch/.share-knob/.others-sum > div · .dash-review-ico/.dash-fill · .course-stepbar/.bubble-note · .job-bar/.cat-edit-ask/.cat-shared-badge)도 :root[data-theme="dark"] 에 적용하고, 기기 설정용은 @media (prefers-color-scheme: dark) { :root:not([data-theme]) … } 로 한정해 화이트 모드를 골랐는데 어두운 규칙이 덮이던 문제를 없앴다 (src/index.css · 미니앱 index.html)
+- [Feat] 🎉 학습 완료! 축하 배너 — 튜토리얼 실전 답변을 제출하면 화면 가운데에 .done-cheer 레이어(카드 .done-cheer-card · 🎉 .done-cheer-emoji · 제목 .done-cheer-title '학습 완료!' · 안내 .done-cheer-sub '이 레슨을 모두 마쳤어요' · 색종이 12조각 .done-cheer-confetti i)가 cheerPop(튀어오름) · cheerBounce(🎉 바운스) 애니메이션으로 나타나고 2.35초 뒤 cheerOut 으로 사라진다(React 는 2.8초 타이머로 내림). 바탕 var(--surface) · 테두리 var(--border) · 제목 var(--blue-ink) · 안내 var(--ink-sub) 로 화이트·다크 모드 모두 대비가 살아나고, prefers-reduced-motion 에서는 색종이를 끄고 카드만 보여 준다 (components/PracticeStage.tsx celebrate · src/index.css · 미니앱 index.html doneCheerHtml)
+- [UI] 답변 제출 버튼 표기 — 튜토리얼 실전 제출이 끝나면 비활성 버튼이 '제출 완료 ✓' 대신 '✓ 학습 완료' 로 바뀐다. PracticeStage 새 프롭 doneLabel(기본 '제출 완료 ✓') 을 TutorialTab 이 lesson && isTutDone(lesson.id) ? '✓ 학습 완료' : undefined 로 넘기고, 실전 모드(exam)는 '제출 완료 ✓' 그대로 둔다 (components/PracticeStage.tsx · TutorialTab.tsx · 미니앱 practiceStageHtml doneLabel · tutStepFiveHtml)
+- [Test] scripts/dom-run.cjs 555항목 · tools/mini-english-dom-run.cjs 394항목 — .menu-btn 이 --menu-bg · --ink · appearance: none 을 쓰는지, 라이트/다크 --menu-bg·--ink 값, prefers-color-scheme 블록에 .menu-btn 규칙이 남아 있지 않은지 확인 + 🎉 학습 완료! 축하 배너(문구·색종이 12개·카드·테마 토큰·cheerPop/cheerOut)와 제출 뒤 버튼 '✓ 학습 완료' 표기 확인
+- [Infra] 버전 v3.5.4 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.5.3 — 2026-12-16
 
 **📊 레벨 카드를 튜토리얼 레슨 기준으로 — 레벨 · 다음 레벨까지 남은 레슨 · 머리·대시보드·다른 사람 기록까지 레슨 기준 통일**
