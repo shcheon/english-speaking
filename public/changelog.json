@@ -3,6 +3,22 @@
   "updated": "2026-12-16",
   "versions": [
     {
+      "version": "v3.5.2",
+      "date": "2026-12-16",
+      "title": "✅ 튜토리얼 학습 완료 처리 · 기록 화면 정리 — 튜토리얼 학습 진행율 · 접히는 맞힌 목록 · 메뉴 4칸",
+      "items": [
+        "[Feat] 튜토리얼 학습 완료 — 튜토리얼 5단계 실전 답변을 제출하면 그 레슨(mode + catId + sitId 의 lesson.id)을 eng_tut_done_<lesson.id> 로 남긴다. lib/storage markTutDone 이 중복 저장을 막고(같은 레슨은 1개), exportProgress·applyProgress 의 eng_tut_done(v3)로 계정에도 함께 올라간다 (lib/storage · App submitTutorial · components/TutorialTab)",
+        "[Feat] 기록 요약 진행 카드 — SITUATIONS 6상황 × 50문장 기준 '상황별 마스터 진행률' 대신 튜토리얼 레슨 기준 '튜토리얼 학습 진행율'로 교체. 전체 완료/전체(%) 막대 + 모드별(관광여행 · 느낌·경험 · OPIc · 노래 · 영화 · 애니메이션 · 동화) 완료/전체 줄로 실전까지 마친 레슨이 +1 로 잡힌다 (lib/tutorialProgress · components/StatsTab)",
+        "[UI] 실전 결과 문구 — 제출 직후 '✓ 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.' 를 savedNote 로 보여 주고, 저장 토스트도 완료/중복을 구분한다 (components/TutorialTab · App)",
+        "[UI] 맞힌 단어 · 맞힌 문장 패턴 카드 — 기본은 개수만 보이고, 제목 줄 버튼(.master-toggle, aria-expanded)을 누르면 그때 .master-list 전체(최대 12개)가 펼쳐지고 다시 누르면 접힌다. 화살표는 ▼/▲ (components/StatsTab · src/index.css · 미니앱 index.html)",
+        "[UI] 기록 요약에서 '자주 틀리는 약점' 카드 제거 — StatsTab 의 weak·onPracticeWeak 프롭, App 의 weakness·practiceWeak·WEAK_TARGET 연결, 미니앱 renderWeakCard·WEAK_TAG_*·feedbackTags 를 함께 지웠다 (components/StatsTab · App · 미니앱)",
+        "[UI] 사이드 메뉴 — 실전·복습을 학습 아래로 옮겨 ① 대시보드 ② 학습(튜토리얼 학습 · 단어 · 문장 패턴 · 실전 모드 · 표현 복습) ③ 기록 ④ 설정 네 칸으로 정리. 학습 칸 '보는 중' 표시가 exam·review 까지 포함한다 (components/SidePanel · 미니앱 드로어)",
+        "[Docs] 앱 소개·학습 방법 — 새 메뉴 구조 · 튜토리얼 학습 진행율 · 접히는 맞힌 목록으로 안내를 맞추고 약점 안내 문장을 삭제 (data/info)",
+        "[Test] scripts/dom-run.cjs 522항목 · tools/mini-english-dom-run.cjs 369항목 — 튜토리얼 실전 제출 → 학습 완료 저장과 중복 없음, 튜토리얼 학습 진행율 1/전체 반영, 맞힌 단어·패턴 접힘/펼침, 약점 카드 없음, 서랍 4칸과 학습 하위 5개 확인",
+        "[Infra] 버전 v3.5.2 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.5.1",
       "date": "2026-12-16",
       "title": "🔧 다이얼로그 왼쪽 말풍선 여백 — 대화 스크롤 상자의 좌우 안쪽 여백을 맞춤",

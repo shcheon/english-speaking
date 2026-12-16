@@ -339,7 +339,10 @@ html, body {
 .prog-row { margin-bottom: 11px; }
 .prog-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
 .prog-track { height: 8px; border-radius: 99px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+.prog-track-lg { height: 10px; }
 .prog-fill { height: 100%; background: var(--blue); border-radius: 99px; }
+.prog-note { margin: 0 0 10px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+.prog-total { margin-bottom: 13px; }
 .review-item {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2410,7 +2413,37 @@ html, body {
 }
 .review-note { margin: 0 0 9px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
 
-/* ---------- 내 기록: 맞힌 단어·패턴 목록 ---------- */
+/* ---------- 내 기록: 맞힌 단어·패턴 목록 (v3.5.2 — 눌렀을 때만 펼친다) ---------- */
+
+.master-card { padding-top: 13px; }
+
+/* 제목 줄 전체가 펼침/접힘 버튼 — 개수는 늘 보이고 목록만 열린다 */
+.master-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.master-toggle-title { font-size: 15px; font-weight: 800; }
+.master-toggle .master-count { margin-left: 2px; }
+.master-chev {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--ink-muted);
+  padding-left: 8px;
+}
+.master-toggle.is-open .master-chev { color: var(--blue); }
+
 .master-count { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-left: 4px; }
 .master-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .master-list li {

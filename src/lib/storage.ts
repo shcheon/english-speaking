@@ -66,6 +66,8 @@ const K_WORD_Q = 'eng_word_q_';
 const K_PATTERN_Q = 'eng_pattern_q_';
 /** 튜토리얼 5단계 실전 답변 */
 const K_TUTORIAL_LOG = 'eng_tutorial_log';
+/** 튜토리얼 학습 완료 — 실전 답변까지 낸 레슨 id (v3.5.2) */
+const K_TUT_DONE = 'eng_tut_done_';
 /** 내가 직접 추가한 노래 (v3.1.0) — 사용자별 칸에 저장되고 서버 progress 에도 함께 실린다 */
 const K_CUSTOM_SONGS = 'eng_custom_songs';
 
@@ -289,6 +291,24 @@ export function removeTutorialRecord(id: string): void {
   changed();
 }
 
+/* ---------- 튜토리얼 학습 완료 ----------
+   튜토리얼 5단계에서 실전 답변을 제출하면 그 레슨(mode+catId+sitId 의 lesson.id)을
+   학습 완료로 남긴다. 같은 레슨을 다시 제출해도 한 번만 센다. */
+
+export const isTutDone = (lessonId: string): boolean =>
+  Boolean(lessonId) && localStorage.getItem(K(K_TUT_DONE + lessonId)) === '1';
+
+/** 레슨 하나를 학습 완료로 남긴다 — 이미 완료였으면 false (중복 저장 방지) */
+export function markTutDone(lessonId: string): boolean {
+  if (!lessonId || isTutDone(lessonId)) return false;
+  localStorage.setItem(K(K_TUT_DONE + lessonId), '1');
+  changed();
+  return true;
+}
+
+/** 완료한 레슨 id 전부 */
+export const tutDoneIds = (): string[] => ownKeys(K_TUT_DONE).map((k) => k.slice((scope + K_TUT_DONE).length));
+
 /** ✨ AI에게 검토 받은 결과를 그 답변 한 건에 붙인다 (v3.4.0) */
 export function saveTutorialAiReview(id: string, review: AiReview): void {
   const list = loadTutorialLog();
@@ -442,6 +462,7 @@ export function resetProgress(): void {
         bare === K_TUTORIAL_LOG ||
         bare.indexOf(K_WORD_Q) === 0 ||
         bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare.indexOf(K_TUT_DONE) === 0 ||
         bare === 'eng_gen_saved' ||
         bare === 'eng_gen_recent' ||
         bare === 'eng_streak' ||
@@ -477,6 +498,8 @@ export interface ProgressBundle {
   eng_patterns_mastered: Record<string, QuizMark>;
   /** 튜토리얼 실전 답변 (최신 30건) */
   eng_tutorial_log: TutorialRecord[];
+  /** 튜토리얼 학습 완료 레슨 id (v3.5.2) */
+  eng_tut_done: string[];
   /** 실전 모드 제출 기록 (최신 20건) */
   eng_exam_log: ExamRecord[];
   eng_streak: number;
@@ -484,7 +507,7 @@ export interface ProgressBundle {
   eng_best_combo: number;
   /** 사용자가 직접 추가한 노래 (v3.1.0) — 다른 기기에서도 그대로 보이게 함께 올린다 */
   eng_custom_songs: CustomSong[];
-  /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) — 2 부터 eng_custom_songs 포함 */
+  /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) — 2 부터 eng_custom_songs, 3 부터 eng_tut_done 포함 */
   v: number;
 }
 
@@ -521,12 +544,13 @@ export function exportProgress(): ProgressBundle {
     eng_words_mastered: words,
     eng_patterns_mastered: patterns,
     eng_tutorial_log: loadTutorialLog().slice(0, 30),
+    eng_tut_done: tutDoneIds(),
     eng_exam_log: loadExamLog().slice(0, 20),
     eng_streak: getStreak(),
     eng_last_date: localStorage.getItem(K('eng_last_date')) || '',
     eng_best_combo: getBestCombo(),
     eng_custom_songs: loadCustomSongs(),
-    v: 2,
+    v: 3,
   };
 }
 
@@ -575,6 +599,9 @@ export function applyProgress(raw: unknown): void {
     putMarks('word', p.eng_words_mastered);
     putMarks('pattern', p.eng_patterns_mastered);
     localStorage.setItem(K(K_TUTORIAL_LOG), JSON.stringify(asArray(p.eng_tutorial_log).slice(0, 60)));
+    asArray(p.eng_tut_done).forEach((id) => {
+      if (typeof id === 'string' && id) localStorage.setItem(K(K_TUT_DONE + id), '1');
+    });
     localStorage.setItem(K(K_EXAM_LOG), JSON.stringify(asArray(p.eng_exam_log).slice(0, 40)));
     if (typeof p.eng_streak === 'number') localStorage.setItem(K('eng_streak'), String(p.eng_streak));
     if (typeof p.eng_last_date === 'string' && p.eng_last_date) localStorage.setItem(K('eng_last_date'), p.eng_last_date);
@@ -605,6 +632,7 @@ function clearScope(): void {
         bare.indexOf(K_STAR) === 0 ||
         bare.indexOf(K_WORD_Q) === 0 ||
         bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare.indexOf(K_TUT_DONE) === 0 ||
         bare === K_TUTORIAL_LOG ||
         bare === K_EXAM_LOG ||
         bare === 'eng_streak' ||
@@ -625,6 +653,7 @@ function clearScope(): void {
 export function hasProgress(): boolean {
   if (ownKeys(K_DONE).length || ownKeys(K_STAR).length) return true;
   if (ownKeys(K_WORD_Q).length || ownKeys(K_PATTERN_Q).length) return true;
+  if (ownKeys(K_TUT_DONE).length) return true;
   if (loadTutorialLog().length || loadExamLog().length) return true;
   return false;
 }
@@ -648,6 +677,7 @@ export function copyGuestProgress(): boolean {
         bare.indexOf(K_STAR) === 0 ||
         bare.indexOf(K_WORD_Q) === 0 ||
         bare.indexOf(K_PATTERN_Q) === 0 ||
+        bare.indexOf(K_TUT_DONE) === 0 ||
         bare === K_TUTORIAL_LOG ||
         bare === K_EXAM_LOG ||
         bare === K_CUSTOM_SONGS ||

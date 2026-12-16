@@ -266,10 +266,16 @@ async function answerQuiz(card) {
 
   /* ---------- 2-1. 사이드 서랍 구성 ---------- */
   let drawer = await openMenu();
-  check('맨 위 = 대시보드', all('.dr-quick-title').map(text).join(',').indexOf('🏠 대시보드,튜토리얼 학습,단어,문장 패턴,실전 모드') === 0, all('.dr-quick-title').map(text).join(','));
+  check('맨 위 = 대시보드', all('.dr-quick-title').map(text).join(',').indexOf('🏠 대시보드,튜토리얼 학습,단어,문장 패턴,실전 모드,표현 복습') === 0, all('.dr-quick-title').map(text).join(','));
   check('복습 필요만 제거', text(drawer).indexOf('복습 필요만') < 0);
   check('실전 기록 메뉴 제거', text(drawer).indexOf('실전 기록') < 0, text(drawer).slice(-160));
   check('표현 복습 메뉴', text(drawer).indexOf('표현 복습') >= 0);
+  /* v3.5.2 — 실전·복습을 학습 아래로 옮기고 최상위 칸은 네 개 */
+  const drSections = Array.from(drawer.querySelectorAll('.dr-sec')).map((s) => s.getAttribute('aria-label'));
+  check('서랍 4칸 = 대시보드·학습·기록·설정', drSections.join(',') === '대시보드,학습,기록,설정', drSections.join(','));
+  const drLearn = drawer.querySelector('.dr-sec[aria-label="학습"]');
+  check('학습 아래 = 튜토리얼 학습·단어·문장 패턴·실전·복습', Array.from(drLearn.querySelectorAll('.dr-quick-title')).map(text).join(',') === '튜토리얼 학습,단어,문장 패턴,실전 모드,표현 복습', Array.from(drLearn.querySelectorAll('.dr-quick-title')).map(text).join(','));
+  check('최상위 실전·복습 칸 없음', !drawer.querySelector('.dr-sec[aria-label="실전"]') && !drawer.querySelector('.dr-sec[aria-label="복습"]'), drSections.join(','));
   check('설정 메뉴가 서랍에 있다', all('.dr-quick-title').map(text).some((t) => t.indexOf('설정') >= 0), all('.dr-quick-title').map(text).join(','));
   check('계정 칸은 서랍에서 빠졌다', !drawer.querySelector('.dr-account'), text(drawer).slice(0, 60));
 
@@ -600,6 +606,11 @@ async function answerQuiz(card) {
   check('실전 답변 저장', tutLog.length === 1 && tutLog[0].answer.indexOf('quiet room') >= 0, JSON.stringify(tutLog[0] || {}).slice(0, 120));
   check('저장 항목 = 질문·모드·카테고리·날짜', tutLog[0].mode === 'tour' && tutLog[0].modeLabel === '관광여행' && tutLog[0].catLabel === '호텔 체크인·요청' && typeof tutLog[0].at === 'number', JSON.stringify(tutLog[0] || {}).slice(0, 200));
   check('실전 화면에는 답변 목록을 두지 않는다', !document.querySelector('#tab-course .tut-log'), 'tut-log');
+  /* v3.5.2 — 실전 답변까지 내면 그 레슨은 학습 완료 (레슨 하나 = 1개, 중복 없음) */
+  check('튜토리얼 실전 제출 → 학습 완료 저장', ls.getItem('eng_tut_done_' + hotelLesson.id) === '1', String(ls.getItem('eng_tut_done_' + hotelLesson.id)));
+  check('완료 표시 — 실전 결과에 학습 완료 안내', has('이 레슨을 학습 완료로 저장했어요'), text(document.querySelector('#tab-course .exam-result')).slice(0, 90));
+  check('같은 레슨은 두 번 세지 않는다', storageApi.markTutDone(hotelLesson.id) === false && api.tutorialProgress().done === 1, JSON.stringify(api.tutorialProgress()));
+  check('학습 완료는 진행율에 반영', api.tutorialProgress().done === 1 && api.tutorialProgress().total > 1, JSON.stringify(api.tutorialProgress()).slice(0, 120));
   /* v3.4.0 — 제출 직후에는 저장 확인과 ✨ AI에게 검토 받기 버튼만. 3단 상자는 AI 검토를 받아야 나온다 */
   check('제출 직후 3단 피드백 상자 없음', !document.querySelector('#tab-course .fb-group') && !has('아쉬운 점'), 'fb');
   check('prompt: 링크 없음 (피클 표기 정리)', !Array.from(document.querySelectorAll('a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'prompt');
@@ -712,9 +723,29 @@ async function answerQuiz(card) {
   check('기록 세그먼트 4개', all('#tab-stats .seg-btn').length === 4, String(all('#tab-stats .seg-btn').length));
   check('다른 사람 기록 탭 이름', has('다른 사람 기록'), all('#tab-stats .seg-btn').map(text).join(','));
   check('내 기록 공유 스위치(로그인 전 = 꺼짐)', !!document.querySelector('#tab-stats .share-switch') && document.querySelector('#tab-stats .share-switch').disabled && !document.querySelector('#tab-stats .share-switch.is-on'), text(document.querySelector('#tab-stats .share-card')));
-  check('맞힌 단어 목록', has('맞힌 단어'));
-  check('맞힌 날짜 표시', /\d{4}-\d{2}-\d{2}/.test(text(document.querySelector('.master-list'))), text(document.querySelector('.master-list')).slice(0, 80));
-  check('맞힌 문장 패턴 목록', has('맞힌 문장 패턴'));
+  check('맞힌 단어 — 기본은 개수만', !!document.querySelector('#tab-stats .master-toggle') && has('맞힌 단어') && !document.querySelector('#tab-stats .master-list'), text(document.querySelector('#tab-stats .master-card')).slice(0, 60));
+  check('맞힌 단어 — 접힌 화살표', text(document.querySelector('#tab-stats .master-toggle .master-chev')) === '▼', text(document.querySelector('#tab-stats .master-toggle .master-chev')));
+  await click(document.querySelector('#tab-stats .master-toggle'));
+  check('맞힌 단어 — 누르면 전체 목록', !!document.querySelector('#tab-stats .master-list') && document.querySelector('#tab-stats .master-toggle').getAttribute('aria-expanded') === 'true', text(document.querySelector('#tab-stats .master-card')).slice(0, 80));
+  check('맞힌 날짜 표시', /\d{4}-\d{2}-\d{2}/.test(text(document.querySelector('#tab-stats .master-list'))), text(document.querySelector('#tab-stats .master-list')).slice(0, 80));
+  await click(document.querySelector('#tab-stats .master-toggle'));
+  check('맞힌 단어 — 다시 누르면 접힘', !document.querySelector('#tab-stats .master-list') && text(document.querySelector('#tab-stats .master-toggle .master-chev')) === '▼', text(document.querySelector('#tab-stats .master-toggle')).slice(0, 40));
+  const patToggle = all('#tab-stats .master-toggle')[1];
+  check('맞힌 문장 패턴 — 기본은 개수만', !!patToggle && text(patToggle).indexOf('맞힌 문장 패턴') >= 0 && !document.querySelector('#tab-stats .master-list'), patToggle ? text(patToggle) : 'none');
+  await click(patToggle);
+  check('맞힌 문장 패턴 — 누르면 목록', !!document.querySelector('#tab-stats .master-list') && text(patToggle).indexOf('▲') >= 0, text(patToggle));
+  await click(patToggle);
+  /* v3.5.2 — 요약에서 '자주 틀리는 약점' 카드는 없앴다 */
+  check('자주 틀리는 약점 카드 없음', !has('자주 틀리는 약점') && all('#tab-stats .weak-tag').length === 0, text(document.querySelector('#tab-stats')).slice(0, 60));
+  /* v3.5.2 — 상황별 마스터 대신 '튜토리얼 학습 진행율' */
+  const tutProg = api.tutorialProgress();
+  check('기록 — 튜토리얼 학습 진행율 제목', has('튜토리얼 학습 진행율'), text(document.querySelector('#tab-stats')).slice(0, 120));
+  check('기록 — 상황별 마스터 문구 없음', !has('상황별 마스터'), text(document.querySelector('#tab-stats')).slice(0, 120));
+  const tutCard = all('#tab-stats .card').find((c) => text(c).indexOf('튜토리얼 학습 진행율') >= 0);
+  check('기록 — 진행율 = 완료/전체', !!tutCard && text(tutCard).indexOf(tutProg.done + '/' + tutProg.total + ' (' + tutProg.pct + '%)') >= 0, tutCard ? text(tutCard).slice(0, 80) : 'none');
+  check('기록 — 진행 막대 폭', !!document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width === tutProg.pct + '%', String(document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width));
+  check('기록 — 모드별 진행 줄', all('#tab-stats .prog-row').length === tutProg.modes.length && all('#tab-stats .prog-row').length > 0, String(all('#tab-stats .prog-row').length));
+  check('기록 — 완료한 레슨이 1개로 잡힌다', tutProg.done === 1 && text(document.querySelector('#tab-stats')).indexOf('1/' + tutProg.total) >= 0, JSON.stringify(tutProg).slice(0, 140));
   await click(btn('튜토리얼 답변', document.querySelector('#tab-stats .seg-row')));
   check('튜토리얼 답변 세그먼트', has('quiet room'), text(document.querySelector('#tab-stats')).slice(0, 200));
   await click(btn('실전 기록', document.querySelector('#tab-stats .seg-row')));

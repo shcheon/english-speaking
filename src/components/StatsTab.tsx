@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { PATTERNS } from '../data/patterns';
-import { SITUATIONS } from '../data/situations';
 import { WORDS } from '../data/words';
 import { ALL_ITEMS } from '../lib/items';
 import { contentSummary } from '../lib/dashboard';
 import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
-import type { WeaknessSummary } from '../lib/exam';
 import { questionByQid } from '../lib/quiz';
 import { dayLabel, getBestCombo, isDone, solvedQuiz } from '../lib/storage';
-import type { ExamRecord, TutorialRecord, WeakTagId } from '../lib/types';
+import { tutorialProgress } from '../lib/tutorialProgress';
+import type { ExamRecord, TutorialRecord } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
 import AiReviewBox from './AiReviewBox';
 import OthersTab from './OthersTab';
@@ -21,9 +20,6 @@ interface StatsTabProps {
   onSpeak: (text: string, rate: number) => void;
   onRemoveExam: (id: string) => void;
   onStartExam: () => void;
-  /** 실전 기록에서 센 약점 태그 (많은 순) */
-  weak: WeaknessSummary[];
-  onPracticeWeak: (id: WeakTagId) => void;
   /** 튜토리얼 5단계 실전 답변 */
   tutorialRecords: TutorialRecord[];
   onRemoveTutorial: (id: string) => void;
@@ -74,8 +70,6 @@ export default function StatsTab({
   onSpeak,
   onRemoveExam,
   onStartExam,
-  weak,
-  onPracticeWeak,
   tutorialRecords,
   onRemoveTutorial,
   user,
@@ -88,6 +82,8 @@ export default function StatsTab({
 }: StatsTabProps) {
   const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
   const [confirmReset, setConfirmReset] = useState(false);
+  /* 맞힌 단어·문장 패턴 목록은 눌렀을 때만 펼친다 (v3.5.2) */
+  const [openMaster, setOpenMaster] = useState<'word' | 'pattern' | null>(null);
   /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
   const [, setContentRev] = useState(0);
   useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
@@ -108,6 +104,53 @@ export default function StatsTab({
 
   const words = masteredList('word');
   const patterns = masteredList('pattern');
+  /* v3.5.2 — 상황별 문장 대신 '튜토리얼 학습 진행율' (실전 답변까지 낸 레슨 수) */
+  const tut = tutorialProgress();
+
+  /**
+   * 맞힌 단어 / 맞힌 문장 패턴 카드 (v3.5.2)
+   * 기본은 개수만 — 제목 줄을 누르면 그때 전체 목록이 펼쳐지고 다시 누르면 접힌다.
+   */
+  const masterCard = (
+    kind: 'word' | 'pattern',
+    title: string,
+    emptyNote: string,
+    rows: { qid: string; term: string; gloss: string; day: string }[],
+  ) => {
+    const open = openMaster === kind;
+    return (
+      <div className="card master-card">
+        <button
+          className={'master-toggle' + (open ? ' is-open' : '')}
+          type="button"
+          aria-expanded={open}
+          aria-label={title + ' ' + rows.length + '개 ' + (open ? '접기' : '전체 보기')}
+          onClick={() => setOpenMaster(open ? null : kind)}
+        >
+          <span className="master-toggle-title">{title}</span>
+          <span className="master-count">{rows.length}개</span>
+          <span className="master-chev" aria-hidden="true">
+            {open ? '▲' : '▼'}
+          </span>
+        </button>
+        {open ? (
+          rows.length === 0 ? (
+            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>{emptyNote}</p>
+          ) : (
+            <ul className="master-list">
+              {rows.slice(0, 12).map((row) => (
+                <li key={row.qid}>
+                  <b>{row.term}</b>
+                  <span>{row.gloss}</span>
+                  <i>{row.day}</i>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+      </div>
+    );
+  };
   /* v3.3.0 — 늘어난 콘텐츠·새 모드·내가 추가한 항목까지 기록 화면에 그대로 보인다 */
   const totals = contentSummary();
   const examByMode = new Map<string, number>();
@@ -229,30 +272,6 @@ export default function StatsTab({
           </div>
 
           <div className="card">
-            <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>자주 틀리는 약점</h3>
-            {weak.length === 0 ? (
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                실전 모드에서 답변을 제출하면 틀린 유형이 여기에 쌓여요.
-              </p>
-            ) : (
-              <>
-                <p style={{ margin: '0 0 9px', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-                  실전 기록 {examRecords.length}건에서 걸린 유형이에요. 누르면 그 약점을 바로 연습해요.
-                </p>
-                <div className="weak-list">
-                  {weak.slice(0, 4).map((tag) => (
-                    <button key={tag.id} className="weak-tag" type="button" onClick={() => onPracticeWeak(tag.id)}>
-                      <b>{tag.label}</b>
-                      <span className="weak-count">{tag.count}회</span>
-                      <i>{tag.hint}</i>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="card">
             <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>모드별 실전 기록</h3>
             {examRecords.length === 0 ? (
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
@@ -270,67 +289,39 @@ export default function StatsTab({
             )}
           </div>
 
-          <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>
-              맞힌 단어 <span className="master-count">{words.rows.length}개</span>
-            </h3>
-            {words.rows.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                단어 문제를 맞히면 여기에 날짜와 함께 쌓여요.
-              </p>
-            ) : (
-              <ul className="master-list">
-                {words.rows.slice(0, 12).map((row) => (
-                  <li key={row.qid}>
-                    <b>{row.term}</b>
-                    <span>{row.gloss}</span>
-                    <i>{row.day}</i>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          {masterCard('word', '맞힌 단어', '단어 문제를 맞히면 여기에 날짜와 함께 쌓여요.', words.rows)}
+          {masterCard('pattern', '맞힌 문장 패턴', '문장 패턴 문제를 맞히면 여기에 날짜와 함께 쌓여요.', patterns.rows)}
 
           <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>
-              맞힌 문장 패턴 <span className="master-count">{patterns.rows.length}개</span>
+            <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>
+              튜토리얼 학습 진행율{' '}
+              <span className="master-count">
+                {tut.done}/{tut.total} ({tut.pct}%)
+              </span>
             </h3>
-            {patterns.rows.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                문장 패턴 문제를 맞히면 여기에 날짜와 함께 쌓여요.
-              </p>
-            ) : (
-              <ul className="master-list">
-                {patterns.rows.slice(0, 12).map((row) => (
-                  <li key={row.qid}>
-                    <b>{row.term}</b>
-                    <span>{row.gloss}</span>
-                    <i>{row.day}</i>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="card">
-            <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>상황별 마스터 진행률</h3>
-            {SITUATIONS.map((c) => {
-              const wDone = c.items.filter((it) => isDone(it.id)).length;
-              const pct = Math.round((wDone / c.items.length) * 100);
-              return (
-                <div key={c.id} className="prog-row">
-                  <div className="prog-head">
-                    <span>{c.label}</span>
-                    <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {wDone}/{c.items.length} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="prog-track">
-                    <div className="prog-fill" style={{ width: pct + '%' }} />
-                  </div>
+            <p className="prog-note">
+              튜토리얼 학습에서 실전 답변까지 제출한 레슨이에요. 레슨 하나를 마치면 모드별 진행율이 1개씩 올라가요.
+            </p>
+            <div className="prog-total">
+              <div className="prog-track prog-track-lg">
+                <div className="prog-fill" style={{ width: tut.pct + '%' }} />
+              </div>
+            </div>
+            {tut.modes.map((mode) => (
+              <div key={mode.id} className="prog-row">
+                <div className="prog-head">
+                  <span>
+                    {mode.icon} {mode.label}
+                  </span>
+                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {mode.done}/{mode.total} ({mode.pct}%)
+                  </span>
                 </div>
-              );
-            })}
+                <div className="prog-track">
+                  <div className="prog-fill" style={{ width: mode.pct + '%' }} />
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="card" style={{ textAlign: 'center' }}>

@@ -9,6 +9,7 @@ import { practiceQuizzes } from '../src/lib/practice';
 import { examQuestionsFor, TOUR_EXAM, FEEL_EXAM } from '../src/data/exam-bank';
 import { createCustomCategory, createCustomSong } from '../src/lib/customSongs';
 import { dashboardSummary } from '../src/lib/dashboard';
+import { tutorialProgress } from '../src/lib/tutorialProgress';
 import * as cloud from '../src/lib/cloud';
 import * as storage from '../src/lib/storage';
 import * as content from '../src/lib/contentStore';
@@ -66,6 +67,7 @@ export const api = {
   wordQuestions,
   patternQuestions,
   dashboardSummary,
+  tutorialProgress,
 };
 
 /** 시험이 가짜 계정 서버를 끼우고, 저장 공간이 사람별로 나뉘는지 들여다보는 통로 */
@@ -85,6 +87,9 @@ export const storageApi = {
   copyGuestProgress: storage.copyGuestProgress,
   progressStats: storage.progressStats,
   loadCustomSongs: storage.loadCustomSongs,
+  isTutDone: storage.isTutDone,
+  markTutDone: storage.markTutDone,
+  tutDoneIds: storage.tutDoneIds,
 };
 
 /** 등록 계정끼리 함께 보는 내 다이얼로그(es_shared_songs) 통로 — v3.2.0 */
