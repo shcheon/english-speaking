@@ -3,6 +3,22 @@
   "updated": "2026-12-16",
   "versions": [
     {
+      "version": "v3.5.5",
+      "date": "2026-12-16",
+      "title": "🗑️ 실전 기록 삭제 단추 · 풀었던 문제 늘 보이기 — 카드마다 🗑️ 삭제(한 번 더 확인) · 영어 질문 + 한국어 해석 함께 표시",
+      "items": [
+        "[Feat] components/ExamLogTab.tsx — 실전 기록 카드 머리에 🗑️ 삭제 단추(.exam-log-del)를 바로 보이게 넣고, 접힌 'AI 검토 다시 보기' details 안에만 있던 삭제 단추를 밖으로 옮겼다. 누르면 카드 안에 확인 줄(.exam-del-ask: 취소 · 정말 삭제 .exam-del-yes)이 열리고, 정말 삭제를 누르면 App.removeExamRecord → lib/storage removeExamRecord 가 eng_exam_log 에서 그 기록을 지워 기록 화면을 다시 그린다",
+        "[Feat] 실전 기록 삭제 동기화 — removeExamRecord 가 changed() 를 불러 로그인 상태에서는 lib/cloud queueSync → es_user_progress.progress.eng_exam_log 에서도 지운 기록이 빠진다",
+        "[UI] components/ExamLogTab.tsx — 카드마다 풀었던 문제를 접지 않고 늘 보이도록 .exam-log-q-block 안에 영어 질문(.exam-log-q) 과 한국어 해석(.exam-log-q-ko, record.qKo)을 함께 표시하고, 내 답변 · AI 검토 · 모범 답변은 그대로 둔다",
+        "[UI] src/index.css — 카드 머리를 .exam-log-tags(배지 · 날짜 · 점수 묶음) + 오른쪽 🗑️ 삭제(.exam-log-del) 로 나눠 390px 에서도 삭제 단추가 늘 보인다. .exam-log-del · .exam-del-ask · .exam-del-yes 는 --red-soft · --red · --surface 토큰으로 화이트 · 다크 모드 대비를 유지한다",
+        "[UI] 실전 기록 안내 문구 — '최근 40건까지 이 기기에 저장돼요. 카드마다 풀었던 문제와 내 답변이 보이고, 🗑️ 삭제로 한 건씩 지울 수 있어요.' 로 바꿔 삭제 위치를 알린다 (components/ExamLogTab.tsx · 미니앱 renderExamLog)",
+        "[Feat] 미니앱 index.html — renderExamLog 에 같은 카드 머리 · 🗑️ 삭제(확인 줄: data-log-remove-cancel · data-log-remove-yes) · 풀었던 문제(영어 질문 + 한국어 해석) 표시를 적용하고, submitExam 이 실전 기록에 mode · modeLabel 도 함께 저장해 .type-badge.is-mode 모드 배지를 보여 준다",
+        "[Fix] 미니앱 index.html — renderExamLog 가 부르던 examModelHtml 정의가 빠져 실전 기록 카드를 그리면 ReferenceError 가 나던 문제를 고쳐, 웹 ExamLogTab 과 같은 모양의 모범 답변 상자(.exam-model · .exam-model-head · .exam-model-en · .exam-model-ko · 🔊 data-log-speak)를 되살렸다",
+        "[Test] scripts/dom-run.cjs 568항목 · tools/mini-english-dom-run.cjs 407항목 — 실전 기록 카드의 영어 질문 · 한국어 해석이 details 밖에서 늘 보이는지, 카드마다 🗑️ 삭제 단추가 접힌 영역 밖에 있는지, 한 번 더 묻고 취소/정말 삭제로 eng_exam_log · es_user_progress 에서 지워지는지, 미니앱 모범 답변 상자(examModelHtml), 테마 토큰 CSS 확인",
+        "[Infra] 버전 v3.5.5 — version.ts · package.json · 미니앱 APP_VERSION 과 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.5.4",
       "date": "2026-12-16",
       "title": "🎨 ☰ 메뉴 버튼 색상 수정 — 기기 설정이 아니라 화면 테마(화이트·다크)를 따르게 · iOS 기본 버튼 모양 제거",

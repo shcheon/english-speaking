@@ -1731,12 +1731,21 @@ html, body {
   box-shadow: var(--shadow);
 }
 
+/* v3.5.5 — 카드 머리: 왼쪽 묶음(배지·날짜·점수) + 오른쪽에 늘 보이는 🗑️ 삭제 단추 */
 .exam-log-head {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
   margin-bottom: 7px;
+}
+
+.exam-log-tags {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .exam-log-when {
@@ -1753,11 +1762,76 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+/* v3.5.5 — 실전 기록 삭제 단추. --red-soft 바탕 + --red 글자로 화이트·다크 모드 모두 대비가 살아난다. */
+.exam-log-del {
+  flex: none;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 9px;
+  border-color: transparent;
+  background: var(--red-soft);
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.exam-del-ask {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.exam-del-ask > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.exam-del-ask .btn {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.exam-del-ask .exam-del-yes {
+  border-color: var(--red);
+  background: var(--surface);
+  color: var(--red);
+}
+
+/* v3.5.5 — 풀었던 문제(영어 질문 + 한국어 해석)는 접지 않고 늘 보인다 */
+.exam-log-q-block {
+  margin: 0 0 7px;
+}
+
+.exam-log-q-block .exam-log-q {
+  margin: 0 0 2px;
+}
+
+.exam-log-q-block .exam-log-q:last-child {
+  margin-bottom: 0;
+}
+
 .exam-log-q {
   margin: 0 0 7px;
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.45;
+  word-break: keep-all;
+}
+
+.exam-log-q-ko {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-sub);
   word-break: keep-all;
 }
 

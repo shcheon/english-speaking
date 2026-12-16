@@ -1222,6 +1222,68 @@ async function answerQuiz(card) {
   delete global.fetch;
   delete dom.window.fetch;
 
+  /* ---------- 13-1. v3.5.5 — 실전 기록 카드: 풀었던 문제 늘 보임 · 🗑️ 삭제 단추 ---------- */
+  await goTo('기록');
+  await sleep(40);
+  await click(btn('실전 기록', document.querySelector('#tab-stats .seg-row')));
+  await sleep(40);
+  const logCards = all('#tab-examlog .exam-log');
+  check('v3.5.5 — 실전 기록 카드 1건', logCards.length === 1, String(logCards.length));
+  const logCard = logCards[0];
+  const qEnNode = logCard ? logCard.querySelector('.exam-log-q') : null;
+  const qKoNode = logCard ? logCard.querySelector('.exam-log-q-ko') : null;
+  check(
+    'v3.5.5 — 풀었던 문제 영어 질문이 카드에 그대로 보인다',
+    !!qEnNode && text(qEnNode) === examLogNow[0].qEn && !qEnNode.closest('details'),
+    qEnNode ? text(qEnNode) : 'none',
+  );
+  check(
+    'v3.5.5 — 풀었던 문제 한국어 해석도 함께 보인다',
+    !!qKoNode && text(qKoNode) === examLogNow[0].qKo && !qKoNode.closest('details'),
+    qKoNode ? text(qKoNode) : 'none',
+  );
+  check(
+    'v3.5.5 — AI 검토는 여전히 접힌 details 안에 있다',
+    !!logCard && !!logCard.querySelector('details.log-detail') && logCard.querySelector('details.log-detail').open === false,
+    'details',
+  );
+  const delBtn = logCard ? logCard.querySelector('.exam-log-del') : null;
+  check(
+    'v3.5.5 — 카드마다 삭제 단추가 접힌 영역 밖에 보인다',
+    !!delBtn && delBtn.tagName === 'BUTTON' && text(delBtn).indexOf('삭제') >= 0 && !delBtn.closest('details'),
+    delBtn ? text(delBtn) : 'none',
+  );
+  await click(delBtn);
+  check(
+    'v3.5.5 — 삭제 단추를 누르면 한 번 더 묻는다',
+    !!logCard.querySelector('.exam-del-ask') && text(logCard.querySelector('.exam-del-ask')).indexOf('지울까요') >= 0,
+    text(logCard.querySelector('.exam-del-ask') || logCard).slice(0, 80),
+  );
+  await click(btn('취소', logCard.querySelector('.exam-del-ask')));
+  check(
+    'v3.5.5 — 취소하면 기록이 남는다',
+    all('#tab-examlog .exam-log').length === 1 && !logCard.querySelector('.exam-del-ask'),
+    String(all('#tab-examlog .exam-log').length),
+  );
+  await click(logCard.querySelector('.exam-log-del'));
+  await click(btn('정말 삭제', logCard.querySelector('.exam-del-ask')));
+  await sleep(100);
+  const examLogAfterDel = JSON.parse(ls.getItem(examLogKey) || '[]');
+  check('v3.5.5 — 정말 삭제 → eng_exam_log 에서 그 기록이 지워진다', examLogAfterDel.length === 0, JSON.stringify(examLogAfterDel).slice(0, 80));
+  check(
+    'v3.5.5 — 실전 기록 화면이 0건으로 바뀐다',
+    all('#tab-examlog .exam-log').length === 0 && has('실전 기록 0건'),
+    text(document.querySelector('#tab-stats')).slice(0, 120),
+  );
+  await sleep(900);
+  const rowAfterDel = fakeRows.get(USER_B.id);
+  const syncedLog = rowAfterDel && rowAfterDel.progress ? rowAfterDel.progress.eng_exam_log : null;
+  check(
+    'v3.5.5 — 삭제가 계정 기록(es_user_progress)에도 반영된다',
+    Array.isArray(syncedLog) && syncedLog.length === 0,
+    JSON.stringify(syncedLog).slice(0, 80),
+  );
+
   /* ---------- 14. v3.0.0 — 학습 콘텐츠를 DB 에서 · 노래는 등록된 계정만 ---------- */
   check('콘텐츠 = DB 행 73개 (단어·패턴·300문장·OPIc·보강 3·레슨 66)', contentApi.rows.length === 73, String(contentApi.rows.length));
   check('v3.5.0 보강 행 3개 (lesson_variants)', contentApi.rows.filter((r) => r.kind === 'lesson_variants').length === 3, String(contentApi.rows.filter((r) => r.kind === 'lesson_variants').length));
@@ -1747,6 +1809,27 @@ async function answerQuiz(card) {
   const darkMediaBlocks = css.match(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}/g) || [];
   check('CSS — ☰ 규칙이 기기 다크 모드에만 매여 있지 않음 (v3.5.4)', darkMediaBlocks.length > 0 && darkMediaBlocks.every((b) => b.indexOf('.menu-btn') < 0), 'media .menu-btn');
   check('CSS — 다크 미디어 규칙은 고른 테마가 없는 기기에만 (v3.5.4)', darkMediaBlocks.length > 0 && darkMediaBlocks.every((b) => b.indexOf(':root:not([data-theme])') >= 0), 'scope');
+
+  /* ---------- 18. v3.5.5 — 실전 기록 삭제 단추 · 풀었던 문제 표시 CSS ---------- */
+  const delBlock = (/\.exam-log-del\s*\{([^}]*)\}/.exec(css) || [null, ''])[1];
+  check(
+    'CSS — 실전 기록 삭제 단추는 테마 토큰 --red-soft 바탕 · --red 글자 (v3.5.5)',
+    /background\s*:\s*var\(--red-soft\)/.test(delBlock) && /(?:^|[;\s])color\s*:\s*var\(--red\)/.test(delBlock),
+    delBlock.slice(0, 120),
+  );
+  const qKoBlock = (/\.exam-log-q-ko\s*\{([^}]*)\}/.exec(css) || [null, ''])[1];
+  check(
+    'CSS — 풀었던 문제 한국어 해석 .exam-log-q-ko 는 --ink-sub (v3.5.5)',
+    /(?:^|[;\s])color\s*:\s*var\(--ink-sub\)/.test(qKoBlock),
+    qKoBlock.slice(0, 120),
+  );
+  const logHeadBlock = (/\.exam-log-head\s*\{([^}]*)\}/.exec(css) || [null, ''])[1];
+  const logTagsBlock = (/\.exam-log-tags\s*\{([^}]*)\}/.exec(css) || [null, ''])[1];
+  check(
+    'CSS — 카드 머리는 삭제 단추를 오른쪽에 두는 flex (v3.5.5)',
+    /display\s*:\s*flex/.test(logHeadBlock) && /flex-wrap\s*:\s*wrap/.test(logTagsBlock) && /min-width\s*:\s*0/.test(logTagsBlock),
+    logHeadBlock.slice(0, 80) + ' / ' + logTagsBlock.slice(0, 80),
+  );
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);

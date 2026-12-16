@@ -22,7 +22,11 @@ function whenLabel(at: number): string {
   }
 }
 
-/** 실전 기록 — 제출한 답변과, 받았으면✨ AI 검토(잘한 점 · 못한 점 · 보완점)를 다시 꺼내 본다. */
+/**
+ * 실전 기록 — 제출한 답변과, 받았으면✨ AI 검토(잘한 점 · 못한 점 · 보완점)를 다시 꺼내 본다.
+ * v3.5.5 — 카드마다 풀었던 문제(영어 질문 + 한국어 해석)를 늘 보여 주고,
+ *          🗑️ 삭제 단추를 카드 머리에 바로 둬 접힌 영역 안을 열지 않아도 지울 수 있다.
+ */
 export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: ExamLogTabProps) {
   const [askRemove, setAskRemove] = useState<string | null>(null);
 
@@ -32,7 +36,7 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
         <div style={{ flex: 1, minWidth: 0 }}>
           <strong style={{ fontSize: 14 }}>실전 기록 {records.length}건</strong>
           <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-            최근 40건까지 이 기기에 저장돼요. 항목을 펼치면 그때 받은 AI 검토가 그대로 나와요.
+            최근 40건까지 이 기기에 저장돼요. 카드마다 풀었던 문제와 내 답변이 보이고, 🗑️ 삭제로 한 건씩 지울 수 있어요.
           </p>
         </div>
         <button className="btn soft" style={{ flexShrink: 0 }} onClick={onStartExam}>
@@ -49,15 +53,49 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
       {records.map((record) => (
         <article className="exam-log" key={record.id}>
           <div className="exam-log-head">
-            {record.modeLabel ? <span className="type-badge is-mode">{record.modeLabel}</span> : null}
-            <span className="type-badge">{record.catLabel}</span>
-            <span className="exam-log-when">{whenLabel(record.at)}</span>
-            <span className="exam-log-score">
-              {record.feedback.wordCount}단어 · 오류 {record.feedback.errorCount}
-            </span>
+            <div className="exam-log-tags">
+              {record.modeLabel ? <span className="type-badge is-mode">{record.modeLabel}</span> : null}
+              <span className="type-badge">{record.catLabel}</span>
+              <span className="exam-log-when">{whenLabel(record.at)}</span>
+              <span className="exam-log-score">
+                {record.feedback.wordCount}단어 · 오류 {record.feedback.errorCount}
+              </span>
+            </div>
+            <button
+              className="btn exam-log-del"
+              type="button"
+              aria-label="이 실전 기록 삭제"
+              aria-expanded={askRemove === record.id}
+              onClick={() => setAskRemove(askRemove === record.id ? null : record.id)}
+            >
+              🗑️ 삭제
+            </button>
           </div>
 
-          <p className="exam-log-q">{record.qEn}</p>
+          {askRemove === record.id ? (
+            <div className="exam-del-ask" role="group" aria-label="실전 기록 삭제 확인">
+              <span>이 기록을 지울까요?</span>
+              <button className="btn" type="button" onClick={() => setAskRemove(null)}>
+                취소
+              </button>
+              <button
+                className="btn exam-del-yes"
+                type="button"
+                onClick={() => {
+                  onRemove(record.id);
+                  setAskRemove(null);
+                }}
+              >
+                정말 삭제
+              </button>
+            </div>
+          ) : null}
+
+          {/* v3.5.5 — 풀었던 문제는 접지 않고 늘 영어 질문 + 한국어 해석을 함께 보여 준다 */}
+          <div className="exam-log-q-block">
+            <p className="exam-log-q">{record.qEn}</p>
+            {record.qKo ? <p className="exam-log-q-ko">{record.qKo}</p> : null}
+          </div>
           <p className="exam-log-a">
             <b>내 답변</b> {record.answer}
           </p>
@@ -86,28 +124,6 @@ export default function ExamLogTab({ records, onSpeak, onRemove, onStartExam }: 
                 <p className="exam-model-ko">{record.modelKo}</p>
               </div>
             ) : null}
-
-            {askRemove === record.id ? (
-              <div className="exam-actions">
-                <button className="btn" onClick={() => setAskRemove(null)}>
-                  취소
-                </button>
-                <button
-                  className="btn"
-                  style={{ color: 'var(--red)' }}
-                  onClick={() => {
-                    onRemove(record.id);
-                    setAskRemove(null);
-                  }}
-                >
-                  기록 지우기
-                </button>
-              </div>
-            ) : (
-              <button className="btn" style={{ marginTop: 8, padding: '5px 10px', fontSize: 11.5 }} onClick={() => setAskRemove(record.id)}>
-                이 기록 지우기
-              </button>
-            )}
           </details>
         </article>
       ))}
