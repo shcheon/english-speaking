@@ -145,11 +145,22 @@ async function openMenu() {
 
 async function goTo(label) {
   const drawer = await openMenu();
-  const target =
-    label === '기록'
-      ? drawer.querySelector('.dr-sec[aria-label="기록"] .dr-me-btn')
-      : Array.from(drawer.querySelectorAll('.dr-quick')).find((b) => text(b).indexOf(label) >= 0);
+  const target = Array.from(drawer.querySelectorAll('.dr-quick')).find((b) => text(b.querySelector('.dr-quick-title') || b).indexOf(label) >= 0);
   await click(target);
+}
+
+/** 설정 화면의 줄 하나(텍스트로 찾기) 열기 — 버튼 → 팝업 (v3.6.0 리치봉봉 설정) */
+const setRow = (label) => Array.from(document.querySelectorAll('#tab-settings .set-row')).find((r) => text(r).indexOf(label) >= 0);
+const setDialog = () => document.querySelector('.set-dialog');
+async function openSetRow(label) {
+  await click(setRow(label));
+  await wait();
+  return setDialog();
+}
+async function closeDialog() {
+  const dlg = document.querySelector('.set-dialog');
+  if (dlg) await click(dlg.querySelector('.icon-btn'));
+  await wait();
 }
 
 /** 문제 카드의 qid 로 정답 번호를 알아내 그 보기를 누른다 */
@@ -214,22 +225,12 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
 
   /* ---------- 2. 튜토리얼 학습 — 첫 화면에서 한 번 더 ---------- */
   await goTo('튜토리얼 학습');
-  check('스텝퍼 5단계', all('.stepper .step-unit').length === 5, String(all('.stepper .step-unit').length));
-  check('스텝퍼 3번째 = 다이얼로그', text(all('.stepper .step-lb')[2]) === '다이얼로그', all('.stepper .step-lb').map(text).join(' → '));
-  check('모드 카드 7개 — 한 목록', all('#tab-course .mode-cards .mode-card').length === 7, String(all('#tab-course .mode-cards .mode-card').length));
-  check('모드 그리드 하나', all('#tab-course .mode-cards').length === 1, String(all('#tab-course .mode-cards').length));
-  check('모드 이름', has('관광여행') && has('느낌·경험 말하기') && has('OPIC 시험') && has('노래'));
-  check('구분 제목·구분선 없음', text(document.querySelector('#tab-course .course-card')).indexOf('다른 방법으로도') < 0 && !document.querySelector('#tab-course .mode-soon') && !document.querySelector('#tab-course .mode-soon-h'), text(document.querySelector('#tab-course .course-card')).slice(0, 80));
+  check('스텝퍼 4단계 (실전 제거, v3.6.0)', all('.stepper .step-unit').length === 4, String(all('.stepper .step-unit').length));
+  check('스텝퍼 = 모드 → 카테고리 → 다이얼로그 → 연습', all('.stepper .step-lb').map(text).join(',') === '모드,카테고리,다이얼로그,연습', all('.stepper .step-lb').map(text).join(' → '));
+  check('스텝퍼에 실전 없음', all('.stepper .step-lb').map(text).indexOf('실전') < 0, all('.stepper .step-lb').map(text).join(','));
+  check('난이도 탭 = 전체·초급·중급·고급 (진행률 포함)', all('#tab-course .level-tab').map((b) => text(b.querySelector('b'))).join(',') === '전체,초급,중급,고급' && all('#tab-course .level-tab-num').every((el) => /\d+\/\d+ · \d+%/.test(text(el))), all('#tab-course .level-tab').map(text).join(' / '));
 
-  /* v3.5.0 — 영화 · 애니메이션 · 동화도 기본 콘텐츠를 갖는다 (내 다이얼로그 배지·준비 중 안내 없음) */
-  const userOnlyCards = all('#tab-course .mode-card.is-user-only');
-  check('내 다이얼로그 배지 없음 — 7개 모두 기본 콘텐츠', userOnlyCards.length === 0 && all('#tab-course .mode-card.is-soon').length === 0, String(userOnlyCards.length));
-  check(
-    '모드 이름 7개 (영화·애니메이션·동화 포함)',
-    ['관광여행', '느낌·경험 말하기', 'OPIC 시험', '노래', '영화', '애니메이션', '동화'].every((t) => has(t)),
-    all('#tab-course .mode-card b').map(text).join(' / '),
-  );
-  check('모드 화면 안내는 고르기 전에는 없다', text(document.querySelector('#tab-course .mode-soon-note')) === '', text(document.querySelector('#tab-course .mode-soon-note')));
+  check('모드 화면에도 난이도 탭', !!document.querySelector('#tab-course .level-tabs[role="tablist"]'), 'level-tabs');
 
   await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
   check('영화 모드 → 2단계 카테고리로 들어간다', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
@@ -240,6 +241,20 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     !!document.querySelector('#tab-course .fab-add[aria-label="내 다이얼로그 추가"]'),
     'fab-add',
   );
+  check('영화 카테고리에도 난이도 탭', all('#tab-course .level-tab').length === 4, String(all('#tab-course .level-tab').length));
+  await click(all('#tab-course .level-tab')[1]);
+  const lvBeginner = all('#tab-course .cat-card').length;
+  check('초급 탭 → 초급 카테고리만', lvBeginner > 0 && lvBeginner < 5, String(lvBeginner));
+  check('초급 탭 활성 표시', all('#tab-course .level-tab')[1].getAttribute('aria-selected') === 'true' && all('#tab-course .level-tab')[0].getAttribute('aria-selected') === 'false', 'aria-selected');
+  await click(all('#tab-course .level-tab')[2]);
+  const lvMiddle = all('#tab-course .cat-card').length;
+  check('중급 탭 → 중급 카테고리만', lvMiddle > 0 && lvMiddle < 5, String(lvMiddle));
+  await click(all('#tab-course .level-tab')[3]);
+  const lvHard = all('#tab-course .cat-card').length;
+  check('고급 탭 → 고급 카테고리만', lvHard > 0 && lvHard < 5, String(lvHard));
+  check('초급 + 중급 + 고급 = 전체 5개 (빠짐·겹침 없음)', lvBeginner + lvMiddle + lvHard === 5, lvBeginner + '+' + lvMiddle + '+' + lvHard);
+  await click(all('#tab-course .level-tab')[0]);
+  check('전체 탭 → 영화 카테고리 5개 모두', all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
   check('영화 카테고리 — 카테고리를 고르면 다음 단계가 열린다', document.querySelector('#tab-course .course-btn-next').disabled === false, String(document.querySelector('#tab-course .course-btn-next').disabled));
   await click(all('#tab-course .cat-card')[0]);
   check('영화 장르를 고르면 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
@@ -277,34 +292,40 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('1단계에서 이전 단계는 잠김', all('#tab-course .course-stepbar .btn')[0].disabled === true);
   check('반반 배치 (grid 1fr 1fr)', all('#tab-course .course-stepbar .btn').every((b) => b.classList.contains('stepbar-btn')), 'stepbar-btn');
 
-  /* ---------- 2-1. 사이드 서랍 구성 ---------- */
+  /* ---------- 2-1. 사이드 서랍 구성 — 리치봉봉 v1.19.98 한 줄 메뉴 (v3.6.0) ---------- */
   let drawer = await openMenu();
-  check('맨 위 = 대시보드', all('.dr-quick-title').map(text).join(',').indexOf('🏠 대시보드,튜토리얼 학습,단어,문장 패턴,실전 모드,표현 복습') === 0, all('.dr-quick-title').map(text).join(','));
+  check('맨 위 = 대시보드', all('.dr-quick-title').map(text).join(',').indexOf('대시보드,튜토리얼 학습,단어,문장 패턴,실전 모드,표현 복습,기록,설정') === 0, all('.dr-quick-title').map(text).join(','));
   check('복습 필요만 제거', text(drawer).indexOf('복습 필요만') < 0);
   check('실전 기록 메뉴 제거', text(drawer).indexOf('실전 기록') < 0, text(drawer).slice(-160));
   check('표현 복습 메뉴', text(drawer).indexOf('표현 복습') >= 0);
-  /* v3.5.2 — 실전·복습을 학습 아래로 옮기고 최상위 칸은 네 개 */
   const drSections = Array.from(drawer.querySelectorAll('.dr-sec')).map((s) => s.getAttribute('aria-label'));
-  check('서랍 4칸 = 대시보드·학습·기록·설정', drSections.join(',') === '대시보드,학습,기록,설정', drSections.join(','));
-  const drLearn = drawer.querySelector('.dr-sec[aria-label="학습"]');
-  check('학습 아래 = 튜토리얼 학습·단어·문장 패턴·실전·복습', Array.from(drLearn.querySelectorAll('.dr-quick-title')).map(text).join(',') === '튜토리얼 학습,단어,문장 패턴,실전 모드,표현 복습', Array.from(drLearn.querySelectorAll('.dr-quick-title')).map(text).join(','));
-  check('최상위 실전·복습 칸 없음', !drawer.querySelector('.dr-sec[aria-label="실전"]') && !drawer.querySelector('.dr-sec[aria-label="복습"]'), drSections.join(','));
-  check('설정 메뉴가 서랍에 있다', all('.dr-quick-title').map(text).some((t) => t.indexOf('설정') >= 0), all('.dr-quick-title').map(text).join(','));
+  check('서랍 한 목록 = 화면 이동', drSections.join(',') === '화면 이동', drSections.join(','));
+  check('번호·상위 제목·보는 중 배지 없음', drawer.querySelectorAll('.dr-num, .dr-here, .dr-label').length === 0, String(drawer.querySelectorAll('.dr-num, .dr-here, .dr-label').length));
+  check('하단 설정 메뉴 = 맨 마지막', all('.dr-quick-title').map(text).slice(-1)[0] === '설정', all('.dr-quick-title').map(text).join(','));
+  check('메뉴 8개 색 톤 아이콘', drawer.querySelectorAll('.dr-quick .dr-nav-ico svg').length === 8 && drawer.querySelectorAll('.dr-quick .tp-sec-ico').length === 8, String(drawer.querySelectorAll('.dr-quick .dr-nav-ico').length));
+  check('서랍 머리 = 아이콘 + 앱 이름 + 버전', text(drawer.querySelector('.drawer-head h2')).indexOf('영어스피킹') >= 0 && /^v3\./.test(text(drawer.querySelector('.drawer-head .dr-ver'))), text(drawer.querySelector('.drawer-head h2')));
+  check('서랍 바닥 = 서비스 소개 한 줄', drawer.querySelectorAll('.dr-stack-btn').length === 1 && text(drawer.querySelector('.dr-stack-btn')).indexOf('서비스 소개') >= 0, text(drawer.querySelector('.dr-stack')));
   check('계정 칸은 서랍에서 빠졌다', !drawer.querySelector('.dr-account'), text(drawer).slice(0, 60));
 
-  /* 학습 방법(안내) — v2.9.0 구조로 리뉴얼 */
-  await click(btn('학습 방법', drawer));
+  /* 서비스 소개 팝업 — 네 탭 (앱 소개 · 학습 방법 · 기록과 개인정보 · 변경이력) */
+  await click(btn('서비스 소개', drawer));
+  await wait();
+  const infoTabs = all('.info-dialog .info-tab').map(text);
+  check('서비스 소개 팝업 — 탭 4개', infoTabs.join(',') === '앱 소개,학습 방법,기록과 개인정보,변경이력', infoTabs.join(','));
+  await click(all('.info-dialog .info-tab').find((t) => text(t) === '학습 방법'));
   await wait();
   const guideText = text(document.querySelector('.info-body'));
   check('학습 방법 — 대시보드 안내', guideText.indexOf('앱을 열면 — 🏠 대시보드') >= 0, guideText.slice(0, 90));
   check('학습 방법 — 빠른 시작 4개', guideText.indexOf('빠른 시작 4개') >= 0 && guideText.indexOf('🎤 실전 모드') >= 0);
-  check('학습 방법 — 5단계 · 퀴즈 · 실전 3단계 · 복습 · 기록/설정', ['튜토리얼 학습 5단계', '단어 & 🧩 문장 패턴', '실전 모드 3단계', '표현 복습', '기록'].every((t) => guideText.indexOf(t) >= 0), guideText.slice(0, 200));
+  check('학습 방법 — 4단계 · 난이도 · 퀴즈 · 실전 3단계 · 복습 · 기록/설정', ['튜토리얼 학습 4단계', '난이도 탭', '단어 & 🧩 문장 패턴', '실전 모드 3단계', '표현 복습', '기록'].every((t) => guideText.indexOf(t) >= 0), guideText.slice(0, 200));
   check('학습 방법 — 예전 0.8x 안내 제거', guideText.indexOf('0.8x') < 0);
-  check('학습 방법 — 다른 안내 탭', all('.info-dialog .info-tab').length === 3, String(all('.info-dialog .info-tab').length));
+  await click(all('.info-dialog .info-tab').find((t) => text(t) === '변경이력'));
+  await wait();
+  check('변경이력 탭 — 최신 버전부터', /^v3\./.test(text(document.querySelector('.info-body .cl-entry b'))), text(document.querySelector('.info-body .cl-entry b')));
+  check('변경이력 탭 — 지금 배지', text(document.querySelector('.info-body .cl-now')) === '지금', text(document.querySelector('.info-body .cl-now')));
   await click(document.querySelector('.info-dialog .icon-btn'));
   await wait();
   drawer = await openMenu();
-  await click(drawer.querySelector('.drawer-backdrop'));
   await click(drawer.querySelector('.drawer-backdrop'));
 
   /* ---------- 3. 단어 퀴즈 ---------- */
@@ -544,7 +565,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('연습 화면에 바꾸기 버튼 없음', !document.querySelector('#tab-course .set-switch') && !document.querySelector('#tab-course .set-btn'), 'set-switch');
   check('연습 문제 목록은 스크롤 상자', !!document.querySelector('#tab-course .turn-quiz-wrap.is-scroll'), 'quiz-scroll');
   check('연습에서도 단계 버튼이 늘 보인다', !!document.querySelector('#tab-course .course-stepbar .course-btn-next') && !!document.querySelector('#tab-course .course-stepbar .course-btn-prev'), 'stepbar');
-  check('연습 오른쪽 = 다음 단계 활성', document.querySelector('#tab-course .course-stepbar .course-btn-next').disabled === false);
+  check('연습이 마지막 단계 — 다음 단계는 잠김 (v3.6.0)', document.querySelector('#tab-course .course-stepbar .course-btn-next').disabled === true);
   const prepared = api.prepareTutorialQuiz(api.practiceQuizzes(tourSet));
   for (let i = 0; i < prepared.length; i += 1) {
     const item = document.querySelectorAll('.turn-quiz')[i];
@@ -555,105 +576,24 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   }
   check('연습 — 배지·카운트 없음', !document.querySelector('#tab-course .course-head'), 'course-head');
 
-  /* 5단계 실전 */
-  await click(btn('다음 단계'));
-  check('실전 질문 = 같은 세트', has(tourSet.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
-  check('실전 질문은 영어만', !document.querySelector('#tab-course .exam-q-block .course-ko'));
-  check('실전 상단 배지 없음 (실전 · 응용 질문)', !has('실전 · 응용 질문') && !document.querySelector('#tab-course .type-badge'), text(document.querySelector('#tab-course .exam-bar')).slice(0, 40));
-  check('실전 바꾸기 버튼 없음', !document.querySelector('#tab-course .exam-bar .set-btn') && !document.querySelector('#tab-course .set-switch'), 'set-btn');
-  check('질문 도구는 우측 상단 🔊 하나', all('#tab-course .exam-q-tools .q-ico').length === 1 && !!document.querySelector('#tab-course .exam-q-tools .q-play'), String(all('#tab-course .exam-q-tools .q-ico').length));
-  check('듣기 아이콘 aria-label', document.querySelector('.exam-q-tools .q-play').getAttribute('aria-label') === '질문 듣기');
-  check('실전 한 버튼 없음', !document.querySelector('.exam-q-tools .q-ko'));
-  check('천천히 듣기 제거', !has('0.8x'));
-  check('실전 카드 = 위 여백 줄어든 모양(is-exam)', !!document.querySelector('#tab-course .course-card.is-exam'), 'is-exam');
-  const examQ = () => document.querySelector('#tab-course .exam-q');
-  check('질문 텍스트는 누를 수 있는 단추', examQ().getAttribute('role') === 'button' && examQ().getAttribute('tabindex') === '0' && examQ().getAttribute('aria-expanded') === 'false', examQ().getAttribute('role'));
-  await click(examQ());
-  check('질문을 누르면 한글 해석', text(document.querySelector('#tab-course .exam-q-block')).indexOf(tourSet.real.qKo.slice(0, 12)) >= 0, text(document.querySelector('#tab-course .exam-q-block')).slice(0, 60));
-  check('한글 해석 클래스 exam-q-ko', !!document.querySelector('#tab-course .exam-q-ko'));
-  check('질문 aria-expanded 켜짐', examQ().getAttribute('aria-expanded') === 'true');
-  await click(examQ());
-  check('다시 누르면 한글 해석 접힘', !document.querySelector('#tab-course .exam-q-block .course-ko'));
+  /* v3.6.0 — 실전 단계가 없어졌다. 마지막 단계인 연습을 끝까지 마치면 학습 완료 + 🎉 축하 배너 */
+  check('튜토리얼에 실전 단계 없음', !document.querySelector('#tab-course .practice-stage') && !document.querySelector('#tab-course .exam-q'), 'no-exam');
   check('마지막 단계에서는 다음 단계가 잠긴다', document.querySelector('#tab-course .course-stepbar .course-btn-next').disabled === true);
-  check('실전에서도 이전 단계 버튼은 살아 있다', document.querySelector('#tab-course .course-stepbar .course-btn-prev').disabled === false);
-  check('답변은 기록 화면으로 안내', has('기록 → 튜토리얼 답변'), text(document.querySelector('.exam-hint')));
-
-  /* ---------- 6-3. 한→영 도우미 (구글 번역) ---------- */
-  const trCalls = [];
-  const okFetch = async (url) => {
-    trCalls.push(String(url));
-    return { ok: true, json: async () => [[['Could I change rooms?', '방을 바꿀 수 있을까요?', null, null]], null, 'ko'] };
-  };
-  global.fetch = okFetch;
-  dom.window.fetch = okFetch;
-  await click(btn('한→영 단어·표현 도우미'));
-  check('도우미 펼침', !!document.querySelector('.tr-body'));
-  setInput(document.querySelector('.tr-input'), '방을 바꿀 수 있을까요?');
-  await wait();
-  await click(btn('번역하기'));
-  await sleep(60);
-  check('구글 번역 호출', trCalls.length === 1 && trCalls[0].indexOf('translate.googleapis.com') > 0, trCalls[0] || 'none');
-  check('번역 결과 표시', has('Could I change rooms?'), text(document.querySelector('.tr-result')));
-  check('번역 결과 듣기·넣기 버튼', has('듣기') && has('내 답변에 넣기'), text(document.querySelector('.tr-acts')));
-  await click(btn('내 답변에 넣기'));
-  await wait();
-  check('답변에 번역 넣기', (document.querySelector('.exam-answer').value || '').indexOf('Could I change rooms?') >= 0, document.querySelector('.exam-answer').value);
-
-  const badFetch = async () => {
-    throw new Error('network');
-  };
-  global.fetch = badFetch;
-  dom.window.fetch = badFetch;
-  setInput(document.querySelector('.tr-input'), '따로 계산해 주세요');
-  await wait();
-  await click(btn('번역하기'));
-  await sleep(60);
-  const trLink = Array.from(document.querySelectorAll('.tr-fail a')).find((a) => (a.getAttribute('href') || '').indexOf('translate.google.com') > 0);
-  check('번역 실패 → 구글 번역 새 탭 안내', !!trLink, trLink ? trLink.getAttribute('href').slice(0, 60) : text(document.querySelector('.tr-fail')));
-  delete global.fetch;
-  delete dom.window.fetch;
-  setTextarea(document.querySelector('.exam-answer'), 'I have a reservation under the name Kim, and could I get a quiet room?');
-  await wait();
-  await click(btn('답변 제출하고 기록에 남기기'));
-  const tutLog = JSON.parse(ls.getItem('eng_tutorial_log') || '[]');
-  check('실전 답변 저장', tutLog.length === 1 && tutLog[0].answer.indexOf('quiet room') >= 0, JSON.stringify(tutLog[0] || {}).slice(0, 120));
-  check('저장 항목 = 질문·모드·카테고리·날짜', tutLog[0].mode === 'tour' && tutLog[0].modeLabel === '관광여행' && tutLog[0].catLabel === '호텔 체크인·요청' && typeof tutLog[0].at === 'number', JSON.stringify(tutLog[0] || {}).slice(0, 200));
-  check('실전 화면에는 답변 목록을 두지 않는다', !document.querySelector('#tab-course .tut-log'), 'tut-log');
-  /* v3.5.2 — 실전 답변까지 내면 그 레슨은 학습 완료 (레슨 하나 = 1개, 중복 없음) */
-  check('튜토리얼 실전 제출 → 학습 완료 저장', ls.getItem('eng_tut_done_' + hotelLesson.id) === '1', String(ls.getItem('eng_tut_done_' + hotelLesson.id)));
-  check('완료 표시 — 실전 결과에 학습 완료 안내', has('이 레슨을 학습 완료로 저장했어요'), text(document.querySelector('#tab-course .exam-result')).slice(0, 90));
-  /* v3.5.4 — 제출 직후 🎉 학습 완료! 축하 배너 + 답변 버튼 표기 '✓ 학습 완료' */
+  check('연습에서도 이전 단계 버튼은 살아 있다', document.querySelector('#tab-course .course-stepbar .course-btn-prev').disabled === false);
+  check('튜토리얼 연습 완료 → 학습 완료 저장', ls.getItem('eng_tut_done_' + hotelLesson.id) === '1', String(ls.getItem('eng_tut_done_' + hotelLesson.id)));
+  check('완료 안내 — 연습 아래 학습 완료 문구', has('이 레슨을 학습 완료로 저장했어요'), text(document.querySelector('#tab-course .practice-finish')).slice(0, 90));
+  check('연습 완료 뒤 다음 수업 버튼', !!btn('다음 수업', document.querySelector('#tab-course .practice-finish')), text(document.querySelector('#tab-course .practice-finish')).slice(0, 80));
   const tutCheer = document.querySelector('#tab-course .done-cheer');
   check('축하 배너 — 🎉 학습 완료! 표시', !!tutCheer && text(tutCheer).indexOf('🎉') >= 0 && text(tutCheer).indexOf('학습 완료!') >= 0, text(tutCheer).slice(0, 60));
   check('축하 배너 — 색종이 조각 12개', !!tutCheer && tutCheer.querySelectorAll('.done-cheer-confetti i').length === 12, tutCheer ? String(tutCheer.querySelectorAll('.done-cheer-confetti i').length) : 'none');
   check('축하 배너 — 카드 · 안내 문구', !!tutCheer && !!tutCheer.querySelector('.done-cheer-card') && text(tutCheer).indexOf('이 레슨을 모두 마쳤어요') >= 0, tutCheer ? text(tutCheer.querySelector('.done-cheer-card')) : 'none');
-  const tutSubmitBtn = btn('학습 완료', document.querySelector('#tab-course .practice-stage'));
-  check('제출 뒤 답변 버튼 표기 = ✓ 학습 완료', !!tutSubmitBtn && text(tutSubmitBtn) === '✓ 학습 완료' && tutSubmitBtn.disabled, tutSubmitBtn ? text(tutSubmitBtn) : 'none');
+  check('연습 진행바 — 마지막 문제까지 채워짐', document.querySelector('#tab-course .course-card .speak-bar > span').style.width === '100%', document.querySelector('#tab-course .course-card .speak-bar > span').style.width);
   const cssNow = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 축하 배너 테마 토큰 + 튀어오름/사라짐 애니메이션 (v3.5.4)', /\.done-cheer-card\s*\{[^}]*background:\s*var\(--surface\)/.test(cssNow) && /\.done-cheer-title\s*\{[^}]*color:\s*var\(--blue-ink\)/.test(cssNow) && /@keyframes cheerPop/.test(cssNow) && /@keyframes cheerOut/.test(cssNow), 'cheer css');
   check('같은 레슨은 두 번 세지 않는다', storageApi.markTutDone(hotelLesson.id) === false && api.tutorialProgress().done === 1, JSON.stringify(api.tutorialProgress()));
   check('학습 완료는 진행율에 반영', api.tutorialProgress().done === 1 && api.tutorialProgress().total > 1, JSON.stringify(api.tutorialProgress()).slice(0, 120));
-  /* v3.4.0 — 제출 직후에는 저장 확인과 ✨ AI에게 검토 받기 버튼만. 3단 상자는 AI 검토를 받아야 나온다 */
-  check('제출 직후 3단 피드백 상자 없음', !document.querySelector('#tab-course .fb-group') && !has('아쉬운 점'), 'fb');
-  check('prompt: 링크 없음 (피클 표기 정리)', !Array.from(document.querySelectorAll('a')).some((a) => (a.getAttribute('href') || '').indexOf('prompt:') === 0), 'prompt');
-  const tutAiBtn = btn('AI에게 검토 받기', document.querySelector('#tab-course .exam-result'));
-  check('AI 검토 버튼 이름 = ✨ AI에게 검토 받기', !!tutAiBtn && text(tutAiBtn).indexOf('피클') < 0, tutAiBtn ? text(tutAiBtn) : 'none');
-  await click(tutAiBtn);
-  check(
-    '키가 없을 때 → 설정 안내',
-    has('⚙️ 설정에서 무료 Gemini API 키를 넣으면 여기 바로 AI 검토 결과가 나와요'),
-    text(document.querySelector('#tab-course .ai-nokey')).slice(0, 90),
-  );
-  check('키가 없을 때 → ⚙️ 설정으로 이동 버튼', !!btn('설정으로 이동', document.querySelector('#tab-course .ai-nokey')));
-  check('키가 없을 때 → 프롬프트 복사 버튼', !!btn('질문·답변 프롬프트 복사', document.querySelector('#tab-course .ai-nokey')));
-  check('키가 없을 때는 3단 상자를 만들지 않는다', !document.querySelector('#tab-course .ai-review'), 'ai-review');
-  await click(btn('질문·답변 프롬프트 복사', document.querySelector('#tab-course .ai-nokey')));
-  const tutPromptBox = document.querySelector('#tab-course .ai-prompt-box');
-  check(
-    '복사가 막히면 프롬프트를 화면에 보여 준다',
-    !!tutPromptBox && tutPromptBox.value.indexOf('내 답변:') >= 0 && tutPromptBox.value.indexOf('quiet room') >= 0,
-    tutPromptBox ? tutPromptBox.value.slice(0, 60) : 'none',
-  );
+  /* 예전 실전 답변(eng_tutorial_log)은 새로 쌓이지 않는다 */
+  check('튜토리얼 연습은 답변 기록을 새로 만들지 않는다', !ls.getItem('eng_tutorial_log'), String(ls.getItem('eng_tutorial_log')).slice(0, 40));
 
   /* ---------- 7. 느낌·경험 — 카테고리에서 감정 흐름 · 아쉬움 · 주제 전환 ---------- */
   await click(all('.stepper .step-btn')[0]);
@@ -743,15 +683,19 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     check('노래 연습 정답 해설 ' + i, text(item).indexOf('정답') >= 0, text(item).slice(0, 60));
   }
   check('노래 연습 — 바꾸기 버튼 없음', !document.querySelector('#tab-course .set-switch'));
-  await click(btn('다음 단계'));
-  check('노래 실전 질문', has(songLesson.real.qEn.slice(0, 20)), text(document.querySelector('.exam-q')));
+  /* v3.6.0 — 노래도 연습이 마지막 단계. 다 풀면 학습 완료 */
+  check('노래 연습 완료 → 학습 완료 저장', ls.getItem('eng_tut_done_' + songLesson.id) === '1', String(ls.getItem('eng_tut_done_' + songLesson.id)));
+  check('노래도 마지막 연습에서 다음 단계 잠김', document.querySelector('#tab-course .course-stepbar .course-btn-next').disabled === true);
   await click(btn('← 이전 단계'));
-  check('이전 단계 버튼 → 연습', all('#tab-course .turn-quiz').length === 5, String(all('#tab-course .turn-quiz').length));
+  check('이전 단계 버튼 → 다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
+  await click(btn('다음 단계'));
+  check('다시 연습 단계 = 5문항', all('#tab-course .turn-quiz').length === 5, String(all('#tab-course .turn-quiz').length));
 
   /* ---------- 9. 기록 ---------- */
   await goTo('기록');
   const drawerNow = await openMenu();
-  check('사이드 메뉴 이름 = 기록', text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')).indexOf('기록') >= 0, text(drawerNow.querySelector('.dr-sec[aria-label="기록"] .dr-label')));
+  check('사이드 메뉴 이름 = 기록', all('.dr-quick-title').map(text).indexOf('기록') >= 0, all('.dr-quick-title').map(text).join(','));
+  check('지금 보는 메뉴 = 기록 활성', (() => { const on = drawerNow.querySelector('.dr-quick.is-on .dr-quick-title'); return !!on && text(on) === '기록'; })(), 'is-on');
   await click(document.querySelector('.drawer-backdrop'));
   check('기록 화면 제목', text(document.querySelector('.brand h1')) === '기록', text(document.querySelector('.brand h1')));
   check('기록 세그먼트 4개', all('#tab-stats .seg-btn').length === 4, String(all('#tab-stats .seg-btn').length));
@@ -779,7 +723,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('기록 — 진행율 = 완료/전체', !!tutCard && text(tutCard).indexOf(tutProg.done + '/' + tutProg.total + ' (' + tutProg.pct + '%)') >= 0, tutCard ? text(tutCard).slice(0, 80) : 'none');
   check('기록 — 진행 막대 폭', !!document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width === tutProg.pct + '%', String(document.querySelector('#tab-stats .prog-total .prog-fill') && document.querySelector('#tab-stats .prog-total .prog-fill').style.width));
   check('기록 — 모드별 진행 줄', all('#tab-stats .prog-row').length === tutProg.modes.length && all('#tab-stats .prog-row').length > 0, String(all('#tab-stats .prog-row').length));
-  check('기록 — 완료한 레슨이 1개로 잡힌다', tutProg.done === 1 && text(document.querySelector('#tab-stats')).indexOf('1/' + tutProg.total) >= 0, JSON.stringify(tutProg).slice(0, 140));
+  check('기록 — 완료한 레슨이 2개로 잡힌다 (관광 호텔 + 노래)', tutProg.done === 2 && text(document.querySelector('#tab-stats')).indexOf('2/' + tutProg.total) >= 0, JSON.stringify(tutProg).slice(0, 140));
 
   /* v3.5.3 — 맨 위 레벨 카드는 300문장이 아니라 튜토리얼 레슨 기준 */
   const lvNow = api.lessonLevel(tutProg.done, tutProg.total);
@@ -827,7 +771,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('레벨 문턱 — 40/50(80%) = IH 마스터 👑 · 다음 레벨 없음', ll(40, 50).name === 'IH 마스터 👑' && ll(40, 50).nextName === '' && ll(40, 50).toNext === 0, JSON.stringify(ll(40, 50)));
   check('레벨 문턱 — 레슨이 없으면 워밍업 · 다음 없음', ll(0, 0).name === '워밍업 🌱' && ll(0, 0).toNext === 0 && ll(0, 0).pct === 0, JSON.stringify(ll(0, 0)));
   await click(btn('튜토리얼 답변', document.querySelector('#tab-stats .seg-row')));
-  check('튜토리얼 답변 세그먼트', has('quiet room'), text(document.querySelector('#tab-stats')).slice(0, 200));
+  check('튜토리얼 답변 세그먼트 (예전 답변 0건 안내)', has('튜토리얼 답변'), text(document.querySelector('#tab-stats')).slice(0, 200));
   await click(btn('실전 기록', document.querySelector('#tab-stats .seg-row')));
   check('실전 기록 세그먼트', has('실전 기록 0건'), text(document.querySelector('#tab-stats')).slice(0, 160));
   await click(btn('다른 사람 기록', document.querySelector('#tab-stats .seg-row')));
@@ -863,12 +807,18 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await goTo('단어');
   check('단어 화면에는 초기화 버튼이 없다', !btn('맞힌 단어 문제 초기화', document.querySelector('#tab-words')), text(document.querySelector('#tab-words')).slice(-60));
   await goTo('설정');
-  check('설정에 맞힌 단어 초기화', !!btn('맞힌 단어 초기화', document.querySelector('#tab-settings')));
-  check('설정에 맞힌 패턴 초기화', !!btn('맞힌 패턴 초기화', document.querySelector('#tab-settings')));
-  await click(btn('맞힌 단어 초기화', document.querySelector('#tab-settings')));
-  await click(btn('정말 초기화', document.querySelector('#tab-settings')));
+  check('설정에 학습 기록 줄', !!setRow('학습 기록'), text(document.querySelector('#tab-settings')).slice(0, 80));
+  await openSetRow('학습 기록');
+  check('설정 팝업에 맞힌 단어 초기화', !!btn('맞힌 단어 초기화', setDialog()));
+  check('설정 팝업에 맞힌 패턴 초기화', !!btn('맞힌 패턴 초기화', setDialog()));
+  await click(btn('맞힌 단어 초기화', setDialog()));
+  await wait();
+  await click(btn('정말 초기화', setDialog()));
+  await wait();
   check('단어 초기화', !Object.keys(ls).some((k) => k.indexOf('eng_word_q_') === 0), Object.keys(ls).filter((k) => k.indexOf('eng_') === 0).join(','));
   check('패턴 기록 유지', Object.keys(ls).some((k) => k.indexOf('eng_pattern_q_') === 0));
+  check('초기화 뒤 안내', has('맞힌 단어 표시를 초기화했어요'), text(setDialog()));
+  await closeDialog();
 
   /* ---------- 11. 음성 실패 안내 (jsdom 에는 speechSynthesis 가 없다) ---------- */
   await goTo('단어');
@@ -882,15 +832,26 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await goTo('설정');
   check('설정 화면', text(document.querySelector('.brand h1')) === '설정', text(document.querySelector('.brand h1')));
   check('설정 화면 — 로그인 전 안내', text(document.querySelector('#tab-settings')).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings')).slice(0, 80));
-  check('설정 화면 — 공유 스위치는 로그인 전 꺼짐', !!document.querySelector('#tab-settings .share-switch') && document.querySelector('#tab-settings .share-switch').disabled, text(document.querySelector('#tab-settings .share-card')));
+  check('설정 — 계정 카드가 맨 위', !!document.querySelector('#tab-settings .set-card .set-me'), text(document.querySelector('#tab-settings .set-card')).slice(0, 60));
+  check('설정 — 설정 줄 6개 + 앱 안내 2줄', document.querySelectorAll('#tab-settings .set-list .set-row').length === 8, String(document.querySelectorAll('#tab-settings .set-list .set-row').length));
+  check('설정 줄 이름', ['내 기록 공유', '화면 모드', 'AI 검토 연결', '학습 기록', '영어 음성', '학습 콘텐츠', '서비스 소개', '변경이력'].every((t) => Array.from(document.querySelectorAll('#tab-settings .set-row')).some((r) => text(r.querySelector('.set-row-name')) === t)), Array.from(document.querySelectorAll('#tab-settings .set-row')).map((r) => text(r.querySelector('.set-row-name'))).join(','));
 
-  /* v3.4.0 — ⚙️ 설정 안의 🤖 AI 검토 연결 (키·모델은 이 기기 localStorage 에만) */
-  const aiCard = document.querySelector('#tab-settings .ai-card');
-  check('설정 — AI 검토 연결 카드', !!aiCard && has('🤖 AI 검토 연결 (Google Gemini · 무료)'), aiCard ? text(aiCard).slice(0, 60) : 'none');
+  /* 내 기록 공유 — 줄을 누르면 팝업, 로그인 전에는 스위치 잠김 */
+  await openSetRow('내 기록 공유');
+  const shareDisabled = setDialog().querySelector('.switch input[role="switch"]');
+  check('설정 — 공유 스위치는 로그인 전 꺼짐', !!shareDisabled && shareDisabled.disabled && !shareDisabled.checked, text(setDialog()).slice(0, 90));
+  await closeDialog();
+
+  /* v3.4.0 — ⚙️ 설정 안의 AI 검토 연결 (키·모델은 이 기기 localStorage 에만) — v3.6.0 팝업으로 */
+  const aiDialog = await openSetRow('AI 검토 연결');
+  check('설정 — AI 검토 연결 팝업', !!aiDialog && text(aiDialog.querySelector('.set-dialog-head h3')).indexOf('AI 검토 연결') >= 0, aiDialog ? text(aiDialog).slice(0, 60) : 'none');
   const keyInput = document.querySelector('#gemKey');
   check('설정 — API 키는 비밀번호로 가려진다', !!keyInput && keyInput.type === 'password', keyInput ? keyInput.type : 'none');
-  check('설정 — 카드 등록 없이 무료 안내', has('카드 등록 없이 무료'), text(aiCard).slice(0, 200));
-  check('설정 — 발급 링크 aistudio.google.com/apikey', !!aiCard.querySelector('a[href="https://aistudio.google.com/apikey"]'), 'link');
+  check('설정 — 카드 등록 없이 무료 안내', has('카드 등록 없이 무료'), text(aiDialog).slice(0, 220));
+  check('설정 — 발급 링크 aistudio.google.com/apikey', !!aiDialog.querySelector('a[href="https://aistudio.google.com/apikey"]'), 'link');
+  check('설정 — 연결 방법 안내 펼치기', (() => { const tipBtn = aiDialog.querySelector('.set-tip-btn'); if (!tipBtn) return false; tipBtn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); return true; })(), 'tip');
+  await wait();
+  check('설정 — 연결 방법 안내 내용', has('Google AI Studio') && has('API 키 만들기'), text(aiDialog.querySelector('.set-tip') || aiDialog).slice(0, 120));
   const modelSel = document.querySelector('#gemModel');
   check(
     '설정 — 모델 선택 6개 (기본 flash · 2.0 · 1.5 포함)',
@@ -900,8 +861,8 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
       modelSel.value === 'gemini-2.5-flash',
     modelSel ? Array.from(modelSel.options).map((o) => o.value).join(',') + ' / ' + modelSel.value : 'none',
   );
-  check('설정 — 저장·지우기 버튼', !!btn('저장', aiCard) && !!btn('지우기', aiCard));
-  check('설정 — 모델 불러오기 버튼', !!btn('모델 불러오기', aiCard), text(aiCard).slice(-80));
+  check('설정 — 저장·지우기 버튼', !!btn('저장', aiDialog) && !!btn('지우기', aiDialog));
+  check('설정 — 모델 불러오기 버튼', !!btn('모델 불러오기', aiDialog), text(aiDialog).slice(-80));
 
   /* v3.4.1 — ListModels mock: 이 키로 쓸 수 있는 모델 목록 (임베딩은 빠진다) */
   const listCalls = [];
@@ -928,10 +889,10 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
 
   setInput(keyInput, 'AIza-TEST-KEY');
   await wait();
-  await click(btn('저장', document.querySelector('#tab-settings .ai-card')));
+  await click(btn('저장', setDialog()));
   await sleep(60);
   check('키는 이 기기 localStorage 에만 저장', ls.getItem('eng_gemini_key') === 'AIza-TEST-KEY', String(ls.getItem('eng_gemini_key')));
-  check('저장 뒤 연결됨 안내', has('연결됨'), text(document.querySelector('#tab-settings .ai-card')).slice(0, 200));
+  check('저장 뒤 연결됨 안내', has('연결됨'), text(setDialog()).slice(0, 220));
   check(
     '키를 저장하면 ListModels 를 부른다 (v1beta/models?key=...)',
     listCalls.length >= 1 && listCalls[0].indexOf('generativelanguage.googleapis.com/v1beta/models') >= 0 && listCalls[0].indexOf('key=AIza-TEST-KEY') >= 0,
@@ -944,7 +905,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     modelVals.indexOf('gemini-3-flash-preview') >= 0 && modelVals.indexOf('text-embedding-004') < 0 && modelVals.indexOf('gemini-2.5-pro') >= 0,
     modelVals.join(','),
   );
-  check('모델 불러오기 — 결과 안내', has('모델 3개를 불러왔어요'), text(document.querySelector('#tab-settings .ai-card')).slice(-160));
+  check('모델 불러오기 — 결과 안내', has('모델 3개를 불러왔어요'), text(setDialog()).slice(-160));
   check('모델 목록도 이 기기에 저장', String(ls.getItem('eng_gemini_models') || '').indexOf('gemini-3-flash-preview') >= 0, String(ls.getItem('eng_gemini_models')).slice(0, 80));
   check('불러온 모델은 실제 모델 id 그대로', modelVals.indexOf('gemini-2.5-flash') >= 0, modelVals.slice(0, 3).join(','));
   const selectSetter = Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, 'value').set;
@@ -952,14 +913,15 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   document.querySelector('#gemModel').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   await wait();
   check('고른 모델도 이 기기에 저장', ls.getItem('eng_gemini_model') === 'gemini-2.5-pro', String(ls.getItem('eng_gemini_model')));
-  check('설정 — 학습 기록 초기화 두 버튼', !!btn('맞힌 단어 초기화', document.querySelector('#tab-settings')) && !!btn('맞힌 패턴 초기화', document.querySelector('#tab-settings')), 'reset');
+  await closeDialog();
+  check('AI 검토 연결 줄 배지 = 연결됨', text(setRow('AI 검토 연결').querySelector('.set-badge')) === '연결됨', text(setRow('AI 검토 연결')));
 
-  await click(btn('Google로 로그인', document.querySelector('#tab-settings .dr-account')));
+  await click(btn('Google로 로그인', document.querySelector('#tab-settings .set-card')));
   await sleep(160);
-  const acctText = text(document.querySelector('#tab-settings .dr-account'));
+  const acctText = text(document.querySelector('#tab-settings .set-card'));
   check('로그인 후 이름·이메일', acctText.indexOf('나테스트') >= 0 && acctText.indexOf('me@test.dev') >= 0, acctText.slice(0, 90));
-  check('로그인 후 로그아웃 단추', !!btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
-  check('로그인 후 설정의 공유 스위치 켜짐', !!document.querySelector('#tab-settings .share-switch.is-on'), text(document.querySelector('#tab-settings .share-card')).slice(0, 80));
+  check('로그인 후 로그아웃 단추', !!btn('로그아웃', document.querySelector('#tab-settings .set-card')));
+  check('로그인 후 공유 줄 배지 = 켜짐', text(setRow('내 기록 공유').querySelector('.set-badge')) === '켜짐', text(setRow('내 기록 공유')));
   check('저장 공간이 계정별로 나뉜다', storageApi.getUserScope() === 'u_' + USER_ME.id + '_', storageApi.getUserScope());
   check('계정 기록이 서버에 저장', fakeRows.has(USER_ME.id) && !!fakeRows.get(USER_ME.id).stats, JSON.stringify(fakeRows.get(USER_ME.id) || {}).slice(0, 80));
   check('이 기기 기록을 계정으로 이사', Object.keys(ls).some((k) => k.indexOf('u_u-test-1_eng_') === 0), Object.keys(ls).filter((k) => k.indexOf('u_') === 0).length + '개');
@@ -972,24 +934,35 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('계정 저장 공간에도 키 사본이 없다', !Object.keys(ls).some((k) => k.indexOf('u_') === 0 && k.indexOf('eng_gemini') >= 0), Object.keys(ls).filter((k) => k.indexOf('eng_gemini') >= 0).join(','));
   check('이사해도 이 기기 기록은 남는다', (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, guestTutorial + '건');
 
-  /* v3.4.0 — ☀️ 화이트 / 🌙 다크 테마 (html[data-theme] · eng_theme) */
-  const themeLight = btn('화이트 모드', document.querySelector('#tab-settings .theme-card'));
-  const themeDark = btn('다크 모드', document.querySelector('#tab-settings .theme-card'));
-  check('설정 — 테마 버튼 두 개', !!themeLight && !!themeDark, text(document.querySelector('#tab-settings .theme-card')).slice(0, 60));
-  await click(themeDark);
+  /* v3.4.0 — 화면 모드 (html[data-theme] · eng_theme) — v3.6.0 팝업 */
+  await openSetRow('화면 모드');
+  const modeBtns = all('.set-dialog .set-mode');
+  check('설정 — 화면 모드 팝업 선택지 두 개', modeBtns.length === 2 && modeBtns.some((b) => text(b).indexOf('라이트') >= 0) && modeBtns.some((b) => text(b).indexOf('다크') >= 0), modeBtns.map(text).join(' / '));
+  check('설정 — 화면 모드 팝업에 테마 견본', !!document.querySelector('.set-dialog .set-mode-swatch.is-light') && !!document.querySelector('.set-dialog .set-mode-swatch.is-dark'), 'swatch');
+  await click(modeBtns.find((b) => text(b).indexOf('다크') >= 0));
+  await wait();
   check('다크 모드 → html[data-theme=dark]', document.documentElement.getAttribute('data-theme') === 'dark', String(document.documentElement.getAttribute('data-theme')));
   check('테마는 localStorage(eng_theme)에 저장', ls.getItem('eng_theme') === 'dark', String(ls.getItem('eng_theme')));
-  check('다크 버튼이 켜짐 표시', btn('다크 모드', document.querySelector('#tab-settings .theme-card')).classList.contains('is-on'), 'is-on');
-  await click(btn('화이트 모드', document.querySelector('#tab-settings .theme-card')));
-  check('화이트 모드로 되돌림', document.documentElement.getAttribute('data-theme') === 'light' && ls.getItem('eng_theme') === 'light', String(document.documentElement.getAttribute('data-theme')) + ' / ' + String(ls.getItem('eng_theme')));
+  check('다크 고르면 팝업이 닫힌다', !setDialog(), 'dialog');
+  check('화면 모드 줄 배지 = 다크', text(setRow('화면 모드').querySelector('.set-badge')) === '다크', text(setRow('화면 모드')));
+  await openSetRow('화면 모드');
+  const darkRadio = all('.set-dialog .set-mode').find((b) => text(b).indexOf('다크') >= 0);
+  check('다시 열면 다크가 골라져 있다', darkRadio && darkRadio.getAttribute('aria-checked') === 'true' && darkRadio.classList.contains('is-on'), darkRadio ? darkRadio.getAttribute('aria-checked') : 'none');
+  await click(all('.set-dialog .set-mode').find((b) => text(b).indexOf('라이트') >= 0));
+  await wait();
+  check('라이트로 되돌림', document.documentElement.getAttribute('data-theme') === 'light' && ls.getItem('eng_theme') === 'light', String(document.documentElement.getAttribute('data-theme')) + ' / ' + String(ls.getItem('eng_theme')));
 
-  /* 설정에서도 공유를 끄고 켤 수 있다 */
-  await click(document.querySelector('#tab-settings .share-switch'));
+  /* 설정에서도 공유를 끄고 켤 수 있다 — 공유 팝업의 스위치 */
+  await openSetRow('내 기록 공유');
+  const shareSwitch1 = setDialog().querySelector('.switch input[role="switch"]');
+  check('로그인 뒤 공유 스위치 켜짐', !!shareSwitch1 && shareSwitch1.checked && !shareSwitch1.disabled, text(setDialog()).slice(0, 90));
+  await click(shareSwitch1);
   await sleep(80);
   check('설정에서 공유 끄기 → 서버 반영', fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled === false, String(fakeRows.get(USER_ME.id) && fakeRows.get(USER_ME.id).share_enabled));
-  await click(document.querySelector('#tab-settings .share-switch'));
+  await click(setDialog().querySelector('.switch input[role="switch"]'));
   await sleep(80);
   check('설정에서 공유 다시 켜기', fakeRows.get(USER_ME.id).share_enabled === true, String(fakeRows.get(USER_ME.id).share_enabled));
+  await closeDialog();
 
   await goTo('기록');
   await sleep(80);
@@ -1075,10 +1048,10 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('다른 사람 기록 세그먼트가 열려 있다', text(document.querySelector('#tab-stats .seg-btn[aria-selected="true"]')) === '👥 다른 사람 기록', text(document.querySelector('#tab-stats .seg-btn[aria-selected="true"]')));
 
   await goTo('설정');
-  await click(btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
+  await click(btn('로그아웃', document.querySelector('#tab-settings .set-card')));
   await sleep(140);
   check('로그아웃하면 이 기기 기록으로 돌아온다', storageApi.getUserScope() === '' && (JSON.parse(ls.getItem('eng_tutorial_log') || '[]') || []).length === guestTutorial, storageApi.getUserScope());
-  check('로그아웃 후 다시 로그인 단추', text(document.querySelector('#tab-settings .dr-account') || document.body).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings .dr-account')).slice(0, 60));
+  check('로그아웃 후 다시 로그인 단추', text(document.querySelector('#tab-settings .set-card') || document.body).indexOf('Google로 로그인') >= 0, text(document.querySelector('#tab-settings .set-card')).slice(0, 60));
 
   signInAs(USER_B);
   await sleep(160);
@@ -1670,7 +1643,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
 
   /* 로그인 상태가 바뀌면 앱이 스스로 공유 표를 다시 읽고, 계정에 있던 내 항목도 올린다 */
   await goTo('설정');
-  await click(btn('로그아웃', document.querySelector('#tab-settings .dr-account')));
+  await click(btn('로그아웃', document.querySelector('#tab-settings .set-card')));
   await sleep(140);
   check('로그아웃하면 공유 항목이 사라진다', sharedApi.entries().length === 0, String(sharedApi.entries().length));
   /* 계정 progress 에만 있던 내 항목 — 로그인하면 앱이 공유 표로도 올린다 */
@@ -1822,7 +1795,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   const darkTokens = (css.match(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/) || [null, ''])[1];
   check('CSS — 라이트 테마 --menu-bg 흰 바탕 (v3.5.4)', /--menu-bg\s*:\s*rgba\(255,\s*255,\s*255/.test(lightTokens), 'light --menu-bg');
   check('CSS — 라이트 테마 --ink 어두운 글자 (v3.5.4)', /--ink\s*:\s*#191F28/i.test(lightTokens), 'light --ink');
-  check('CSS — 다크 테마 --menu-bg 어두운 바탕 (v3.5.4)', /--menu-bg\s*:\s*rgba\(27,\s*31,\s*39/.test(darkTokens), 'dark --menu-bg');
+  check('CSS — 다크 테마 --menu-bg 어두운 바탕 (v3.5.4 · v3.6.0 리치봉봉 토큰)', /--menu-bg\s*:\s*rgba\(31,\s*32,\s*39/.test(darkTokens), 'dark --menu-bg');
   check('CSS — 다크 테마 --ink 밝은 글자 (v3.5.4)', /--ink\s*:\s*#F2F4F6/i.test(darkTokens), 'dark --ink');
   const darkMediaBlocks = css.match(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}/g) || [];
   check('CSS — ☰ 규칙이 기기 다크 모드에만 매여 있지 않음 (v3.5.4)', darkMediaBlocks.length > 0 && darkMediaBlocks.every((b) => b.indexOf('.menu-btn') < 0), 'media .menu-btn');
@@ -1881,13 +1854,47 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('같은 카테고리를 다시 눌러도 직전 대화와 다르다', enterRepeat === 0, enterRepeat + '회 겹침 · ' + enterTitles.join(' / '));
   check('무작위로 골라도 그 레슨의 세트 중 하나', hotelNowSets.some((s) => s.title.replace(/\s+/g, ' ').trim() === sceneTitleNow()), sceneTitleNow());
 
-  /* 단계를 오가도 고른 대화는 그대로 — 다이얼로그 → 연습 → 실전 → 다이얼로그 */
+  /* 단계를 오가도 고른 대화는 그대로 — 다이얼로그 → 연습 → 다이얼로그 (v3.6.0 실전 제거) */
   const keepTitle = sceneTitleNow();
   await click(all('#tab-course .stepper .step-btn')[3]);
-  await click(all('#tab-course .stepper .step-btn')[4]);
   await click(all('#tab-course .stepper .step-btn')[2]);
-  check('연습·실전을 다녀와도 같은 대화 세트', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그' && sceneTitleNow() === keepTitle, keepTitle + ' → ' + sceneTitleNow());
+  check('연습을 다녀와도 같은 대화 세트', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그' && sceneTitleNow() === keepTitle, keepTitle + ' → ' + sceneTitleNow());
   check('레슨에 다시 들어와도 대화 진행은 처음부터', /^1 \/ \d+$/.test(text(document.querySelector('.dialog-progress'))), text(document.querySelector('.dialog-progress')));
+
+  /* ---------- 20. v3.6.0 — 리치봉봉 v1.19.98 공통 UI + 스픽(Speak) 스타일 학습 화면 ---------- */
+  const fsV = require('fs');
+  const cssV = fsV.readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
+  const htmlV = fsV.readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+  check('CSS — 나눔스퀘어라운드 @font-face + unicode-range', /@font-face\s*\{[\s\S]*?font-family:\s*'NanumSquareRound'[\s\S]*?unicode-range\s*:/.test(cssV) && /--font:\s*'NanumSquareRound'/.test(cssV), 'font-face');
+  check('CSS — 파스텔 바탕(#edf2fe 계열) + 고정 레이어', /--paper:\s*#edf2fe/i.test(cssV) && /body::before\s*\{[^}]*radial-gradient/.test(cssV) && /linear-gradient\(168deg,\s*#fce9f5/.test(cssV), 'pastel');
+  check('CSS — 다크 토큰 (#17171c · #1f2027 · #c9d1da)', /--paper:\s*#17171c/i.test(cssV) && /--card:\s*#1f2027/i.test(cssV) && /--ink-2:\s*#c9d1da/i.test(cssV), 'dark tokens');
+  check('CSS — 카드 radius 22px · 옅은 1px 링 그림자', /--radius:\s*22px/.test(cssV) && /\.card\s*\{[^}]*box-shadow:\s*0 0 0 1px/.test(cssV), 'card');
+  check('CSS — 입력 칸 글자색 고정 (-webkit-text-fill-color)', /input,\s*\n?textarea,\s*\n?select\s*\{[^}]*-webkit-text-fill-color:\s*var\(--ink\)/.test(cssV), 'fill color');
+  check('CSS — iOS 16px 입력 확대 방지 (@supports)', /@supports \(-webkit-touch-callout: none\)\s*\{[\s\S]*?font-size:\s*16px/.test(cssV), 'ios 16px');
+  check('index.html — 깜빡임 방지 data-theme 부트 스크립트 (eng_theme)', htmlV.indexOf('eng_theme') >= 0 && htmlV.indexOf("setAttribute('data-theme'") >= 0 && htmlV.indexOf('theme-color') >= 0, 'boot script');
+  check('index.html — theme-color 라이트 #EDF2FE · 다크 #17171C', /content="#EDF2FE"/.test(htmlV) && htmlV.indexOf("'#17171C'") >= 0, 'theme-color');
+  check('CSS — 스픽 진행바 · 블루 히어로 · 버블 코스 경로', /\.speak-bar\s*\{/.test(cssV) && /\.card\.speak-next\s*\{/.test(cssV) && /\.cat-card\.is-done/.test(cssV) && /\.cat-card\.is-next/.test(cssV) && /@keyframes catPulse/.test(cssV), 'speak css');
+  check('CSS — 스픽 플래시카드 (큰 문제 · 둥근 보기 · pill 다음 버튼)', /\.quiz-prompt\s*\{[^}]*font-size:\s*26px/.test(cssV) && /\.quiz-card \.quiz-opt\s*\{[^}]*min-height:\s*56px/.test(cssV) && /\.quiz-next\s*\{[^}]*border-radius:\s*999px/.test(cssV), 'flashcard css');
+  check('CSS — 설정 팝업 스타일 (set-dialog · set-row · set-mode)', /\.set-dialog\s*\{/.test(cssV) && /\.set-row\s*\{/.test(cssV) && /\.set-mode\s*\{/.test(cssV) && /\.switch-track\s*\{/.test(cssV), 'settings css');
+  check('CSS — 난이도 탭 스타일', /\.level-tabs\s*\{/.test(cssV) && /\.level-tab\.is-on/.test(cssV), 'level tabs css');
+
+  await goTo('대시보드');
+  check('대시보드 — 다음 수업 바로가기 히어로', !!document.querySelector('#tab-dashboard .speak-next') && has('다음 수업 바로가기') && has('시작하기'), text(document.querySelector('#tab-dashboard .speak-next') || document.body).slice(0, 80));
+  check('대시보드 — 오늘의 목표 진행바', !!document.querySelector('#tab-dashboard .dash-goal .dash-goal-track') && !!document.querySelector('#tab-dashboard .dash-goal-fill'), 'dash-goal');
+  check('대시보드 — 빠른 시작 4개 진행 배지', document.querySelectorAll('#tab-dashboard .dash-q .dash-q-badge').length === 4 && document.querySelectorAll('#tab-dashboard .dash-q .dash-q-bar').length === 3, String(document.querySelectorAll('#tab-dashboard .dash-q .dash-q-badge').length));
+  await click(document.querySelector('#tab-dashboard .speak-next'));
+  await sleep(80);
+  check('대시보드 다음 수업 시작하기 → 튜토리얼 다이얼로그', text(document.querySelector('.brand h1')) === '튜토리얼 학습' && text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.brand h1')) + ' / ' + text(document.querySelector('.step-unit.is-now .step-lb')));
+  check('진행바 — 다이얼로그 상단 얇은 선형 막대', !!document.querySelector('#tab-course .scene-card .speak-bar > span') && /%/.test(document.querySelector('#tab-course .scene-card .speak-bar > span').style.width), document.querySelector('#tab-course .scene-card .speak-bar > span').style.width);
+  await click(all('#tab-course .stepper .step-btn')[0]);
+  check('튜토리얼 모드 화면 — 다음 수업 히어로', !!document.querySelector('#tab-course .speak-next-course') && has('다음 수업 바로가기'), text(document.querySelector('#tab-course .speak-next-course') || document.body).slice(0, 80));
+  check('튜토리얼 모드 화면 — 난이도 탭 4개', all('#tab-course .level-tab').length === 4, String(all('#tab-course .level-tab').length));
+  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  check('관광 카테고리 — 난이도 탭 4개 + 진행률', all('#tab-course .level-tab').length === 4 && all('#tab-course .level-tab-num').every((el) => /\d+\/\d+ · \d+%/.test(text(el))), all('#tab-course .level-tab').map(text).join(' / '));
+  check('버블 코스 경로 — 완료(블루) 카드와 다음 차례 카드', document.querySelectorAll('#tab-course .cat-card.is-done').length >= 1 && document.querySelectorAll('#tab-course .cat-card.is-next').length >= 1, 'done ' + document.querySelectorAll('#tab-course .cat-card.is-done').length + ' / next ' + document.querySelectorAll('#tab-course .cat-card.is-next').length);
+  check('완료 카드에 ✅ 표시', Array.from(document.querySelectorAll('#tab-course .cat-card.is-done')).every((c) => text(c.querySelector('.cat-mark')) === '✅'), Array.from(document.querySelectorAll('#tab-course .cat-card.is-done')).map((c) => text(c.querySelector('.cat-mark'))).join(','));
+  check('카테고리 카드마다 완료 개수 표시 (0/1 등)', all('#tab-course .cat-card .cat-rate').length === all('#tab-course .cat-card').length && all('#tab-course .cat-card .cat-rate').every((el) => /\d+\/\d+/.test(text(el))), all('#tab-course .cat-card .cat-rate').map(text).join(','));
+  check('다음 차례 카드에 ▶ 표시', Array.from(document.querySelectorAll('#tab-course .cat-card.is-next')).every((c) => text(c.querySelector('.cat-mark')) === '▶'), 'next mark');
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
@@ -1896,4 +1903,6 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     failed.forEach((f) => console.log(' -', f.name, '|', f.detail));
     process.exit(1);
   }
+  /* 앱의 예약 타이머(토스트·동기화)가 남아 있어도 시험이 끝나면 바로 0 으로 끝낸다 */
+  process.exit(0);
 })();

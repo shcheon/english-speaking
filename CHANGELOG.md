@@ -3,6 +3,27 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.0 — 2026-12-23
+
+**🎨 리치봉봉 v1.19.98 UI로 전면 맞춤 + 스픽(Speak) 스타일 학습 화면 · 튜토리얼 초급·중급·고급 · 4단계**
+
+- [Style] src/index.css — 리치봉봉(couples_budget v1.19.98) 공통 스타일 이식. src/assets/fonts 의 NanumSquareRound L/R/B/EB woff2 를 번들에 넣고 실제로 그려지는 글자만 unicode-range 로 한정한 @font-face 4개와 --font 토큰을 적용해 드문 음절이 빈 글자로 사라지지 않게 했다
+- [Style] src/index.css — :root / :root[data-theme="light"] / :root[data-theme="dark"] / @media (prefers-color-scheme: dark) :root:not([data-theme]) 토큰을 리치봉봉 최신 값으로 맞췄다. 라이트는 파스텔 바탕(--paper #edf2fe · --paper-2 #f3f6fe · --card #ffffff · --line #eef1f6 · --line-2 #e3e8f0), 다크는 #17171c · #23242b · #1f2027 · #2a2b33 · #34363f · --ink-2 #c9d1da · --ink-3 #aab3bf, 액센트는 토스 블루(#3182f6 / 다크 #4593fc)를 유지했다
+- [Style] src/index.css — body 와 고정 레이어 body::before 에 연핑크·연하늘·라일락 파스텔 바탕 그라디언트를 깔고(다크에서는 제거), .card 는 border 0 · radius 22px · 옅은 1px 링 + --shadow, .menu-btn 은 top 12px · left 10px · 40px 원형 · --float-bg + blur + --line 테두리로 리치봉봉과 맞췄다
+- [Fix] src/index.css — 입력 칸 글자색 고정(input · textarea · select color/-webkit-text-fill-color var(--ink), ::selection, ::placeholder, 자동완성 배경)과 iOS Safari 입력 확대 방지(@supports (-webkit-touch-callout: none) 에서 확인·단일 줄 입력 16px)를 적용했다 (리치봉봉 v1.19.73 · v1.18.3)
+- [UI] index.html — eng_theme 저장값(없으면 기기 다크 여부)을 화면을 그리기 전에 읽어 html[data-theme] 과 theme-color(#EDF2FE / #17171C)를 붙이는 깜빡임 방지 인라인 스크립트를 넣고 viewport 에 maximum-scale=1.0, user-scalable=no 를 더했다. src/lib/theme.ts 의 applyTheme 도 theme-color 를 테마에 맞춰 바꾼다
+- [UI] components/SidePanel.tsx · components/Icons.tsx — 리치봉봉 v1.19.98 서랍과 같은 한 줄 메뉴. 번호·상위 제목·'보는 중' 배지·부제를 걷어내고 색 톤 선 아이콘(tp-sec-ico dr-nav-ico: 대시보드·튜토리얼 학습·단어·문장 패턴·실전 모드·표현 복습·기록·설정 8개 — IconHome·IconChat·IconBook·IconLayers·IconMic·IconRepeat·IconChart·IconGear 신설) + 한 줄 이름만 배치했다. 맨 아래 설정 앞에는 구분선, 서랍 머리에는 앱 아이콘 + 이름 + 버전 배지, 바닥에는 `서비스 소개` 한 줄(InfoDialog 의 4탭)을 두었다
+- [UI] components/SettingsTab.tsx · src/index.css — 설정 화면을 리치봉봉 v1.19.98 SettingsView 와 같은 구조로 바꿨다. 맨 위 계정 카드(set-me · 아바타 · 이름·이메일 · Google로 로그인/로그아웃) 아래에 설정 줄(set-row + set-badge + chevron) 여섯 개(내 기록 공유 · 화면 모드 · AI 검토 연결 · 학습 기록 · 영어 음성 · 학습 콘텐츠)를 두고, 누르면 SettingsDialog(set-dialog) 팝업에서 바꾼다 — 화면 모드는 라이트/다크 견본 카드(set-modes · set-mode-swatch · IconCheck), 공유는 .switch 스위치, AI 연결은 Gemini API 키(눈 아이콘으로 보기/숨기기) · 모델 선택 · 모델 불러오기 · 연결 방법 안내(set-tip), 학습 기록은 초기화 확인(set-ask), 앱 안내 줄은 서비스 소개 · 변경이력. 기존 설정의 기능(eng_theme · eng_gemini_key/model/models · 공유 토글 · 콘텐츠 다시 불러오기)은 그대로다
+- [UI] components/InfoDialog.tsx · components/ChangelogDialog.tsx — 서비스 소개 팝업을 네 탭(앱 소개 · 학습 방법 · 기록과 개인정보 · 변경이력)으로 늘리고 탭을 바꾸면 본문을 맨 위로 되돌린다. ChangelogBody 를 ChangelogDialog 에서 분리해 팝업 탭과 변경이력 팝업이 함께 쓴다
+- [Fix] App.tsx — 메뉴(화면)를 바꿀 때 useLayoutEffect 로 스크롤을 맨 위로 되돌리고, 같은 메뉴를 다시 골라도 viewScrollReset 으로 되돌린다(리치봉봉 v1.19.86). 왼쪽 가장자리 스와이프로 서랍을 열 때는 is-locked 뿐 아니라 열린 모달([aria-modal="true"])이 있으면 열지 않는다(리치봉봉 v1.19.97)
+- [UI] components/DashboardTab.tsx · src/index.css — 스픽 홈 감성. 오늘의 현황 블루 카드 안에 🔥 연속 학습 배지와 오늘의 목표 10문제 진행바(.dash-goal)를 넣고, 그 아래에 큰 블루 '다음 수업 바로가기' 히어로(.card.speak-next — 다음 미완료 레슨 제목 + 시작하기 pill)를 두었다. 빠른 시작 4개 카드는 터치 영역을 키우고 진행 배지·미니 진행 막대(.dash-q-meta · .dash-q-badge · .dash-q-bar)를 붙였다
+- [UI] components/TutorialTab.tsx · src/lib/difficulty.ts · src/lib/tutorialProgress.ts — 튜토리얼을 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로 줄이고 실전 단계를 없앴다. 모드·카테고리 화면에 다음 수업 히어로(.speak-next-course)와 난이도 탭(전체 · 초급 · 중급 · 고급 — 완료/전체·%·미니 막대)을 넣었다. 난이도는 DB 변경 없이 difficultyOf 가 모드 안 레슨 순서를 3등분해 초급/중급/고급을 배정하고 내 노래·다이얼로그는 초급으로 모든 레슨을 빠짐없이 덮는다. 카테고리 목록은 스픽 스킬 말풍선 코스 경로(.cat-card — 완료 = 블루 채움 + ✅ · 다음 차례 = 블루 링 펄스 + ▶ · 미시작 = 화이트 버블 · cat-prog 완료율)로 바꿨고 난이도 탭이 카테고리를 거른다
+- [UI] components/TutorialTab.tsx · App.tsx — 다이얼로그·연습 단계에 상단 얇은 진행바(.speak-bar), 큰 타이포의 말풍선, pill 형 이전/다음·단계 버튼, 연습 문제 카드를 적용했다. 튜토리얼 실전 제출 대신 마지막 연습 5문항을 모두 풀면 App.completeTutorialLesson 이 eng_tut_done_<lesson.id> · 연속 학습일을 저장하고 🎉 학습 완료! 축하 배너(.done-cheer)와 '다음 수업 →' 버튼이 나온다. 사이드 메뉴의 실전 모드와 AI 검토 · 기록의 실전 기록은 그대로다
+- [UI] components/QuizCard.tsx · components/ExamTab.tsx · components/PracticeStage.tsx · src/index.css — 단어·문장 패턴·복습 4지선다와 실전을 스픽 플래시카드처럼 다듬었다. 문제를 26px 가운데 큰 글씨(.quiz-prompt), 보기는 높이 56px 둥근 카드(정답 = 그린 소프트 · 오답 = 레드 소프트), 다음 버튼은 pill(.quiz-next); 실전은 상단 진행바 · 24px 질문 · 큰 답변 칸 · pill 제출 · pill AI 검토 버튼으로 바꿨다
+- [Docs] src/data/info.ts — 튜토리얼 4단계 · 난이도 탭 · 연습 완료 기준 학습 완료 · 새 설정 팝업 구조로 앱 소개·학습 방법 안내를 고쳤다
+- [Test] scripts/dom-run.cjs 594항목 — 나눔스퀘어라운드 @font-face·unicode-range, 파스텔 바탕·다크 토큰·카드·입력 글자색 고정·iOS 16px, index.html data-theme 부트 스크립트와 theme-color, 서랍 한 줄 메뉴 8개·아이콘·버전·서비스 소개 4탭, 설정 계정 카드·줄 8개와 팝업(화면 모드 견본·공유 스위치·AI 키/모델·초기화 확인), 스픽 히어로·진행바·빌 카드 is-done/is-next, 난이도 탭 필터와 합계 일치, 스텝퍼 4단계와 연습 완료 → 학습 완료·축하 배너를 확인
+- [Infra] 버전 v3.6.0 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화. 피클 미니앱은 수정하지 않았다
+
 ## v3.5.6 — 2026-12-16
 
 **🎲 튜토리얼에 들어올 때 대화를 무작위로 — 늘 0번(첫 세트)이 아니라 그 레슨의 세트 중 하나로 시작**

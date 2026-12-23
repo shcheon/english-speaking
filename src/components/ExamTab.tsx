@@ -159,6 +159,7 @@ export default function ExamTab({
       {/* 3단계 — 실전: 튜토리얼 실전과 같은 PracticeStage */}
       {step === 3 && (
         <PracticeStage
+          progress={70}
           question={question}
           answer={answer}
           submitted={submitted}

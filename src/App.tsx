@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import ChangelogDialog from './components/ChangelogDialog';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import ContentNotice from './components/ContentNotice';
 import DashboardTab from './components/DashboardTab';
 import ExamTab from './components/ExamTab';
 import Header from './components/Header';
-import InfoDialog from './components/InfoDialog';
+import InfoDialog, { type InfoTab } from './components/InfoDialog';
 import LoadingScreen from './components/LoadingScreen';
 import PatternsTab from './components/PatternsTab';
 import ReviewTab from './components/ReviewTab';
@@ -27,10 +26,8 @@ import {
   TUTORIAL_MODES,
   type TutorialLesson,
   type TutorialModeId,
-  type TutorialQuestion,
 } from './data/tutorial';
 import { examQuestionsFor, type ExamQ } from './data/exam-bank';
-import type { InfoKind } from './data/info';
 import { ALL_ITEMS } from './lib/items';
 import * as content from './lib/contentStore';
 import type { ContentState } from './lib/contentStore';
@@ -41,7 +38,7 @@ import * as sharedSongs from './lib/sharedSongs';
 import type { CustomItemMode } from './lib/types';
 import { gradeAnswer, questionTypeOf } from './lib/exam';
 import * as store from './lib/storage';
-import { tutorialProgress } from './lib/tutorialProgress';
+import { nextLesson, tutorialProgress } from './lib/tutorialProgress';
 import * as ai from './lib/aiReview';
 import * as theme from './lib/theme';
 import type { AiState } from './components/PracticeStage';
@@ -143,9 +140,7 @@ export default function App() {
   /** 공유 표(es_shared_songs)를 못 쓸 때의 한 줄 안내 */
   const [sharedNote, setSharedNote] = useState<string | null>(null);
 
-  /** 튜토리얼 5단계 실전 — 입력 · 제출 여부 · 쌓인 답변 */
-  const [tutAnswer, setTutAnswer] = useState('');
-  const [tutSubmitted, setTutSubmitted] = useState(false);
+  /** 튜토리얼 답변 기록 — v3.6.0 부터 실전 단계를 빼고 연습으로 완료하지만, 예전에 쌓인 답변은 기록 화면에 그대로 보인다 */
   const [tutorialLog, setTutorialLog] = useState<TutorialRecord[]>(() => store.loadTutorialLog());
 
   /** 실전 모드 — 입력 · 제출 결과 · 쌓인 기록 */
@@ -154,21 +149,27 @@ export default function App() {
   const [examFeedback, setExamFeedback] = useState<ExamFeedback | null>(null);
   const [examLog, setExamLog] = useState<ExamRecord[]>(() => store.loadExamLog());
 
-  /** ✨ AI에게 검토 받기 (v3.4.0) — 제출한 답 한 건의 문맥과 그 기록 id */
-  const [tutAi, setTutAi] = useState<AiState>({ status: 'idle' });
+  /** ✨ AI에게 검토 받기 (v3.4.0) — 실전 모드 제출 답 한 건의 문맥과 그 기록 id (v3.6.0 튜토리얼 실전 단계는 없다) */
   const [examAi, setExamAi] = useState<AiState>({ status: 'idle' });
-  const [tutAiCtx, setTutAiCtx] = useState<(ai.AiReviewInput & { recordId: string }) | null>(null);
   const [examAiCtx, setExamAiCtx] = useState<(ai.AiReviewInput & { recordId: string }) | null>(null);
-  const tutPromptText = useMemo(() => (tutAiCtx ? ai.buildPrompt(tutAiCtx) : ''), [tutAiCtx]);
   const examPromptText = useMemo(() => (examAiCtx ? ai.buildPrompt(examAiCtx) : ''), [examAiCtx]);
 
   /** 서랍·팝업 — 리치봉봉과 같은 배치 */
   const [sideOpen, setSideOpen] = useState(false);
-  const [changelogOpen, setChangelogOpen] = useState(false);
-  const [infoKind, setInfoKind] = useState<InfoKind | null>(null);
+  const [infoKind, setInfoKind] = useState<InfoTab | null>(null);
   /** 기록 화면이 처음 열릴 세그먼트 — 대시보드의 상대방 현황이 ‘다른 사람 기록’으로 바로 보낸다 */
   const [statsSeg, setStatsSeg] = useState<StatsSegment>('summary');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+  /** 사이드 패널에서 같은 메뉴를 다시 골라도 스크롤을 맨 위로 되돌리는 신호 (리치봉봉 v1.19.86) */
+  const [viewScrollReset, setViewScrollReset] = useState(0);
+  const firstScrollResetRef = useRef(true);
+  useLayoutEffect(() => {
+    if (firstScrollResetRef.current) {
+      firstScrollResetRef.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+  }, [st.view, viewScrollReset]);
 
   /** 첫 그림이 빈 카드로 깜빡이지 않게 글꼴 준비를 잠깐 기다린다. */
   const [showBoot, setShowBoot] = useState(true);
@@ -502,13 +503,17 @@ export default function App() {
     };
   }, []);
 
-  /** 왼쪽 가장자리에서 오른쪽으로 쓸면(스와이프) 사이드 서랍을 연다 — 리치봉봉과 같은 제스처. */
+  /** 왼쪽 가장자리에서 오른쪽으로 쓸면(스와이프) 사이드 서랍을 연다 — 리치봉봉과 같은 제스처.
+      추가·수정 팝업이 열려 있을 때는 열지 않는다 — 바디 잠금(is-locked)뿐 아니라
+      열린 모달([aria-modal="true"]) 자체를 본다 (리치봉봉 v1.19.97). */
   useEffect(() => {
     let startX = 0;
     let startY = 0;
     let tracking = false;
+    const modalOpen = () =>
+      document.body.classList.contains('is-locked') || document.querySelector('[aria-modal="true"]') !== null;
     const onStart = (event: TouchEvent) => {
-      if (document.body.classList.contains('is-locked')) {
+      if (modalOpen()) {
         tracking = false;
         return;
       }
@@ -521,6 +526,8 @@ export default function App() {
     const onEnd = (event: TouchEvent) => {
       if (!tracking) return;
       tracking = false;
+      // 스와이프 도중 팝업이 열렸으면 메뉴를 열지 않는다.
+      if (modalOpen()) return;
       const touch = event.changedTouches[0];
       if (!touch) return;
       const dx = touch.clientX - startX;
@@ -557,13 +564,6 @@ export default function App() {
     [st.tutorialMode, st.tutorialCat, st.tutorialSit],
   );
 
-  /* 레슨을 바꾸면 5단계 답변은 새로 시작한다 */
-  useEffect(() => {
-    setTutAnswer('');
-    setTutSubmitted(false);
-    setTutAi({ status: 'idle' });
-  }, [tutorialLesson?.id]);
-
   const setTutorialMode = (mode: TutorialModeId) => {
     if (st.tutorialMode === mode) return;
     patch({ tutorialMode: mode, tutorialFocus: null, ...defaultsForMode(mode) });
@@ -582,41 +582,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const submitTutorial = (real: TutorialQuestion, title: string) => {
-    const text = tutAnswer.trim();
-    if (!text) {
-      notify('영어로 답을 적은 뒤 제출해 주세요.');
-      return;
-    }
+  /**
+   * v3.6.0 — 튜토리얼 학습은 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로 끝난다.
+   * 마지막 연습을 모두 풀면 예전 5단계 실전 제출이 하던 학습 완료를 여기서 저장한다
+   * (eng_tut_done_<lesson.id> · 진행율 · 연속일수). 같은 레슨은 한 번만 센다.
+   */
+  const completeTutorialLesson = useCallback(() => {
     if (!tutorialLesson) return;
-    const mode = TUTORIAL_MODES.find((m) => m.id === tutorialLesson.mode);
-    const record: TutorialRecord = {
-      id: 'tut_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      mode: tutorialLesson.mode,
-      modeLabel: mode ? mode.label : tutorialLesson.mode,
-      catLabel: tutorialLesson.catLabel,
-      lessonTitle: title || tutorialLesson.title,
-      qEn: real.qEn,
-      qKo: real.qKo,
-      answer: text,
-      at: Date.now(),
-    };
-    store.saveTutorialRecord(record);
-    setTutorialLog(store.loadTutorialLog());
-    setTutSubmitted(true);
-    /* v3.5.2 — 실전 답변까지 냈으면 이 레슨은 학습 완료 (같은 레슨은 한 번만 센다) */
     const justDone = store.markTutDone(tutorialLesson.id);
     if (justDone) store.bumpStreak();
-    /* 이 답 한 건의 문맥을 쟁어 둔다 — ✨ AI에게 검토 받기가 이걸로 부른다 */
-    setTutAiCtx({ recordId: record.id, question: real.qEn, modelAnswer: '', userAnswer: text });
-    setTutAi({ status: 'idle' });
     force();
     notify(
       justDone
-        ? '답변을 저장하고 이 레슨을 학습 완료로 표시했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
-        : '답변을 기록에 저장했어요. ✨ AI에게 검토 받기를 누르면 잘한 점 · 못한 점 · 보완점이 나와요.',
+        ? '연습을 마치고 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
+        : '연습을 끝까지 마쳤어요.',
     );
-  };
+  }, [notify, tutorialLesson]);
 
   const removeTutorialRecord = (id: string) => {
     store.removeTutorialRecord(id);
@@ -781,16 +762,15 @@ export default function App() {
    * ✨ AI에게 검토 받기 (v3.4.0) — 웹은 이 브라우저에서 제미나이를 직접 부른다.
    * 키가 없으면 호출하지 않고 설정 안내만 띄운다. 받은 결과는 그 기록에도 남긴다.
    */
-  const runAiReview = async (kind: 'tut' | 'exam') => {
-    const ctx = kind === 'tut' ? tutAiCtx : examAiCtx;
-    const setAi = kind === 'tut' ? setTutAi : setExamAi;
+  const runAiReview = async () => {
+    const ctx = examAiCtx;
     if (!ctx) return;
     const apiKey = ai.getApiKey();
     if (!apiKey) {
-      setAi({ status: 'nokey' });
+      setExamAi({ status: 'nokey' });
       return;
     }
-    setAi({ status: 'loading' });
+    setExamAi({ status: 'loading' });
     try {
       const review: AiReview = await ai.requestAiReview({
         apiKey,
@@ -799,17 +779,12 @@ export default function App() {
         modelAnswer: ctx.modelAnswer,
         userAnswer: ctx.userAnswer,
       });
-      if (kind === 'tut') {
-        store.saveTutorialAiReview(ctx.recordId, review);
-        setTutorialLog(store.loadTutorialLog());
-      } else {
-        store.saveExamAiReview(ctx.recordId, review);
-        setExamLog(store.loadExamLog());
-      }
-      setAi({ status: 'done', review });
+      store.saveExamAiReview(ctx.recordId, review);
+      setExamLog(store.loadExamLog());
+      setExamAi({ status: 'done', review });
       notify('✨ AI 검토를 받았어요 — 기록에도 함께 남겼어요.');
     } catch (err) {
-      setAi({ status: 'error', message: (err as Error).message || 'AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.' });
+      setExamAi({ status: 'error', message: (err as Error).message || 'AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.' });
     }
   };
 
@@ -859,11 +834,32 @@ export default function App() {
       if (view === 'stats') setStatsSeg('summary');
       store.setSessionTab(view);
       setSideOpen(false);
+      setViewScrollReset((cur) => cur + 1);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [patch, st.view],
   );
+
+  /** 대시보드·튜토리얼의 '다음 수업 바로가기' — 다음에 이어서 할 레슨의 다이얼로그로 바로 들어간다 */
+  const startNextLesson = useCallback(() => {
+    const next = nextLesson();
+    if (!next) {
+      notify('아직 학습할 레슨이 없어요.');
+      return;
+    }
+    patch({
+      view: 'course',
+      tutorialMode: next.mode,
+      tutorialCat: next.lesson.catId,
+      tutorialSit: next.sitId,
+      tutorialStep: 3,
+      tutorialFocus: null,
+    });
+    store.setSessionTab('course');
+    setSideOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [notify, patch]);
 
   /** 대시보드의 상대방 현상을 누르면 기록 → 👥 다른 사람 기록을 바로 연다 */
   const openOthers = useCallback(() => {
@@ -883,7 +879,6 @@ export default function App() {
   const streak = store.getStreak();
   /* v3.5.3 — 머리·서랍의 진도도 튜토리얼 레슨 기준 (옛 300문장 기준을 걷어냈다) */
   const tut = tutorialProgress();
-  const todoLessons = Math.max(0, tut.total - tut.done);
 
   if (showBoot || contentState.status === 'idle' || contentState.status === 'loading') {
     return <LoadingScreen leaving={bootLeaving} />;
@@ -958,6 +953,7 @@ export default function App() {
             <DashboardTab
               user={cloudUser}
               onQuickStart={selectView}
+              onStartNextLesson={startNextLesson}
               onStartReview={() => selectView('review')}
               onOpenOthers={openOthers}
               onOpenSettings={() => selectView('settings')}
@@ -971,21 +967,12 @@ export default function App() {
               catId={st.tutorialCat}
               sitId={st.tutorialSit}
               step={st.tutorialStep}
-              answer={tutAnswer}
-              submitted={tutSubmitted}
               onMode={setTutorialMode}
               onCat={setTutorialCat}
               onSit={setTutorialSit}
               onStep={setTutorialStep}
-              onAnswerChange={setTutAnswer}
-              onResetAnswer={() => {
-                setTutAnswer('');
-                setTutSubmitted(false);
-                setTutAi({ status: 'idle' });
-              }}
-              onSubmit={submitTutorial}
+              onLessonComplete={completeTutorialLesson}
               onSpeak={say}
-              examBank={tutorialLesson ? examQuestionsFor(tutorialLesson.mode, tutorialLesson.catId) : []}
               focusSetId={st.tutorialFocus}
               songLocked={songLocked}
               signedInEmail={cloudUser ? cloudUser.email : null}
@@ -996,11 +983,6 @@ export default function App() {
               onItemSaved={pushToShared}
               onItemDeleted={dropFromShared}
               sharedNote={sharedNote}
-              ai={tutAi}
-              onAiReview={() => {
-                void runAiReview('tut');
-              }}
-              promptText={tutPromptText}
             />
           )}
 
@@ -1035,7 +1017,7 @@ export default function App() {
               onSpeak={say}
               ai={examAi}
               onAiReview={() => {
-                void runAiReview('exam');
+                void runAiReview();
               }}
               onOpenSettings={() => selectView('settings')}
               promptText={examPromptText}
@@ -1062,6 +1044,8 @@ export default function App() {
               onToggleShare={toggleShare}
               content={contentState}
               onReloadContent={reloadContent}
+              onOpenInfo={(kind) => setInfoKind(kind)}
+              onOpenChangelog={() => setInfoKind('changelog')}
             />
           )}
 
@@ -1090,16 +1074,8 @@ export default function App() {
       {sideOpen ? (
         <SidePanel
           view={st.view}
-          streak={streak}
-          todoLessons={todoLessons}
-          examCount={examLog.length}
-          tutorialCount={tutorialLog.length}
           onClose={closeSide}
           onSelectView={selectView}
-          onOpenChangelog={() => {
-            setSideOpen(false);
-            setChangelogOpen(true);
-          }}
           onOpenInfo={(kind) => {
             setSideOpen(false);
             setInfoKind(kind);
@@ -1107,7 +1083,6 @@ export default function App() {
         />
       ) : null}
 
-      {changelogOpen ? <ChangelogDialog onClose={() => setChangelogOpen(false)} /> : null}
       {infoKind ? <InfoDialog initial={infoKind} onClose={() => setInfoKind(null)} /> : null}
 
       <Toast text={toast ? toast.text : null} />

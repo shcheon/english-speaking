@@ -41,6 +41,8 @@ interface PracticeStageProps {
   promptText: string;
   /** 답변 아래 작은 안내 */
   hint?: ReactNode;
+  /** 상단 얇은 선형 진행바 (%) — 없으면 그리지 않는다 (v3.6.0 스픽 스타일) */
+  progress?: number;
   /** 제출 뒤 아래에 붙는 것 (실전 모드의 다시 쓰기 / 다음 질문) */
   children?: ReactNode;
 }
@@ -73,6 +75,7 @@ export default function PracticeStage({
   onOpenSettings,
   promptText,
   hint,
+  progress,
   children,
 }: PracticeStageProps) {
   const [showQKo, setShowQKo] = useState(false);
@@ -104,6 +107,11 @@ export default function PracticeStage({
 
   return (
     <div className="card course-card is-exam practice-stage">
+      {typeof progress === 'number' ? (
+        <div className="speak-bar" aria-hidden="true">
+          <span style={{ width: Math.max(4, Math.min(100, Math.round(progress))) + '%' }} />
+        </div>
+      ) : null}
       <div className="course-head exam-bar exam-bar-tools">
         {onChangeQuestion ? (
           <button

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as cloud from '../lib/cloud';
 import type { CloudUser, RemoteRow } from '../lib/cloud';
 import { contentSummary, dashboardSummary } from '../lib/dashboard';
+import { nextLesson } from '../lib/tutorialProgress';
 import { getContentState, subscribeContent } from '../lib/contentStore';
 import type { ProgressStats } from '../lib/storage';
 import type { AppView } from '../lib/types';
@@ -11,6 +12,8 @@ interface DashboardTabProps {
   user: CloudUser | null;
   /** 빠른 시작 — 튜토리얼 학습 · 단어 · 문장 패턴 · 실전 모드 */
   onQuickStart: (view: AppView) => void;
+  /** 다음 수업 바로가기 — 다음에 이어서 할 레슨의 다이얼로그로 (v3.6.0) */
+  onStartNextLesson: () => void;
   /** ‘표현 복습 바로 시작 →’ */
   onStartReview: () => void;
   /** 상대방 현황 → 기록 → 다른 사람 기록 */
@@ -22,7 +25,7 @@ interface DashboardTabProps {
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
-  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '다이얼로그 → 연습 5문항 → 실전' },
+  { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '다이얼로그 → 연습 5문항' },
   { view: 'words', ico: '📖', title: '단어 퀴즈', sub: '빈출 어휘 4지선다' },
   { view: 'patterns', ico: '🧩', title: '문장 패턴', sub: '뜻·패턴·빈칸 3유형' },
   { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },
@@ -54,6 +57,7 @@ function todayLabel(): string {
 export default function DashboardTab({
   user,
   onQuickStart,
+  onStartNextLesson,
   onStartReview,
   onOpenOthers,
   onOpenSettings,
@@ -102,6 +106,18 @@ export default function DashboardTab({
     ? Math.round((summary.patterns.done / summary.patterns.total) * 100)
     : 0;
   const todayDone = summary.today.total > 0;
+  /* 스픽 홈처럼 오늘의 목표(10문제) 진행바 — 오늘 푼 문제 수로 채운다 */
+  const goalTarget = 10;
+  const goalPct = Math.min(100, Math.round((summary.today.total / goalTarget) * 100));
+  const lessonPct = summary.lessons.total ? Math.round((summary.lessons.done / summary.lessons.total) * 100) : 0;
+  /** 다음에 이어서 할 레슨 — 아직 완료하지 않은 첫 레슨 (v3.6.0) */
+  const next = useMemo(() => nextLesson(), [contentRev, summary.lessons.done]);
+  const quickProgress: Record<string, { pct: number; label: string }> = {
+    course: { pct: lessonPct, label: `${summary.lessons.done}/${summary.lessons.total} 레슨` },
+    words: { pct: wordPct, label: `${summary.words.done}/${summary.words.total}` },
+    patterns: { pct: patternPct, label: `${summary.patterns.done}/${summary.patterns.total}` },
+    exam: { pct: 0, label: `질문 ${totals.examQuestions}개` },
+  };
   const dueText = summary.due.total
     ? '단어 ' +
       summary.due.words +
@@ -143,12 +159,35 @@ export default function DashboardTab({
             실전 <b>{summary.today.exam}</b>
           </span>
         </div>
+        <div className="dash-goal" aria-label={`오늘의 목표 ${summary.today.total}/${goalTarget}`}>
+          <div className="dash-goal-top">
+            <span>오늘의 목표</span>
+            <b>
+              {summary.today.total}/{goalTarget}
+            </b>
+          </div>
+          <div className="dash-goal-track">
+            <span className="dash-goal-fill" style={{ width: goalPct + '%' }} />
+          </div>
+        </div>
         <p className="dash-hero-note">
           {todayDone
             ? '오늘 기록이 쌓였어요. 복습까지 하면 오늘 몫은 끝!'
             : '단어 5문제면 3분이면 돼요 — 아래 빠른 시작으로 바로 시작해 보세요.'}
         </p>
       </div>
+
+      {/* ①-1 다음 수업 바로가기 — 스픽 홈의 블루 히어로 카드 (v3.6.0) */}
+      {next ? (
+        <button className="card speak-next" type="button" onClick={onStartNextLesson}>
+          <span className="speak-next-kicker">다음 수업 바로가기</span>
+          <b className="speak-next-title">{next.lesson.title}</b>
+          <span className="speak-next-sub">
+            {next.modeLabel} · {next.lesson.catLabel}
+          </span>
+          <span className="speak-next-go">시작하기 →</span>
+        </button>
+      ) : null}
 
       {/* ② 장기기억 복습 알림 */}
       <button className="card dash-review" type="button" onClick={onStartReview}>
@@ -175,6 +214,14 @@ export default function DashboardTab({
             </span>
             <b>{q.title}</b>
             <i>{q.sub}</i>
+            <span className="dash-q-meta">
+              <span className="dash-q-badge">{quickProgress[q.view].label}</span>
+              {q.view !== 'exam' ? (
+                <span className="dash-q-bar" aria-hidden="true">
+                  <span className="dash-q-fill" style={{ width: quickProgress[q.view].pct + '%' }} />
+                </span>
+              ) : null}
+            </span>
           </button>
         ))}
       </div>

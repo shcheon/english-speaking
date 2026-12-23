@@ -3,6 +3,7 @@ import {
   categoriesForMode,
   findLesson,
   lessonSets,
+  lessonsForMode,
   meSide,
   modeHasBuiltin,
   pickSetIndex,
@@ -12,7 +13,6 @@ import {
   TUTORIAL_USER_ONLY_NOTE,
   type TutorialCategory,
   type TutorialModeId,
-  type TutorialQuestion,
   type TutorialVariant,
 } from '../data/tutorial';
 import {
@@ -27,16 +27,18 @@ import {
 } from '../lib/customSongs';
 import { lineNote } from '../lib/line-note';
 import { isTutDone, loadCustomSongs, removeCustomSong, type CustomSong } from '../lib/storage';
+import { nextLesson, type NextLessonInfo } from '../lib/tutorialProgress';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { practiceQuizzes } from '../lib/practice';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
-import PracticeStage, { type AiState } from './PracticeStage';
 import SceneArt from './SceneArt';
+import { DIFFICULTIES, difficultyStats, matchesLevel, type DifficultyFilter } from '../lib/difficulty';
 
-/* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서) */
-const STEP_LABELS = ['모드', '카테고리', '다이얼로그', '연습', '실전'];
+/* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서)
+   v3.6.0 — 실전을 빼고 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로. 학습 완료는 마지막 연습을 마치면 저장한다 */
+const STEP_LABELS = ['모드', '카테고리', '다이얼로그', '연습'];
 
 interface TutorialTabProps {
   mode: TutorialModeId | null;
@@ -44,18 +46,14 @@ interface TutorialTabProps {
   catId: string;
   /** OPIC 상황 id */
   sitId: string;
-  /** 1 모드 · 2 카테고리 · 3 개념 · 4 연습 · 5 실전 */
+  /** 1 모드 · 2 카테고리 · 3 다이얼로그 · 4 연습 */
   step: number;
-  answer: string;
-  submitted: boolean;
   onMode: (mode: TutorialModeId) => void;
   onCat: (catId: string) => void;
   onSit: (sitId: string) => void;
   onStep: (step: number) => void;
-  onAnswerChange: (value: string) => void;
-  /** 질문을 바꿀 때 답변·제출 상태를 처음으로 (v3.3.0) */
-  onResetAnswer: () => void;
-  onSubmit: (real: TutorialQuestion, title: string) => void;
+  /** 4단계 연습을 끝까지 마쳤을 때 — 레슨 학습 완료 저장 + 🎉 축하 배너 (v3.6.0) */
+  onLessonComplete: () => void;
   onSpeak: (text: string, rate: number, opts?: SpeakOptions) => void;
   /** 노래처럼 등록된 구글 계정만 볼 수 있는 모드가 지금 잠겨 있는지 (v3.0.0) */
   songLocked: boolean;
@@ -69,8 +67,6 @@ interface TutorialTabProps {
   onAddCategory: (title: string) => void;
   /** 내 카테고리 지우기 — 안의 다이얼로그는 각자 한 칸으로 남는다 */
   onDeleteCategory: (id: string) => void;
-  /** 지금 카테고리의 실전 질문 은행 — '질문 바꾸기'가 여기서만 뽑는다 (v3.3.0) */
-  examBank: { q: string; k: string }[];
   /** 방금 만든 항목 id — 그 항목의 대화 세트를 바로 펼친다 (v3.3.0) */
   focusSetId?: string | null;
   /** 내 항목의 제목·해석이 바뀌었을 때 — 공유 표에도 같은 값을 올린다 */
@@ -79,10 +75,6 @@ interface TutorialTabProps {
   onItemDeleted: (id: string) => void;
   /** 공유 표를 못 쓸 때(shared_songs.sql 미실행) 보여 줄 한 줄 */
   sharedNote: string | null;
-  /** ✨ AI에게 검토 받기 (v3.4.0) */
-  ai: AiState;
-  onAiReview: () => void;
-  promptText: string;
 }
 
 /** 모드별 2단계 화면의 제목·설명·빈 목록 안내 */
@@ -148,17 +140,12 @@ export default function TutorialTab({
   catId,
   sitId,
   step,
-  answer,
-  submitted,
   onMode,
   onCat,
   onSit,
   onStep,
-  onAnswerChange,
-  onResetAnswer,
-  onSubmit,
+  onLessonComplete,
   onSpeak,
-  examBank,
   focusSetId,
   songLocked,
   signedInEmail,
@@ -169,9 +156,6 @@ export default function TutorialTab({
   onItemSaved,
   onItemDeleted,
   sharedNote,
-  ai,
-  onAiReview,
-  promptText,
 }: TutorialTabProps) {
   const lesson = findLesson(mode, catId, sitId);
   const categories = categoriesForMode(mode);
@@ -193,8 +177,6 @@ export default function TutorialTab({
   const [catOpen, setCatOpen] = useState(false);
   /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
   const [addCatId, setAddCatId] = useState('');
-  /** '질문 바꾸기'로 고른 질문 — 세트가 바뀌면 지운다 (v3.3.0) */
-  const [ask, setAsk] = useState<{ setIdx: number; qEn: string; qKo: string } | null>(null);
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
   const [delId, setDelId] = useState<string | null>(null);
   /** 제목을 고치는 중인 항목 id 와 그 입력값 (v3.2.0) */
@@ -237,7 +219,6 @@ export default function TutorialTab({
     setPicks({});
     setDelId(null);
     setEditId(null);
-    setAsk(null);
     // 방금 만든 항목(focusSetId)이 있으면 그 세트를 펼친다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId, focusSetId, enterSeq]);
@@ -336,6 +317,24 @@ export default function TutorialTab({
 
   /* v3.3.0 — 연습은 언제나 5문항 (손으로 쓴 문항 + 대사에서 만든 문항) */
   const quiz = useMemo(() => prepareTutorialQuiz(current ? practiceQuizzes(current) : []), [current]);
+
+  /* v3.6.0 — 4단계 연습을 모두 풀면 그 레슨은 학습 완료 (예전 5단계 실전 제출 자리).
+     완료 저장은 App.onLessonComplete 가 맡고, 여기서는 🎉 축하 배너를 2.8초 보여 준다. */
+  const answeredCount = quiz.filter((_, i) => picks[i] !== undefined).length;
+  const practiceDone = step === 4 && quiz.length > 0 && answeredCount === quiz.length;
+  const [showCheer, setShowCheer] = useState(false);
+  const practiceFired = useRef<string>('');
+  useEffect(() => {
+    if (!practiceDone || !lesson) return;
+    const key = lesson.id + ':' + setIdx + ':' + enterSeq;
+    if (practiceFired.current === key) return;
+    practiceFired.current = key;
+    onLessonComplete();
+    setShowCheer(true);
+    const timer = window.setTimeout(() => setShowCheer(false), 2800);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [practiceDone, step, lesson?.id, setIdx, enterSeq]);
   const atLastLine = Boolean(current) && lineIdx >= dialogLines.length - 1;
   /* v3.0.0 — 개념 화면 아래 '중요 표현·문법' 카드는 없앴다.
      설명은 말풍선을 눌렀을 때 그 안에서만(한글 해석 + 파란 설명) 보여 준다. */
@@ -366,12 +365,11 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
-    setAsk(null);
   };
 
   const goNextStep = () => {
     stopPlay();
-    onStep(Math.min(5, step + 1));
+    onStep(Math.min(4, step + 1));
   };
 
   const goStep = (n: number) => {
@@ -439,13 +437,71 @@ export default function TutorialTab({
   };
 
   const copy = stepTwoCopy(mode);
-  const builtinCats = categories.filter((c) => !c.mine && !c.shared);
-  const ownCats = categories.filter((c) => c.mine || c.shared);
+  /* v3.6.0 — 난이도(초급·중급·고급) 탭 — 모든 레슨을 빠짐없이 나눠 본다 */
+  const [diff, setDiff] = useState<DifficultyFilter>('all');
+  const dStats = difficultyStats(step >= 2 && mode ? mode : null);
+  /* v3.6.0 — 스픽(Speak) 스타일: 다음에 이어서 할 레슨 하나와 카테고리별 완료 상태 */
+  const nextUp: NextLessonInfo | null = nextLesson(step >= 2 && mode ? mode : null, step >= 2 ? catId : null, diff);
+  const startLesson = (info: NextLessonInfo) => {
+    stopPlay();
+    onMode(info.mode);
+    onCat(info.lesson.catId);
+    onSit(info.sitId);
+    onStep(3);
+  };
+  const nextHero = (label: string) =>
+    nextUp ? (
+      <button className="card speak-next speak-next-course" type="button" onClick={() => startLesson(nextUp)}>
+        <span className="speak-next-kicker">{label}</span>
+        <b className="speak-next-title">{nextUp.lesson.title}</b>
+        <span className="speak-next-sub">이어서 학습할 레슨</span>
+        <span className="speak-next-go">시작하기 →</span>
+      </button>
+    ) : null;
+  const catLessonsOf = (id: string) => (mode ? lessonsForMode(mode).filter((lessonItem) => lessonItem.catId === id) : []);
+  const catMatchesLevel = (c: TutorialCategory) =>
+    diff === 'all' ||
+    (mode ? lessonsForMode(mode).some((lessonItem) => lessonItem.catId === c.id && matchesLevel(lessonItem, diff)) : false);
+  const allBuiltinCats = categories.filter((c) => !c.mine && !c.shared);
+  const builtinCats = allBuiltinCats.filter(catMatchesLevel);
+  const allOwnCats = categories.filter((c) => c.mine || c.shared);
+  const ownCats = allOwnCats.filter(catMatchesLevel);
+  /** 난이도 탭 — 전체 · 초급 · 중급 · 고급 (완료/전체·진행률 포함) */
+  const levelTabs = (
+    <div className="level-tabs" role="tablist" aria-label="난이도">
+      {([{ id: 'all', label: '전체' }, ...DIFFICULTIES] as { id: DifficultyFilter; label: string }[]).map((lv) => {
+        const stat = dStats[lv.id];
+        return (
+          <button
+            key={lv.id}
+            className={'level-tab' + (diff === lv.id ? ' is-on' : '')}
+            type="button"
+            role="tab"
+            aria-selected={diff === lv.id}
+            data-level={lv.id}
+            onClick={() => setDiff(lv.id)}
+          >
+            <b>{lv.label}</b>
+            <span className="level-tab-num">
+              {stat.done}/{stat.total} · {stat.pct}%
+            </span>
+            <span className="level-tab-track" aria-hidden="true">
+              <span style={{ width: stat.pct + '%' }} />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
   const addLabel = mode === 'song' ? '내 노래 추가' : '내 다이얼로그 추가';
 
   /** 카테고리 카드 하나 — 내 항목이면 ✏️·🗑️ 도구와 확인 창을 함께 그린다 */
   const catCard = (c: TutorialCategory) => {
     const mine = Boolean(c.mine) && mySongIds.indexOf(c.id) >= 0;
+    const catLessons = catLessonsOf(c.id);
+    const catDone = catLessons.filter((lessonItem) => isTutDone(lessonItem.id)).length;
+    const catAllDone = catLessons.length > 0 && catDone === catLessons.length;
+    const catNext = !catAllDone && Boolean(nextUp) && nextUp!.lesson.catId === c.id && nextUp!.mode === mode;
     const allMine = mode ? [...myCategoriesOf(mode), ...mySongs] : [];
     const mineSong = mine ? allMine.find((s) => s.id === c.id) || null : null;
     /** 내가 만든 빈 카테고리(이름표)인지 — 안의 다이얼로그가 여럿일 수 있다 (v3.3.0) */
@@ -456,15 +512,26 @@ export default function TutorialTab({
           {c.icon}
         </span>
         <b>{c.label}</b>
+        <span className="cat-rate">{catLessons.length ? `${catDone}/${catLessons.length}` : ''}</span>
         {mine ? <span className="cat-mine-badge">{c.badge || '내 항목'}</span> : null}
         {c.shared ? <span className="cat-shared-badge">{c.badge || '공유된 항목'}</span> : null}
+        <span className="cat-mark" aria-hidden="true">
+          {catAllDone ? '✅' : catNext ? '▶' : ''}
+        </span>
       </>
     );
     const button = (
       <button
         key={c.id}
         type="button"
-        className={'cat-card' + (mine ? ' is-mine' : '') + (c.shared ? ' is-shared' : '') + (catId === c.id ? ' is-on' : '')}
+        className={
+          'cat-card' +
+          (mine ? ' is-mine' : '') +
+          (c.shared ? ' is-shared' : '') +
+          (catId === c.id ? ' is-on' : '') +
+          (catAllDone ? ' is-done' : '') +
+          (catNext ? ' is-next' : '')
+        }
         onClick={() => {
           enterLesson(c.id);
           onCat(c.id);
@@ -631,22 +698,6 @@ export default function TutorialTab({
     </>
   );
 
-  /* ---------- 실전 질문 — 질문 바꾸기는 지금 카테고리 안에서만 (v3.3.0) ---------- */
-  const tutorQuestions: TutorialQuestion[] = examBank.length
-    ? examBank.map((item) => ({ qEn: item.q, qKo: item.k }))
-    : sets.map((set) => set.real);
-  const asking: TutorialQuestion | null =
-    ask && ask.setIdx === setIdx ? { qEn: ask.qEn, qKo: ask.qKo } : current ? current.real : null;
-  const changeTutorQuestion = () => {
-    if (!current) return;
-    const pool = tutorQuestions.filter((item) => !asking || item.qEn !== asking.qEn);
-    const list = pool.length ? pool : tutorQuestions;
-    if (!list.length) return;
-    const next = list[Math.floor(Math.random() * list.length)];
-    setAsk({ setIdx, qEn: next.qEn, qKo: next.qKo });
-    onResetAnswer();
-  };
-
   return (
     <section id="tab-course">
       {/* ---------- 스텝퍼 ---------- */}
@@ -671,7 +722,11 @@ export default function TutorialTab({
         })}
       </ol>
 
+      {/* ---------- 난이도 탭 — 모드·카테고리 화면 공통 (v3.6.0) ---------- */}
+      {(step === 1 || step === 2) && levelTabs}
+
       {/* ---------- 1단계: 모드 ---------- */}
+      {step === 1 && nextHero('다음 수업 바로가기')}
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
@@ -719,6 +774,7 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 2단계: 카테고리 ---------- */}
+      {step === 2 && mode && mode !== 'opic' && nextHero('다음 수업 바로가기')}
       {step === 2 && mode && mode !== 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
@@ -770,6 +826,7 @@ export default function TutorialTab({
         </div>
       )}
 
+      {step === 2 && mode === 'opic' && nextHero('다음 수업 바로가기')}
       {step === 2 && mode === 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
@@ -834,6 +891,16 @@ export default function TutorialTab({
           <div className="card course-card scene-card is-art-bg">
             <div className="scene-art-bg" aria-hidden="true">
               <SceneArt id={current.art} />
+            </div>
+            <div className="speak-bar" aria-hidden="true">
+              <span
+                style={{
+                  width:
+                    Math.round(
+                      ((Math.min(lineIdx, dialogLines.length - 1) + 1) / Math.max(dialogLines.length, 1)) * 100,
+                    ) + '%',
+                }}
+              />
             </div>
 
             {/* 한 줄 — 왼쪽: 상황 설명·제목 / 오른쪽: ▶⏹ 전체 듣기 · 🔄 다른 대화 */}
@@ -960,6 +1027,9 @@ export default function TutorialTab({
       {/* ---------- 4단계: 연습 ---------- */}
       {step === 4 && current && (
         <div className="card course-card">
+          <div className="speak-bar" aria-hidden="true">
+            <span style={{ width: Math.round((Object.keys(picks).length / Math.max(quiz.length, 1)) * 100) + '%' }} />
+          </div>
           <div className="turn-quiz-wrap is-scroll">
             <ol className="turn-quiz-list">
             {quiz.map((item, qi) => {
@@ -1003,33 +1073,21 @@ export default function TutorialTab({
             })}
             </ol>
           </div>
+          {practiceDone ? (
+            <div className="practice-finish" role="status">
+              <p className="practice-done-note">
+                {lesson && isTutDone(lesson.id)
+                  ? '✓ 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
+                  : '연습을 끝까지 마쳤어요.'}
+              </p>
+              {nextUp ? (
+                <button className="btn primary full practice-next" type="button" onClick={() => startLesson(nextUp)}>
+                  다음 수업 →
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
-      )}
-
-      {/* ---------- 5단계: 실전 ---------- */}
-      {step === 5 && current && asking && (
-        <PracticeStage
-          question={asking}
-          answer={answer}
-          submitted={submitted}
-          onAnswerChange={onAnswerChange}
-          onSubmit={() => onSubmit(asking, current.title)}
-          onSpeak={onSpeak}
-          onChangeQuestion={changeTutorQuestion}
-          questionCount={tutorQuestions.length}
-          savedNote={
-            lesson && isTutDone(lesson.id)
-              ? '✓ 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
-              : undefined
-          }
-          doneLabel={lesson && isTutDone(lesson.id) ? '✓ 학습 완료' : undefined}
-          celebrate={submitted && !!lesson && isTutDone(lesson.id)}
-          hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 튜토리얼 답변에 쌓여요."
-          ai={ai}
-          onAiReview={onAiReview}
-          onOpenSettings={onOpenSettings}
-          promptText={promptText}
-        />
       )}
 
       {/* ---------- 단계 이동 — 한 줄 반반, 화면 아래에 붙어 있다 ---------- */}
@@ -1037,10 +1095,28 @@ export default function TutorialTab({
         <button className="btn stepbar-btn course-btn-prev" type="button" onClick={() => goStep(step - 1)} disabled={step <= 1}>
           ← 이전 단계
         </button>
-        <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={goNextStep} disabled={step >= 5 || !canNext}>
+        <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={goNextStep} disabled={step >= 4 || !canNext}>
           다음 단계 →
         </button>
       </div>
+
+      {/* ---------- 🎉 학습 완료! 축하 배너 — 4단계 연습을 끝까지 마치면 (v3.6.0) ---------- */}
+      {showCheer ? (
+        <div className="done-cheer" role="status" aria-live="polite">
+          <div className="done-cheer-confetti" aria-hidden="true">
+            {CHEER_CONFETTI.map((p, i) => (
+              <i key={i} style={{ left: p.x + '%', background: p.c, animationDelay: p.d + 's' }} />
+            ))}
+          </div>
+          <div className="done-cheer-card">
+            <span className="done-cheer-emoji" aria-hidden="true">
+              🎉
+            </span>
+            <b className="done-cheer-title">학습 완료!</b>
+            <span className="done-cheer-sub">이 레슨을 모두 마쳤어요</span>
+          </div>
+        </div>
+      ) : null}
       {/* ---------- 내 노래 · 다이얼로그 추가 팝업 (v3.1.0 · 모든 모드 v3.2.0) ---------- */}
       {addOpen && mode ? (
         <AddSongDialog
@@ -1068,3 +1144,19 @@ export default function TutorialTab({
     </section>
   );
 }
+
+/** v3.6.0 — 🎉 학습 완료! 축하 배너의 색종이 조각 12개 (왼쪽 위치 % · 색 · 시작 지연) */
+const CHEER_CONFETTI = [
+  { x: 6, d: 0.0, c: '#3182F6' },
+  { x: 14, d: 0.18, c: '#F59E0B' },
+  { x: 23, d: 0.05, c: '#00B386' },
+  { x: 32, d: 0.26, c: '#7C3AED' },
+  { x: 41, d: 0.12, c: '#E11D48' },
+  { x: 50, d: 0.02, c: '#3182F6' },
+  { x: 58, d: 0.22, c: '#F59E0B' },
+  { x: 67, d: 0.09, c: '#00B386' },
+  { x: 76, d: 0.3, c: '#7C3AED' },
+  { x: 84, d: 0.14, c: '#E11D48' },
+  { x: 92, d: 0.06, c: '#3182F6' },
+  { x: 28, d: 0.34, c: '#FBBF24' },
+];

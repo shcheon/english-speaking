@@ -1,43 +1,52 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BrandMark, IconChevron, IconClose } from './Icons';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  BrandMark,
+  IconBook,
+  IconChart,
+  IconChat,
+  IconChevron,
+  IconClose,
+  IconGear,
+  IconHome,
+  IconLayers,
+  IconMic,
+  IconRepeat,
+} from './Icons';
 import { APP_VERSION } from '../lib/version';
 import type { InfoKind } from '../data/info';
 import type { AppView } from '../lib/types';
 
 interface SidePanelProps {
   view: AppView;
-  streak: number;
-  /** 아직 마치지 않은 튜토리얼 레슨 수 (v3.5.3 — 레슨 기준) */
-  todoLessons: number;
-  /** 실전 모드에서 제출한 건수 — 기록 요약에 보인다 */
-  examCount: number;
-  /** 튜토리얼 5단계 실전 답변 건수 */
-  tutorialCount: number;
   onClose: () => void;
   onSelectView: (view: AppView) => void;
-  onOpenChangelog: () => void;
+  /** 바닥 `서비스 소개` — 앱 소개·학습 방법·기록과 개인정보·변경이력은 그 팝업 안 탭으로 모여 있다 */
   onOpenInfo: (kind: InfoKind) => void;
 }
 
+interface NavItem {
+  view: AppView;
+  label: string;
+  icon: ReactNode;
+  tone: string;
+}
+
 /**
- * 왼쪽에서 미끄러지는 서랍 — 리치봉봉과 같은 칸 구조.
- * ① 대시보드: 오늘 현황 · 복습 알림 · 빠른 시작 · 전체 진도
- * ② 학습: 튜토리얼 학습(5단계) · 단어(퀴즈) · 문장 패턴(퀴즈) · 실전 · 복습 (v3.5.2 — 실전·복습을 학습 아래로)
- * ③ 기록: 요약 · 실전 기록 · 튜토리얼 답변 · 다른 사람 기록
- * ④ 설정: 구글 로그인 · 내 기록 공유 · 앱 정보
- * 바닥: 앱 안내 세 가지 + 변경이력
+ * 왼쪽에서 미끄러지는 서랍 — 리치봉봉(couples_budget v1.19.98)과 같은 한 줄 메뉴.
+ * 번호·상위 제목·'보는 중' 배지·부제 없이, 색 톤 아이콘 + 한 줄 이름만 이어 붙이고
+ * 맨 아래에 ⚙️ 설정을 둔다. 바닥에는 `서비스 소개` 한 줄(버전·변경이력은 팝업 탭).
  */
-export default function SidePanel({
-  view,
-  streak,
-  todoLessons,
-  examCount,
-  tutorialCount,
-  onClose,
-  onSelectView,
-  onOpenChangelog,
-  onOpenInfo,
-}: SidePanelProps) {
+const NAV_ITEMS: NavItem[] = [
+  { view: 'dashboard', label: '대시보드', icon: <IconHome />, tone: 'is-dashboard' },
+  { view: 'course', label: '튜토리얼 학습', icon: <IconChat />, tone: 'is-course' },
+  { view: 'words', label: '단어', icon: <IconBook />, tone: 'is-words' },
+  { view: 'patterns', label: '문장 패턴', icon: <IconLayers />, tone: 'is-patterns' },
+  { view: 'exam', label: '실전 모드', icon: <IconMic />, tone: 'is-exam' },
+  { view: 'review', label: '표현 복습', icon: <IconRepeat />, tone: 'is-review' },
+  { view: 'stats', label: '기록', icon: <IconChart />, tone: 'is-stats' },
+];
+
+export default function SidePanel({ view, onClose, onSelectView, onOpenInfo }: SidePanelProps) {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
@@ -69,9 +78,6 @@ export default function SidePanel({
     };
   }, [requestClose]);
 
-  /* 학습 아래로 실전·복습도 들어갔다 (v3.5.2) */
-  const learningNow = view === 'course' || view === 'words' || view === 'patterns' || view === 'exam' || view === 'review';
-
   return (
     <div className={`drawer-wrap${open ? ' is-open' : ''}`}>
       <button className="drawer-backdrop" type="button" aria-label="닫기" onClick={requestClose} />
@@ -97,155 +103,43 @@ export default function SidePanel({
         }}
       >
         <div className="drawer-head">
-          <h2 id="drawerTitle">
+          <h2 id="drawerTitle" className="dr-title">
             <span className="dr-brand" aria-hidden="true">
               <BrandMark className="dr-brand-svg" />
             </span>
             영어스피킹
+            <span className="dr-ver">{APP_VERSION}</span>
           </h2>
           <button ref={closeRef} className="icon-btn" type="button" aria-label="닫기" onClick={requestClose}>
             <IconClose />
           </button>
         </div>
 
-        {/* ① 대시보드 — 앱을 열면 처음 보는 화면 */}
-        <section className={`dr-sec${view === 'dashboard' ? ' is-now' : ''}`} aria-label="대시보드">
-          <h3 className="dr-label">
-            <span className="dr-num" aria-hidden="true">
-              1
-            </span>{' '}
-            대시보드
-            {view === 'dashboard' ? <span className="dr-here">보는 중</span> : null}
-          </h3>
-
-          <button
-            className={view === 'dashboard' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'dashboard' ? 'page' : undefined}
-            onClick={() => onSelectView('dashboard')}
-          >
-            <span>
-              <b className="dr-quick-title">🏠 대시보드</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-        </section>
-
-        {/* ② 학습 */}
-        <section className={`dr-sec${learningNow ? ' is-now' : ''}`} aria-label="학습">
-          <h3 className="dr-label">
-            <span className="dr-num" aria-hidden="true">
-              2
-            </span>{' '}
-            학습
-            {learningNow ? <span className="dr-here">보는 중</span> : null}
-          </h3>
-
-          <button
-            className={view === 'course' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'course' ? 'page' : undefined}
-            onClick={() => onSelectView('course')}
-          >
-            <span>
-              <b className="dr-quick-title">튜토리얼 학습</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'words' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'words' ? 'page' : undefined}
-            onClick={() => onSelectView('words')}
-          >
-            <span>
-              <b className="dr-quick-title">단어</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'patterns' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'patterns' ? 'page' : undefined}
-            onClick={() => onSelectView('patterns')}
-          >
-            <span>
-              <b className="dr-quick-title">문장 패턴</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'exam' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'exam' ? 'page' : undefined}
-            onClick={() => onSelectView('exam')}
-          >
-            <span>
-              <b className="dr-quick-title">실전 모드</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button
-            className={view === 'review' ? 'dr-quick is-on' : 'dr-quick'}
-            type="button"
-            aria-current={view === 'review' ? 'page' : undefined}
-            onClick={() => onSelectView('review')}
-          >
-            <span>
-              <b className="dr-quick-title">표현 복습</b>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-        </section>
-
-        {/* ③ 기록 */}
-        <section className={`dr-sec${view === 'stats' ? ' is-now' : ''}`} aria-label="기록">
-          <h3 className="dr-label">
-            <span className="dr-num" aria-hidden="true">
-              3
-            </span>{' '}
-            기록
-            {view === 'stats' ? <span className="dr-here">보는 중</span> : null}
-          </h3>
-
-          <button className="dr-me dr-me-btn" type="button" onClick={() => onSelectView('stats')}>
-            <span className="dr-me-av" aria-hidden="true">
-              🔥
-            </span>
-            <span className="dr-m-txt">
-              <span className="dr-m-name">연속 {streak}일째</span>
-              <span className="dr-m-mail">
-                실전 {examCount}건 · 튜토리얼 답변 {tutorialCount}건 · 남은 레슨 {todoLessons}
+        <section className="dr-sec dr-sec-plain dr-nav" aria-label="화면 이동">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.view}
+              className={view === item.view ? 'dr-quick is-on' : 'dr-quick'}
+              type="button"
+              aria-current={view === item.view ? 'page' : undefined}
+              onClick={() => onSelectView(item.view)}
+            >
+              <span>
+                <b className="dr-quick-title">
+                  <span className={`tp-sec-ico dr-nav-ico ${item.tone}`} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </b>
               </span>
-            </span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-        </section>
+              <span className="chev" aria-hidden="true">
+                <IconChevron />
+              </span>
+            </button>
+          ))}
 
-        {/* ④ 설정 — 구글 로그인 · 내 기록 공유 */}
-        <section className={`dr-sec${view === 'settings' ? ' is-now' : ''}`} aria-label="설정">
-          <h3 className="dr-label">
-            <span className="dr-num" aria-hidden="true">
-              4
-            </span>{' '}
-            설정
-            {view === 'settings' ? <span className="dr-here">보는 중</span> : null}
-          </h3>
-
+          {/* 하단 ⚙️ 설정 — 리치봉봉 서랍처럼 목록 맨 끝에 둔다 */}
+          <div className="dr-nav-sep" aria-hidden="true" />
           <button
             className={view === 'settings' ? 'dr-quick is-on' : 'dr-quick'}
             type="button"
@@ -253,7 +147,12 @@ export default function SidePanel({
             onClick={() => onSelectView('settings')}
           >
             <span>
-              <b className="dr-quick-title">⚙️ 설정</b>
+              <b className="dr-quick-title">
+                <span className="tp-sec-ico dr-nav-ico is-settings" aria-hidden="true">
+                  <IconGear />
+                </span>
+                설정
+              </b>
             </span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
@@ -261,29 +160,13 @@ export default function SidePanel({
           </button>
         </section>
 
-        {/* 바닥: 안내·정책·변경이력 (세로로) */}
+        {/* 바닥: 서비스 소개 하나로 — 앱 소개·학습 방법·기록과 개인정보·변경이력은 팝업 안 탭으로 */}
         <div className="dr-stack">
           <button className="dr-stack-btn" type="button" onClick={() => onOpenInfo('about')}>
-            <span>앱 소개</span>
+            <span>서비스 소개</span>
             <span className="chev" aria-hidden="true">
               <IconChevron />
             </span>
-          </button>
-          <button className="dr-stack-btn" type="button" onClick={() => onOpenInfo('guide')}>
-            <span>학습 방법</span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button className="dr-stack-btn" type="button" onClick={() => onOpenInfo('privacy')}>
-            <span>기록과 개인정보</span>
-            <span className="chev" aria-hidden="true">
-              <IconChevron />
-            </span>
-          </button>
-          <button className="dr-stack-btn" type="button" onClick={onOpenChangelog}>
-            <span>변경이력</span>
-            <span className="dr-ver">{APP_VERSION}</span>
           </button>
         </div>
         <p className="dr-foot">영어스피킹</p>

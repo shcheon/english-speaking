@@ -2,8 +2,28 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#3182F6" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EDF2FE" />
+  <!-- 화면 모드 — 처음 그릴 때 어두운 톤이 한 번 번쩍이지 않도록,
+       자바스크립트가 화면을 그리기 전에 저장된 값(eng_theme)을 <html data-theme> 으로 붙인다.
+       키 이름은 src/lib/theme.ts 의 K_THEME 과 같아야 한다. -->
+  <script>
+    (function () {
+      var mode = 'light';
+      try {
+        var saved = localStorage.getItem('eng_theme');
+        if (saved === 'dark' || saved === 'light') mode = saved;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) mode = 'dark';
+      } catch (e) {
+        /* 저장소가 막혀 있으면 라이트로 둔다 */
+      }
+      document.documentElement.setAttribute('data-theme', mode);
+      if (mode === 'dark') {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#17171C');
+      }
+    })();
+  </script>
   <title>영어스피킹</title>
 
   <!-- 앱 아이콘 — GitHub Pages 하위 경로(/english-speaking/)에서도 깨지지 않게 모두 상대 경로 -->
