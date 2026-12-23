@@ -3020,8 +3020,10 @@ select:-webkit-autofill {
 
 .bubble-en { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
 .bubble-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
-/* v3.0.0 — 말풍선을 눌렀을 때는 한글 해석을 크고 또렷하게 */
-.turn-dialog .bubble.is-ko-open .bubble-ko { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.6; }
+/* v3.6.1 — 말풍선을 눌러도 글자 크기는 그대로 (해설만 아래에 붙는다).
+   전에는 is-ko-open 이면 한글 해석을 15px 로 키웠다 — 확대 효과를 걷어내고
+   고정 크기 · 고정 글자색의 해설로 둔다. */
+.turn-dialog .bubble-ko { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.55; }
 
 .bubble-play {
   position: absolute;
@@ -3568,7 +3570,7 @@ select:-webkit-autofill {
 .turn-dialog .bubble-row.is-fresh { animation: bubble-in 0.18s ease-out; }
 
 /* ---------- v3.4.0 — 말풍선이 화면(390px) 밖으로 나가지 않게 ----------
-   긴 영어 단어나 펼친 큰 글씨(15~17.5px)에서도 가로로 넘치지 않도록
+   긴 영어 단어나 띄어쓰기 없는 긴 낱말에서도 가로로 넘치지 않도록
    flex 자식의 min-width 를 풀고, 띄어쓰기가 없는 긴 낱말은 그때만 끊는다. */
 .turn-dialog,
 .turn-dialog .bubble-row,
@@ -4545,36 +4547,12 @@ select:-webkit-autofill {
   flex: none;
 }
 
-/* 펼친 말풍선 — 영어 본문까지 말풍선 안 전체 텍스트를 키운다 (다시 누르면 원래 크기) */
+/* v3.6.1 — 펼친 말풍선 글자 확대(v3.0.1) 제거.
+   말풍선을 누르면 해설(한글 해석 + 표현 설명)만 아래에 붙고, 영어 본문 · 한글 해석 ·
+   표현 설명 · 화자 이름 크기는 그대로다 (is-open 확대 클래스 · font-size 덮어쓰기 삭제).
+   해설이 열리면 숨어 있는 ‘해설’ 힌트 자리만 걷어 낸다. */
 .turn-dialog .bubble.is-ko-open {
   padding-bottom: 12px;
-}
-.turn-dialog .bubble.is-ko-open .bubble-en {
-  font-size: 17.5px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  /* 커진 글자가 오른쪽 위 🔊 버튼 밑으로 들어가지 않게 */
-  padding-right: 30px;
-}
-.turn-dialog .bubble.is-ko-open .bubble-ko {
-  font-size: 16px;
-  line-height: 1.62;
-  font-weight: 600;
-}
-.turn-dialog .bubble.is-ko-open .bubble-note {
-  font-size: 15px;
-  line-height: 1.62;
-}
-.turn-dialog .bubble.is-ko-open .bubble-note-tag {
-  font-size: 11.5px;
-}
-/* 화자 이름도 펼친 말풍선에서는 한 단계 키운다 */
-.turn-dialog .bubble-row.is-open .bubble-who {
-  font-size: 11.5px;
-  color: var(--ink-sub);
-}
-.turn-dialog .bubble-row.is-open .bubble-ko-hint {
-  font-size: 10px;
 }
 
 /* ==================== v3.3.0 — 질문 바꾸기 · + 두 갈래 메뉴 · 음성 안내 · 콘텐츠 총계 ==================== */
@@ -5408,3 +5386,41 @@ select.set-select { appearance: auto; cursor: pointer; }
 .practice-finish { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .practice-done-note { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: var(--green); line-height: 1.5; text-align: center; word-break: keep-all; }
 .practice-next { border-radius: 999px; padding: 14px 12px; font-weight: 800; box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7); }
+
+/* ==========================================================================
+   v3.6.1 — 튜토리얼 다이얼로그 · 다크모드 글자 대비
+   - 다크 토큰(--ink #f2f4f6 · --ink-2 #c9d1da · --blue-ink #8dbdff) 기준으로
+     A/B 말풍선 위 영어 · 한글 해석 · 표현 상자 · 화자 이름 · 해설 힌트 · 버튼 글자가
+     배경에 묻히지 않게 맞춘다.
+   - .bubble-note 는 라이트용 글자색 #1b64da 가 다크에서도 남아 어두운 바탕 위에서
+     거의 보이지 않았다 — 다크에서는 밝은 하늘색(#b9d6ff)으로 바꾸고,
+     파란 ‘나’ 말풍선 안의 표현 상자는 흰 바탕 + #1b64da 를 그대로 유지하게 다시 잡는다.
+   - 파란 말풍선과 주요 버튼(.btn.primary · .turn-nav .btn.primary)은 다크에서
+     한 단계 진한 #2a72e0 로 내려 흰 글자 대비를 4.5:1 이상으로 올린다.
+   ========================================================================== */
+:root[data-theme="dark"] .turn-dialog .bubble-who { color: var(--ink-2); }
+:root[data-theme="dark"] .turn-dialog .bubble-ko-hint { color: var(--ink-2); }
+:root[data-theme="dark"] .turn-dialog .bubble-note { color: #b9d6ff; }
+:root[data-theme="dark"] .turn-dialog .bubble-note-tag { color: #cfe2ff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
+:root[data-theme="dark"] .btn.primary,
+:root[data-theme="dark"] .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .turn-dialog .bubble-who { color: var(--ink-2); }
+  :root:not([data-theme]) .turn-dialog .bubble-ko-hint { color: var(--ink-2); }
+  :root:not([data-theme]) .turn-dialog .bubble-note { color: #b9d6ff; }
+  :root:not([data-theme]) .turn-dialog .bubble-note-tag { color: #cfe2ff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
+  :root:not([data-theme]) .btn.primary,
+  :root:not([data-theme]) .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
+}

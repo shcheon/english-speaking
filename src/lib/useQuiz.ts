@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { isSolved, type QuizQuestion } from './quiz';
 import { dayLabel, getQuizMark, markQuizSolved, touchQuiz } from './storage';
 
@@ -79,13 +79,19 @@ export function useQuiz(pool: QuizQuestion[], resetKey: string, mode: QuizMode =
   }, [pool]);
 
   const [state, setState] = useState<QuizState>(() => initState(pool, mode));
-  const keyRef = useRef(resetKey);
+  /** 마지막으로 이 state 를 만든 resetKey — 바뀌면 렌더 중에 바로 새 판으로 갈아 끼운다 (v3.6.1) */
+  const [stateKey, setStateKey] = useState(resetKey);
 
-  useEffect(() => {
-    if (keyRef.current === resetKey) return;
-    keyRef.current = resetKey;
+  /* v3.6.1 — 필터 칩(전체 · 관광·여행 · 일상·회화 · OPIc)을 바꿀 때 ‘이번 판 끝’(.quiz-done) 카드가
+     한 프레임 번쩍이던 문제.
+     예전에는 useEffect 로 커밋·페인트 뒤에야 setState(initState(...)) 해서, resetKey 가 바뀐 그 렌더
+     동안 state.queue 에는 옛 pool 의 문제 id 가 남아 있었다. 새 pool 의 byId 에서 그 id 를 찾지
+     못해 engine.q 가 null 이 되고, PatternsTab · WordsTab 이 빈 ‘끝’ 카드를 먼저 그렸다.
+     렌더 중에 상태를 맞추는 React 파생 상태 조정 패턴으로 바꿔, 화면을 그리기 전에 새 판이 정해진다. */
+  if (stateKey !== resetKey) {
+    setStateKey(resetKey);
     setState(initState(pool, mode));
-  }, [resetKey, pool, mode]);
+  }
 
   const pick = useCallback(
     (choice: number) => {

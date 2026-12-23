@@ -941,8 +941,9 @@ export default function TutorialTab({
                         <span>{line.part}</span>
                       </p>
                     ) : null}
+                    {/* v3.6.1 — 누르면 커지던 확대 상태(is-open)를 없앴다. 해설은 .bubble.is-ko-open 으로만 펼친다 */}
                     <div
-                      className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '') + (open ? ' is-open' : '')}
+                      className={'bubble-row' + (isMe ? ' is-me' : ' is-you') + (fresh ? ' is-fresh' : '')}
                       data-line-open={open ? 'true' : 'false'}
                     >
                       <span className="bubble-who">{name}</span>

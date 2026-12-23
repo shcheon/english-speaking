@@ -14,6 +14,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.1',
+    date: '2026-12-24',
+    title: '✏️ 다이얼로그 말풍선 확대 제거 · 다크모드 글자 대비 · 문장 패턴 필터 전환 깜빡임 수정',
+    items: [
+      '[Fix] components/TutorialTab.tsx · src/index.css — 다이얼로그 말풍선을 누르면 커지던 확대 효과를 없앴다. .bubble-row 의 확대 상태 클래스 is-open 을 걷어내고, v3.0.1 의 .turn-dialog .bubble.is-ko-open .bubble-en(17.5px) · .bubble-ko(16px) · .bubble-note(15px) · .bubble-note-tag(11.5px) · .bubble-row.is-open .bubble-who(11.5px) · .bubble-ko-hint(10px) font-size 덮어쓰기와 v3.0.0 의 한글 해석 15px 규칙을 삭제했다. 말풍선을 누르면 해설(한글 해석 + 표현 설명)만 같은 글자 크기로 아래에 붙는다(.turn-dialog .bubble-ko 고정 13px · .bubble-en 15px 유지, 🔊 듣기 동작 유지)',
+      '[Fix] src/index.css — 다크모드 다이얼로그 글자 대비. .bubble-note 가 라이트용 #1b64da 를 그대로 써 어두운 바탕에서 묻히던 것을 :root[data-theme="dark"] (및 prefers-color-scheme 다크 :root:not([data-theme])) 에서 #b9d6ff 로 바꾸고, 파란 ‘나’ 말풍선(.turn-dialog .is-me .bubble) 안 표현 상자는 흰 바탕 + #1b64da 를 유지하게 다시 잡았다. 화자 이름(.bubble-who) · 해설 힌트(.bubble-ko-hint)는 --ink-2(#c9d1da), ‘나’ 말풍선 그라디언트와 .btn.primary · .turn-nav .btn.primary 는 #2a72e0 로 내려 흰 글자 대비를 4.5:1 이상으로 올렸다',
+      '[Fix] lib/useQuiz.ts — 문장 패턴 필터 칩(전체 · 관광·여행 · 일상·회화 · OPIc)을 바꿀 때 ‘이번 판 끝’(.quiz-done) 카드가 한 프레임 번쩍이던 문제. resetKey 가 바뀐 렌더에서 옛 pool 의 문제 id 가 새 byId 에 없어 engine.q 가 null 이 되고, useEffect 가 커밋 뒤에 setState(initState(...)) 하던 것을 렌더 중 파생 상태 조정(stateKey 비교 → setState(initState(pool, mode)))으로 바꿔 화면을 그리기 전에 새 문제가 정해진다. 같은 훅을 쓰는 단어(WORD_FILTERS) · 복습(kind) 칩 전환도 함께 고쳐졌다',
+      '[Test] scripts/dom-run.cjs 612항목 — 말풍선을 눌러도 is-open 확대 상태 · scale 인라인 없음, 다크모드 CSS 규칙(.bubble-note #b9d6ff · is-me 표현 상자 · #2a72e0 · prefers-color-scheme), 패턴 필터 칩을 바꾸는 동안 MutationObserver 로 .quiz-done · 빈 카드가 스치지 않는지 확인',
+      '[Infra] 버전 v3.6.1 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화. 피클 미니앱은 수정하지 않았다',
+    ],
+  },
+  {
     version: 'v3.6.0',
     date: '2026-12-23',
     title: '🎨 리치봉봉 v1.19.98 UI로 전면 맞춤 + 스픽(Speak) 스타일 학습 화면 · 튜토리얼 초급·중급·고급 · 4단계',

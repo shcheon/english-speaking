@@ -389,6 +389,39 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('패턴 3유형 섞임', uniqKinds.length >= 2, uniqKinds.join(' / '));
   check('패턴 정답 저장', Object.keys(ls).some((k) => k.indexOf('eng_pattern_q_') === 0));
 
+  /* v3.6.1 — 문장 패턴 필터 칩(관광·여행 · 일상·회화 · OPIc · 전체)을 바꿀 때
+     ‘이번 판 끝’(.quiz-done) 카드가 한 프레임 번쩍이던 문제.
+     resetKey 가 바뀐 렌더에서 옛 문제 id 가 새 pool 에 없어 engine.q 가 null 이 되고,
+     useEffect 가 돈 뒤에야 새 문제가 나오던 것을 렌더 중 상태 맞춤으로 고쳤다. */
+  const patStrip = document.querySelector('#tab-patterns .strip');
+  const patRoot = document.querySelector('#tab-patterns');
+  const patFlash = [];
+  const patObs = new dom.window.MutationObserver(() => {
+    if (patRoot.querySelector('.quiz-done')) patFlash.push('quiz-done');
+    if (!patRoot.querySelector('.quiz-card')) patFlash.push('no-card');
+  });
+  patObs.observe(patRoot, { childList: true, subtree: true, characterData: true });
+  const patChipDefs = [
+    { label: '관광·여행', tag: 'tour' },
+    { label: '일상·회화', tag: 'daily' },
+    { label: 'OPIc', tag: 'opic' },
+    { label: '전체', tag: 'all' },
+  ];
+  for (const d of patChipDefs) {
+    await click(btn(d.label, patStrip));
+    const cardNow = document.querySelector('#tab-patterns .quiz-card');
+    const poolNow = api.patternQuestions(d.tag).map((q) => q.qid);
+    const chipNow = btn(d.label, patStrip);
+    check(
+      'v3.6.1 — 패턴 필터 ‘' + d.label + '’ 누르면 바로 그 칩의 문제',
+      !!cardNow && poolNow.indexOf(cardNow.getAttribute('data-qid')) >= 0 && !!chipNow && chipNow.classList.contains('active'),
+      (cardNow ? cardNow.getAttribute('data-qid') : 'none') + ' / ' + (chipNow ? chipNow.className : 'no-chip'),
+    );
+    check('v3.6.1 — 패턴 필터 ‘' + d.label + '’ 문항 수 ' + poolNow.length, text(document.querySelector('.quiz-status')).indexOf('/' + poolNow.length) >= 0, text(document.querySelector('.quiz-status')));
+  }
+  patObs.disconnect();
+  check('v3.6.1 — 패턴 필터를 바꾸는 동안 ‘이번 판 끝’·빈 화면이 번쩍이지 않는다', patFlash.length === 0, patFlash.join(',') || 'clean');
+
   /* ---------- 5. 표현 복습 — 오래된 순 ---------- */
   await goTo('표현 복습');
   const markOf = (qid) => {
@@ -461,6 +494,9 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('다른 말풍선은 따로 열린다', koNow().length === 1 && koNow()[0] === hotelSetNow.dialog[1].ko, koNow().join(' | '));
   await click(bubbles()[0]);
   check('두 말풍선을 각각 열 수 있다', all('.turn-dialog .bubble-ko').length === 2, koNow().join(' | '));
+  /* v3.6.1 — 누르면 커지는 확대 상태 클래스는 없다. 해설만 .is-ko-open 으로 펼친다 */
+  check('v3.6.1 — 말풍선을 눌러도 확대 상태 클래스(is-open) 없음', document.querySelectorAll('.turn-dialog .bubble-row.is-open').length === 0 && document.querySelectorAll('.turn-dialog .bubble.is-ko-open').length === 2, 'is-open ' + document.querySelectorAll('.turn-dialog .bubble-row.is-open').length + ' / is-ko-open ' + document.querySelectorAll('.turn-dialog .bubble.is-ko-open').length);
+  check('v3.6.1 — 누른 말풍선에 scale/transform 인라인 확대 없음', Array.from(document.querySelectorAll('.turn-dialog .bubble')).every((b) => !/scale\(/.test(b.style.transform || '') && !/scale\(/.test(b.style.cssText || '')), 'bubble style');
 
   /* v2.10.0 — 말풍선 안에 한글 해석 + 배울 수 있는 포인트가 함께 펼쳐진다 */
   check('말풍선에 배울 점이 함께 펼쳐진다', all('.turn-dialog .bubble-note').length === 2, String(all('.turn-dialog .bubble-note').length));
@@ -656,7 +692,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await click(songBubble);
   check('노래 말풍선 → 한글 해석', text(document.querySelector('.turn-dialog .bubble-ko')) === songLesson.dialog[0].ko, text(document.querySelector('.turn-dialog .bubble-ko')));
   check('노래 말풍선 → 배울 점', text(document.querySelector('.turn-dialog .bubble-note')).length > 15, text(document.querySelector('.turn-dialog .bubble-note')).slice(0, 50));
-  check('펼친 말풍선 — 줄에도 is-open 표시', songRows()[0].classList.contains('is-open') && songRows()[0].getAttribute('data-line-open') === 'true', songRows()[0].className);
+  check('v3.6.1 — 펼친 말풍선 — 줄에는 확대 is-open 없이 data-line-open 만', !songRows()[0].classList.contains('is-open') && songRows()[0].getAttribute('data-line-open') === 'true', songRows()[0].className);
   await click(document.querySelector('.turn-dialog .bubble'));
   check('노래 말풍선 다시 누르면 접힘', !document.querySelector('.turn-dialog .bubble-ko'));
   check('접힌 말풍선 — is-open 표시도 사라진다', !songRows()[0].classList.contains('is-open') && songRows()[0].getAttribute('data-line-open') === 'false', songRows()[0].className);
@@ -1750,11 +1786,11 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   const css = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('CSS — 학습 포인트 파란색 #1b64da', /\.bubble-note\s*\{[^}]*color:\s*#1b64da/i.test(css), 'bubble-note color');
   check('CSS — 학습 포인트 13.5px · line-height 1.6', /\.bubble-note\s*\{[^}]*font-size:\s*13\.5px[^}]*line-height:\s*1\.6/i.test(css), 'bubble-note size');
-  check('CSS — 펼친 말풍선 한글 16px', /\.bubble\.is-ko-open\s+\.bubble-ko\s*\{[^}]*font-size:\s*16px/i.test(css), 'bubble-ko size');
-  /* v3.0.1 — 펼치면 영어 본문까지 말풍선 안 전체 텍스트가 커진다 */
-  check('CSS — 펼친 말풍선 영어 본문 17.5px', /\.bubble\.is-ko-open\s+\.bubble-en\s*\{[^}]*font-size:\s*17\.5px/i.test(css), 'bubble-en size');
-  check('CSS — 펼친 말풍선 파란 설명 15px', /\.bubble\.is-ko-open\s+\.bubble-note\s*\{[^}]*font-size:\s*15px/i.test(css), 'bubble-note size');
-  check('CSS — 펼친 말풍선 화자 이름 11.5px', /\.bubble-row\.is-open\s+\.bubble-who\s*\{[^}]*font-size:\s*11\.5px/i.test(css), 'bubble-who size');
+  /* v3.6.1 — 말풍선을 누르면 커지던 확대 효과를 없앴다. is-ko-open · is-open 에 font-size/scale 을 주지 않는다 */
+  check('v3.6.1 — 펼친 말풍선 한글 확대(16px) 규칙 없음', !/\.bubble\.is-ko-open\s+\.bubble-ko\s*\{[^}]*font-size/i.test(css) && /\.turn-dialog\s+\.bubble-ko\s*\{[^}]*font-size:\s*13px/i.test(css), 'bubble-ko size');
+  check('v3.6.1 — 펼친 말풍선 영어 본문 확대(17.5px) 규칙 없음', !/\.bubble\.is-ko-open\s+\.bubble-en/i.test(css) && !/\.bubble\.is-ko-open[^{]*\{[^}]*scale\(/i.test(css), 'bubble-en size');
+  check('v3.6.1 — 펼친 말풍선 표현 설명 확대(15px) 규칙 없음', !/\.bubble\.is-ko-open\s+\.bubble-note\s*\{[^}]*font-size/i.test(css), 'bubble-note size');
+  check('v3.6.1 — 펼친 말풍선 화자 이름 확대(is-open .bubble-who) 규칙 없음', !/\.bubble-row\.is-open\s+\.bubble-who/i.test(css) && !/\.is-open\s+\.bubble-ko-hint/i.test(css), 'bubble-who size');
   /* v3.0.1 — 대화 상자는 줄 수와 상관없이 같은 높이, Prev/Next 바는 카드 아래 고정 */
   check('CSS — 대화 상자 높이 고정 (48vh/400px)', /\.turn-dialog\.is-scroll\s*\{[^}]*height:\s*min\(48vh,\s*400px\)/i.test(css), 'turn-dialog height');
   check('CSS — Prev/Next 바는 줄어들지 않는 flex 항목', /\.turn-nav\s*\{[^}]*flex:\s*none/i.test(css), 'turn-nav flex');
@@ -1877,6 +1913,15 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('CSS — 스픽 플래시카드 (큰 문제 · 둥근 보기 · pill 다음 버튼)', /\.quiz-prompt\s*\{[^}]*font-size:\s*26px/.test(cssV) && /\.quiz-card \.quiz-opt\s*\{[^}]*min-height:\s*56px/.test(cssV) && /\.quiz-next\s*\{[^}]*border-radius:\s*999px/.test(cssV), 'flashcard css');
   check('CSS — 설정 팝업 스타일 (set-dialog · set-row · set-mode)', /\.set-dialog\s*\{/.test(cssV) && /\.set-row\s*\{/.test(cssV) && /\.set-mode\s*\{/.test(cssV) && /\.switch-track\s*\{/.test(cssV), 'settings css');
   check('CSS — 난이도 탭 스타일', /\.level-tabs\s*\{/.test(cssV) && /\.level-tab\.is-on/.test(cssV), 'level tabs css');
+
+  /* ---------- 21. v3.6.1 — 다이얼로그 말풍선 확대 제거 · 다크모드 글자 대비 ---------- */
+  check('v3.6.1 — 다크모드 표현 설명 글자 #b9d6ff', /:root\[data-theme="dark"\]\s+\.turn-dialog\s+\.bubble-note\s*\{[^}]*color:\s*#b9d6ff/i.test(cssV), 'dark bubble-note color');
+  check('v3.6.1 — 다크모드 파란 ‘나’ 말풍선 표현 상자 = 흰 바탕 + #1b64da', /:root\[data-theme="dark"\]\s+\.turn-dialog\s+\.is-me\s+\.bubble-note\s*\{[^}]*background:\s*rgba\(255,\s*255,\s*255,\s*0\.96\)[^}]*color:\s*#1b64da/i.test(cssV), 'dark is-me note');
+  check('v3.6.1 — 다크모드 파란 ‘나’ 말풍선은 진한 블루(#2a72e0) 그라디언트', /:root\[data-theme="dark"\]\s+\.turn-dialog\s+\.is-me\s+\.bubble\s*\{[^}]*linear-gradient\(135deg,\s*#2a72e0/i.test(cssV), 'dark is-me bubble');
+  check('v3.6.1 — 다크모드 화자 이름 · 해설 힌트 = --ink-2(#c9d1da)', /:root\[data-theme="dark"\]\s+\.turn-dialog\s+\.bubble-who\s*\{[^}]*color:\s*var\(--ink-2\)/.test(cssV) && /:root\[data-theme="dark"\]\s+\.turn-dialog\s+\.bubble-ko-hint\s*\{[^}]*color:\s*var\(--ink-2\)/.test(cssV), 'dark who/hint');
+  check('v3.6.1 — 다크모드 주요 버튼(.btn.primary) 진한 블루 + 흰 글자', /:root\[data-theme="dark"\]\s+\.btn\.primary[\s\S]{0,80}\{[^}]*background:\s*#2a72e0[^}]*color:\s*#ffffff/i.test(cssV) && /:root\[data-theme="dark"\]\s+\.turn-nav\s+\.btn\.primary\s*\{[^}]*background:\s*#2a72e0/i.test(cssV), 'dark primary btn');
+  check('v3.6.1 — 기기 다크(prefers-color-scheme)에도 같은 규칙', /@media \(prefers-color-scheme: dark\)\s*\{[^@]*:root:not\(\[data-theme\]\)\s+\.turn-dialog\s+\.bubble-note\s*\{[^}]*color:\s*#b9d6ff/i.test(cssV) && /@media \(prefers-color-scheme: dark\)\s*\{[^@]*:root:not\(\[data-theme\]\)\s+\.turn-dialog\s+\.is-me\s+\.bubble\s*\{[^}]*linear-gradient\(135deg,\s*#2a72e0/i.test(cssV), 'prefers dark');
+  check('v3.6.1 — CSS 에 is-open · 확대 font-size 규칙이 남아 있지 않음', !/\.bubble\.is-ko-open\s+\.bubble-(?:en|ko|note)(?![-\w])/i.test(cssV) && !/\.bubble-row\.is-open/i.test(cssV), 'no enlarge');
 
   await goTo('대시보드');
   check('대시보드 — 다음 수업 바로가기 히어로', !!document.querySelector('#tab-dashboard .speak-next') && has('다음 수업 바로가기') && has('시작하기'), text(document.querySelector('#tab-dashboard .speak-next') || document.body).slice(0, 80));
