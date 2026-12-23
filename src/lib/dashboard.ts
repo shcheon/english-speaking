@@ -16,6 +16,7 @@ import { getSharedSongs, mySongsOf, sharedOf } from './customSongs';
 import { questionByQid } from './quiz';
 import { dayLabel, getStreak, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
 import { tutorialProgress } from './tutorialProgress';
+import { customModesFor } from './types';
 
 /** 오늘 푼 문제·남긴 답변 수 */
 export interface TodaySummary {
@@ -181,8 +182,10 @@ export function contentSummary(): ContentSummary {
   let shared = 0;
   const modes: ModeContentRow[] = TUTORIAL_MODES.map((mode) => {
     const own = lessonsForMode(mode.id).length;
-    const myItems = mySongsOf(mode.id).length;
-    const sharedItems = sharedOf(mode.id).length;
+    /* v3.6.1 — 생활영어(life)는 저장 모드 tour + feel 의 내 항목·공유 항목을 합쳐 센다 */
+    const storeModes = customModesFor(mode.id);
+    const myItems = storeModes.reduce((n, m) => n + mySongsOf(m).length, 0);
+    const sharedItems = storeModes.reduce((n, m) => n + sharedOf(m).length, 0);
     lessons += own;
     mine += myItems;
     shared += sharedItems;

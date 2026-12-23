@@ -16,10 +16,10 @@ import { OPIC_SITUATIONS, setOpicSituations } from '../data/opic';
 import { PATTERNS, setPatterns, type PatternEntry } from '../data/patterns';
 import { SITUATIONS, setSituations } from '../data/situations';
 import { WORDS, setWords, type WordEntry } from '../data/words';
-import type { TutorialLesson, TutorialModeId, TutorialVariant } from '../data/tutorial';
+import type { TutorialLesson, TutorialVariant } from '../data/tutorial';
 import { refreshItems } from './items';
 import { supabase } from './supabase';
-import type { SituationCategory } from './types';
+import type { CustomItemMode, SituationCategory } from './types';
 
 export const CONTENT_TABLE = 'es_content_items';
 /** 등록된 구글 계정 명단 — RLS 가 본인 이메일 행만 보여 준다 */
@@ -173,7 +173,7 @@ export function applyContentRows(rows: ContentRow[]): void {
       setOpicSituations(payload.items as SituationCategory[]);
     } else if (row.kind === 'lesson') {
       const lesson = payload as unknown as TutorialLesson;
-      const mode = (lesson.mode || row.mode) as TutorialModeId | null;
+      const mode = (lesson.mode || row.mode) as CustomItemMode | null;
       /* 레슨은 복사해 둔다 — 보강 세트를 붙여도 원본 payload(캐시·재적용)는 그대로 */
       if (mode && lessons[mode]) lessons[mode].push({ ...lesson, variants: [...(lesson.variants || [])] });
     }
@@ -183,7 +183,7 @@ export function applyContentRows(rows: ContentRow[]): void {
   rows.forEach((row) => {
     if (row.kind !== 'lesson_variants') return;
     const payload = payloadOf<LessonVariantsPayload>(row);
-    const mode = row.mode as TutorialModeId | null;
+    const mode = row.mode as CustomItemMode | null;
     if (!payload || !Array.isArray(payload.items) || !mode || !lessons[mode]) return;
     payload.items.forEach((item) => {
       const variants = Array.isArray(item.variants) ? item.variants : [];
@@ -197,7 +197,7 @@ export function applyContentRows(rows: ContentRow[]): void {
     });
   });
 
-  (Object.keys(lessons) as TutorialModeId[]).forEach((mode) => setLessons(mode, lessons[mode]));
+  (Object.keys(lessons) as CustomItemMode[]).forEach((mode) => setLessons(mode, lessons[mode]));
 
   revision += 1;
   refreshItems();
@@ -207,7 +207,7 @@ export function applyContentRows(rows: ContentRow[]): void {
     wordCount: WORDS.length,
     patternCount: PATTERNS.length,
     sentenceCount: SITUATIONS.length + OPIC_SITUATIONS.length,
-    lessonCount: (Object.keys(lessons) as TutorialModeId[]).reduce((n, m) => n + lessons[m].length, 0),
+    lessonCount: (Object.keys(lessons) as CustomItemMode[]).reduce((n, m) => n + lessons[m].length, 0),
     updatedAt: Date.now(),
   });
 }

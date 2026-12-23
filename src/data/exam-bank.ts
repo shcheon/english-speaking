@@ -56,6 +56,8 @@ function opicBank(typeId: string): ExamQ[] {
 export function examQuestionsFor(mode: TutorialModeId, catId: string): ExamQ[] {
   if (mode === 'tour') return TOUR_EXAM[catId] || [];
   if (mode === 'feel') return FEEL_EXAM[catId] || [];
+  /* v3.6.1 — 생활영어(life) 카테고리는 관광(tour) · 느낌·경험(feel) 은행을 합쳐 센다 */
+  if (mode === 'life') return TOUR_EXAM[catId] || FEEL_EXAM[catId] || [];
   if (mode === 'opic') return opicBank(catId);
   return [];
 }

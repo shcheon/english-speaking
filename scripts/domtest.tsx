@@ -4,6 +4,8 @@ import { buildContentRows } from '../content/rows';
 import { findLesson, lessonSets, lessonsForMode, pickSetIndex, SONG_CATEGORIES, TUTORIAL_MODES, TUTORIAL_SOON_MODES, TUTORIAL_SOON_NOTE, MOVIE_CATEGORIES, ANIME_CATEGORIES, FAIRYTALE_CATEGORIES, type TutorialModeId } from '../src/data/tutorial';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from '../src/data/opic-meta';
 import { lineNote } from '../src/lib/line-note';
+import { difficultyOf, loadDifficultyFilter, pickRandomLesson } from '../src/lib/difficulty';
+import { customModesFor, displayModeOf } from '../src/lib/types';
 import { prepareTutorialQuiz, questionByQid, solvedQuestions, wordQuestions, patternQuestions } from '../src/lib/quiz';
 import { practiceQuizzes } from '../src/lib/practice';
 import { examQuestionsFor, TOUR_EXAM, FEEL_EXAM } from '../src/data/exam-bank';
@@ -42,6 +44,15 @@ export const api = {
   pickSetIndex,
   tourLessons: lessonsForMode('tour'),
   feelLessons: lessonsForMode('feel'),
+  /** v3.6.1 — 생활영어(life) = 관광(tour) + 느낌·경험(feel) 합친 목록 (동적으로 읽는다) */
+  get lifeLessons() {
+    return lessonsForMode('life');
+  },
+  difficultyOf,
+  loadDifficultyFilter,
+  pickRandomLesson,
+  customModesFor,
+  displayModeOf,
   opicLessons: () => lessonsForMode('opic'),
   movieLessons: () => lessonsForMode('movie'),
   animeLessons: () => lessonsForMode('anime'),

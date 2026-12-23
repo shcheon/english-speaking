@@ -9,6 +9,22 @@ export type CourseTrack = 'daily' | 'opic';
  */
 export type CustomItemMode = 'tour' | 'feel' | 'opic' | 'song' | 'movie' | 'anime' | 'fairytale';
 
+/**
+ * 튜토리얼 화면의 모드 (v3.6.1) — 생활영어 'life' 는 저장 모드 tour(관광여행) + feel(느낌·경험 말하기)을
+ * 합쳐 보여 주는 화면 전용 모드다. DB · localStorage · es_shared_songs 에는 쓰지 않는다.
+ */
+export type TutorialModeId = CustomItemMode | 'life';
+
+/** 화면 모드 하나가 읽는 저장 모드들 — 생활영어는 관광(tour) + 느낌·경험(feel) 둘 다 */
+export function customModesFor(mode: TutorialModeId): CustomItemMode[] {
+  return mode === 'life' ? ['tour', 'feel'] : [mode];
+}
+
+/** 레슨의 저장 모드 → 화면 모드. 관광 · 느낌·경험은 생활영어 하나로 묶는다 */
+export function displayModeOf(mode: TutorialModeId): TutorialModeId {
+  return mode === 'tour' || mode === 'feel' ? 'life' : mode;
+}
+
 /** 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
 export const USER_ONLY_MODES: CustomItemMode[] = ['movie', 'anime', 'fairytale'];
 

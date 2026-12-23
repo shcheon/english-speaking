@@ -1,13 +1,14 @@
 import PracticeStage, { type AiState } from './PracticeStage';
-import { FEEL_CATEGORIES, TOUR_CATEGORIES, TUTORIAL_MODES, categoriesForMode } from '../data/tutorial';
+import { EXAM_MODES, FEEL_CATEGORIES, TOUR_CATEGORIES, categoriesForMode } from '../data/tutorial';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
 /**
- * 실전 모드가 다루는 모드 — 질문 은행이 있는 세 모드(관광 · 느낌 · OPIC).
+ * 실전 모드가 다루는 모드 — 질문 은행이 있는 세 모드(관광 · 느낌 · OPIC), data/tutorial.ts 의 EXAM_MODES.
  * 노래 · 영화 · 애니메이션 · 동화는 튜토리얼 학습에서만 다룬다 (v3.5.0)
+ * v3.6.1 — 튜토리얼 학습은 관광 + 느낌을 생활영어로 합쳤지만, 실전 질문 은행은 관광·느낌이
+ * 따로 있어 실전 모드는 세 모드를 그대로 둔다.
  */
-const EXAM_MODES = TUTORIAL_MODES.filter((m) => ['tour', 'feel', 'opic'].indexOf(m.id) >= 0);
 
 const STEP_LABELS = ['모드', '카테고리', '실전'];
 

@@ -3331,6 +3331,23 @@ select:-webkit-autofill {
 /* 개념 도구 — 실전과 같은 작은 아이콘 버튼 */
 .dialog-tools .q-ico { width: 30px; height: 30px; }
 .set-switch .q-ico.set-btn { width: 30px; height: 30px; font-size: 14px; }
+/* v3.6.1 — 다이얼로그 변경 단추: 설정 팝업의 .set-btn 과 이름이 겹쳐 패딩·너비가 어긋나던 것을
+   .dialog-change 로 분리하고, 🔄 이모지 대신 선 아이콘(IconRepeat)을 정중앙에 둔다 */
+.set-switch .q-ico.dialog-change {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  line-height: 1;
+  vertical-align: middle;
+}
+.dialog-change-ico { width: 17px; height: 17px; display: block; flex: none; }
+.set-switch .q-ico.dialog-change:active { background: var(--blue-soft); color: var(--blue-ink); }
 .turn-dialog { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
 .bubble-row.is-fresh .bubble { box-shadow: 0 0 0 2px var(--blue); }
 /* 역할명 배지 — A/B 대신 '여행객(나)' 같은 이름이 들어가므로 알약 모양으로 */
@@ -3614,7 +3631,6 @@ select:-webkit-autofill {
 /* ---------- 대화 세트 전환 (개념·연습·실전 공통) ---------- */
 .set-switch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 16px 0; }
 .set-switch.is-compact { margin: 0 0 0 auto; }
-.set-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; }
 
 /* 개념 — 진행 표시·듣기·한국어와 같은 줄 오른쪽 끝 */
 .dialog-head .set-switch.is-compact { margin: 0; }
@@ -5424,3 +5440,72 @@ select.set-select { appearance: auto; cursor: pointer; }
   :root:not([data-theme]) .btn.primary,
   :root:not([data-theme]) .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
 }
+
+
+/* ==========================================================================
+   v3.6.1 — 튜토리얼 모드(상황 선택) 카드: 2열 그리드 → 1열 목록
+   왼쪽 아이콘 · 가운데 이름 + 설명 · 오른쪽 완료/전체 진행률 + ›
+   (실전 모드 화면의 .mode-card 는 #tab-course 로 한정해 그대로 둔다)
+   ========================================================================== */
+#tab-course .mode-cards { display: flex; flex-direction: column; gap: 8px; }
+#tab-course .mode-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 18px;
+  text-align: left;
+}
+#tab-course .mode-card .mode-ico {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--paper-2);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+#tab-course .mode-card.is-on .mode-ico { background: var(--surface); }
+#tab-course .mode-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#tab-course .mode-txt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+#tab-course .mode-txt i {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+#tab-course .mode-count {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  background: var(--paper-2);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+#tab-course .mode-chev {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+#tab-course .mode-card.is-on .mode-txt b,
+#tab-course .mode-card.is-on .mode-txt i,
+#tab-course .mode-card.is-on .mode-count,
+#tab-course .mode-card.is-on .mode-chev { color: var(--blue-ink); }
+#tab-course .mode-card.is-on .mode-count { background: var(--surface); }
+#tab-course .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
+#tab-course .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }

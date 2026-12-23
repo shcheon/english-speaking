@@ -16,10 +16,11 @@
 import { lessonsOf } from './lessons';
 import { OPIC_SITUATIONS_NEW, OPIC_TYPES } from './opic-meta';
 import { customSongCategories, customSongLessons, customVariantsFor, sharedSongCategories } from '../lib/customSongs';
-import type { CustomItemMode } from '../lib/types';
+import type { TutorialModeId } from '../lib/types';
+import { customModesFor } from '../lib/types';
 
-/** 모든 모드 — 내가 추가한 다이얼로그를 넣는 모드와 같은 값이다 (v3.2.0) */
-export type TutorialModeId = CustomItemMode;
+/** 모든 모드 — 화면 모드(생활영어 'life' 포함). 내가 추가한 다이얼로그를 넣는 저장 모드는 CustomItemMode */
+export type { TutorialModeId };
 
 export interface TutorialMode {
   id: TutorialModeId;
@@ -158,19 +159,13 @@ export interface TutorialVariant {
 }
 
 export const TUTORIAL_MODES: TutorialMode[] = [
+  /* v3.6.1 — 관광여행(tour) + 느낌·경험 말하기(feel)를 생활영어 하나로 통합.
+     레슨 · DB 행 · 완료 키(eng_tut_done_<lesson.id>)는 그대로 두고 화면에서만 합쳐 보여 준다. */
   {
-    id: 'tour',
-    label: '관광여행',
-    icon: '✈️',
-    sub: '공항·호텔·식당·길 찾기까지 여행에서 만나는 상황 대화',
-    skipCategory: false,
-    builtin: true,
-  },
-  {
-    id: 'feel',
-    label: '느낌·경험 말하기',
-    icon: '💭',
-    sub: '좋았던 일·아쉬웠던 일을 감정과 이유까지 붙여 말하기',
+    id: 'life',
+    label: '생활영어',
+    icon: '🗣️',
+    sub: '여행·일상에서 바로 쓰는 상황 대화 — 공항·호텔·식당부터 감정·경험 말하기까지',
     skipCategory: false,
     builtin: true,
   },
@@ -214,6 +209,16 @@ export const TUTORIAL_MODES: TutorialMode[] = [
     skipCategory: false,
     builtin: true,
   },
+];
+
+/**
+ * 실전 모드의 세 모드 (v3.6.1) — 튜토리얼 학습은 관광여행(tour) + 느낌·경험(feel)을 생활영어(life)로
+ * 합쳤지만, 실전 질문 은행은 관광 · 느낌 · OPIc 각각 따로 있어 실전 화면은 이 셋을 그대로 쓴다.
+ */
+export const EXAM_MODES: { id: TutorialModeId; label: string; icon: string }[] = [
+  { id: 'tour', label: '관광여행', icon: '✈️' },
+  { id: 'feel', label: '느낌·경험 말하기', icon: '💭' },
+  { id: 'opic', label: 'OPIC 시험', icon: '🎯' },
 ];
 
 /**
@@ -329,11 +334,15 @@ export const SONG_CATEGORIES: TutorialCategory[] = [
 export function categoriesForMode(mode: TutorialModeId | null): TutorialCategory[] {
   const builtin = builtinCategories(mode);
   if (!mode) return builtin;
-  return [...builtin, ...customSongCategories(mode), ...sharedSongCategories(mode)];
+  /* v3.6.1 — 생활영어(life)는 관광(tour)과 느낌·경험(feel)의 내 항목·공유 항목을 모두 합쳐 보여 준다 */
+  const custom = customModesFor(mode).flatMap((m) => customSongCategories(m));
+  const shared = customModesFor(mode).flatMap((m) => sharedSongCategories(m));
+  return [...builtin, ...custom, ...shared];
 }
 
 /** 기본 콘텐츠의 카테고리만 — DB 레슨이 없으면 노래 원곡 카드는 넣지 않는다 */
 function builtinCategories(mode: TutorialModeId | null): TutorialCategory[] {
+  if (mode === 'life') return [...TOUR_CATEGORIES, ...FEEL_CATEGORIES];
   if (mode === 'tour') return TOUR_CATEGORIES;
   if (mode === 'opic') return OPIC_TYPE_CATEGORIES;
   if (mode === 'feel') return FEEL_CATEGORIES;
@@ -346,6 +355,11 @@ function builtinCategories(mode: TutorialModeId | null): TutorialCategory[] {
 
 /** 한 모드의 모든 레슨 — contentStore 가 채운 보관함 + 내가 추가한 항목 + 공유 받은 항목 */
 export function lessonsForMode(mode: TutorialModeId): TutorialLesson[] {
+  /* v3.6.1 — 생활영어는 관광여행(tour) + 느낌·경험(feel) 레슨을 순서대로 합친다.
+     레슨 id · mode 값은 DB 그대로 두어 완료 기록과 기존 데이터가 그대로 이어진다. */
+  if (mode === 'life') {
+    return [...lessonsOf('tour'), ...lessonsOf('feel'), ...customSongLessons('tour'), ...customSongLessons('feel')];
+  }
   const own = lessonsOf(mode);
   return [...own, ...customSongLessons(mode)];
 }
@@ -361,13 +375,16 @@ export function findLesson(mode: TutorialModeId | null, catId: string, opicSitId
   let found: TutorialLesson | undefined;
   if (mode === 'opic') {
     found = list.find((l) => l.catId === catId && l.id === opicLessonId(catId, opicSitId)) ?? list[0];
+  } else if (mode === 'life') {
+    /* 생활영어 — 관광 카테고리(airport·hotel…)와 느낌·경험 흐름(feel-good·feel-mixed·feel-switch)이 한 목록 */
+    found = list.find((l) => l.catId === catId || l.id === catId) ?? list[0];
   } else if (mode === 'feel') found = list.find((l) => l.id === catId) ?? list[0];
   else if (mode === 'song') found = list.find((l) => l.catId === catId) ?? list[0];
   else found = list.find((l) => l.catId === catId) ?? list[0];
   if (!found) return null;
   /* 기본 카테고리에 내가 넣은 다이얼로그가 있으면 '다른 대화'로 이어 붙인다 (v3.3.0) */
   if (!found.custom) {
-    const extra = customVariantsFor(mode, found.catId);
+    const extra = customModesFor(mode).flatMap((m) => customVariantsFor(m, found!.catId));
     if (extra.length) return { ...found, variants: [...(found.variants || []), ...extra] };
   }
   return found;

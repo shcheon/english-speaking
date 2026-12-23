@@ -3,6 +3,7 @@ import * as cloud from '../lib/cloud';
 import type { CloudUser, RemoteRow } from '../lib/cloud';
 import { contentSummary, dashboardSummary } from '../lib/dashboard';
 import { nextLesson } from '../lib/tutorialProgress';
+import { loadDifficultyFilter } from '../lib/difficulty';
 import { getContentState, subscribeContent } from '../lib/contentStore';
 import type { ProgressStats } from '../lib/storage';
 import type { AppView } from '../lib/types';
@@ -111,7 +112,8 @@ export default function DashboardTab({
   const goalPct = Math.min(100, Math.round((summary.today.total / goalTarget) * 100));
   const lessonPct = summary.lessons.total ? Math.round((summary.lessons.done / summary.lessons.total) * 100) : 0;
   /** 다음에 이어서 할 레슨 — 아직 완료하지 않은 첫 레슨 (v3.6.0) */
-  const next = useMemo(() => nextLesson(), [contentRev, summary.lessons.done]);
+  /* v3.6.1 — 튜토리얼에서 고른 난이도(eng_tut_level)를 따라 다음 수업을 고른다 */
+  const next = useMemo(() => nextLesson(null, null, loadDifficultyFilter()), [contentRev, summary.lessons.done]);
   const quickProgress: Record<string, { pct: number; label: string }> = {
     course: { pct: lessonPct, label: `${summary.lessons.done}/${summary.lessons.total} 레슨` },
     words: { pct: wordPct, label: `${summary.words.done}/${summary.words.total}` },

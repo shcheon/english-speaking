@@ -27,14 +27,24 @@ import {
 } from '../lib/customSongs';
 import { lineNote } from '../lib/line-note';
 import { isTutDone, loadCustomSongs, removeCustomSong, type CustomSong } from '../lib/storage';
-import { nextLesson, type NextLessonInfo } from '../lib/tutorialProgress';
+import { customModesFor } from '../lib/types';
+import { IconRepeat } from './Icons';
+import { nextLesson, sitIdOfLesson, type NextLessonInfo } from '../lib/tutorialProgress';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { practiceQuizzes } from '../lib/practice';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import SceneArt from './SceneArt';
-import { DIFFICULTIES, difficultyStats, matchesLevel, type DifficultyFilter } from '../lib/difficulty';
+import {
+  DIFFICULTIES,
+  difficultyStats,
+  loadDifficultyFilter,
+  matchesLevel,
+  pickRandomLesson,
+  saveDifficultyFilter,
+  type DifficultyFilter,
+} from '../lib/difficulty';
 
 /* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서)
    v3.6.0 — 실전을 빼고 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로. 학습 완료는 마지막 연습을 마치면 저장한다 */
@@ -79,6 +89,13 @@ interface TutorialTabProps {
 
 /** 모드별 2단계 화면의 제목·설명·빈 목록 안내 */
 function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string; empty: string } {
+  if (mode === 'life') {
+    return {
+      title: '어떤 상황으로 연습할까요?',
+      sub: '생활영어 — 공항·호텔·식당·길 찾기부터 감정·경험 이야기까지, 상황을 고르면 그 대화가 시작돼요.',
+      empty: '아직 이 모드의 다이얼로그가 없어요.',
+    };
+  }
   if (mode === 'feel') {
     return {
       title: '어떤 느낌 흐름으로 연습할까요?',
@@ -187,8 +204,10 @@ export default function TutorialTab({
   /** 목록을 다시 읽게 하는 신호 (추가·삭제·다시 해석·제목 수정) */
   const [, bumpSongs] = useReducer((n: number) => n + 1, 0);
   const [songNote, setSongNote] = useState<string | null>(null);
-  const mySongs = mode ? mySongsOf(mode) : [];
-  const mySongIds = useMemo(() => (mode ? customSongIds(mode) : []), [mode, mySongs]);
+  /* v3.6.1 — 생활영어(life)는 저장 모드 tour + feel 두 곳에 쌓인 내 항목을 합쳐 보여 준다 */
+  const storeModes = mode ? customModesFor(mode) : [];
+  const mySongs = mode ? storeModes.flatMap((m) => mySongsOf(m)) : [];
+  const mySongIds = useMemo(() => (mode ? storeModes.flatMap((m) => customSongIds(m)) : []), [mode, mySongs]);
   const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
 
   /* ---------- 개념: 한 대사씩 ---------- */
@@ -352,8 +371,14 @@ export default function TutorialTab({
     if (top > 0) box.scrollTop = top;
   }, [lineIdx]);
 
-  /** 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다.
-      (개념·연습·실전이 함께 바뀌고 대화 진행·고른 답은 처음으로) */
+  /* v3.6.1 — 고른 난이도를 기기에 남긴다 (eng_tut_level). 다이얼로그 변경 · 다음 수업도 이 등급을 따른다 */
+  const [diff, setDiffState] = useState<DifficultyFilter>(() => loadDifficultyFilter());
+  const setDiff = (level: DifficultyFilter) => {
+    setDiffState(level);
+    saveDifficultyFilter(level);
+  };
+
+  /** 같은 레슨 안에서 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다 (v3.5.6) */
   const switchSet = () => {
     if (sets.length < 2) return;
     stopPlay();
@@ -365,6 +390,31 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
+  };
+
+  /** v3.6.1 — 이 등급(초급·중급·고급·전체)에서 지금 레슨을 뺀 다른 다이얼로그(레슨) 후보 */
+  const otherDialogs = mode ? lessonsForMode(mode).filter((item) => item.id !== lessonId && matchesLevel(item, diff)) : [];
+
+  /**
+   * v3.6.1 — 다이얼로그 변경(🔄): 지금 고른 난이도 등급의 레슨 풀에서만 무작위로 고른다.
+   * 지금 보고 있는 레슨은 빼고 고르며, 후보가 그것뿐이면 같은 레슨의 다른 대화 세트로 바꾼다.
+   */
+  const changeDialog = () => {
+    if (!mode) return;
+    stopPlay();
+    const next = pickRandomLesson(mode, diff, lessonId);
+    if (next && next.id !== lessonId) {
+      const nextSit = sitIdOfLesson(next);
+      onSit(nextSit);
+      onCat(next.catId);
+      /* 같은 카테고리 안의 다른 레슨(OPIc 같은 유형의 다른 상황 등)이면 입장 효과를 한 번 더 돌린다 */
+      if (next.catId === catId) setEnterSeq((n) => n + 1);
+      setLineIdx(0);
+      setLineOpen({});
+      setPicks({});
+      return;
+    }
+    switchSet();
   };
 
   const goNextStep = () => {
@@ -379,18 +429,23 @@ export default function TutorialTab({
 
   const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
 
-  /** 다른 대화로 바꾸기 — 모든 화면에서 아이콘 하나 (aria-label·title 로 뜻을 남긴다) */
+  /**
+   * 다이얼로그 변경 — 오른쪽 위 아이콘 하나 (aria-label·title 로 뜻을 남긴다).
+   * v3.6.1 — 🔄 이모지 대신 선 아이콘(IconRepeat)을 정중앙에 두고,
+   * 등급 안에 다른 다이얼로그가 있거나 같은 레슨의 세트가 여러 개일 때 보여 준다.
+   * 클래스 이름도 set-btn → dialog-change 로 (설정 팝업의 .set-btn 과 겹쳐 패딩·너비가 어긋나던 문제 수정).
+   */
   const setSwitch = (compact: boolean) =>
-    sets.length > 1 ? (
+    otherDialogs.length > 0 || sets.length > 1 ? (
       <div className={'set-switch' + (compact ? ' is-compact' : '')}>
         <button
-          className={'q-ico set-btn' + (compact ? ' is-compact' : '')}
+          className={'q-ico dialog-change' + (compact ? ' is-compact' : '')}
           type="button"
-          aria-label="다른 대화로 바꾸기"
-          title="다른 대화로 바꾸기"
-          onClick={switchSet}
+          aria-label="다이얼로그 변경"
+          title={otherDialogs.length ? '다이얼로그 변경 — 이 등급의 다른 다이얼로그 무작위로' : '다른 대화로 바꾸기'}
+          onClick={changeDialog}
         >
-          🔄
+          <IconRepeat className="dialog-change-ico" />
         </button>
       </div>
     ) : null;
@@ -418,8 +473,9 @@ export default function TutorialTab({
 
   /** 제목만 고치기 — 본문·해석은 그대로 두고 title 만 바꾼다 (v3.2.0) */
   const saveTitle = (id: string) => {
-    const clean = cleanSongTitle(editTitle, mode || 'song');
-    const next = renameCustomSong(id, clean, mode || 'song');
+    const itemMode = storeModes[0] || 'song';
+    const clean = cleanSongTitle(editTitle, itemMode);
+    const next = renameCustomSong(id, clean, itemMode);
     setEditId(null);
     if (!next) return;
     onItemSaved(next);
@@ -432,13 +488,12 @@ export default function TutorialTab({
     removeCustomSong(id);
     onItemDeleted(id);
     setDelId(null);
-    setSongNote('내 ' + itemNoun(mode || 'song') + '를 지웠어요.');
+    setSongNote('내 ' + itemNoun(storeModes[0] || 'song') + '를 지웠어요.');
     bumpSongs();
   };
 
   const copy = stepTwoCopy(mode);
   /* v3.6.0 — 난이도(초급·중급·고급) 탭 — 모든 레슨을 빠짐없이 나눠 본다 */
-  const [diff, setDiff] = useState<DifficultyFilter>('all');
   const dStats = difficultyStats(step >= 2 && mode ? mode : null);
   /* v3.6.0 — 스픽(Speak) 스타일: 다음에 이어서 할 레슨 하나와 카테고리별 완료 상태 */
   const nextUp: NextLessonInfo | null = nextLesson(step >= 2 && mode ? mode : null, step >= 2 ? catId : null, diff);
@@ -502,7 +557,7 @@ export default function TutorialTab({
     const catDone = catLessons.filter((lessonItem) => isTutDone(lessonItem.id)).length;
     const catAllDone = catLessons.length > 0 && catDone === catLessons.length;
     const catNext = !catAllDone && Boolean(nextUp) && nextUp!.lesson.catId === c.id && nextUp!.mode === mode;
-    const allMine = mode ? [...myCategoriesOf(mode), ...mySongs] : [];
+    const allMine = mode ? [...storeModes.flatMap((m) => myCategoriesOf(m)), ...mySongs] : [];
     const mineSong = mine ? allMine.find((s) => s.id === c.id) || null : null;
     /** 내가 만든 빈 카테고리(이름표)인지 — 안의 다이얼로그가 여럿일 수 있다 (v3.3.0) */
     const mineCat = Boolean(mineSong && mineSong.isCategory);
@@ -536,7 +591,7 @@ export default function TutorialTab({
           enterLesson(c.id);
           onCat(c.id);
           /* 빈 카테고리(다이얼로그 0개)를 누르면 그 카테고리에 다이얼로그를 넣는 팝업을 연다 */
-          const empties = mode ? customItemCountFor(mode, c.id) : 0;
+          const empties = mode ? storeModes.reduce((n, m) => n + customItemCountFor(m, c.id), 0) : 0;
           if (mineCat && empties === 0) {
             setAddCatId(c.id);
             setAddOpen(true);
@@ -582,8 +637,8 @@ export default function TutorialTab({
             <button
               className="cat-tool cat-tool-del"
               type="button"
-              aria-label={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(mode || 'song') + ' 삭제'}
-              title={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(mode || 'song') + ' 삭제'}
+              aria-label={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(storeModes[0] || 'song') + ' 삭제'}
+              title={mineCat ? '카테고리 삭제' : '내 ' + itemNoun(storeModes[0] || 'song') + ' 삭제'}
               onClick={() => {
                 setEditId(null);
                 setDelId(delId === c.id ? null : c.id);
@@ -595,7 +650,7 @@ export default function TutorialTab({
         ) : null}
         {mine && delId === c.id ? (
           <div className="cat-del-ask" role="status">
-            <span>{mineCat ? '이 카테고리를 지울까요? 안의 다이얼로그는 그대로 남아요.' : '이 ' + itemNoun(mode || 'song') + '를 지울까요?'}</span>
+            <span>{mineCat ? '이 카테고리를 지울까요? 안의 다이얼로그는 그대로 남아요.' : '이 ' + itemNoun(storeModes[0] || 'song') + '를 지울까요?'}</span>
             <button
               className="cat-del-yes"
               type="button"
@@ -730,13 +785,17 @@ export default function TutorialTab({
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
-          <div className="mode-cards">
+          {/* v3.6.1 — 모드(상황 선택) 카드를 1열 목록으로: 왼쪽 아이콘 · 가운데 이름/설명 · 오른쪽 진행률/화살표 */}
+          <div className="mode-cards" role="list">
             {TUTORIAL_MODES.map((m) => {
               const locked = m.id === 'song' && songLocked;
+              const modeLessons = lessonsForMode(m.id);
+              const modeDone = modeLessons.filter((item) => isTutDone(item.id)).length;
               return (
                 <button
                   key={m.id}
                   type="button"
+                  role="listitem"
                   className={
                     'mode-card' +
                     (mode === m.id ? ' is-on' : '') +
@@ -756,13 +815,24 @@ export default function TutorialTab({
                   <span className="mode-ico" aria-hidden="true">
                     {m.icon}
                   </span>
-                  <b>{m.label}</b>
+                  <span className="mode-txt">
+                    <b>{m.label}</b>
+                    <i>{m.sub}</i>
+                  </span>
                   {locked ? (
                     <span className="mode-lock-badge" aria-hidden="true">
                       🔒
                     </span>
                   ) : null}
                   {m.builtin ? null : <span className="mode-soon-badge">내 다이얼로그</span>}
+                  {modeLessons.length ? (
+                    <span className="mode-count" aria-label={`완료 ${modeDone} / 전체 ${modeLessons.length}`}>
+                      {modeDone}/{modeLessons.length}
+                    </span>
+                  ) : null}
+                  <span className="mode-chev" aria-hidden="true">
+                    ›
+                  </span>
                 </button>
               );
             })}
@@ -1121,7 +1191,7 @@ export default function TutorialTab({
       {/* ---------- 내 노래 · 다이얼로그 추가 팝업 (v3.1.0 · 모든 모드 v3.2.0) ---------- */}
       {addOpen && mode ? (
         <AddSongDialog
-          mode={mode}
+          mode={storeModes[0] || 'song'}
           categories={catOptions}
           defaultCatId={addCatId || defaultAddCat}
           onClose={() => setAddOpen(false)}
@@ -1134,7 +1204,7 @@ export default function TutorialTab({
       ) : null}
       {catOpen && mode ? (
         <AddCategoryDialog
-          mode={mode}
+          mode={storeModes[0] || 'song'}
           onClose={() => setCatOpen(false)}
           onSubmit={(title) => {
             setCatOpen(false);

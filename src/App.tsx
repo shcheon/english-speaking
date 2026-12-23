@@ -16,6 +16,7 @@ import TutorialTab from './components/TutorialTab';
 import WordsTab from './components/WordsTab';
 import {
   categoriesForMode,
+  EXAM_MODES,
   FEEL_CATEGORIES,
   findLesson,
   lessonSets,
@@ -23,7 +24,6 @@ import {
   OPIC_SITUATIONS_NEW,
   OPIC_TYPE_CATEGORIES,
   TOUR_CATEGORIES,
-  TUTORIAL_MODES,
   type TutorialLesson,
   type TutorialModeId,
 } from './data/tutorial';
@@ -33,9 +33,10 @@ import * as content from './lib/contentStore';
 import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
 import type { CloudUser } from './lib/cloud';
-import { createCustomCategory, createCustomSong, dropCustomCategory, itemNoun, setSharedSongs } from './lib/customSongs';
+import { createCustomCategory, createCustomSong, dropCustomCategory, itemNoun, myCategoriesOf, setSharedSongs } from './lib/customSongs';
 import * as sharedSongs from './lib/sharedSongs';
-import type { CustomItemMode } from './lib/types';
+import { displayModeOf, type CustomItemMode } from './lib/types';
+import { loadDifficultyFilter } from './lib/difficulty';
 import { gradeAnswer, questionTypeOf } from './lib/exam';
 import * as store from './lib/storage';
 import { nextLesson, tutorialProgress } from './lib/tutorialProgress';
@@ -100,11 +101,22 @@ function initialState(): AppState {
 function defaultsForMode(mode: TutorialModeId): Pick<AppState, 'tutorialCat' | 'tutorialSit' | 'tutorialStep'> {
   const list = lessonsForMode(mode);
   if (list.length) return { tutorialCat: list[0].catId, tutorialSit: 'home', tutorialStep: 2 };
-  if (mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
+  if (mode === 'life' || mode === 'tour') return { tutorialCat: 'airport', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'opic') return { tutorialCat: 'desc', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'feel') return { tutorialCat: 'feel-good', tutorialSit: 'home', tutorialStep: 2 };
   if (mode === 'song') return { tutorialCat: 'queen-bohemian', tutorialSit: 'home', tutorialStep: 2 };
   return { tutorialCat: '', tutorialSit: 'home', tutorialStep: 2 };
+}
+
+/**
+ * v3.6.1 — 생활영어(life) 화면에서 새 내 항목을 만들 때 어느 저장 모드(tour / feel)에 넣을지.
+ * 느낌·경험 카테고리(feel-good·feel-mixed·feel-switch, 내가 만든 feel 카테고리)면 feel, 나머지는 tour.
+ */
+function storeModeForNewItem(mode: TutorialModeId, catId?: string): CustomItemMode {
+  if (mode !== 'life') return mode;
+  const id = catId || '';
+  if (FEEL_CATEGORIES.some((c) => c.id === id) || myCategoriesOf('feel').some((c) => c.id === id)) return 'feel';
+  return 'tour';
 }
 
 /** 질문 은행에서 쓸 번호 — 지금 번호는 피해서 고른다 (v3.3.0) */
@@ -396,7 +408,8 @@ export default function App() {
     (mode: CustomItemMode, catId: string, itemId?: string) => {
       patch({
         view: 'course',
-        tutorialMode: mode,
+        /* v3.6.1 — 관광(tour) · 느낌·경험(feel)에 만든 항목은 생활영어(life) 화면 안에서 연다 */
+        tutorialMode: displayModeOf(mode),
         tutorialCat: catId,
         tutorialSit: 'home',
         tutorialStep: 3,
@@ -417,7 +430,8 @@ export default function App() {
     (draft: { title: string; lyrics: string; catId?: string }) => {
       const mode = st.tutorialMode;
       if (!mode) return;
-      const title = (draft.title || '').trim() || '내 ' + itemNoun(mode);
+      const storeMode = storeModeForNewItem(mode, draft.catId);
+      const title = (draft.title || '').trim() || '내 ' + itemNoun(storeMode);
       jobSeq.current += 1;
       const run = jobSeq.current;
       setMade(null);
@@ -427,7 +441,7 @@ export default function App() {
           const song = await createCustomSong({
             title: draft.title,
             lyrics: draft.lyrics,
-            mode,
+            mode: storeMode,
             ...(draft.catId ? { catId: draft.catId } : {}),
             onProgress: (done, total) => {
               if (run !== jobSeq.current) return;
@@ -436,7 +450,7 @@ export default function App() {
           });
           if (run !== jobSeq.current) return;
           setJob(null);
-          setMade({ id: song.id, title: song.title, mode, pending: song.pending, ...(song.catId ? { catId: song.catId } : {}) });
+          setMade({ id: song.id, title: song.title, mode: storeMode, pending: song.pending, ...(song.catId ? { catId: song.catId } : {}) });
           pushToShared(song);
           force();
           notify(
@@ -460,7 +474,8 @@ export default function App() {
     (title: string) => {
       const mode = st.tutorialMode;
       if (!mode) return;
-      const cat = createCustomCategory(title, mode);
+      /* v3.6.1 — 생활영어에서 새 카테고리는 tour 로 저장하고, 화면에서는 tour + feel 항목과 함께 보인다 */
+      const cat = createCustomCategory(title, mode === 'life' ? 'tour' : mode);
       pushToShared(cat);
       force();
       notify('“' + cat.title + '” 카테고리를 만들었어요. 그 카테고리에 다이얼로그를 넣어 보세요.');
@@ -726,7 +741,7 @@ export default function App() {
       return;
     }
     const feedback = gradeAnswer(text, examItem);
-    const examModeMeta = TUTORIAL_MODES.find((m) => m.id === st.examMode);
+    const examModeMeta = EXAM_MODES.find((m) => m.id === st.examMode);
     const record: ExamRecord = {
       id: 'ex_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       itemId: examItem.id,
@@ -843,7 +858,7 @@ export default function App() {
 
   /** 대시보드·튜토리얼의 '다음 수업 바로가기' — 다음에 이어서 할 레슨의 다이얼로그로 바로 들어간다 */
   const startNextLesson = useCallback(() => {
-    const next = nextLesson();
+    const next = nextLesson(null, null, loadDifficultyFilter());
     if (!next) {
       notify('아직 학습할 레슨이 없어요.');
       return;

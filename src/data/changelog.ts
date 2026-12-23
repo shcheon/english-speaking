@@ -16,12 +16,16 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: 'v3.6.1',
     date: '2026-12-24',
-    title: '✏️ 다이얼로그 말풍선 확대 제거 · 다크모드 글자 대비 · 문장 패턴 필터 전환 깜빡임 수정',
+    title: '✏️ 다이얼로그 말풍선 확대 제거 · 다크모드 글자 대비 · 문장 패턴 전환 깜빡임 · 생활영어 통합 · 모드 목록·다이얼로그 변경 단추 수정',
     items: [
       '[Fix] components/TutorialTab.tsx · src/index.css — 다이얼로그 말풍선을 누르면 커지던 확대 효과를 없앴다. .bubble-row 의 확대 상태 클래스 is-open 을 걷어내고, v3.0.1 의 .turn-dialog .bubble.is-ko-open .bubble-en(17.5px) · .bubble-ko(16px) · .bubble-note(15px) · .bubble-note-tag(11.5px) · .bubble-row.is-open .bubble-who(11.5px) · .bubble-ko-hint(10px) font-size 덮어쓰기와 v3.0.0 의 한글 해석 15px 규칙을 삭제했다. 말풍선을 누르면 해설(한글 해석 + 표현 설명)만 같은 글자 크기로 아래에 붙는다(.turn-dialog .bubble-ko 고정 13px · .bubble-en 15px 유지, 🔊 듣기 동작 유지)',
       '[Fix] src/index.css — 다크모드 다이얼로그 글자 대비. .bubble-note 가 라이트용 #1b64da 를 그대로 써 어두운 바탕에서 묻히던 것을 :root[data-theme="dark"] (및 prefers-color-scheme 다크 :root:not([data-theme])) 에서 #b9d6ff 로 바꾸고, 파란 ‘나’ 말풍선(.turn-dialog .is-me .bubble) 안 표현 상자는 흰 바탕 + #1b64da 를 유지하게 다시 잡았다. 화자 이름(.bubble-who) · 해설 힌트(.bubble-ko-hint)는 --ink-2(#c9d1da), ‘나’ 말풍선 그라디언트와 .btn.primary · .turn-nav .btn.primary 는 #2a72e0 로 내려 흰 글자 대비를 4.5:1 이상으로 올렸다',
       '[Fix] lib/useQuiz.ts — 문장 패턴 필터 칩(전체 · 관광·여행 · 일상·회화 · OPIc)을 바꿀 때 ‘이번 판 끝’(.quiz-done) 카드가 한 프레임 번쩍이던 문제. resetKey 가 바뀐 렌더에서 옛 pool 의 문제 id 가 새 byId 에 없어 engine.q 가 null 이 되고, useEffect 가 커밋 뒤에 setState(initState(...)) 하던 것을 렌더 중 파생 상태 조정(stateKey 비교 → setState(initState(pool, mode)))으로 바꿔 화면을 그리기 전에 새 문제가 정해진다. 같은 훅을 쓰는 단어(WORD_FILTERS) · 복습(kind) 칩 전환도 함께 고쳐졌다',
-      '[Test] scripts/dom-run.cjs 612항목 — 말풍선을 눌러도 is-open 확대 상태 · scale 인라인 없음, 다크모드 CSS 규칙(.bubble-note #b9d6ff · is-me 표현 상자 · #2a72e0 · prefers-color-scheme), 패턴 필터 칩을 바꾸는 동안 MutationObserver 로 .quiz-done · 빈 카드가 스치지 않는지 확인',
+      '[UI] components/TutorialTab.tsx · src/index.css — 튜토리얼 모드(상황 선택) 카드를 2열 그리드에서 1열 세로 목록으로 바꿨다. 한 행 = 왼쪽 아이콘(.mode-ico 42px) · 가운데 이름/설명(.mode-txt) · 오른쪽 완료/전체 진행률(.mode-count) · ›(.mode-chev). #tab-course 로 한정해 실전 모드 화면의 .mode-card 는 그대로 둔다',
+      '[Feat] data/tutorial.ts · lib/types.ts · lib/difficulty.ts · App.tsx — 관광여행(tour) + 느낌·경험 말하기(feel)를 생활영어(life) 하나로 통합했다. TUTORIAL_MODES 는 생활영어 하나만 노출하고 lessonsForMode(\'life\') · categoriesForMode(\'life\') · findLesson(\'life\') 가 두 저장 모드(tour · feel)의 레슨(10+3)과 내 항목·공유 항목을 합친다. 레슨 id · DB 행 · 완료 키(eng_tut_done_<lesson.id>)는 그대로이고, 진행률(tutorialProgress)과 난이도(difficultyOf)도 합산 목록(13레슨 → 초급 5 · 중급 4 · 고급 4) 기준으로 다시 나뉜다. 생활영어에서 새로 만드는 내 다이얼로그는 카테고리에 따라 tour/feel 로 저장하고, 실전 모드(EXAM_MODES)는 관광·느낌·OPIc 세 모드를 그대로 둔다',
+      '[Fix] components/TutorialTab.tsx · src/index.css — 다이얼로그 탭 우측 상단 다이얼로그 변경(🔄) 단추의 아이콘 위치를 고쳤다. 설정 팝업의 .set-btn 클래스와 겹쳐 padding 13px 12px · width 100% 가 덮어써 아이콘이 한쪽으로 밀리던 것을 .dialog-change 로 분리하고, 🔄 이모지 대신 선 아이콘(IconRepeat · .dialog-change-ico 17px)을 inline-flex 가운데 정렬(padding 0 · align-items center · justify-content center)로 두었다',
+      '[Feat] components/TutorialTab.tsx · lib/difficulty.ts — 등급별 무작위 다이얼로그. 고른 난이도를 eng_tut_level 에 남기고(loadDifficultyFilter · saveDifficultyFilter), 다이얼로그 변경은 pickRandomLesson(mode, diff, 지금 레슨 id)으로 그 등급 풀에서만 고르며 지금 보고 있는 레슨은 뺀다(후보가 그 레슨뿐이면 같은 레슨의 다른 대화 세트로). 다음 수업 히어로(App.startNextLesson · DashboardTab.nextLesson)도 저장된 등급을 따른다',
+      '[Test] scripts/dom-run.cjs 636항목 — 말풍선을 눌러도 is-open 확대 상태 · scale 인라인 없음, 다크모드 CSS 규칙(.bubble-note #b9d6ff · is-me 표현 상자 · #2a72e0 · prefers-color-scheme), 패턴 필터 칩을 바꾸는 동안 MutationObserver 로 .quiz-done · 빈 카드가 스치지 않는지, 모드 카드 6개 1열 목록(생활영어 · 관광/느낌 통합) · 생활영어 13레슨 5/4/4 등급 · 다이얼로그 변경 단추 아이콘 정렬 · 등급(초급·고급) 안에서만 무작위 선택과 현재 레슨 제외를 확인',
       '[Infra] 버전 v3.6.1 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화. 피클 미니앱은 수정하지 않았다',
     ],
   },

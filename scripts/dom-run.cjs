@@ -232,6 +232,13 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
 
   check('모드 화면에도 난이도 탭', !!document.querySelector('#tab-course .level-tabs[role="tablist"]'), 'level-tabs');
 
+  /* v3.6.1 — 모드(상황 선택) 카드: 1열 목록 · 관광여행 + 느낌·경험 말하기 → 생활영어 하나로 */
+  const modeCardTitles = () => all('#tab-course .mode-cards .mode-card').map((b) => text(b.querySelector('.mode-txt b')));
+  check('v3.6.1 — 모드 카드 6개 (생활영어 · OPIC · 노래 · 영화 · 애니 · 동화)', all('#tab-course .mode-cards .mode-card').length === 6 && modeCardTitles().join(',') === '생활영어,OPIC 시험,노래,영화,애니메이션,동화', modeCardTitles().join(','));
+  check('v3.6.1 — 관광여행 · 느낌·경험 말하기가 생활영어로 통합', modeCardTitles().indexOf('생활영어') === 0 && modeCardTitles().indexOf('관광여행') < 0 && modeCardTitles().indexOf('느낌·경험 말하기') < 0, modeCardTitles().join(','));
+  check('v3.6.1 — 모드 카드 한 행 = 아이콘 + 이름/설명 + 진행률 + ›', all('#tab-course .mode-cards .mode-card').every((b) => !!b.querySelector('.mode-ico') && !!b.querySelector('.mode-txt b') && !!b.querySelector('.mode-txt i') && !!b.querySelector('.mode-count') && text(b.querySelector('.mode-chev')) === '›'), all('#tab-course .mode-cards .mode-card').map((b) => text(b.querySelector('.mode-count'))).join(','));
+  check('v3.6.1 — 생활영어 카드 진행률 = 13개 중 완료', all('#tab-course .mode-cards .mode-card')[0].querySelector('.mode-count').textContent.indexOf('/13') >= 0, text(all('#tab-course .mode-cards .mode-card')[0].querySelector('.mode-count')));
+
   await click(btn('영화', document.querySelector('#tab-course .mode-cards')));
   check('영화 모드 → 2단계 카테고리로 들어간다', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('영화 카테고리 — 장르 5개', all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
@@ -260,8 +267,8 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('영화 장르를 고르면 다이얼로그 화면', text(document.querySelector('.step-unit.is-now .step-lb')) === '다이얼로그', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('영화 기본 대화 — 6대사', has('1 / 6'), text(document.querySelector('#tab-course .dialog-progress')));
   const movieLine1 = text(document.querySelector('#tab-course .turn-dialog .bubble-en'));
-  check('영화 대화 — 다른 대화로 바꾸기 버튼', !!document.querySelector('#tab-course .q-ico.set-btn'), 'set-btn');
-  await click(document.querySelector('#tab-course .q-ico.set-btn'));
+  check('영화 대화 — 다른 대화로 바꾸기 버튼', !!document.querySelector('#tab-course .q-ico.dialog-change'), 'set-btn');
+  await click(document.querySelector('#tab-course .q-ico.dialog-change'));
   await wait();
   const movieLine2 = text(document.querySelector('#tab-course .turn-dialog .bubble-en'));
   check('영화 대화 — 다른 대화로 바뀐다', !!movieLine2 && movieLine2 !== movieLine1, movieLine1.slice(0, 40) + ' → ' + movieLine2.slice(0, 40));
@@ -280,7 +287,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('애니메이션 모드 → 2단계 카테고리 (장면 5개)', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리' && all('#tab-course .cat-card').length === 5, String(all('#tab-course .cat-card').length));
   check('애니메이션 카테고리 이름', has('마법 학교 입학') && has('길드 모험 출발') && has('축제 불꽃놀이') && has('비밀 아지트 작전') && has('학원 스포츠 결승'), text(document.querySelector('#tab-course .cat-grid')).slice(0, 120));
   await click(all('.stepper .step-btn')[0]);
-  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
   await click(all('.stepper .step-btn')[0]);
 
   /* ---------- 2-0. 단계 버튼 — 한 줄 반반 · 화면 아래에 붙어 있다 (v2.10.0) ---------- */
@@ -455,11 +462,11 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     JSON.stringify(beforeIso) + ' → ' + JSON.stringify(afterIso),
   );
 
-  /* ---------- 6. 튜토리얼 5단계 — 관광여행 ---------- */
+  /* ---------- 6. 튜토리얼 5단계 — 생활영어 (관광여행 + 느낌·경험 통합, v3.6.1) ---------- */
   await goTo('튜토리얼 학습');
-  await click(btn('관광여행'));
-  check('2단계 카테고리 10개', all('.cat-card').length === 10, String(all('.cat-card').length));
-  check('카테고리 이름', has('공항·수하물') && has('호텔 체크인·요청') && has('현지인 스몰토크'));
+  await click(btn('생활영어'));
+  check('v3.6.1 — 생활영어 2단계 카테고리 13개 (관광 10 + 느낌·경험 3)', all('.cat-card').length === 13, String(all('.cat-card').length));
+  check('v3.6.1 — 카테고리 이름 (관광 + 느낌·경험)', has('공항·수하물') && has('호텔 체크인·요청') && has('현지인 스몰토크') && has('감정 흐름') && has('아쉬움') && has('주제 전환'));
   await click(btn('호텔 체크인·요청', document.querySelector('.cat-grid')));
   await wait();
   const hotelLesson = api.tourLessons.find((l) => l.catId === 'hotel');
@@ -528,32 +535,52 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('말풍선을 누르면 그 안에 학습 포인트가 펼쳐진다', all('.turn-dialog .bubble.is-ko-open .bubble-ko').length === 1 && !!document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note'), text(document.querySelector('.turn-dialog .bubble.is-ko-open')).slice(0, 60));
   check('펼친 말풍선 안의 학습 포인트 — 태그 + 설명', !!document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note-tag') && text(document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note')).length > 10, text(document.querySelector('.turn-dialog .bubble.is-ko-open .bubble-note')).slice(0, 40));
   await click(all('.turn-dialog .bubble').pop());
-  check('개념 — 재생·바꾸기가 제목 줄 오른쪽', !!document.querySelector('.scene-top .dialog-tools .set-btn') && !!document.querySelector('.scene-top .dialog-progress'), text(document.querySelector('.scene-top')).slice(0, 60));
+  check('개념 — 재생·바꾸기가 제목 줄 오른쪽', !!document.querySelector('.scene-top .dialog-tools .dialog-change') && !!document.querySelector('.scene-top .dialog-progress'), text(document.querySelector('.scene-top')).slice(0, 60));
 
-  /* ---------- 6-1. 다른 대화로 바꾸기 — 무작위 · 개수는 숨김 · 개념·연습·실전이 함께 바뀐다 ---------- */
+  /* ---------- 6-1. 다이얼로그 변경 — 고른 난이도 등급 안에서 다른 다이얼로그(레슨) 무작위 (v3.6.1) ---------- */
   const hotelSets = api.lessonSets(hotelLesson);
   check('대화 세트 12개 (기본 10 + v3.5.0 보강 2)', hotelSets.length === 12, String(hotelSets.length));
   const sceneNow = () => text(document.querySelector('.scene-title'));
   const setIndexOf = (title) => hotelSets.findIndex((s) => s.title.replace(/\s+/g, ' ').trim() === title);
+  const lessonOfTitle = (title) =>
+    api.lifeLessons.find((l) => api.lessonSets(l).some((s) => s.title.replace(/\s+/g, ' ').trim() === title));
+  const cssDialog = require('fs').readFileSync(require('path').join(__dirname, '../src/index.css'), 'utf8');
   check('전체 대화 개수는 보이지 않는다', !document.querySelector('.set-count') && !/대화\s*\d+\s*\/\s*\d+/.test(text(document.querySelector('.set-switch'))), text(document.querySelector('.set-switch')));
-  check('바꾸기 단추는 아이콘이다', !!document.querySelector('.set-switch .set-btn[aria-label="다른 대화로 바꾸기"]'), text(document.querySelector('.set-switch .set-btn')));
-  const seenSets = new Set([setIndexOf(sceneNow())]);
-  let sameAsBefore = 0;
+  check('v3.6.1 — 다이얼로그 변경 단추: aria-label + 선 아이콘(IconRepeat)', !!document.querySelector('.set-switch .dialog-change[aria-label="다이얼로그 변경"]') && !!document.querySelector('.set-switch .dialog-change svg.dialog-change-ico'), text(document.querySelector('.set-switch .dialog-change')));
+  check('v3.6.1 — 다이얼로그 변경 단추가 설정 .set-btn 과 겹치지 않는다', !document.querySelector('.set-switch .dialog-change.set-btn'), document.querySelector('.set-switch .dialog-change') ? document.querySelector('.set-switch .dialog-change').className : 'none');
+  check('v3.6.1 — CSS: 다이얼로그 변경 단추는 flex 정중앙 정렬 · padding 0', /\.set-switch \.q-ico\.dialog-change\s*\{[^}]*padding:\s*0[^}]*display:\s*inline-flex[^}]*align-items:\s*center[^}]*justify-content:\s*center/i.test(cssDialog) && /\.dialog-change-ico\s*\{[^}]*display:\s*block/i.test(cssDialog), 'dialog-change css');
+  check('v3.6.1 — CSS: 모드 카드는 1열 세로 목록', /#tab-course \.mode-cards\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/i.test(cssDialog) && /#tab-course \.mode-card\s*\{[^}]*flex-direction:\s*row/i.test(cssDialog), 'mode list css');
+
+  const seenLessons = new Set([lessonOfTitle(sceneNow()).id]);
+  let sameLesson = 0;
+  let unknownLesson = 0;
   for (let i = 0; i < 12; i += 1) {
-    const before = setIndexOf(sceneNow());
-    await click(document.querySelector('.set-switch .set-btn'));
-    const after = setIndexOf(sceneNow());
-    if (after === before) sameAsBefore += 1;
-    seenSets.add(after);
+    const beforeLesson = lessonOfTitle(sceneNow());
+    await click(document.querySelector('.set-switch .dialog-change'));
+    const afterLesson = lessonOfTitle(sceneNow());
+    if (!afterLesson) {
+      unknownLesson += 1;
+      continue;
+    }
+    if (beforeLesson && afterLesson.id === beforeLesson.id) sameLesson += 1;
+    seenLessons.add(afterLesson.id);
     if (i === 0) {
-      check('다른 대화 → 장면이 바뀐다', after >= 0 && after !== before, before + ' → ' + after + ' / ' + sceneNow());
-      check('다른 대화 → 대화 처음부터', /^1 \/ \d+$/.test(text(document.querySelector('.dialog-progress'))), text(document.querySelector('.dialog-progress')));
-      check('다른 대화 → 그 세트의 첫 대사', has(hotelSets[after].dialog[0].en.slice(0, 20)), text(document.querySelector('.turn-dialog')).slice(0, 80));
+      check('v3.6.1 — 다이얼로그 변경 → 다른 다이얼로그(레슨)로 바뀐다', !!beforeLesson && afterLesson.id !== beforeLesson.id, (beforeLesson ? beforeLesson.id : 'none') + ' → ' + afterLesson.id + ' / ' + sceneNow());
+      check('v3.6.1 — 다이얼로그 변경 → 대화 처음부터', /^1 \/ \d+$/.test(text(document.querySelector('.dialog-progress'))), text(document.querySelector('.dialog-progress')));
+      const afterSet = shownSet(afterLesson);
+      check('v3.6.1 — 다이얼로그 변경 → 그 세트의 첫 대사', has(afterSet.dialog[0].en.slice(0, 20)), text(document.querySelector('.turn-dialog')).slice(0, 80));
     }
   }
-  check('무작위 — 바로 앞 세트를 다시 고르지 않는다', sameAsBefore === 0, '같은 세트 ' + sameAsBefore + '회');
-  check('무작위 — 여러 세트가 골고루 나온다', seenSets.size >= 4, Array.from(seenSets).join(','));
+  check('v3.6.1 — 다이얼로그 변경은 바로 앞 다이얼로그를 다시 고르지 않는다', sameLesson === 0 && unknownLesson === 0, 'same ' + sameLesson + ' / unknown ' + unknownLesson);
+  check('v3.6.1 — 다이얼로그 변경으로 여러 다이얼로그가 골고루 나온다', seenLessons.size >= 4, Array.from(seenLessons).join(','));
+
+  /* 다시 호텔 다이얼로그로 돌아와 이어서 본다 (같은 레슨으로 돌아오면 다시 무작위 세트) */
+  await click(all('.stepper .step-btn')[0]);
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
+  await click(btn('호텔 체크인·요청', document.querySelector('.cat-grid')));
+  await wait();
   const tourSet = hotelSets[setIndexOf(sceneNow())];
+  check('v3.6.1 — 호텔 다이얼로그로 돌아오면 호텔의 세트', !!tourSet, sceneNow());
 
   /* ---------- 6-2. 전체 듣기 — 한 대사씩 자동으로 넘어간다 ---------- */
   const synth = {
@@ -631,13 +658,12 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   /* 예전 실전 답변(eng_tutorial_log)은 새로 쌓이지 않는다 */
   check('튜토리얼 연습은 답변 기록을 새로 만들지 않는다', !ls.getItem('eng_tutorial_log'), String(ls.getItem('eng_tutorial_log')).slice(0, 40));
 
-  /* ---------- 7. 느낌·경험 — 카테고리에서 감정 흐름 · 아쉬움 · 주제 전환 ---------- */
+  /* ---------- 7. 느낌·경험 — 생활영어 안의 감정 흐름 · 아쉬움 · 주제 전환 (v3.6.1 통합) ---------- */
   await click(all('.stepper .step-btn')[0]);
-  await click(btn('느낌·경험 말하기'));
-  check('느낌·경험도 2단계 카테고리', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
+  check('v3.6.1 — 생활영어도 2단계 카테고리', text(document.querySelector('.step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('.step-unit.is-now .step-lb')));
   check('스텝퍼 생략 없음', all('.step-unit.is-skip').length === 0, String(all('.step-unit.is-skip').length));
-  check('느낌·경험 카테고리 3개', all('.cat-card').length === 3, String(all('.cat-card').length));
-  check('느낌·경험 카테고리 이름', has('감정 흐름') && has('아쉬움') && has('주제 전환'));
+  check('v3.6.1 — 생활영어 카테고리 13개 안에 느낌·경험 3개', all('.cat-card').length === 13 && has('감정 흐름') && has('아쉬움') && has('주제 전환'), String(all('.cat-card').length));
   await click(btn('아쉬움', document.querySelector('.cat-grid')));
   const mixed = api.feelLessons.find((l) => l.id === 'feel-mixed');
   const mixedNow = shownSet(mixed);
@@ -1526,9 +1552,9 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   /* ---------- 14-2. v3.2.0 — 모든 모드에서 + 내 다이얼로그 추가 (화자: 대사) ---------- */
   await goTo('튜토리얼 학습');
   await click(all('#tab-course .stepper .step-btn')[0]);
-  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
-  check('관광여행도 카테고리 화면으로', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')));
-  check('관광여행 카테고리 — 원래 10상황이 그대로', all('#tab-course .cat-card').length === 10, String(all('#tab-course .cat-card').length));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
+  check('v3.6.1 — 생활영어도 카테고리 화면으로', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')) === '카테고리', text(document.querySelector('#tab-course .step-unit.is-now .step-lb')));
+  check('v3.6.1 — 생활영어 카테고리 13개 (관광 10 + 느낌·경험 3)', all('#tab-course .cat-card').length === 13, String(all('#tab-course .cat-card').length));
   check('관광여행에는 + 내 다이얼로그 추가', !!fab('내 다이얼로그 추가'), 'fab-add');
   await openFab('이 카테고리에 다이얼로그');
   check('다이얼로그 팝업 제목', text(songModal()).indexOf('내 다이얼로그 추가') >= 0 && text(songModal()).indexOf('화자: 대사') >= 0, text(songModal()).slice(0, 90));
@@ -1557,7 +1583,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
     !!tourSavedNow && tourSavedNow.mode === 'tour' && tourSavedNow.catId === 'airport',
     JSON.stringify({ mode: tourSavedNow && tourSavedNow.mode, catId: tourSavedNow && tourSavedNow.catId }),
   );
-  check('기본 카테고리 카드 수는 그대로 10', all('#tab-course .cat-card').length === 10, String(all('#tab-course .cat-card').length));
+  check('v3.6.1 — 기본 카테고리 카드 수는 그대로 13', all('#tab-course .cat-card').length === 13, String(all('#tab-course .cat-card').length));
   const airportWithDialog = api.findLesson('tour', 'airport', 'home');
   const airportSets = api.lessonSets(airportWithDialog);
   check(
@@ -1661,7 +1687,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await goTo('튜토리얼 학습');
   await click(all('#tab-course .stepper .step-btn')[1]);
   await click(all('#tab-course .stepper .step-btn')[0]);
-  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
   const sharedTourWrap = Array.from(document.querySelectorAll('#tab-course .cat-card-wrap')).find((w) => text(w).indexOf('공항 체크인') >= 0);
   check('다른 모드(관광)에서 공유한 다이얼로그도 뜬다', !!sharedTourWrap, text(document.querySelector('#tab-course .cat-grid')).slice(0, 90));
   check('공유 다이얼로그 배지', !!sharedTourWrap && text(sharedTourWrap.querySelector('.cat-shared-badge')) === '공유된 다이얼로그 · 정세린', sharedTourWrap ? text(sharedTourWrap.querySelector('.cat-shared-badge')) : 'none');
@@ -1869,7 +1895,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   /* 화면 — 호텔 카테고리를 다시 눌러도 늘 0번이 아니라 다른 대화로 시작 */
   await goTo('튜토리얼 학습');
   await click(all('#tab-course .stepper .step-btn')[0]);
-  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
   const hotelCard = () => Array.from(document.querySelectorAll('#tab-course .cat-card')).find((c) => text(c).indexOf('호텔 체크인') >= 0);
   const hotelLessonNow = api.findLesson('tour', 'hotel', 'home');
   const hotelNowSets = api.lessonSets(hotelLessonNow);
@@ -1934,12 +1960,84 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await click(all('#tab-course .stepper .step-btn')[0]);
   check('튜토리얼 모드 화면 — 다음 수업 히어로', !!document.querySelector('#tab-course .speak-next-course') && has('다음 수업 바로가기'), text(document.querySelector('#tab-course .speak-next-course') || document.body).slice(0, 80));
   check('튜토리얼 모드 화면 — 난이도 탭 4개', all('#tab-course .level-tab').length === 4, String(all('#tab-course .level-tab').length));
-  await click(btn('관광여행', document.querySelector('#tab-course .mode-cards')));
-  check('관광 카테고리 — 난이도 탭 4개 + 진행률', all('#tab-course .level-tab').length === 4 && all('#tab-course .level-tab-num').every((el) => /\d+\/\d+ · \d+%/.test(text(el))), all('#tab-course .level-tab').map(text).join(' / '));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
+  check('생활영어 카테고리 — 난이도 탭 4개 + 진행률', all('#tab-course .level-tab').length === 4 && all('#tab-course .level-tab-num').every((el) => /\d+\/\d+ · \d+%/.test(text(el))), all('#tab-course .level-tab').map(text).join(' / '));
   check('버블 코스 경로 — 완료(블루) 카드와 다음 차례 카드', document.querySelectorAll('#tab-course .cat-card.is-done').length >= 1 && document.querySelectorAll('#tab-course .cat-card.is-next').length >= 1, 'done ' + document.querySelectorAll('#tab-course .cat-card.is-done').length + ' / next ' + document.querySelectorAll('#tab-course .cat-card.is-next').length);
   check('완료 카드에 ✅ 표시', Array.from(document.querySelectorAll('#tab-course .cat-card.is-done')).every((c) => text(c.querySelector('.cat-mark')) === '✅'), Array.from(document.querySelectorAll('#tab-course .cat-card.is-done')).map((c) => text(c.querySelector('.cat-mark'))).join(','));
   check('카테고리 카드마다 완료 개수 표시 (0/1 등)', all('#tab-course .cat-card .cat-rate').length === all('#tab-course .cat-card').length && all('#tab-course .cat-card .cat-rate').every((el) => /\d+\/\d+/.test(text(el))), all('#tab-course .cat-card .cat-rate').map(text).join(','));
   check('다음 차례 카드에 ▶ 표시', Array.from(document.querySelectorAll('#tab-course .cat-card.is-next')).every((c) => text(c.querySelector('.cat-mark')) === '▶'), 'next mark');
+
+  /* ---------- 22. v3.6.1 — 생활영어 통합 등급 · 등급별 랜덤 다이얼로그 ---------- */
+  const lifeList = api.lifeLessons;
+  const lifeBuiltin = lifeList.filter((l) => !l.custom);
+  check(
+    'v3.6.1 — 생활영어 = 관광 10 + 느낌·경험 3 (레슨 id 그대로)',
+    lifeBuiltin.length === 13 && lifeBuiltin.every((l) => api.tourLessons.some((t) => t.id === l.id) || api.feelLessons.some((f) => f.id === l.id)),
+    String(lifeBuiltin.length),
+  );
+  check('v3.6.1 — 완료 키 eng_tut_done_<lesson.id> 그대로 (호텔)', ls.getItem('eng_tut_done_tour-hotel') === '1' && !!api.lifeLessons.find((l) => l.id === 'tour-hotel'), String(ls.getItem('eng_tut_done_tour-hotel')));
+  const byLevel = { beginner: [], intermediate: [], advanced: [] };
+  lifeBuiltin.forEach((l) => byLevel[api.difficultyOf(l)].push(l.id));
+  check(
+    'v3.6.1 — 생활영어 합산 목록으로 초급·중급·고급 3등분 (5/4/4, 고르게)',
+    byLevel.beginner.length === 5 && byLevel.intermediate.length === 4 && byLevel.advanced.length === 4 && byLevel.beginner.length + byLevel.intermediate.length + byLevel.advanced.length === 13,
+    JSON.stringify(byLevel),
+  );
+  check('v3.6.1 — 느낌·경험 레슨도 생활영어 등급에 빠짐없이 포함', ['feel-good', 'feel-mixed', 'feel-switch'].every((id) => byLevel.beginner.concat(byLevel.intermediate, byLevel.advanced).indexOf(id) >= 0), JSON.stringify(byLevel));
+  const progModes = api.tutorialProgress().modes;
+  const lifeProg = progModes.find((m) => m.id === 'life');
+  check(
+    'v3.6.1 — 진행률도 생활영어 하나로 합산 (관광 + 느낌·경험 + 내 항목)',
+    !!lifeProg && lifeProg.label === '생활영어' && lifeProg.total === api.lifeLessons.length && lifeProg.total >= 13 && !progModes.some((m) => m.id === 'tour' || m.id === 'feel'),
+    JSON.stringify(lifeProg),
+  );
+
+  /* 단위 — pickRandomLesson: 고른 등급 안에서만 · 지금 레슨 제외 · 후보 하나뿐이면 그대로 */
+  const hotelForPick = api.findLesson('life', 'hotel', 'home');
+  const begPicks = Array.from({ length: 80 }, () => api.pickRandomLesson('life', 'beginner', hotelForPick.id));
+  check('v3.6.1 — pickRandomLesson(초급)은 초급 레슨만 고른다', begPicks.every((l) => !!l && api.difficultyOf(l) === 'beginner'), Array.from(new Set(begPicks.map((l) => (l ? l.id : 'none')))).join(','));
+  check('v3.6.1 — pickRandomLesson 은 지금 보고 있는 레슨을 빼고 고른다', begPicks.every((l) => !!l && l.id !== hotelForPick.id), Array.from(new Set(begPicks.map((l) => (l ? l.id : 'none')))).join(','));
+  const advPicks = Array.from({ length: 80 }, () => api.pickRandomLesson('life', 'advanced', 'tour-smalltalk'));
+  check('v3.6.1 — pickRandomLesson(고급)도 고급 레슨만 고르고 현재 레슨은 뺀다', advPicks.every((l) => !!l && api.difficultyOf(l) === 'advanced' && l.id !== 'tour-smalltalk'), Array.from(new Set(advPicks.map((l) => (l ? l.id : 'none')))).join(','));
+  const onlyPick = api.pickRandomLesson('life', 'all', lifeList.map((l) => l.id).filter((id) => id !== 'tour-hotel'));
+  check('v3.6.1 — 후보가 한 레슨뿐이면 그 레슨을 그대로 돌려준다', !!onlyPick && onlyPick.id === 'tour-hotel', onlyPick ? onlyPick.id : 'none');
+
+  /* 화면 — 난이도 탭을 초급으로 두고 다이얼로그 변경 → 초급 다이얼로그만 나온다 */
+  await click(all('#tab-course .stepper .step-btn')[0]);
+  await click(all('#tab-course .level-tab')[1]);
+  check('v3.6.1 — 고른 난이도가 기기에 남는다 (eng_tut_level = beginner)', ls.getItem('eng_tut_level') === 'beginner' && api.loadDifficultyFilter() === 'beginner', String(ls.getItem('eng_tut_level')));
+  await click(btn('생활영어', document.querySelector('#tab-course .mode-cards')));
+  const begCards = all('#tab-course .cat-card:not(.is-mine):not(.is-shared)');
+  check('v3.6.1 — 생활영어 초급 탭 기본 카테고리 5개 (초급 5레슨)', begCards.length === 5, String(begCards.length) + ' / 전체 ' + all('#tab-course .cat-card').length);
+  await click(begCards[0]);
+  const shownLifeLesson = () => api.lifeLessons.find((l) => api.lessonSets(l).some((s) => s.title.replace(/\s+/g, ' ').trim() === sceneTitleNow()));
+  const firstBeg = shownLifeLesson();
+  check('v3.6.1 — 초급 카테고리에서 연 레슨은 초급', !!firstBeg && api.difficultyOf(firstBeg) === 'beginner', firstBeg ? firstBeg.id + ' ' + api.difficultyOf(firstBeg) : 'none');
+  let begBad = 0;
+  let begSame = 0;
+  const begSeen = new Set();
+  for (let i = 0; i < 12; i += 1) {
+    const before = shownLifeLesson();
+    await click(document.querySelector('.set-switch .dialog-change'));
+    const after = shownLifeLesson();
+    if (!after || api.difficultyOf(after) !== 'beginner') begBad += 1;
+    else {
+      if (before && after.id === before.id) begSame += 1;
+      begSeen.add(after.id);
+    }
+  }
+  check('v3.6.1 — 초급 등급에서는 초급 다이얼로그만 랜덤으로 나온다', begBad === 0, 'bad ' + begBad);
+  check('v3.6.1 — 다이얼로그 변경은 지금 보고 있는 레슨을 피한다', begSame === 0, 'same ' + begSame);
+  check('v3.6.1 — 초급 안에서 여러 다이얼로그가 골고루 나온다', begSeen.size >= 2, Array.from(begSeen).join(','));
+
+  /* 다음 수업 히어로도 고른 등급을 따른다 */
+  await click(all('#tab-course .stepper .step-btn')[0]);
+  await click(all('#tab-course .level-tab')[3]);
+  const heroT = text(document.querySelector('#tab-course .speak-next-course .speak-next-title'));
+  const heroL = api.lifeLessons.find((l) => l.title.replace(/\s+/g, ' ').trim() === heroT);
+  check('v3.6.1 — 다음 수업 히어로도 고른 등급(고급) 안에서 고른다', !!heroL && api.difficultyOf(heroL) === 'advanced', heroT + ' / ' + (heroL ? api.difficultyOf(heroL) : 'none'));
+  await click(all('#tab-course .level-tab')[0]);
+  check('v3.6.1 — 전체로 되돌리면 eng_tut_level = all', ls.getItem('eng_tut_level') === 'all', String(ls.getItem('eng_tut_level')));
 
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
