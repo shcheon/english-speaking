@@ -238,7 +238,6 @@ export default function ExamTab({
           onChangeQuestion={onChangeQuestion}
           questionCount={questionCount}
           savedNote="✓ 실전 기록에 저장했어요 — 질문 · 내 답변 · 카테고리 · 날짜를 함께 남겼어요."
-          hint="제출한 답변은 사이드 메뉴(☰) → 기록 → 실전 기록에 쌓여요."
           ai={ai}
           onAiReview={onAiReview}
           onOpenSettings={onOpenSettings}

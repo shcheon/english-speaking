@@ -3,6 +3,15 @@
   "updated": "2026-12-29",
   "versions": [
     {
+      "version": "v3.6.33",
+      "date": "2026-12-29",
+      "title": "🧹 실전 안내 문구 제거",
+      "items": [
+        "[UI] components/ExamTab.tsx — 실전 답변 화면의 기록 위치 안내 문구를 없앴다",
+        "[Infra] 버전 v3.6.33 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.32",
       "date": "2026-12-29",
       "title": "🎯 OPIc 시험 세트 시작 버튼 제거",
