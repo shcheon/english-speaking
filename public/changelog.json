@@ -3,6 +3,16 @@
   "updated": "2026-12-29",
   "versions": [
     {
+      "version": "v3.6.36",
+      "date": "2026-12-29",
+      "title": "🎯 OPIc 설문 버튼 오른쪽 상단·내용 정렬",
+      "items": [
+        "[UI] components/TutorialTab.tsx · components/ExamTab.tsx — OPIc 카테고리 화면에서 설문 다시 하기 버튼을 설문 카드 오른쪽 상단에 배치하고, 설문 내용을 난이도·직업·학생·수강·거주·여가·취미·관심사·운동·휴가·출장 항목별 줄로 정렬해 보여 준다",
+        "[Feat] lib/opicSurvey.ts — surveyGroups로 설문 답을 항목별로 묶어 돌려준다",
+        "[Infra] 버전 v3.6.36 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.35",
       "date": "2026-12-29",
       "title": "✨ OPIc 추가 버튼·AI 자동생성 노출",

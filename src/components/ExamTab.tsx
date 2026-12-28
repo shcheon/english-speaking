@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import PracticeStage, { type AiState } from './PracticeStage';
 import OpicSurveyDialog from './OpicSurveyDialog';
-import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
+import { loadOpicSurvey, surveyGroups, type OpicSurveyAnswers } from '../lib/opicSurvey';
 import { EXAM_MODES, categoriesForMode } from '../data/tutorial';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
@@ -162,13 +162,28 @@ export default function ExamTab({
           <h2 className="course-h">{heading}</h2>
           {mode === 'opic' ? (
             <div className="opic-survey-bar">
-              <div className="opic-survey-bar-txt">
+              <div className="opic-survey-bar-head">
                 <b>🎯 OPIc 배경 설문</b>
-                {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 내 유형에 맞는 질문이 나와요.'}
+                <button className="btn soft opic-survey-redo" type="button" onClick={() => setSurveyOpen(true)}>
+                  {survey ? '설문 다시 하기' : '설문 설정하기'}
+                </button>
               </div>
-              <button className="btn soft" type="button" onClick={() => setSurveyOpen(true)}>
-                {survey ? '설문 다시 하기' : '설문 설정하기'}
-              </button>
+              {survey ? (
+                <dl className="opic-survey-groups">
+                  {surveyGroups(survey).map((g) => (
+                    <div key={g.label} className="opic-survey-group">
+                      <dt>{g.label}</dt>
+                      <dd>
+                        {g.values.map((v) => (
+                          <span key={v} className="opic-survey-chip">{v}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="opic-survey-empty">실제 시험처럼 설문에 답하면 내 유형에 맞는 질문이 나와요.</p>
+              )}
             </div>
           ) : null}
           {mode === 'opic' ? (

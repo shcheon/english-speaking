@@ -1274,12 +1274,30 @@ export function surveySituations(answers: OpicSurveyAnswers | null): string[] {
   return [...score.entries()].sort((a, b) => b[1] - a[1]).map(([sit]) => sit);
 }
 
-/** 설문 답 요약 한 줄 — 난이도 + 고른 선택지 이름들 */
-export function surveySummary(answers: OpicSurveyAnswers | null): string {
-  if (!answers) return '';
+const SURVEY_GROUP_LABELS: Record<string, string> = {
+  work: '직업',
+  student: '학생',
+  course: '수강',
+  living: '거주',
+  leisure: '여가',
+  hobby: '취미·관심사',
+  sports: '운동',
+  vacation: '휴가·출장',
+};
+
+/** 설문 답을 항목별로 묶은 목록 — 카테고리 화면에서 정렬해 보여 준다 (v3.6.36) */
+export function surveyGroups(answers: OpicSurveyAnswers | null): { label: string; values: string[] }[] {
+  if (!answers) return [];
+  const groups: { label: string; values: string[] }[] = [];
   const level = (answers.difficulty || [])[0];
-  const parts = pickedOptions(answers).map((opt) => opt.label);
-  return [...(level ? [`난이도 ${level}`] : []), ...parts].join(' · ');
+  if (level) groups.push({ label: '난이도', values: [`${level}단계`] });
+  OPIC_SURVEY_QUESTIONS.forEach((q) => {
+    const values = (answers[q.id] || [])
+      .map((id) => q.options.find((o) => o.id === id)?.label)
+      .filter((v): v is string => Boolean(v));
+    if (values.length) groups.push({ label: SURVEY_GROUP_LABELS[q.id] || q.title, values });
+  });
+  return groups;
 }
 
 /** 질문이 설문 답과 얼마나 맞는지 — 상황 일치 + 낱말 일치 */

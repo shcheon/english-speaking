@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.36 — 2026-12-29
+
+**🎯 OPIc 설문 버튼 오른쪽 상단·내용 정렬**
+
+- [UI] components/TutorialTab.tsx · components/ExamTab.tsx — OPIc 카테고리 화면에서 설문 다시 하기 버튼을 설문 카드 오른쪽 상단에 배치하고, 설문 내용을 난이도·직업·학생·수강·거주·여가·취미·관심사·운동·휴가·출장 항목별 줄로 정렬해 보여 준다
+- [Feat] lib/opicSurvey.ts — surveyGroups로 설문 답을 항목별로 묶어 돌려준다
+- [Infra] 버전 v3.6.36 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.35 — 2026-12-29
 
 **✨ OPIc 추가 버튼·AI 자동생성 노출**

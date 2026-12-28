@@ -37,7 +37,7 @@ import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import AiGenerateDialog from './AiGenerateDialog';
 import OpicSurveyDialog from './OpicSurveyDialog';
-import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
+import { loadOpicSurvey, surveyGroups, type OpicSurveyAnswers } from '../lib/opicSurvey';
 import { buildOpicExamSet, loadOpicExamSet, opicExamVariant, saveOpicExamSet, type OpicExamItem } from '../lib/opicExamSet';
 import type { ExistingScript, GeneratedLine, GeneratedQuiz } from '../lib/aiScript';
 import SceneArt from './SceneArt';
@@ -975,14 +975,30 @@ export default function TutorialTab({
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
 
+          {/* v3.6.36 — 설문 다시 하기 버튼은 오른쪽 상단, 설문 내용은 항목별로 정렬해 보여 준다 */}
           <div className="opic-survey-bar">
-            <div className="opic-survey-bar-txt">
+            <div className="opic-survey-bar-head">
               <b>🎯 OPIc 배경 설문</b>
-              {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 고른 항목에 맞춰 질문이 출제돼요.'}
+              <button className="btn soft opic-survey-redo" type="button" onClick={() => setSurveyOpen(true)}>
+                {survey ? '설문 다시 하기' : '설문 설정하기'}
+              </button>
             </div>
-            <button className="btn soft" type="button" onClick={() => setSurveyOpen(true)}>
-              {survey ? '설문 다시 하기' : '설문 설정하기'}
-            </button>
+            {survey ? (
+              <dl className="opic-survey-groups">
+                {surveyGroups(survey).map((g) => (
+                  <div key={g.label} className="opic-survey-group">
+                    <dt>{g.label}</dt>
+                    <dd>
+                      {g.values.map((v) => (
+                        <span key={v} className="opic-survey-chip">{v}</span>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="opic-survey-empty">실제 시험처럼 설문에 답하면 고른 항목에 맞춰 질문이 출제돼요.</p>
+            )}
           </div>
 
           {/* v3.6.15 — 질문 유형·상황 선택을 없애고 설문 기반 시험 세트를 순차 출제한다 */}
