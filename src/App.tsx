@@ -168,6 +168,14 @@ export default function App() {
 
   /** 서랍·팝업 — 리치봉봉과 같은 배치 */
   const [sideOpen, setSideOpen] = useState(false);
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && !navigator.onLine);
+  useEffect(() => {
+    const on = () => setOffline(false);
+    const off = () => setOffline(true);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
   const [infoKind, setInfoKind] = useState<InfoTab | null>(null);
   /** 기록 화면이 처음 열릴 세그먼트 — 대시보드의 상대방 현황이 ‘다른 사람 기록’으로 바로 보낸다 */
   const [statsSeg, setStatsSeg] = useState<StatsSegment>('summary');
@@ -927,6 +935,10 @@ export default function App() {
           menuOpen={sideOpen}
           onOpenMenu={() => setSideOpen(true)}
         />
+
+        {offline ? (
+          <div className="offline-bar" role="status" aria-live="polite">오프라인 · 기기에 저장된 내용으로 보고 있어요</div>
+        ) : null}
 
         {/* ---------- 백그라운드 생성 진행 바 (v3.2.0) — 모든 화면 · 단계에서 보인다 ---------- */}
         {job ? (

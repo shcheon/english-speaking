@@ -4455,6 +4455,21 @@ select:-webkit-autofill {
 }
 
 /* 백그라운드 생성 진행 바 — 헤더 바로 아래, 모든 화면에서 보인다 */
+.offline-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #fff7e8;
+  border: 1px solid #f3ddae;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+:root[data-theme="dark"] .offline-bar { background: #33290f; border-color: #5c4a16; color: #ffd97a; }
 .job-bar {
   position: sticky;
   top: 0;
