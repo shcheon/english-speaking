@@ -4640,33 +4640,6 @@ select:-webkit-autofill {
 .voice-steps li { font-size: 12.5px; line-height: 1.5; color: var(--ink-sub); word-break: keep-all; }
 .voice-steps b { color: var(--ink); font-weight: 800; }
 
-/* 대시보드 — 학습 콘텐츠 총계 */
-.dash-total-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 8px; }
-.dash-total-grid span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-.dash-total-grid b { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
-.dash-content-modes { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; }
-.dash-mode-chip {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-sub);
-}
-.dash-mode-chip.is-mine { background: var(--blue-soft); color: var(--blue-ink); }
-.dash-content-note { margin: 8px 0 0; font-size: 11px; color: var(--ink-muted); }
-
 /* 기록 — 모드별 콘텐츠·실전 기록 */
 .mode-count-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mode-count-list li {

@@ -240,39 +240,7 @@ export default function DashboardTab({
         </div>
       </div>
 
-      {/* ④-1 학습 콘텐츠 총 개수 — 늘어난 단어·패턴·모드·실전 질문을 한눈에 (v3.3.0) */}
-      <div className="card dash-prog dash-content">
-        <div className="dash-card-head">
-          <h3>학습 콘텐츠</h3>
-          <span>지금 앱에 있는 것</span>
-        </div>
-        <div className="dash-total-grid">
-          <span>
-            단어 <b>{totals.words}</b>
-          </span>
-          <span>
-            패턴 <b>{totals.patterns}</b>
-          </span>
-          <span>
-            튜토리얼 <b>{totals.lessons}</b>
-          </span>
-          <span>
-            실전 질문 <b>{totals.examQuestions}</b>
-          </span>
-        </div>
-        <p className="dash-content-modes">
-          {totals.modes.map((mode) => (
-            <span key={mode.id} className={mode.mine + mode.shared > 0 ? 'dash-mode-chip is-mine' : 'dash-mode-chip'}>
-              {mode.icon} {mode.label} {mode.lessons + mode.mine + mode.shared}
-            </span>
-          ))}
-        </p>
-        <p className="dash-content-note">
-          내가 추가한 항목 {totals.mine}개 · 공유 받은 항목 {totals.shared}개
-        </p>
-      </div>
-
-      {/* ④-2 상대방 현황 */}
+      {/* ④-1 상대방 현황 */}
       {user ? (
         <button className="card dash-friends" type="button" onClick={onOpenOthers}>
           <span className="dash-card-head">

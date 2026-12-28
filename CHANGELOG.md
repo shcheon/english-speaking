@@ -3,6 +3,13 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.12 — 2026-12-28
+
+**🧹 대시보드 학습 콘텐츠 카드 제거**
+
+- [UI] components/DashboardTab.tsx — 대시보드의 학습 콘텐츠 총 개수 카드를 없앴다 (기록·설정의 콘텐츠 개수는 그대로)
+- [Infra] 버전 v3.6.12 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.11 — 2026-12-28
 
 **➕ 추가 메뉴 닫기**
