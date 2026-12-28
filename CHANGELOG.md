@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.32 — 2026-12-29
+
+**🎯 OPIc 시험 세트 시작 버튼 제거**
+
+- [UI] components/TutorialTab.tsx · ExamTab.tsx — OPIc 시험 세트 화면의 ‘배경 설문으로 시험 세트 시작하기’ 버튼을 없앴다. 튜토리얼 학습·실전 모드 모두 아래 ‘다음 단계 →’를 누르면 배경 설문을 기준으로 시험 세트를 다시 출제해 시작한다
+- [Style] index.css — 시작 버튼이 있던 자리 스타일(.opic-set-acts)을 걷어내고 출제 순서 아래 여백을 맞췄다
+- [Infra] 버전 v3.6.32 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.31 — 2026-12-29
 
 **🧹 설정 학습 기록 초기화·학습 콘텐츠 제거**

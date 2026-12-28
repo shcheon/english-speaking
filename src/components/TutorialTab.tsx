@@ -1000,15 +1000,10 @@ export default function TutorialTab({
               <li>Q11~13 롤플레이 (질문하기·문제 해결·관련 경험)</li>
               {survey && Number((survey.difficulty || ['5'])[0]) > 2 ? <li>Q14 비교·변화 · Q15 사회 이슈</li> : null}
             </ol>
-            <div className="opic-set-acts">
-              <button className="btn primary" type="button" onClick={() => startExamSet()}>
-                {survey ? '배경 설문으로 시험 세트 시작하기' : '설문 먼저 하기'}
-              </button>
-            </div>
           </div>
 
           {/* v3.6.16 — OPIc은 카테고리 선택 항목(내 다이얼로그 목록·+ 추가 메뉴)을 두지 않는다.
-              설문과 시험 세트 시작만 남긴다 (기존 내 다이얼로그 데이터는 지우지 않는다) */}
+              설문과 출제 순서만 남긴다 (기존 내 다이얼로그 데이터는 지우지 않는다) */}
         </div>
       )}
 

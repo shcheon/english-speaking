@@ -186,17 +186,6 @@ export default function ExamTab({
                 <li>Q11~13 롤플레이 (질문하기·문제 해결·관련 경험)</li>
                 {survey && Number((survey.difficulty || ['5'])[0]) > 2 ? <li>Q14 비교·변화 · Q15 사회 이슈</li> : null}
               </ol>
-              <div className="opic-set-acts">
-                <button
-                  className="btn primary"
-                  type="button"
-                  onClick={() => {
-                    if (!onStartOpicExam()) setSurveyOpen(true);
-                  }}
-                >
-                  {survey ? '배경 설문으로 시험 세트 시작하기' : '설문 먼저 하기'}
-                </button>
-              </div>
             </div>
           ) : (
           <div className="cat-grid">
