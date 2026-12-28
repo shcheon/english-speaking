@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.24',
+    date: '2026-12-29',
+    title: '🧹 표현 복습 상단 탭·별표 문장 제거',
+    items: [
+      '[UI] components/ReviewTab.tsx — 표현 복습 상단의 표현 복습·별표 문장 탭을 없애고, 별표 문장 목록 화면도 걷어냈다. 이제 들어오면 맞힌 단어·문장 패턴 복습 문제가 바로 나온다 (별표 데이터 자체는 지우지 않음)',
+      '[Refactor] App.tsx · index.css — 별표 문장에서 실전으로 넘어가던 practice와 안 쓰게 된 review-item·review-tools 스타일을 정리했다',
+      '[Docs] data/info.ts — 앱 소개·학습 방법에서 별표 문장 다시 연습 안내를 뺐다',
+      '[Infra] 버전 v3.6.24 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.23',
     date: '2026-12-29',
     title: '📖 단어 및 문장 학습으로 메뉴 합치기',

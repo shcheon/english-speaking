@@ -27,7 +27,6 @@ import {
   type TutorialModeId,
 } from './data/tutorial';
 import { examQuestionsFor, type ExamQ } from './data/exam-bank';
-import { ALL_ITEMS } from './lib/items';
 import * as content from './lib/contentStore';
 import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
@@ -869,18 +868,6 @@ export default function App() {
     notify('실전 기록 한 건을 지웠어요.');
   };
 
-  /* ---------- 별표 문장에서 연습하기 ---------- */
-
-  /** 복습장의 문장을 실전 모드에 띄워 그대로 답하게 한다 */
-  const practice = (id: string) => {
-    const target = ALL_ITEMS.find((x) => x.id === id);
-    if (!target) return;
-    patch({ view: 'exam', examItem: target });
-    store.setSessionTab('exam');
-    setSideOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
   /* ---------- 기록 초기화 ---------- */
 
   const resetAll = (items: store.ResetItem[]) => {
@@ -1097,7 +1084,6 @@ export default function App() {
           {st.view === 'review' && (
             <ReviewTab
               onSpeak={say}
-              onJumpTo={practice}
               onGoWords={() => {
                 setStudyKind('word');
                 selectView('study');

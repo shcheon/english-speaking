@@ -1284,13 +1284,6 @@ select:-webkit-autofill {
 .prog-fill { height: 100%; background: var(--blue); border-radius: 99px; }
 .prog-note { margin: 0 0 10px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
 .prog-total { margin-bottom: 13px; }
-.review-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 13px 14px;
-  margin-bottom: 9px;
-}
 .type-badge {
   display: inline-block;
   font-size: 10.5px;
@@ -1335,17 +1328,6 @@ select:-webkit-autofill {
 .jump-cell.done { background: var(--green-soft); border-color: transparent; color: var(--green); }
 .jump-cell.star { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
 .jump-cell.now { outline: 2px solid var(--blue); color: var(--blue-ink); }
-.review-tools { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
-.review-tools select {
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 9px 10px;
-}
 .toast {
   position: fixed;
   left: 50%;
