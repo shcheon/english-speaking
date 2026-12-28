@@ -4680,6 +4680,10 @@ select:-webkit-autofill {
 .mode-count-list b { font-weight: 800; color: var(--ink); }
 .mode-count-list span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .mode-count-note { margin: 9px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+.cat-count-group { margin-top: 12px; }
+.cat-count-group:first-of-type { margin-top: 0; }
+.cat-count-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--ink); }
+.cat-count-head span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .type-badge.is-mode { background: var(--blue-soft); color: var(--blue-ink); }
 
 /* 다이얼로그 — 카테고리 고르기 */

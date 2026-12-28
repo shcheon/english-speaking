@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
-import { contentSummary } from '../lib/dashboard';
+import { categoryDialogueCounts, contentSummary } from '../lib/dashboard';
 import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
 import { lessonLevel } from '../lib/lessonLevel';
@@ -150,6 +150,8 @@ export default function StatsTab({
   };
   /* v3.3.0 — 늘어난 콘텐츠·새 모드·내가 추가한 항목까지 기록 화면에 그대로 보인다 */
   const totals = contentSummary();
+  /* v3.6.8 — 카테고리마다 총 몇 개 다이얼로그가 있는지 */
+  const catDialogues = categoryDialogueCounts();
   const examByMode = new Map<string, number>();
   examRecords.forEach((record) => {
     const key = record.modeLabel || '기타';
@@ -276,6 +278,34 @@ export default function StatsTab({
             <p className="mode-count-note">
               내가 추가한 항목 {totals.mine}개 · 공유 받은 항목 {totals.shared}개 · 튜토리얼 레슨 {totals.lessons}개
             </p>
+          </div>
+
+          <div className="card">
+            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>
+              카테고리별 다이얼로그{' '}
+              <span className="master-count">총 {catDialogues.total}개</span>
+            </h3>
+            {catDialogues.modes.map((mode) => (
+              <div key={mode.id} className="cat-count-group">
+                <div className="cat-count-head">
+                  <b>
+                    {mode.icon} {mode.label}
+                  </b>
+                  <span>{mode.total}개</span>
+                </div>
+                <ul className="mode-count-list">
+                  {mode.categories.map((cat) => (
+                    <li key={cat.id}>
+                      <b>
+                        {cat.icon} {cat.label}
+                        {cat.mine ? ' · 내 항목' : cat.shared ? ' · 공유' : ''}
+                      </b>
+                      <span>{cat.count}개</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
           <div className="card">

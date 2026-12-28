@@ -12,7 +12,7 @@ import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
 import { examQuestionsFor } from '../data/exam-bank';
 import { categoriesForMode, lessonsForMode, TUTORIAL_MODES, type TutorialModeId } from '../data/tutorial';
-import { getSharedSongs, mySongsOf, sharedOf } from './customSongs';
+import { customVariantsFor, getSharedSongs, mySongsOf, sharedOf } from './customSongs';
 import { questionByQid } from './quiz';
 import { dayLabel, getStreak, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
 import { tutorialProgress } from './tutorialProgress';
@@ -214,4 +214,50 @@ export function contentSummary(): ContentSummary {
     shared: shared + getSharedSongs().filter((entry) => entry.song.isCategory).length,
     modes,
   };
+}
+
+/* ==================== 카테고리별 다이얼로그 수 (v3.6.8) ====================
+   기록 화면이 카테고리마다 총 몇 개 다이얼로그가 있는지 보여 준다.
+   세는 기준은 카테고리 화면에서 실제로 열 수 있는 대화 세트 수다 —
+   레슨 하나가 다이얼로그 1개, '다른 대화' 세트(variants)가 붙으면 그만큼 더한다.
+   기본 카테고리에 내가(또는 공유로) 넣은 다이얼로그는 레슨 뒤에 세트로 붙으므로 함께 센다.
+   내 카테고리·내 항목 카드는 레슨의 variants 에 이미 들어 있어 따로 더하지 않는다. */
+
+export interface CategoryDialogueRow {
+  id: string;
+  label: string;
+  icon: string;
+  /** 이 카테고리에서 열 수 있는 다이얼로그 총 개수 */
+  count: number;
+  mine: boolean;
+  shared: boolean;
+}
+
+export interface ModeCategoryDialogues {
+  id: TutorialModeId;
+  label: string;
+  icon: string;
+  /** 이 유형 전체 다이얼로그 수 */
+  total: number;
+  categories: CategoryDialogueRow[];
+}
+
+export function categoryDialogueCounts(): { total: number; modes: ModeCategoryDialogues[] } {
+  let total = 0;
+  const modes = TUTORIAL_MODES.map((mode) => {
+    const lessons = lessonsForMode(mode.id);
+    const categories = categoriesForMode(mode.id).map((cat) => {
+      let count = lessons
+        .filter((lesson) => lesson.catId === cat.id || lesson.id === cat.id)
+        .reduce((n, lesson) => n + 1 + (lesson.variants ? lesson.variants.length : 0), 0);
+      if (!cat.mine && !cat.shared) {
+        count += customModesFor(mode.id).reduce((n, m) => n + customVariantsFor(m, cat.id).length, 0);
+      }
+      return { id: cat.id, label: cat.label, icon: cat.icon, count, mine: Boolean(cat.mine), shared: Boolean(cat.shared) };
+    });
+    const modeTotal = categories.reduce((n, cat) => n + cat.count, 0);
+    total += modeTotal;
+    return { id: mode.id, label: mode.label, icon: mode.icon, total: modeTotal, categories };
+  });
+  return { total, modes };
 }

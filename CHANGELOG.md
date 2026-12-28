@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.8 — 2026-12-28
+
+**🗂️ 기록에 카테고리별 다이얼로그 개수**
+
+- [Feat] components/StatsTab.tsx · lib/dashboard.ts — 기록 요약에 카테고리별 다이얼로그 카드를 추가했다. 유형(생활영어·OPIC 시험 등)마다 묶어 카테고리 이름과 그 카테고리에서 열 수 있는 다이얼로그 총 개수를 보여 주고, 유형 합계와 전체 총 개수도 함께 보인다
+- [Feat] lib/dashboard.ts — 개수는 레슨 1개 + 다른 대화 세트 수로 세고, 기본 카테고리에 내가 넣은 다이얼로그와 공유 받은 다이얼로그, 내 카테고리·내 항목까지 모두 포함한다
+- [Infra] 버전 v3.6.8 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.7 — 2026-12-28
 
 **✨ AI 자동생성 — 카테고리에 새 스크립트**
