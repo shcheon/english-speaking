@@ -14,6 +14,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.23',
+    date: '2026-12-29',
+    title: '📖 단어 및 문장 학습으로 메뉴 합치기',
+    items: [
+      '[UI] components/StudyTab.tsx · SidePanel.tsx · Header.tsx — 단어와 문장 패턴 메뉴를 ‘단어 및 문장 학습’ 하나로 합쳤다. 화면 위 탭으로 단어 / 문장 패턴을 오가며, 각 퀴즈의 필터·진행율은 그대로다',
+      '[UI] components/DashboardTab.tsx — 빠른 시작의 단어 퀴즈·문장 패턴 카드를 ‘단어 및 문장 학습’ 하나로 합치고, 진행 숫자는 단어+문장 패턴 합계로 보여 준다',
+      '[UI] App.tsx · lib/types.ts — 화면 값을 study 하나로 맞췄다. 합치기 전 단어·문장 패턴 화면을 보고 있던 세션도 새 화면으로 이어지고, 복습 화면의 ‘풀러 가기’는 해당 탭으로 바로 연다',
+      '[Docs] data/info.ts — 앱 소개·학습 방법 문구를 합친 메뉴 이름으로 맞췄다',
+      '[Infra] 버전 v3.6.23 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.22',
     date: '2026-12-28',
     title: '🎤 실전 유형 리스트 · 생활영어·OPIC 두 개',

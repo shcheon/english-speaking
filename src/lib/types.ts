@@ -39,7 +39,7 @@ export function asCustomItemMode(value: unknown): CustomItemMode {
 }
 
 /** 화면 — 리치봉봉처럼 사이드 서랍에서 고르는 화면들 (실전 기록·튜토리얼 답변은 내 기록 안에서 본다) */
-export type AppView = 'dashboard' | 'course' | 'words' | 'patterns' | 'exam' | 'review' | 'stats' | 'settings';
+export type AppView = 'dashboard' | 'course' | 'study' | 'exam' | 'review' | 'stats' | 'settings';
 
 /** 튜토리얼 5단계 실전에서 제출한 답변 한 건 — AI 검토를 받으면 그 결과도 함께 남는다. */
 export interface TutorialRecord {

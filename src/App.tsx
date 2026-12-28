@@ -5,7 +5,6 @@ import ExamTab from './components/ExamTab';
 import Header from './components/Header';
 import InfoDialog, { type InfoTab } from './components/InfoDialog';
 import LoadingScreen from './components/LoadingScreen';
-import PatternsTab from './components/PatternsTab';
 import ReviewTab from './components/ReviewTab';
 import SettingsTab from './components/SettingsTab';
 import SidePanel from './components/SidePanel';
@@ -13,7 +12,7 @@ import StatsTab from './components/StatsTab';
 import type { StatsSegment } from './components/StatsTab';
 import Toast from './components/Toast';
 import TutorialTab from './components/TutorialTab';
-import WordsTab from './components/WordsTab';
+import StudyTab, { type StudyKind } from './components/StudyTab';
 import {
   categoriesForMode,
   EXAM_MODES,
@@ -74,13 +73,19 @@ interface AppState {
   examItem: LessonItem | null;
 }
 
-const VIEWS: AppView[] = ['dashboard', 'course', 'words', 'patterns', 'exam', 'review', 'stats', 'settings'];
+const VIEWS: AppView[] = ['dashboard', 'course', 'study', 'exam', 'review', 'stats', 'settings'];
 
 function initialState(): AppState {
   const savedView = store.getSessionTab();
   return {
     // 앱을 열면 대시보드가 첫 화면 — 이번 판에서 다른 화면을 보고 있었으면 그 화면
-    view: VIEWS.some((v) => v === savedView) ? (savedView as AppView) : 'dashboard',
+    // 단어·문장 패턴이 '단어 및 문장 학습'으로 합쳐지기 전(v3.6.23) 세션 값도 이어받는다
+    view:
+      savedView === 'words' || savedView === 'patterns'
+        ? 'study'
+        : VIEWS.some((v) => v === savedView)
+          ? (savedView as AppView)
+          : 'dashboard',
     tutorialMode: null,
     tutorialCat: 'airport',
     tutorialSit: 'home',
@@ -179,6 +184,8 @@ export default function App() {
   const [infoKind, setInfoKind] = useState<InfoTab | null>(null);
   /** 기록 화면이 처음 열릴 세그먼트 — 대시보드의 상대방 현황이 ‘다른 사람 기록’으로 바로 보낸다 */
   const [statsSeg, setStatsSeg] = useState<StatsSegment>('summary');
+  /** 단어 및 문장 학습에서 지금 보는 쪽 — 복습 화면의 '풀러 가기'도 이 값으로 맞춘다 */
+  const [studyKind, setStudyKind] = useState<StudyKind>('word');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   /** 사이드 패널에서 같은 메뉴를 다시 골라도 스크롤을 맨 위로 되돌리는 신호 (리치봉봉 v1.19.86) */
   const [viewScrollReset, setViewScrollReset] = useState(0);
@@ -1037,9 +1044,7 @@ export default function App() {
             />
           )}
 
-          {st.view === 'words' && <WordsTab onSpeak={say} />}
-
-          {st.view === 'patterns' && <PatternsTab onSpeak={say} />}
+          {st.view === 'study' && <StudyTab kind={studyKind} onKind={setStudyKind} onSpeak={say} />}
 
           {st.view === 'exam' && (
             <ExamTab
@@ -1093,8 +1098,14 @@ export default function App() {
             <ReviewTab
               onSpeak={say}
               onJumpTo={practice}
-              onGoWords={() => selectView('words')}
-              onGoPatterns={() => selectView('patterns')}
+              onGoWords={() => {
+                setStudyKind('word');
+                selectView('study');
+              }}
+              onGoPatterns={() => {
+                setStudyKind('pattern');
+                selectView('study');
+              }}
             />
           )}
 

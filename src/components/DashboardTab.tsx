@@ -9,7 +9,7 @@ import type { AppView } from '../lib/types';
 interface DashboardTabProps {
   /** 구글 로그인한 사람 (없으면 다른 사람 현황 대신 로그인 안내) */
   user: CloudUser | null;
-  /** 빠른 시작 — 튜토리얼 학습 · 단어 · 문장 패턴 · 실전 모드 */
+  /** 빠른 시작 — 튜토리얼 학습 · 단어 및 문장 학습 · 실전 모드 */
   onQuickStart: (view: AppView) => void;
   /** ‘표현 복습 바로 시작 →’ */
   onStartReview: () => void;
@@ -23,8 +23,7 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
   { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '다이얼로그 → 연습 5문항' },
-  { view: 'words', ico: '📖', title: '단어 퀴즈', sub: '빈출 어휘 4지선다' },
-  { view: 'patterns', ico: '🧩', title: '문장 패턴', sub: '뜻·패턴·빈칸 3유형' },
+  { view: 'study', ico: '📖', title: '단어 및 문장 학습', sub: '단어·문장 패턴 4지선다' },
   { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },
 ];
 
@@ -48,7 +47,7 @@ function todayLabel(): string {
 /**
  *  대시보드 — 앱을 열면 처음 보이는 화면.
  * ① 오늘의 현황 & 연속 학습일 ② 장기기억 복습 알림
- * ③ 빠른 시작 4종 ④ 상대방 현황
+ * ③ 빠른 시작 3종 ④ 상대방 현황
  * 토스 모던 톤으로, 390px 폭에서 스크롤 한 번에 다 보이도록 위에서부터 쌓는다.
  */
 export default function DashboardTab({
@@ -97,10 +96,6 @@ export default function DashboardTab({
     };
   }, [user]);
 
-  const wordPct = summary.words.total ? Math.round((summary.words.done / summary.words.total) * 100) : 0;
-  const patternPct = summary.patterns.total
-    ? Math.round((summary.patterns.done / summary.patterns.total) * 100)
-    : 0;
   const todayDone = summary.today.total > 0;
   /* 스픽 홈처럼 오늘의 목표(10문제) 진행바 — 오늘 푼 문제 수로 채운다 */
   const goalTarget = 10;
@@ -108,8 +103,13 @@ export default function DashboardTab({
   const lessonPct = summary.lessons.total ? Math.round((summary.lessons.done / summary.lessons.total) * 100) : 0;
   const quickProgress: Record<string, { pct: number; label: string }> = {
     course: { pct: lessonPct, label: `${summary.lessons.done}/${summary.lessons.total} 레슨` },
-    words: { pct: wordPct, label: `${summary.words.done}/${summary.words.total}` },
-    patterns: { pct: patternPct, label: `${summary.patterns.done}/${summary.patterns.total}` },
+    study: {
+      pct:
+        summary.words.total + summary.patterns.total
+          ? Math.round(((summary.words.done + summary.patterns.done) / (summary.words.total + summary.patterns.total)) * 100)
+          : 0,
+      label: `${summary.words.done + summary.patterns.done}/${summary.words.total + summary.patterns.total}`,
+    },
     exam: { pct: 0, label: `질문 ${totals.examQuestions}개` },
   };
   const dueText = summary.due.total
