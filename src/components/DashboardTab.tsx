@@ -48,7 +48,7 @@ function todayLabel(): string {
 /**
  *  대시보드 — 앱을 열면 처음 보이는 화면.
  * ① 오늘의 현황 & 연속 학습일 ② 장기기억 복습 알림
- * ③ 빠른 시작 4종 ④ 전체 진도 & 상대방 현황
+ * ③ 빠른 시작 4종 ④ 상대방 현황
  * 토스 모던 톤으로, 390px 폭에서 스크롤 한 번에 다 보이도록 위에서부터 쌓는다.
  */
 export default function DashboardTab({
@@ -208,39 +208,7 @@ export default function DashboardTab({
         ))}
       </div>
 
-      {/* ④ 전체 진도 */}
-      <div className="card dash-prog">
-        <div className="dash-card-head">
-          <h3>전체 진도</h3>
-          <span>레슨 {summary.lessons.done}/{summary.lessons.total} 완료</span>
-        </div>
-
-        <div className="dash-prog-row">
-          <div className="dash-prog-top">
-            <span>맞힌 단어</span>
-            <span className="dash-prog-num">
-              <b>{summary.words.done}</b>/{summary.words.total}
-            </span>
-          </div>
-          <div className="dash-track">
-            <span className="dash-fill" style={{ width: wordPct + '%' }} />
-          </div>
-        </div>
-
-        <div className="dash-prog-row">
-          <div className="dash-prog-top">
-            <span>문장 패턴</span>
-            <span className="dash-prog-num">
-              <b>{summary.patterns.done}</b>/{summary.patterns.total}
-            </span>
-          </div>
-          <div className="dash-track">
-            <span className="dash-fill is-purple" style={{ width: patternPct + '%' }} />
-          </div>
-        </div>
-      </div>
-
-      {/* ④-1 상대방 현황 */}
+      {/* ④ 상대방 현황 */}
       {user ? (
         <button className="card dash-friends" type="button" onClick={onOpenOthers}>
           <span className="dash-card-head">

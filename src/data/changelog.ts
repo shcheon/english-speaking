@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.13',
+    date: '2026-12-28',
+    title: '🧹 전체 진도 카드 제거 · 기록 수치 크게',
+    items: [
+      '[UI] components/DashboardTab.tsx — 대시보드 전체 진도 카드를 없앴다 (빠른 시작·함께 배우는 사람은 그대로, 헤더·앱 소개 문구도 맞춤)',
+      '[UI] components/StatsTab.tsx · index.css — 기록 화면 수치를 크게·대비 있게: 맞힌 단어·패턴 숫자 확대와 진행 막대·%, 카테고리·유형 개수는 파란 알약 배지, 진행율 숫자와 막대 확대',
+      '[Infra] 버전 v3.6.13 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.12',
     date: '2026-12-28',
     title: '🧹 대시보드 학습 콘텐츠 카드 제거',

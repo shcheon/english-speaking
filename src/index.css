@@ -1269,12 +1269,18 @@ select:-webkit-autofill {
   padding: 12px 8px;
   text-align: center;
 }
-.stat-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue); }
-.stat-lbl { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
-.prog-row { margin-bottom: 11px; }
-.prog-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-.prog-track { height: 8px; border-radius: 99px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
-.prog-track-lg { height: 10px; }
+.stat-val { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--blue-ink); }
+.stat-total { font-size: 15px; font-weight: 700; color: var(--ink-muted); }
+.stat-bar { height: 7px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: var(--surface-alt); border: 1px solid var(--border); }
+.stat-bar > span { display: block; height: 100%; background: var(--blue); border-radius: 99px; }
+.stat-bar.is-purple > span { background: var(--purple); }
+.stat-pct { margin-top: 5px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stat-lbl { font-size: 12px; font-weight: 700; color: var(--ink-sub); margin-top: 3px; }
+.prog-row { margin-bottom: 13px; }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
+.prog-head > span:last-child { font-size: 15px; font-weight: 800; color: var(--blue-ink); }
+.prog-track { height: 10px; border-radius: 99px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+.prog-track-lg { height: 13px; }
 .prog-fill { height: 100%; background: var(--blue); border-radius: 99px; }
 .prog-note { margin: 0 0 10px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
 .prog-total { margin-bottom: 13px; }
@@ -3472,7 +3478,7 @@ select:-webkit-autofill {
 }
 .master-toggle.is-open .master-chev { color: var(--blue); }
 
-.master-count { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-left: 4px; }
+.master-count { display: inline-block; vertical-align: 1px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 9px; margin-left: 4px; }
 .master-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .master-list li {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline;
@@ -3886,7 +3892,7 @@ select:-webkit-autofill {
 
 /* ====================================================================
    대시보드 — 앱을 열면 처음 보이는 화면 (v2.9.0)
-   ① 오늘의 현황 & 연속 학습일 ② 복습 알림 ③ 빠른 시작 ④ 전체 진도 · 상대방
+   ① 오늘의 현황 & 연속 학습일 ② 복습 알림 ③ 빠른 시작 ④ 상대방
    390px 폭에서 위에서부터 한눈에 들어오게: 여백은 12px, 글씨는 11~20px.
    ==================================================================== */
 
@@ -3952,21 +3958,10 @@ select:-webkit-autofill {
 .dash-q b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
 .dash-q i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
 
-/* ④ 전체 진도 · 상대방 현황 */
+/* ④ 상대방 현황 */
 .dash-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .dash-card-head > span { font-size: 11px; font-weight: 700; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .dash-card-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
-.dash-prog-row + .dash-prog-row { margin-top: 12px; }
-.dash-prog-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
-.dash-prog-num { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.dash-prog-num b { font-size: 14px; font-weight: 800; color: var(--blue-ink); }
-.dash-track {
-  height: 8px; margin-top: 6px; border-radius: 99px; overflow: hidden;
-  background: var(--surface-alt); border: 1px solid var(--border);
-}
-.dash-fill { display: block; height: 100%; background: var(--blue); border-radius: 99px; }
-.dash-fill.is-purple { background: var(--purple); }
-
 .dash-friends {
   display: flex; flex-direction: column; width: 100%; text-align: left;
   font-family: inherit; color: inherit; cursor: pointer;
@@ -3996,12 +3991,8 @@ select:-webkit-autofill {
 .dash-guest-acts .btn { flex: 1 1 0; padding: 9px 10px; font-size: 12.5px; }
 
 :root[data-theme="dark"] .dash-review-ico { background: var(--blue-soft); }
-:root[data-theme="dark"] .dash-fill { background: var(--blue); }
-:root[data-theme="dark"] .dash-fill.is-purple { background: var(--purple); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .dash-review-ico { background: var(--blue-soft); }
-  :root:not([data-theme]) .dash-fill { background: var(--blue); }
-  :root:not([data-theme]) .dash-fill.is-purple { background: var(--purple); }
 }
 
 /* ==========================================================================
@@ -4647,16 +4638,16 @@ select:-webkit-autofill {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-sub);
 }
 .mode-count-list b { font-weight: 800; color: var(--ink); }
-.mode-count-list span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.mode-count-list span { flex: none; font-size: 13.5px; font-weight: 800; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
 .mode-count-note { margin: 9px 0 0; font-size: 11.5px; color: var(--ink-muted); }
 .cat-count-group { margin-top: 12px; }
 .cat-count-group:first-of-type { margin-top: 0; }
-.cat-count-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--ink); }
-.cat-count-head span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.cat-count-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.cat-count-head span { flex: none; font-size: 14px; font-weight: 800; color: #ffffff; background: var(--blue); border-radius: 999px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
 .type-badge.is-mode { background: var(--blue-soft); color: var(--blue-ink); }
 
 /* 다이얼로그 — 카테고리 고르기 */

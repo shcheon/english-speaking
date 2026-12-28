@@ -211,7 +211,7 @@ export default function StatsTab({
             <div className="level-rank" style={{ fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 3 }}>
               현재 레벨 · {lv.name}
             </div>
-            <div className="level-main" style={{ fontSize: 19, fontWeight: 800, marginBottom: 4 }}>
+            <div className="level-main" style={{ fontSize: 23, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 4 }}>
               {tut.total
                 ? tut.done + '/' + tut.total + ' 레슨 완료 · 튜토리얼 전체 ' + tut.pct + '%'
                 : '튜토리얼 레슨을 불러오는 중이에요'}
@@ -230,15 +230,25 @@ export default function StatsTab({
           <div className="stat-grid">
             <div className="stat-card">
               <div className="stat-val">
-                {words.rows.length}/{WORDS.length}
+                {words.rows.length}
+                <span className="stat-total">/{WORDS.length}</span>
               </div>
               <div className="stat-lbl">맞힌 단어</div>
+              <div className="stat-bar" aria-hidden="true">
+                <span style={{ width: (WORDS.length ? (words.rows.length / WORDS.length) * 100 : 0) + '%' }} />
+              </div>
+              <div className="stat-pct">{WORDS.length ? Math.round((words.rows.length / WORDS.length) * 100) : 0}%</div>
             </div>
             <div className="stat-card">
               <div className="stat-val">
-                {patterns.rows.length}/{PATTERNS.length}
+                {patterns.rows.length}
+                <span className="stat-total">/{PATTERNS.length}</span>
               </div>
               <div className="stat-lbl">맞힌 문장 패턴</div>
+              <div className="stat-bar is-purple" aria-hidden="true">
+                <span style={{ width: (PATTERNS.length ? (patterns.rows.length / PATTERNS.length) * 100 : 0) + '%' }} />
+              </div>
+              <div className="stat-pct">{PATTERNS.length ? Math.round((patterns.rows.length / PATTERNS.length) * 100) : 0}%</div>
             </div>
             <div className="stat-card">
               <div className="stat-val">{bestCombo}</div>

@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.13 — 2026-12-28
+
+**🧹 전체 진도 카드 제거 · 기록 수치 크게**
+
+- [UI] components/DashboardTab.tsx — 대시보드 전체 진도 카드를 없앴다 (빠른 시작·함께 배우는 사람은 그대로, 헤더·앱 소개 문구도 맞춤)
+- [UI] components/StatsTab.tsx · index.css — 기록 화면 수치를 크게·대비 있게: 맞힌 단어·패턴 숫자 확대와 진행 막대·%, 카테고리·유형 개수는 파란 알약 배지, 진행율 숫자와 막대 확대
+- [Infra] 버전 v3.6.13 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.12 — 2026-12-28
 
 **🧹 대시보드 학습 콘텐츠 카드 제거**
