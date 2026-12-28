@@ -49,6 +49,19 @@ const RESET_OPTIONS: { id: ResetItem; label: string; desc: string }[] = [
 export type StatsSegment = Segment;
 
 /** 맞힌 문제를 최근에 맞힌 순서로 — 같은 단어/패턴은 하나로 묶는다 */
+function examWhenLabel(at: number): string {
+  try {
+    return new Date(at).toLocaleString('ko-KR', {
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
 function masteredList(kind: 'word' | 'pattern') {
   const list = solvedQuiz(kind)
     .slice()
@@ -84,6 +97,9 @@ export default function StatsTab({
   /* 맞힌 단어·문장 패턴은 상단 카드를 누르면 검색 되는 팝업으로 본다 (v3.6.17) */
   const [masterPopup, setMasterPopup] = useState<'word' | 'pattern' | null>(null);
   const [masterQuery, setMasterQuery] = useState('');
+  /* 실전 답변은 상단 개수 카드를 누르면 질문·답변 팝업으로 본다 (v3.6.26) */
+  const [examPopup, setExamPopup] = useState(false);
+  const [examQuery, setExamQuery] = useState('');
   /* 학습 진행율은 유형별로 접었다 펼 수 있다 — 생활영어 포함 전부 접힌 상태가 기본 */
   const [openCats, setOpenCats] = useState<Record<string, boolean>>({});
   /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
@@ -91,19 +107,20 @@ export default function StatsTab({
   useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
   /* 팝업이 열리면 배경 스크롤을 잠그고 Esc로 닫는다 */
   useEffect(() => {
-    if (!masterPopup && !resetOpen) return;
+    if (!masterPopup && !resetOpen && !examPopup) return;
     document.body.classList.add('is-locked');
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setMasterPopup(null);
       setResetOpen(false);
+      setExamPopup(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.classList.remove('is-locked');
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [masterPopup, resetOpen]);
+  }, [masterPopup, resetOpen, examPopup]);
 
   const words = masteredList('word');
   const patterns = masteredList('pattern');
@@ -148,6 +165,20 @@ export default function StatsTab({
                 <span style={{ width: (PATTERNS.length ? (patterns.rows.length / PATTERNS.length) * 100 : 0) + '%' }} />
               </div>
               <div className="stat-pct">{PATTERNS.length ? Math.round((patterns.rows.length / PATTERNS.length) * 100) : 0}%</div>
+            </button>
+            <button
+              className="stat-card is-tap"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={'실전 답변 ' + examRecords.length + '개 질문과 답변 보기'}
+              onClick={() => { setExamQuery(''); setExamPopup(true); }}
+            >
+              <div className="stat-val">
+                {examRecords.length}
+                <span className="stat-total">개</span>
+              </div>
+              <div className="stat-lbl">실전 답변</div>
+              <div className="stat-pct stat-pct-link">질문·답변 보기 ›</div>
             </button>
           </div>
 
@@ -382,6 +413,76 @@ export default function StatsTab({
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {q && rows.length > 0 ? (
+                    <p className="master-search-count">{rows.length}개 찾았어요</p>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })()
+        : null}
+      {examPopup
+        ? (() => {
+            const all = examRecords.slice().sort((a, b) => b.at - a.at);
+            const q = examQuery.trim().toLowerCase();
+            const rows = q
+              ? all.filter((r) =>
+                  [r.qEn, r.qKo, r.answer, r.catLabel, r.modeLabel || '']
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(q),
+                )
+              : all;
+            const close = () => setExamPopup(false);
+            return (
+              <div className="dialog-wrap">
+                <button className="backdrop" type="button" aria-label="닫기" onClick={close} />
+                <div
+                  className="dialog master-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="실전 답변 질문과 답변"
+                >
+                  <div className="invite-head">
+                    <h3>
+                      실전 답변 <span className="master-count">{all.length}개</span>
+                    </h3>
+                    <button className="icon-btn" type="button" aria-label="닫기" onClick={close}>
+                      <IconClose />
+                    </button>
+                  </div>
+                  <input
+                    className="master-search"
+                    type="search"
+                    value={examQuery}
+                    placeholder="질문이나 답변으로 찾기"
+                    aria-label="실전 답변 검색"
+                    onChange={(event) => setExamQuery(event.target.value)}
+                  />
+                  {all.length === 0 ? (
+                    <p className="master-empty">실전 모드에서 답변을 제출하면 여기에 질문과 함께 쌓여요.</p>
+                  ) : rows.length === 0 ? (
+                    <p className="master-empty">‘{examQuery.trim()}’에 맞는 답변이 없어요.</p>
+                  ) : (
+                    <div className="exam-answer-list">
+                      {rows.map((record) => (
+                        <article className="exam-answer-item" key={record.id}>
+                          <div className="exam-log-tags">
+                            {record.modeLabel ? (
+                              <span className="type-badge is-mode">{record.modeLabel}</span>
+                            ) : null}
+                            <span className="type-badge">{record.catLabel}</span>
+                            <span className="exam-log-when">{examWhenLabel(record.at)}</span>
+                          </div>
+                          <p className="exam-log-q">{record.qEn}</p>
+                          {record.qKo ? <p className="exam-log-q-ko">{record.qKo}</p> : null}
+                          <p className="exam-log-a">
+                            <b>내 답변</b> {record.answer}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
                   )}
                   {q && rows.length > 0 ? (
                     <p className="master-search-count">{rows.length}개 찾았어요</p>

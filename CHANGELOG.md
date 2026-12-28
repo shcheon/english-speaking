@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.26 — 2026-12-29
+
+**📊 기록 실전 답변 개수·질문과 답변**
+
+- [UI] components/StatsTab.tsx · index.css — 기록 상단 카드에 실전 답변 개수를 맞힌 단어·문장 패턴 옆 세 번째 카드로 보여 주고, 누르면 검색창 있는 팝업으로 최신순 질문(영어·한국어 해석)과 내 답변을 보여 준다
+- [Docs] data/info.ts — 앱 소개·학습 방법의 지난 답변 위치를 기록 상단 실전 답변 카드로 맞췄다
+- [Infra] 버전 v3.6.26 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.25 — 2026-12-29
 
 **🎤 실전 생활영어 카테고리 리스트**
