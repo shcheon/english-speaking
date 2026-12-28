@@ -50,7 +50,7 @@ export default function PatternsTab({ onSpeak }: PatternsTabProps) {
             <>
               <p className="quiz-done-title">🎉 모든 문장 패턴 문제를 마스터했어요</p>
               <p className="quiz-done-sub">
-                {totalPatternQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 ⚙️ 설정 → 학습 기록에서 초기화하세요.
+                {totalPatternQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 📊 기록 맨 아래 학습 기록 초기화에서 초기화하세요.
               </p>
             </>
           ) : (

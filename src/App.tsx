@@ -883,7 +883,7 @@ export default function App() {
     (view: AppView) => {
       // 콘텐츠를 아직 못 받았으면 설정(안내) 말고는 갈 곳이 없다
       if ((contentState.status === 'error' || contentState.status === 'empty') && view !== 'settings') {
-        notify('학습 콘텐츠를 먼저 불러와야 해요. ⚙️ 설정의 콘텐츠 안내를 확인해 주세요.');
+        notify('학습 콘텐츠를 먼저 불러와야 해요. 잠시 뒤 다시 시도해 주세요.');
         return;
       }
       // 실전 모드로 들어올 때는 그 카테고리 질문 중 하나를 새로 고른다.
@@ -1090,8 +1090,6 @@ export default function App() {
               onLogin={loginWithGoogle}
               onLogout={logoutNow}
               onToggleShare={toggleShare}
-              content={contentState}
-              onReloadContent={reloadContent}
               onOpenInfo={(kind) => setInfoKind(kind)}
               onOpenChangelog={() => setInfoKind('changelog')}
             />

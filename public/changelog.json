@@ -3,6 +3,18 @@
   "updated": "2026-12-29",
   "versions": [
     {
+      "version": "v3.6.31",
+      "date": "2026-12-29",
+      "title": "🧹 설정 학습 기록 초기화·학습 콘텐츠 제거",
+      "items": [
+        "[UI] components/SettingsTab.tsx — 설정의 학습 기록(맞힌 단어·맞힌 패턴 초기화) 줄과 팝업을 없앴다. 초기화는 기록 맨 아래 학습 기록 초기화에서만 한다",
+        "[UI] components/WordsTab.tsx · PatternsTab.tsx — 모두 맞힌 뒤 안내의 초기화 위치를 기록 맨 아래 학습 기록 초기화로 맞췄다",
+        "[UI] components/SettingsTab.tsx · App.tsx — 설정의 학습 콘텐츠 줄과 팝업(개수·콘텐츠 다시 불러오기)을 없앴다. 콘텐츠 불러오기 자체와 실패 안내의 다시 불러오기는 그대로다",
+        "[Docs] data/info.ts — 앱 소개 문구에서 설정 학습 기록·학습 콘텐츠 줄을 뺐다",
+        "[Infra] 버전 v3.6.31 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.30",
       "date": "2026-12-29",
       "title": "🎓 튜토리얼 연습 한 문제씩·해설 팝업",

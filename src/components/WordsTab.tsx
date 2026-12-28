@@ -47,7 +47,7 @@ export default function WordsTab({ onSpeak }: WordsTabProps) {
             <>
               <p className="quiz-done-title">🎉 모든 단어 문제를 마스터했어요</p>
               <p className="quiz-done-sub">
-                {totalWordQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 ⚙️ 설정 → 학습 기록에서 초기화하세요.
+                {totalWordQuestions()}개 문제를 모두 맞혔어요. 처음부터 다시 풀려면 📊 기록 맨 아래 학습 기록 초기화에서 초기화하세요.
               </p>
             </>
           ) : (

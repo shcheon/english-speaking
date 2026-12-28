@@ -216,7 +216,7 @@ export function applyContentRows(rows: ContentRow[]): void {
 
 function friendlyError(message: string): string {
   if (/Could not find the table|does not exist|schema cache/i.test(message)) {
-    return '아직 학습 콘텐츠 표가 없어요. ⚙️ 설정 → 콘텐츠 안내에 있는 Supabase SQL(content_schema.sql → seed_content_1~3.sql)을 먼저 실행해 주세요.';
+    return '아직 학습 콘텐츠 표가 없어요. Supabase SQL(content_schema.sql → seed_content_1~3.sql)을 먼저 실행해 주세요.';
   }
   if (/fetch|network|Failed to fetch|Load failed/i.test(message)) {
     return '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';

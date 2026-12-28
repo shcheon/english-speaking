@@ -14,10 +14,8 @@ import {
   type AiSettings,
   type GeminiModel,
 } from '../lib/aiReview';
-import { resetSolved } from '../lib/storage';
 import { currentTheme, setTheme, type ThemeId } from '../lib/theme';
 import type { CloudUser } from '../lib/cloud';
-import type { ContentState } from '../lib/contentStore';
 import type { InfoKind } from '../data/info';
 
 interface SettingsTabProps {
@@ -30,9 +28,6 @@ interface SettingsTabProps {
   onLogin: () => void;
   onLogout: () => void;
   onToggleShare: () => void;
-  /** 학습 콘텐츠 상태 — DB 에서 받은 개수와 노래(등록 계정) 열림 여부 */
-  content: ContentState;
-  onReloadContent: () => void;
   /** 서비스 소개 팝업 (앱 소개·학습 방법·기록과 개인정보·변경이력 탭) */
   onOpenInfo?: (kind: InfoKind) => void;
   /** 변경이력 탭으로 서비스 소개 팝업 열기 */
@@ -418,72 +413,6 @@ function AiRow() {
   );
 }
 
-/** 학습 기록 초기화 — 맞힌 문제 표시를 되돌린다 */
-function ResetRow() {
-  const [open, setOpen] = useState(false);
-  const [ask, setAsk] = useState<'word' | 'pattern' | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-
-  const askReset = (kind: 'word' | 'pattern') => {
-    setDone(null);
-    setAsk(kind);
-  };
-
-  return (
-    <>
-      <button className="set-row" type="button" aria-haspopup="dialog" aria-label="학습 기록 초기화" onClick={() => setOpen(true)}>
-        <span className="set-row-name">학습 기록</span>
-        <span className="set-badge">맞힌 문제</span>
-        <span className="chev" aria-hidden="true">
-          <IconChevron />
-        </span>
-      </button>
-
-      {open ? (
-        <SettingsDialog title="학습 기록" onClose={() => setOpen(false)}>
-          <p className="set-note">
-            초기화하면 맞힌 표시가 지워져 그 문제부터 다시 출제돼요. 모은 답변 · 실전 기록 · AI 검토는 지워지지 않아요.
-          </p>
-          {done ? (
-            <p className="set-note" role="status">
-              {done}
-            </p>
-          ) : null}
-          <div className="set-actions">
-            <button className="set-btn is-danger" type="button" onClick={() => askReset('word')}>
-              맞힌 단어 초기화
-            </button>
-            <button className="set-btn is-danger" type="button" onClick={() => askReset('pattern')}>
-              맞힌 패턴 초기화
-            </button>
-          </div>
-          {ask ? (
-            <div className="set-ask">
-              <p className="set-ask-txt">{ask === 'word' ? '맞힌 단어 표시를 지울까요?' : '맞힌 패턴 표시를 지울까요?'}</p>
-              <div className="set-actions">
-                <button className="set-btn" type="button" onClick={() => setAsk(null)}>
-                  취소
-                </button>
-                <button
-                  className="set-btn is-primary"
-                  type="button"
-                  onClick={() => {
-                    resetSolved(ask);
-                    setDone(ask === 'word' ? '맞힌 단어 표시를 초기화했어요.' : '맞힌 패턴 표시를 초기화했어요.');
-                    setAsk(null);
-                  }}
-                >
-                  정말 초기화
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </SettingsDialog>
-      ) : null}
-    </>
-  );
-}
-
 /** 영어 음성 — 아이폰 고음질 음성 안내 */
 function VoiceRow() {
   const [open, setOpen] = useState(false);
@@ -518,50 +447,10 @@ function VoiceRow() {
   );
 }
 
-/** 학습 콘텐츠 — DB 에서 내려오는 단어·패턴·레슨 개수와 다시 불러오기 */
-function ContentRow({ content, onReloadContent }: { content: ContentState; onReloadContent: () => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button className="set-row" type="button" aria-haspopup="dialog" aria-label="학습 콘텐츠" onClick={() => setOpen(true)}>
-        <span className="set-row-name">학습 콘텐츠</span>
-        <span className="set-badge">레슨 {content.lessonCount}</span>
-        <span className="chev" aria-hidden="true">
-          <IconChevron />
-        </span>
-      </button>
-      {open ? (
-        <SettingsDialog title="학습 콘텐츠" onClose={() => setOpen(false)}>
-          <p className="set-note">
-            단어 {content.wordCount} · 문장 패턴 {content.patternCount} · 문장 {content.sentenceCount} · 레슨 {content.lessonCount}
-            {content.source === 'cache' ? ' (기기에 캐시된 사본)' : ''}
-          </p>
-          <ul className="settings-list">
-            <li>단어·패턴·300문장·튜토리얼은 Supabase 표(es_content_items)에서 내려와요.</li>
-            <li>
-              노래처럼 저작권이 있는 콘텐츠는{' '}
-              <b>{content.privateAllowed ? '지금 이 계정으로 열려 있어요' : '등록된 구글 계정으로 로그인해야 열려요'}</b>.
-            </li>
-            <li>처음 한 번: content_schema.sql → seed_content_1.sql → seed_content_2.sql → seed_content_3.sql → seed_content_private.sql 순서로 실행.</li>
-          </ul>
-          {content.note ? (
-            <p className="set-note is-warn" role="status">
-              {content.note}
-            </p>
-          ) : null}
-          <button className="set-btn is-primary" type="button" onClick={onReloadContent}>
-            콘텐츠 다시 불러오기
-          </button>
-        </SettingsDialog>
-      ) : null}
-    </>
-  );
-}
-
 /**
  * 설정 — 리치봉봉(couples_budget v1.19.98) SettingsView 와 같은 배치.
  * 맨 위: 내 계정(이름·이메일·로그아웃). 그 아래: 누르면 팝업이 열리는 설정 줄
- * (내 기록 공유 · 화면 모드 · AI 연결 · 학습 기록 · 영어 음성 · 학습 콘텐츠),
+ * (내 기록 공유 · 화면 모드 · AI 연결 · 영어 음성),
  * 맨 아래: 서비스 소개 · 변경이력.
  */
 export default function SettingsTab({
@@ -572,8 +461,6 @@ export default function SettingsTab({
   onLogin,
   onLogout,
   onToggleShare,
-  content,
-  onReloadContent,
   onOpenInfo,
   onOpenChangelog,
 }: SettingsTabProps) {
@@ -618,9 +505,7 @@ export default function SettingsTab({
         />
         <ThemeRow />
         <AiRow />
-        <ResetRow />
         <VoiceRow />
-        <ContentRow content={content} onReloadContent={onReloadContent} />
       </section>
 
       <section className="card set-card set-list" aria-label="앱 안내">
