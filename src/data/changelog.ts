@@ -14,6 +14,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.35',
+    date: '2026-12-29',
+    title: '✨ OPIc 추가 버튼·AI 자동생성 노출',
+    items: [
+      '[UI] components/TutorialTab.tsx — 튜토리얼 학습 OPIc 시험 세트 화면에도 오른쪽 아래 + 추가 버튼을 보여 준다. + 메뉴에서 새 카테고리·이 카테고리에 다이얼로그·AI 자동생성을 다른 유형과 똑같이 쓸 수 있다',
+      '[Infra] 버전 v3.6.35 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.34',
     date: '2026-12-29',
     title: '🎯 OPIc 연습 다이얼로그 기반 20문항',
