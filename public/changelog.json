@@ -3,14 +3,23 @@
   "updated": "2026-12-28",
   "versions": [
     {
-          "version": "v3.6.13",
-          "date": "2026-12-28",
-          "title": "🧹 전체 진도 카드 제거 · 기록 수치 크게",
-          "items": [
-                "[UI] components/DashboardTab.tsx — 대시보드 전체 진도 카드를 없앴다 (빠른 시작·함께 배우는 사람은 그대로, 헤더·앱 소개 문구도 맞춤)",
-                "[UI] components/StatsTab.tsx · index.css — 기록 화면 수치를 크게·대비 있게: 맞힌 단어·패턴 숫자 확대와 진행 막대·%, 카테고리·유형 개수는 파란 알약 배지, 진행율 숫자와 막대 확대",
-                "[Infra] 버전 v3.6.13 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
-          ]
+      "version": "v3.6.14",
+      "date": "2026-12-28",
+      "title": "🎯 OPIc 배경 설문 실제 구성 · 난이도 · 영문/한글 전환",
+      "items": [
+        "[Feat] components/OpicSurveyDialog.tsx · lib/opicSurvey.ts — 배경 설문을 실제 OPIc 구성으로 바꿨다: Part 1 직업 · Part 2 학생/수강 · Part 3 거주 · Part 4 여가(2개 이상)·취미·운동·휴가/출장(각 1개 이상, 총 12개 이상), 난이도 자가 평가 1~6단계 선택 추가. 한글/English 전환 버튼으로 문항·선택지·난이도 설명까지 영문으로 볼 수 있고 고른 언어는 기기에 기억한다",
+        "[Infra] 버전 v3.6.14 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
+      "version": "v3.6.13",
+      "date": "2026-12-28",
+      "title": "🧹 전체 진도 카드 제거 · 기록 수치 크게",
+      "items": [
+        "[UI] components/DashboardTab.tsx — 대시보드 전체 진도 카드를 없앴다 (빠른 시작·함께 배우는 사람은 그대로, 헤더·앱 소개 문구도 맞춤)",
+        "[UI] components/StatsTab.tsx · index.css — 기록 화면 수치를 크게·대비 있게: 맞힌 단어·패턴 숫자 확대와 진행 막대·%, 카테고리·유형 개수는 파란 알약 배지, 진행율 숫자와 막대 확대",
+        "[Infra] 버전 v3.6.13 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
     },
     {
       "version": "v3.6.12",

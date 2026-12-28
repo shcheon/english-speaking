@@ -3,6 +3,13 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.14 — 2026-12-28
+
+**🎯 OPIc 배경 설문 실제 구성 · 난이도 · 영문/한글 전환**
+
+- [Feat] components/OpicSurveyDialog.tsx · lib/opicSurvey.ts — 배경 설문을 실제 OPIc 구성으로 바꿨다: Part 1 직업 · Part 2 학생/수강 · Part 3 거주 · Part 4 여가(2개 이상)·취미·운동·휴가/출장(각 1개 이상, 총 12개 이상), 난이도 자가 평가 1~6단계 선택 추가. 한글/English 전환 버튼으로 문항·선택지·난이도 설명까지 영문으로 볼 수 있고 고른 언어는 기기에 기억한다
+- [Infra] 버전 v3.6.14 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.13 — 2026-12-28
 
 **🧹 전체 진도 카드 제거 · 기록 수치 크게**

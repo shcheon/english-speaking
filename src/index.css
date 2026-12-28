@@ -5404,3 +5404,9 @@ select.set-select { appearance: auto; cursor: pointer; }
 .opic-survey-bar-txt { flex: 1 1 180px; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-sub); }
 .opic-survey-bar-txt b { display: block; font-size: 13.5px; color: var(--ink); }
 .cat-survey-badge { flex: none; font-size: 10.5px; font-weight: 800; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 7px; }
+
+.opic-survey-lang { display: flex; gap: 7px; margin-top: 10px; }
+.opic-survey-part { margin-top: 18px; font-weight: 800; }
+.opic-level { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; margin-top: 7px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: 12.5px; line-height: 1.45; cursor: pointer; }
+.opic-level b { flex: none; font-size: 15px; }
+.opic-level.is-on { border-color: var(--blue-ink); background: var(--blue-soft); }
