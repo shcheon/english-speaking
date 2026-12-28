@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.29',
+    date: '2026-12-29',
+    title: '📖 표현학습 해설 팝업',
+    items: [
+      '[UI] components/QuizCard.tsx · WordsTab.tsx · PatternsTab.tsx · index.css — 표현학습에서 답을 고르면 하단에 나오던 해설(정답 여부·예문·해석·노트)을 팝업으로 보여 준다',
+      '[UI] components/QuizCard.tsx — 해설 팝업을 닫거나(배경·×·Esc) 다음 문제 버튼을 누르면 다음 문제가 나온다. 표현 복습 해설은 하단 그대로다',
+      '[Docs] data/info.ts — 앱 소개 문구에 표현학습 해설 팝업을 맞췄다',
+      '[Infra] 버전 v3.6.29 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.28',
     date: '2026-12-29',
     title: '🏠 대시보드 메뉴별 진도 리스트',

@@ -3,6 +3,15 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.29 — 2026-12-29
+
+**📖 표현학습 해설 팝업**
+
+- [UI] components/QuizCard.tsx · WordsTab.tsx · PatternsTab.tsx · index.css — 표현학습에서 답을 고르면 하단에 나오던 해설(정답 여부·예문·해석·노트)을 팝업으로 보여 준다
+- [UI] components/QuizCard.tsx — 해설 팝업을 닫거나(배경·×·Esc) 다음 문제 버튼을 누르면 다음 문제가 나온다. 표현 복습 해설은 하단 그대로다
+- [Docs] data/info.ts — 앱 소개 문구에 표현학습 해설 팝업을 맞췄다
+- [Infra] 버전 v3.6.29 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.28 — 2026-12-29
 
 **🏠 대시보드 메뉴별 진도 리스트**

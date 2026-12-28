@@ -42,6 +42,7 @@ export default function PatternsTab({ onSpeak }: PatternsTabProps) {
           onNext={engine.next}
           onSpeak={onSpeak}
           nextLabel={engine.left > 1 ? '다음 문제 →' : '이번 판 마무리 →'}
+          feedbackPopup
         />
       ) : (
         <div className="card quiz-done">
