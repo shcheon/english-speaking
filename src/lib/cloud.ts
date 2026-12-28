@@ -310,8 +310,25 @@ export async function removeShared(id: string): Promise<void> {
 /* --------------------------------------------------------------- 동기화 */
 
 /** 기록이 바뀌면 0.7초 모았다가 한 번에 올린다 (연타·연속 정답에 서버를 두들기지 않게) */
+let onlineRetryArmed = false;
+
 export function queueSync(): void {
   if (!active) return;
+  /* 오프라인에서 바뀐 기록(설문 등)은 연결이 돌아오면 그때 올린다 */
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (!onlineRetryArmed && typeof window !== 'undefined') {
+      onlineRetryArmed = true;
+      window.addEventListener(
+        'online',
+        () => {
+          onlineRetryArmed = false;
+          queueSync();
+        },
+        { once: true },
+      );
+    }
+    return;
+  }
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncTimer = null;

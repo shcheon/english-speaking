@@ -3447,29 +3447,9 @@ select:-webkit-autofill {
 }
 .review-note { margin: 0 0 9px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
 
-/* ---------- 내 기록: 맞힌 단어·패턴 목록 (v3.5.2 — 눌렀을 때만 펼친다) ---------- */
+/* ---------- 내 기록: 맞힌 단어·패턴 팝업 목록 ---------- */
 
-.master-card { padding-top: 13px; }
-
-/* 제목 줄 전체가 펼침/접힘 버튼 — 개수는 늘 보이고 목록만 열린다 */
-.master-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  color: var(--ink);
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.master-toggle-title { font-size: 15px; font-weight: 800; }
-.master-toggle .master-count { margin-left: 2px; }
+.master-count { margin-left: 2px; }
 .master-chev {
   margin-left: auto;
   font-size: 10px;
@@ -5420,3 +5400,25 @@ select.set-select { appearance: auto; cursor: pointer; }
 .opic-timer-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; padding: 10px 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--paper-2); font-size: 12.5px; font-weight: 700; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
 .opic-timer-bar .opic-timer-q { color: var(--ink); }
 .opic-timer-bar .is-over { color: #e11d48; }
+
+/* 기록 개편 (v3.6.17) — 상단 맞힌 단어·패턴 카드 팝업 · 카테고리 접기 */
+.stat-card.is-tap { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stat-card.is-tap:active { background: var(--blue-soft); }
+.master-dialog { max-width: 420px; max-height: min(84vh, 680px); display: flex; flex-direction: column; padding: 18px 16px 16px; }
+.master-search {
+  width: 100%; box-sizing: border-box; margin-top: 12px; height: 42px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  color: var(--ink); font-family: inherit; font-size: 14px; outline: none;
+  -webkit-text-fill-color: var(--ink);
+}
+.master-search:focus { border-color: var(--blue); }
+.master-list-scroll { margin-top: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 2px; }
+.master-empty { margin: 14px 0 2px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+.master-search-count { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+button.cat-count-head {
+  width: 100%; border: 0; background: transparent; font-family: inherit; padding: 2px 0;
+  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.cat-count-head b { flex: 1; min-width: 0; }
+.cat-count-chev { flex: none; font-style: normal; font-size: 10px; color: var(--ink-muted); }
+.cat-count-head.is-open .cat-count-chev { color: var(--blue); }

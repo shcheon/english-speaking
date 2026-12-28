@@ -3,6 +3,16 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.17 — 2026-12-28
+
+**📊 기록 화면 개편 · 맞힌 단어·패턴 팝업**
+
+- [UI] components/StatsTab.tsx — 기록 요약에서 '지금 앱의 콘텐츠' 카드를 없앴다
+- [UI] components/StatsTab.tsx — 카테고리별 다이얼로그를 유형별로 접었다 펼 수 있게 했다 (첫 유형만 기본으로 펼침, 접힌 상태에서도 유형 합계는 보임)
+- [UI] components/StatsTab.tsx — 유형별 실전 기록 아래 있던 맞힌 단어·맞힌 문장 패턴 펼침 카드를 없애고, 상단 맞힌 단어·맞힌 문장 패턴 카드를 누르면 검색창이 있는 팝업으로 전체 목록(단어·뜻·날짜)을 보여 준다. 검색은 단어·뜻 모두에서 찾고, 배경 탭·Esc·×로 닫힌다
+- [Feat] lib/storage.ts · lib/opicSurvey.ts · lib/cloud.ts — OPIc 배경 설문 답을 기기에 저장(로그인하면 사용자별 칸, 예전 단일 키 답 이어받음)하고, 로그인·온라인이면 계정 기록(es_user_progress.progress.eng_opic_survey)에도 함께 저장한다. 서버에 설문이 있으면 그 설문을 기기에 맞추고, 없으면 기기 설문을 계정으로 올리며, 오프라인에서 바꾼 설문은 연결이 돌아올 때 올린다
+- [Infra] 버전 v3.6.17 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.16 — 2026-12-28
 
 **🧹 OPIc 카테고리 선택 제거 · 설문 기반 재출제**

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PATTERNS } from '../data/patterns';
 import { WORDS } from '../data/words';
-import { categoryDialogueCounts, contentSummary } from '../lib/dashboard';
+import { categoryDialogueCounts } from '../lib/dashboard';
 import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
 import { lessonLevel } from '../lib/lessonLevel';
@@ -12,6 +12,7 @@ import type { ExamRecord, TutorialRecord } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
 import AiReviewBox from './AiReviewBox';
 import OthersTab from './OthersTab';
+import { IconClose } from './Icons';
 
 interface StatsTabProps {
   onReset: () => void;
@@ -82,11 +83,27 @@ export default function StatsTab({
 }: StatsTabProps) {
   const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
   const [confirmReset, setConfirmReset] = useState(false);
-  /* 맞힌 단어·문장 패턴 목록은 눌렀을 때만 펼친다 (v3.5.2) */
-  const [openMaster, setOpenMaster] = useState<'word' | 'pattern' | null>(null);
+  /* 맞힌 단어·문장 패턴은 상단 카드를 누르면 검색 되는 팝업으로 본다 (v3.6.17) */
+  const [masterPopup, setMasterPopup] = useState<'word' | 'pattern' | null>(null);
+  const [masterQuery, setMasterQuery] = useState('');
+  /* 카테고리별 다이얼로그는 유형별로 접었다 펼 수 있다 — 첫 유형만 기본으로 펼친다 */
+  const [openCats, setOpenCats] = useState<Record<string, boolean>>({});
   /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
   const [, setContentRev] = useState(0);
   useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
+  /* 맞힌 단어·패턴 팝업이 열리면 배경 스크롤을 잠그고 Esc로 닫는다 */
+  useEffect(() => {
+    if (!masterPopup) return;
+    document.body.classList.add('is-locked');
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMasterPopup(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.classList.remove('is-locked');
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [masterPopup]);
 
   const bestCombo = getBestCombo();
 
@@ -104,52 +121,6 @@ export default function StatsTab({
         ? '다음 레벨 ' + lv.nextName + '까지 ' + lv.toNext + '레슨'
         : '남은 레슨 ' + (tut.total - tut.done) + '개';
 
-  /**
-   * 맞힌 단어 / 맞힌 문장 패턴 카드 (v3.5.2)
-   * 기본은 개수만 — 제목 줄을 누르면 그때 전체 목록이 펼쳐지고 다시 누르면 접힌다.
-   */
-  const masterCard = (
-    kind: 'word' | 'pattern',
-    title: string,
-    emptyNote: string,
-    rows: { qid: string; term: string; gloss: string; day: string }[],
-  ) => {
-    const open = openMaster === kind;
-    return (
-      <div className="card master-card">
-        <button
-          className={'master-toggle' + (open ? ' is-open' : '')}
-          type="button"
-          aria-expanded={open}
-          aria-label={title + ' ' + rows.length + '개 ' + (open ? '접기' : '전체 보기')}
-          onClick={() => setOpenMaster(open ? null : kind)}
-        >
-          <span className="master-toggle-title">{title}</span>
-          <span className="master-count">{rows.length}개</span>
-          <span className="master-chev" aria-hidden="true">
-            {open ? '▲' : '▼'}
-          </span>
-        </button>
-        {open ? (
-          rows.length === 0 ? (
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>{emptyNote}</p>
-          ) : (
-            <ul className="master-list">
-              {rows.slice(0, 12).map((row) => (
-                <li key={row.qid}>
-                  <b>{row.term}</b>
-                  <span>{row.gloss}</span>
-                  <i>{row.day}</i>
-                </li>
-              ))}
-            </ul>
-          )
-        ) : null}
-      </div>
-    );
-  };
-  /* v3.3.0 — 늘어난 콘텐츠·새 모드·내가 추가한 항목까지 기록 화면에 그대로 보인다 */
-  const totals = contentSummary();
   /* v3.6.8 — 카테고리마다 총 몇 개 다이얼로그가 있는지 */
   const catDialogues = categoryDialogueCounts();
   const examByMode = new Map<string, number>();
@@ -228,7 +199,13 @@ export default function StatsTab({
           </div>
 
           <div className="stat-grid">
-            <div className="stat-card">
+            <button
+              className="stat-card is-tap"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={'맞힌 단어 ' + words.rows.length + '개 전체 보기'}
+              onClick={() => { setMasterQuery(''); setMasterPopup('word'); }}
+            >
               <div className="stat-val">
                 {words.rows.length}
                 <span className="stat-total">/{WORDS.length}</span>
@@ -238,8 +215,14 @@ export default function StatsTab({
                 <span style={{ width: (WORDS.length ? (words.rows.length / WORDS.length) * 100 : 0) + '%' }} />
               </div>
               <div className="stat-pct">{WORDS.length ? Math.round((words.rows.length / WORDS.length) * 100) : 0}%</div>
-            </div>
-            <div className="stat-card">
+            </button>
+            <button
+              className="stat-card is-tap"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={'맞힌 문장 패턴 ' + patterns.rows.length + '개 전체 보기'}
+              onClick={() => { setMasterQuery(''); setMasterPopup('pattern'); }}
+            >
               <div className="stat-val">
                 {patterns.rows.length}
                 <span className="stat-total">/{PATTERNS.length}</span>
@@ -249,7 +232,7 @@ export default function StatsTab({
                 <span style={{ width: (PATTERNS.length ? (patterns.rows.length / PATTERNS.length) * 100 : 0) + '%' }} />
               </div>
               <div className="stat-pct">{PATTERNS.length ? Math.round((patterns.rows.length / PATTERNS.length) * 100) : 0}%</div>
-            </div>
+            </button>
             <div className="stat-card">
               <div className="stat-val">{bestCombo}</div>
               <div className="stat-lbl">최고 콤보 ⚡</div>
@@ -257,65 +240,45 @@ export default function StatsTab({
           </div>
 
           <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>지금 앱의 콘텐츠</h3>
-            <div className="stat-grid">
-              <div className="stat-card">
-                <div className="stat-val">{totals.words}</div>
-                <div className="stat-lbl">단어</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-val">{totals.patterns}</div>
-                <div className="stat-lbl">문장 패턴</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-val">{totals.examQuestions}</div>
-                <div className="stat-lbl">실전 질문</div>
-              </div>
-            </div>
-            <ul className="mode-count-list">
-              {totals.modes.map((mode) => (
-                <li key={mode.id}>
-                  <b>
-                    {mode.icon} {mode.label}
-                  </b>
-                  <span>
-                    튜토리얼 {mode.lessons} · 내 항목 {mode.mine}
-                    {mode.shared ? ' · 공유 ' + mode.shared : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mode-count-note">
-              내가 추가한 항목 {totals.mine}개 · 공유 받은 항목 {totals.shared}개 · 튜토리얼 레슨 {totals.lessons}개
-            </p>
-          </div>
-
-          <div className="card">
             <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>
               카테고리별 다이얼로그{' '}
               <span className="master-count">총 {catDialogues.total}개</span>
             </h3>
-            {catDialogues.modes.map((mode) => (
-              <div key={mode.id} className="cat-count-group">
-                <div className="cat-count-head">
-                  <b>
-                    {mode.icon} {mode.label}
-                  </b>
-                  <span>{mode.total}개</span>
+            {catDialogues.modes.map((mode, modeIndex) => {
+              const open = openCats[mode.id] ?? modeIndex === 0;
+              return (
+                <div key={mode.id} className="cat-count-group">
+                  <button
+                    className={'cat-count-head' + (open ? ' is-open' : '')}
+                    type="button"
+                    aria-expanded={open}
+                    aria-label={mode.label + ' 카테고리 ' + (open ? '접기' : '펼치기')}
+                    onClick={() => setOpenCats((prev) => ({ ...prev, [mode.id]: !open }))}
+                  >
+                    <b>
+                      {mode.icon} {mode.label}
+                    </b>
+                    <span>{mode.total}개</span>
+                    <i className="cat-count-chev" aria-hidden="true">
+                      {open ? '▲' : '▼'}
+                    </i>
+                  </button>
+                  {open ? (
+                    <ul className="mode-count-list">
+                      {mode.categories.map((cat) => (
+                        <li key={cat.id}>
+                          <b>
+                            {cat.icon} {cat.label}
+                            {cat.mine ? ' · 내 항목' : cat.shared ? ' · 공유' : ''}
+                          </b>
+                          <span>{cat.count}개</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
-                <ul className="mode-count-list">
-                  {mode.categories.map((cat) => (
-                    <li key={cat.id}>
-                      <b>
-                        {cat.icon} {cat.label}
-                        {cat.mine ? ' · 내 항목' : cat.shared ? ' · 공유' : ''}
-                      </b>
-                      <span>{cat.count}개</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="card">
@@ -335,9 +298,6 @@ export default function StatsTab({
               </ul>
             )}
           </div>
-
-          {masterCard('word', '맞힌 단어', '단어 문제를 맞히면 여기에 날짜와 함께 쌓여요.', words.rows)}
-          {masterCard('pattern', '맞힌 문장 패턴', '문장 패턴 문제를 맞히면 여기에 날짜와 함께 쌓여요.', patterns.rows)}
 
           <div className="card">
             <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>
@@ -444,6 +404,70 @@ export default function StatsTab({
       )}
 
       {segment === 'others' && <OthersTab user={user} onLogin={onLogin} cloudNote={cloudNote} />}
+      {masterPopup
+        ? (() => {
+            const isWord = masterPopup === 'word';
+            const title = isWord ? '맞힌 단어' : '맞힌 문장 패턴';
+            const allRows = isWord ? words.rows : patterns.rows;
+            const q = masterQuery.trim().toLowerCase();
+            const rows = q
+              ? allRows.filter(
+                  (row) => row.term.toLowerCase().includes(q) || row.gloss.toLowerCase().includes(q),
+                )
+              : allRows;
+            const close = () => setMasterPopup(null);
+            return (
+              <div className="dialog-wrap">
+                <button className="backdrop" type="button" aria-label="닫기" onClick={close} />
+                <div
+                  className="dialog master-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={title + ' 전체 목록'}
+                >
+                  <div className="invite-head">
+                    <h3>
+                      {title} <span className="master-count">{allRows.length}개</span>
+                    </h3>
+                    <button className="icon-btn" type="button" aria-label="닫기" onClick={close}>
+                      <IconClose />
+                    </button>
+                  </div>
+                  <input
+                    className="master-search"
+                    type="search"
+                    value={masterQuery}
+                    placeholder={isWord ? '단어나 뜻으로 찾기' : '패턴이나 뜻으로 찾기'}
+                    aria-label={title + ' 검색'}
+                    onChange={(event) => setMasterQuery(event.target.value)}
+                  />
+                  {allRows.length === 0 ? (
+                    <p className="master-empty">
+                      {isWord
+                        ? '단어 문제를 맞히면 여기에 날짜와 함께 쌓여요.'
+                        : '문장 패턴 문제를 맞히면 여기에 날짜와 함께 쌓여요.'}
+                    </p>
+                  ) : rows.length === 0 ? (
+                    <p className="master-empty">‘{masterQuery.trim()}’에 맞는 항목이 없어요.</p>
+                  ) : (
+                    <ul className="master-list master-list-scroll">
+                      {rows.map((row) => (
+                        <li key={row.qid}>
+                          <b>{row.term}</b>
+                          <span>{row.gloss}</span>
+                          <i>{row.day}</i>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {q && rows.length > 0 ? (
+                    <p className="master-search-count">{rows.length}개 찾았어요</p>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })()
+        : null}
     </section>
   );
 }

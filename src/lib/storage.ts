@@ -56,6 +56,35 @@ function changed(): void {
   if (listener) listener();
 }
 
+/* ---------- OPIc 배경 설문 저장 (v3.6.17) ----------
+   오프라인에서도 기기(localStorage, 로그인하면 사용자별 칸)에 남고,
+   온라인·로그인 상태에서는 changed() 신호로 cloud 가 서버에 올린다.
+   예전 단일 키(es_opic_survey)에 있던 답은 처음 읽을 때 그대로 이어받는다. */
+export function loadStoredOpicSurvey(): Record<string, string[]> | null {
+  try {
+    const raw = localStorage.getItem(K(K_OPIC_SURVEY)) ?? (scope ? localStorage.getItem(K_OPIC_SURVEY) : null);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const out: Record<string, string[]> = {};
+    Object.entries(parsed).forEach(([key, value]) => {
+      if (Array.isArray(value)) out[key] = value.filter((v): v is string => typeof v === 'string');
+    });
+    return Object.keys(out).length ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredOpicSurvey(answers: Record<string, string[]>): void {
+  try {
+    localStorage.setItem(K(K_OPIC_SURVEY), JSON.stringify(answers));
+  } catch {
+    /* 저장 실패해도 화면 흐름은 막지 않는다 */
+  }
+  changed();
+}
+
 const K_DONE = 'eng_done_';
 const K_STAR = 'eng_star_';
 const K_ANS = 'eng_ans_';
@@ -71,6 +100,8 @@ const K_TUTORIAL_LOG = 'eng_tutorial_log';
 const K_TUT_DONE = 'eng_tut_done_';
 /** 내가 직접 추가한 노래 (v3.1.0) — 사용자별 칸에 저장되고 서버 progress 에도 함께 실린다 */
 const K_CUSTOM_SONGS = 'eng_custom_songs';
+/** OPIc 배경 설문 답 (v3.6.17) — 기기에 저장하고 로그인하면 서버 progress 에도 함께 올린다 */
+const K_OPIC_SURVEY = 'es_opic_survey';
 
 export const isDone = (id: string): boolean => localStorage.getItem(K(K_DONE + id)) === '1';
 export const isStar = (id: string): boolean => localStorage.getItem(K(K_STAR + id)) === '1';
@@ -533,6 +564,8 @@ export interface ProgressBundle {
   eng_best_combo: number;
   /** 사용자가 직접 추가한 노래 (v3.1.0) — 다른 기기에서도 그대로 보이게 함께 올린다 */
   eng_custom_songs: CustomSong[];
+  /** OPIc 배경 설문 답 (v3.6.17) — 없으면 null, 다른 기기에서도 같은 설문으로 출제하게 함께 올린다 */
+  eng_opic_survey: Record<string, string[]> | null;
   /** 이 값 묶음의 판 (나중에 모양을 바꿀 때 쓴다) — 2 부터 eng_custom_songs, 3 부터 eng_tut_done 포함 */
   v: number;
 }
@@ -582,6 +615,7 @@ export function exportProgress(): ProgressBundle {
     eng_last_date: localStorage.getItem(K('eng_last_date')) || '',
     eng_best_combo: getBestCombo(),
     eng_custom_songs: loadCustomSongs(),
+    eng_opic_survey: loadStoredOpicSurvey(),
     v: 3,
   };
 }
@@ -610,6 +644,7 @@ export function applyProgress(raw: unknown): void {
   const p = asRecord(raw);
   /** 서버 기록에 내 노래가 들어 있었는지 — 없으면 이 기기의 곡을 올려 준다 */
   let serverHadSongs = false;
+  let serverHadSurvey = false;
   quiet = true;
   try {
     clearScope();
@@ -639,6 +674,18 @@ export function applyProgress(raw: unknown): void {
     if (typeof p.eng_last_date === 'string' && p.eng_last_date) localStorage.setItem(K('eng_last_date'), p.eng_last_date);
     if (typeof p.eng_best_combo === 'number') localStorage.setItem(K('eng_best_combo'), String(p.eng_best_combo));
     /* 내 노래 — 서버 값이 있으면 그 곡들로 맞춘다. 없으면(옛 기록) 이 기기의 곡을 그대로 두고 올린다. */
+    /* OPIc 배경 설문 — 서버 값이 있으면 그 설문으로 맞춘다. 없으면(옛 기록) 이 기기의 설문을 그대로 두고 올린다. */
+    const survey = asRecord(p.eng_opic_survey);
+    if (Object.keys(survey).length) {
+      const clean: Record<string, string[]> = {};
+      Object.entries(survey).forEach(([key, value]) => {
+        if (Array.isArray(value)) clean[key] = value.filter((v): v is string => typeof v === 'string');
+      });
+      if (Object.keys(clean).length) {
+        localStorage.setItem(K(K_OPIC_SURVEY), JSON.stringify(clean));
+        serverHadSurvey = true;
+      }
+    }
     if (Array.isArray(p.eng_custom_songs)) {
       const songs = p.eng_custom_songs.map(asCustomSong).filter((s): s is CustomSong => s !== null);
       localStorage.setItem(K(K_CUSTOM_SONGS), JSON.stringify(songs));
@@ -649,6 +696,8 @@ export function applyProgress(raw: unknown): void {
   }
   /* 서버 기록에 내 노래 칸이 아직 없으면, 이 기기에 있던 곡을 계정으로 올린다 */
   if (!serverHadSongs && loadCustomSongs().length) changed();
+  /* 서버 기록에 설문 칸이 아직 없으면, 이 기기에 있던 설문을 계정으로 올린다 */
+  if (!serverHadSurvey && loadStoredOpicSurvey()) changed();
 }
 
 /** 지금 저장 공간만 비운다(다른 사람·비로그인 공간은 건드리지 않는다) */
@@ -673,7 +722,7 @@ function clearScope(): void {
       ) {
         drop.push(key);
       }
-      /* 내 노래(eng_custom_songs)는 지우지 않는다 — 서버 값이 있으면 applyProgress 가 덮어쓴다 */
+      /* 내 노래·OPIc 설문은 지우지 않는다 — 서버 값이 있으면 applyProgress 가 덮어쓴다 */
     }
   } catch {
     /* 무시 */
@@ -713,6 +762,7 @@ export function copyGuestProgress(): boolean {
         bare === K_TUTORIAL_LOG ||
         bare === K_EXAM_LOG ||
         bare === K_CUSTOM_SONGS ||
+        bare === K_OPIC_SURVEY ||
         bare === 'eng_streak' ||
         bare === 'eng_last_date' ||
         bare === 'eng_best_combo';

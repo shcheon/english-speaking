@@ -1,7 +1,9 @@
+import { loadStoredOpicSurvey, saveStoredOpicSurvey } from './storage';
+
 /**
  * OPIc 배경 설문 + 난이도 선택 (v3.6.10, 실제 시험 구성으로 v3.6.14)
  * Part 1 직업 · Part 2 학생/수강 · Part 3 거주 · Part 4 여가(2+)·취미(1+)·운동(1+)·휴가/출장(1+), Part 4 총 12개 이상.
- * 난이도는 자가 평가 1~6단계. 답은 이 기기에만 저장한다.
+ * 난이도는 자가 평가 1~6단계. 답은 기기에 저장하고, 로그인하면 서버에도 함께 저장한다 (v3.6.17).
  */
 
 export interface OpicSurveyOption {
@@ -1244,25 +1246,13 @@ export const OPIC_DIFFICULTY_LEVELS = [
 /** 설문 답 — 질문 id → 고른 선택지 id 목록. difficulty 에는 ['1'~'6'] */
 export type OpicSurveyAnswers = Record<string, string[]>;
 
-const KEY = 'es_opic_survey';
-
+/* 저장 자체는 storage.ts 가 맡는다 — 기기 저장 + 로그인 시 서버 동기화 신호 (v3.6.17) */
 export function loadOpicSurvey(): OpicSurveyAnswers | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as OpicSurveyAnswers;
-    return parsed && typeof parsed === 'object' && Object.keys(parsed).length ? parsed : null;
-  } catch {
-    return null;
-  }
+  return loadStoredOpicSurvey();
 }
 
 export function saveOpicSurvey(answers: OpicSurveyAnswers): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(answers));
-  } catch {
-    /* 저장 실패해도 화면 흐름은 막지 않는다 */
-  }
+  saveStoredOpicSurvey(answers);
 }
 
 function pickedOptions(answers: OpicSurveyAnswers): OpicSurveyOption[] {
