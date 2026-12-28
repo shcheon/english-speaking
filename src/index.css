@@ -5289,10 +5289,10 @@ select.set-select { appearance: auto; cursor: pointer; }
 /* ==========================================================================
    v3.6.1 — 튜토리얼 모드(상황 선택) 카드: 2열 그리드 → 1열 목록
    왼쪽 아이콘 · 가운데 이름 + 설명 · 오른쪽 완료/전체 진행률 + ›
-   (실전 모드 화면의 .mode-card 는 #tab-course 로 한정해 그대로 둔다)
+   v3.6.22 — 실전 모드 유형(#tab-exam)도 같은 1열 리스트로 맞춘다
    ========================================================================== */
-#tab-course .mode-cards { display: flex; flex-direction: column; gap: 8px; }
-#tab-course .mode-card {
+#tab-course .mode-cards, #tab-exam .mode-cards { display: flex; flex-direction: column; gap: 8px; }
+#tab-course .mode-card, #tab-exam .mode-card {
   flex-direction: row;
   align-items: center;
   gap: 12px;
@@ -5301,7 +5301,7 @@ select.set-select { appearance: auto; cursor: pointer; }
   border-radius: 18px;
   text-align: left;
 }
-#tab-course .mode-card .mode-ico {
+#tab-course .mode-card .mode-ico, #tab-exam .mode-card .mode-ico {
   flex: none;
   width: 42px;
   height: 42px;
@@ -5311,15 +5311,15 @@ select.set-select { appearance: auto; cursor: pointer; }
   place-items: center;
   font-size: 21px;
 }
-#tab-course .mode-card.is-on .mode-ico { background: var(--surface); }
-#tab-course .mode-txt {
+#tab-course .mode-card.is-on .mode-ico, #tab-exam .mode-card.is-on .mode-ico { background: var(--surface); }
+#tab-course .mode-txt, #tab-exam .mode-txt {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-#tab-course .mode-txt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+#tab-course .mode-txt b, #tab-exam .mode-txt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
 #tab-course .cat-count {
   flex: none;
   font-size: 11px;
@@ -5334,7 +5334,7 @@ select.set-select { appearance: auto; cursor: pointer; }
 #tab-course .cat-card.is-done .cat-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
 #tab-course .course-pick .cat-count { margin-left: 2px; padding: 1px 6px; }
 #tab-course .course-pick.is-on .cat-count { background: var(--surface); color: var(--blue-ink); }
-#tab-course .mode-chev {
+#tab-course .mode-chev, #tab-exam .mode-chev {
   flex: none;
   font-size: 20px;
   line-height: 1;
@@ -5342,9 +5342,11 @@ select.set-select { appearance: auto; cursor: pointer; }
   color: var(--ink-muted);
 }
 #tab-course .mode-card.is-on .mode-txt b,
-#tab-course .mode-card.is-on .mode-chev { color: var(--blue-ink); }
-#tab-course .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
-#tab-course .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }
+#tab-course .mode-card.is-on .mode-chev,
+#tab-exam .mode-card.is-on .mode-txt b,
+#tab-exam .mode-card.is-on .mode-chev { color: var(--blue-ink); }
+#tab-course .mode-card .mode-lock-badge, #tab-exam .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
+#tab-course .mode-card .mode-soon-badge, #tab-exam .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }
 
 
 /* OPIc 배경 설문 (v3.6.10) */

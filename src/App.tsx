@@ -86,7 +86,7 @@ function initialState(): AppState {
     tutorialSit: 'home',
     tutorialStep: 1,
     tutorialFocus: null,
-    examMode: 'tour',
+    examMode: 'life',
     examStep: 1,
     examCatId: 'airport',
     examSitId: 'home',
@@ -630,13 +630,10 @@ export default function App() {
   /** 지금 실전 모드가 가리키는 레슨 — 모드별 카테고리에서 찾는다 */
   const examLesson = useMemo<TutorialLesson | null>(() => {
     if (st.examItem) return null;
-    if (st.examMode === 'tour') {
-      const tour = lessonsForMode('tour');
-      return tour.find((l) => l.catId === st.examCatId) ?? tour[0] ?? null;
-    }
-    if (st.examMode === 'feel') {
-      const feel = lessonsForMode('feel');
-      return feel.find((l) => l.id === st.examCatId) ?? feel[0] ?? null;
+    if (st.examMode !== 'opic') {
+      /* 생활영어 — 관광 카테고리(catId)와 느낌·경험 흐름(id)이 한 목록에 있다 */
+      const life = lessonsForMode('life');
+      return life.find((l) => l.catId === st.examCatId || l.id === st.examCatId) ?? life[0] ?? null;
     }
     const list = lessonsForMode('opic');
     return list.find((l) => l.id === 'opic-' + st.examCatId + '-' + st.examSitId) ?? list[0] ?? null;

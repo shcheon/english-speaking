@@ -212,12 +212,11 @@ export const TUTORIAL_MODES: TutorialMode[] = [
 ];
 
 /**
- * 실전 모드의 세 모드 (v3.6.1) — 튜토리얼 학습은 관광여행(tour) + 느낌·경험(feel)을 생활영어(life)로
- * 합쳤지만, 실전 질문 은행은 관광 · 느낌 · OPIc 각각 따로 있어 실전 화면은 이 셋을 그대로 쓴다.
+ * 실전 모드의 두 유형 (v3.6.22) — 생활영어(life: 관광여행 tour + 느낌·경험 feel 카테고리·질문 은행을
+ * 합쳐 보여 준다)와 OPIC 시험만 둔다. 튜토리얼 학습 유형 목록과 같은 순서·이름·아이콘이다.
  */
 export const EXAM_MODES: { id: TutorialModeId; label: string; icon: string }[] = [
-  { id: 'tour', label: '관광여행', icon: '✈️' },
-  { id: 'feel', label: '느낌·경험 말하기', icon: '💭' },
+  { id: 'life', label: '생활영어', icon: '🗣️' },
   { id: 'opic', label: 'OPIC 시험', icon: '🎯' },
 ];
 

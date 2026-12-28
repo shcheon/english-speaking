@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react';
 import PracticeStage, { type AiState } from './PracticeStage';
 import OpicSurveyDialog from './OpicSurveyDialog';
 import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
-import { EXAM_MODES, FEEL_CATEGORIES, TOUR_CATEGORIES, categoriesForMode } from '../data/tutorial';
+import { EXAM_MODES, categoriesForMode } from '../data/tutorial';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
 
 /**
- * 실전 모드가 다루는 모드 — 질문 은행이 있는 세 모드(관광 · 느낌 · OPIC), data/tutorial.ts 의 EXAM_MODES.
+ * 실전 모드가 다루는 유형 — 생활영어 · OPIC 시험 두 개, data/tutorial.ts 의 EXAM_MODES (v3.6.22).
+ * 생활영어는 관광여행 + 느낌·경험 카테고리와 질문 은행을 합쳐 보여 준다.
  * 노래 · 영화 · 애니메이션 · 동화는 튜토리얼 학습에서만 다룬다 (v3.5.0)
- * v3.6.1 — 튜토리얼 학습은 관광 + 느낌을 생활영어로 합쳤지만, 실전 질문 은행은 관광·느낌이
- * 따로 있어 실전 모드는 세 모드를 그대로 둔다.
  */
 
 const STEP_LABELS = ['유형', '카테고리', '실전'];
@@ -94,28 +93,15 @@ export default function ExamTab({
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [opicExam, step]);
-  const categories =
-    mode === 'opic'
-      ? categoriesForMode('opic')
-      : mode === 'feel'
-        ? FEEL_CATEGORIES
-        : mode === 'tour'
-          ? TOUR_CATEGORIES
-          : categoriesForMode(mode);
+  /* 생활영어(life)는 관광 + 느낌·경험 카테고리(내 카테고리 포함)를 합친 목록 */
+  const categories = categoriesForMode(mode);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [survey, setSurvey] = useState<OpicSurveyAnswers | null>(() => loadOpicSurvey());
   /* v3.6.16 — 튜토리얼에서 설문을 바꿨을 수 있어 OPIc 화면에 들어올 때마다 최신 설문을 다시 읽는다 */
   useEffect(() => {
     if (mode === 'opic' && step === 2) setSurvey(loadOpicSurvey());
   }, [mode, step]);
-  const heading =
-    mode === 'feel'
-      ? '어떤 느낌 흐름으로 연습할까요?'
-      : mode === 'opic'
-        ? 'OPIc 시험 세트'
-        : mode === 'tour'
-          ? '어떤 상황으로 연습할까요?'
-          : '어떤 장면으로 연습할까요?';
+  const heading = mode === 'opic' ? 'OPIc 시험 세트' : '어떤 상황으로 연습할까요?';
 
   return (
     <section id="tab-exam">
@@ -136,15 +122,16 @@ export default function ExamTab({
         })}
       </ol>
 
-      {/* 1단계 — 모드 (튜토리얼 학습과 같은 카드) */}
+      {/* 1단계 — 유형 (튜토리얼 학습과 같은 1열 리스트: 왼쪽 아이콘 · 이름 · 오른쪽 ›) */}
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
-          <div className="mode-cards">
+          <div className="mode-cards" role="list">
             {EXAM_MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
+                role="listitem"
                 className={'mode-card' + (mode === m.id ? ' is-on' : '')}
                 onClick={() => {
                   if (mode === m.id) {
@@ -157,7 +144,12 @@ export default function ExamTab({
                 <span className="mode-ico" aria-hidden="true">
                   {m.icon}
                 </span>
-                <b>{m.label}</b>
+                <span className="mode-txt">
+                  <b>{m.label}</b>
+                </span>
+                <span className="mode-chev" aria-hidden="true">
+                  ›
+                </span>
               </button>
             ))}
           </div>

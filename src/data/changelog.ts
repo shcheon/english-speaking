@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.22',
+    date: '2026-12-28',
+    title: '🎤 실전 유형 리스트 · 생활영어·OPIC 두 개',
+    items: [
+      '[UI] components/ExamTab.tsx · index.css — 실전 모드 유형 탭을 튜토리얼 학습 메뉴와 같은 1열 리스트(왼쪽 아이콘 · 이름 · 오른쪽 ›)로 바꿨다',
+      '[UI] data/tutorial.ts · App.tsx — 실전 유형은 생활영어 · OPIC 시험 두 개만 남겼다. 관광여행 · 느낌·경험 말하기는 생활영어 하나로 합쳐 카테고리(관광 10상황 + 느낌·경험 3흐름, 내 카테고리 포함)와 질문 은행을 함께 보여 준다',
+      '[Infra] 버전 v3.6.22 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.21',
     date: '2026-12-28',
     title: '📊 기록 최고 콤보·현재 레벨 카드 제거',

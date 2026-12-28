@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.22 — 2026-12-28
+
+**🎤 실전 유형 리스트 · 생활영어·OPIC 두 개**
+
+- [UI] components/ExamTab.tsx · index.css — 실전 모드 유형 탭을 튜토리얼 학습 메뉴와 같은 1열 리스트(왼쪽 아이콘 · 이름 · 오른쪽 ›)로 바꿨다
+- [UI] data/tutorial.ts · App.tsx — 실전 유형은 생활영어 · OPIC 시험 두 개만 남겼다. 관광여행 · 느낌·경험 말하기는 생활영어 하나로 합쳐 카테고리(관광 10상황 + 느낌·경험 3흐름, 내 카테고리 포함)와 질문 은행을 함께 보여 준다
+- [Infra] 버전 v3.6.22 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.21 — 2026-12-28
 
 **📊 기록 최고 콤보·현재 레벨 카드 제거**
