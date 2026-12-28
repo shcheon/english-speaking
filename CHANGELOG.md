@@ -3,6 +3,13 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.5 — 2026-12-28
+
+**🏷️ 유형 목록 안내 문구 제거**
+
+- [UI] components/TutorialTab.tsx · src/index.css — 유형 목록에서 생활영어·OPIC 시험 등 항목 이름 아래에 있던 설명 문구를 없앴다. 아이콘·이름·진행 숫자만 보인다
+- [Infra] 버전 v3.6.5 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.4 — 2026-12-28
 
 **🏷️ 모드 탭 → 유형 · 카테고리 빈 안내·숫자 제거**

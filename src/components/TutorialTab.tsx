@@ -744,7 +744,6 @@ export default function TutorialTab({
                   </span>
                   <span className="mode-txt">
                     <b>{m.label}</b>
-                    <i>{m.sub}</i>
                   </span>
                   {locked ? (
                     <span className="mode-lock-badge" aria-hidden="true">

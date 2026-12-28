@@ -3,6 +3,15 @@
   "updated": "2026-12-28",
   "versions": [
     {
+      "version": "v3.6.5",
+      "date": "2026-12-28",
+      "title": "🏷️ 유형 목록 안내 문구 제거",
+      "items": [
+        "[UI] components/TutorialTab.tsx · src/index.css — 유형 목록에서 생활영어·OPIC 시험 등 항목 이름 아래에 있던 설명 문구를 없앴다. 아이콘·이름·진행 숫자만 보인다",
+        "[Infra] 버전 v3.6.5 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.4",
       "date": "2026-12-28",
       "title": "🏷️ 모드 탭 → 유형 · 카테고리 빈 안내·숫자 제거",
