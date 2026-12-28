@@ -37,6 +37,8 @@ import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import AiGenerateDialog from './AiGenerateDialog';
+import OpicSurveyDialog from './OpicSurveyDialog';
+import { loadOpicSurvey, surveySituations, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
 import type { ExistingScript, GeneratedLine, GeneratedQuiz } from '../lib/aiScript';
 import SceneArt from './SceneArt';
 import { pickRandomLesson } from '../lib/difficulty';
@@ -181,6 +183,8 @@ export default function TutorialTab({
   const [catOpen, setCatOpen] = useState(false);
   /** + → 'AI 자동생성' 팝업 (v3.6.7) */
   const [aiGenOpen, setAiGenOpen] = useState(false);
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const [survey, setSurvey] = useState<OpicSurveyAnswers | null>(() => loadOpicSurvey());
   /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
   const [addCatId, setAddCatId] = useState('');
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
@@ -484,7 +488,8 @@ export default function TutorialTab({
     onSit(info.sitId);
     onStep(3);
   };
-  const catLessonsOf = (id: string) => (mode ? lessonsForMode(mode).filter((lessonItem) => lessonItem.catId === id) : []);
+  const catLessonsOf = (id: string) =>
+    mode ? lessonsForMode(mode).filter((lessonItem) => lessonItem.catId === id || lessonItem.id === id) : [];
   const builtinCats = categories.filter((c) => !c.mine && !c.shared);
   const ownCats = categories.filter((c) => c.mine || c.shared);
   const addLabel = mode === 'song' ? '내 노래 추가' : '내 다이얼로그 추가';
@@ -493,8 +498,16 @@ export default function TutorialTab({
   const catCard = (c: TutorialCategory) => {
     const mine = Boolean(c.mine) && mySongIds.indexOf(c.id) >= 0;
     const catLessons = catLessonsOf(c.id);
-    const catDone = catLessons.filter((lessonItem) => isTutDone(lessonItem.id)).length;
-    const catAllDone = catLessons.length > 0 && catDone === catLessons.length;
+    /* 상황별 다이얼로그 수치 (v3.6.10) — 전체는 기록 메뉴와 같은 기준(레슨 1개 + 다른 대화 세트,
+       기본 카테고리에 넣은 내·공유 다이얼로그 포함), 푼 개수는 완료한 레슨의 세트 수 */
+    const extraSets = !c.mine && !c.shared && mode ? storeModes.flatMap((m) => customVariantsFor(m, c.id)) : [];
+    const catTotal = catLessons.reduce((n, lessonItem) => n + lessonSets(lessonItem).length, 0) + extraSets.length;
+    const catDone =
+      catLessons
+        .filter((lessonItem) => isTutDone(lessonItem.id))
+        .reduce((n, lessonItem) => n + lessonSets(lessonItem).length, 0) +
+      extraSets.filter((set) => set.id && isTutDone(set.id)).length;
+    const catAllDone = catTotal > 0 && catDone === catTotal;
     const allMine = mode ? [...storeModes.flatMap((m) => myCategoriesOf(m)), ...mySongs] : [];
     const mineSong = mine ? allMine.find((s) => s.id === c.id) || null : null;
     /** 내가 만든 빈 카테고리(이름표)인지 — 안의 다이얼로그가 여럿일 수 있다 (v3.3.0) */
@@ -507,6 +520,9 @@ export default function TutorialTab({
         <b>{c.label}</b>
         {mine ? <span className="cat-mine-badge">{c.badge || '내 항목'}</span> : null}
         {c.shared ? <span className="cat-shared-badge">{c.badge || '공유된 항목'}</span> : null}
+        <span className="cat-count" aria-label={`푼 다이얼로그 ${catDone}개 / 전체 ${catTotal}개`}>
+          {catDone}/{catTotal}
+        </span>
         <span className="cat-mark" aria-hidden="true">
           {catAllDone ? '✅' : ''}
         </span>
@@ -755,8 +771,6 @@ export default function TutorialTab({
           <div className="mode-cards" role="list">
             {TUTORIAL_MODES.map((m) => {
               const locked = m.id === 'song' && songLocked;
-              const modeLessons = lessonsForMode(m.id);
-              const modeDone = modeLessons.filter((item) => isTutDone(item.id)).length;
               return (
                 <button
                   key={m.id}
@@ -790,11 +804,6 @@ export default function TutorialTab({
                     </span>
                   ) : null}
                   {m.builtin ? null : <span className="mode-soon-badge">내 다이얼로그</span>}
-                  {modeLessons.length ? (
-                    <span className="mode-count" aria-label={`완료 ${modeDone} / 전체 ${modeLessons.length}`}>
-                      {modeDone}/{modeLessons.length}
-                    </span>
-                  ) : null}
                   <span className="mode-chev" aria-hidden="true">
                     ›
                   </span>
@@ -862,35 +871,66 @@ export default function TutorialTab({
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
 
+          <div className="opic-survey-bar">
+            <div className="opic-survey-bar-txt">
+              <b>🎯 OPIc 배경 설문</b>
+              {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 내 유형에 맞는 상황·질문이 먼저 나와요.'}
+            </div>
+            <button className="btn soft" type="button" onClick={() => setSurveyOpen(true)}>
+              {survey ? '설문 다시 하기' : '설문 설정하기'}
+            </button>
+          </div>
+
           <h3 className="cat-group-h">질문 유형</h3>
           <div className="course-list">
-            {builtinCats.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={'course-pick' + (catId === c.id ? ' is-on' : '')}
-                onClick={() => onCat(c.id)}
-              >
-                <span aria-hidden="true">{c.icon}</span> {c.label}
-              </button>
-            ))}
+            {builtinCats.map((c) => {
+              const lessons = catLessonsOf(c.id);
+              const total = lessons.reduce((n, item) => n + lessonSets(item).length, 0);
+              const done = lessons
+                .filter((item) => isTutDone(item.id))
+                .reduce((n, item) => n + lessonSets(item).length, 0);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={'course-pick' + (catId === c.id ? ' is-on' : '')}
+                  onClick={() => onCat(c.id)}
+                >
+                  <span aria-hidden="true">{c.icon}</span> {c.label}{' '}
+                  <span className="cat-count" aria-label={`푼 다이얼로그 ${done}개 / 전체 ${total}개`}>
+                    {done}/{total}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <h3 className="cat-group-h">상황</h3>
           <div className="course-list">
-            {OPIC_SITUATIONS_NEW.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={'course-pick' + (sitId === s.id ? ' is-on' : '')}
-                onClick={() => {
-                  if (s.id === sitId) setEnterSeq((n) => n + 1);
-                  onSit(s.id);
-                }}
-              >
-                <span aria-hidden="true">{s.icon}</span> {s.label}
-              </button>
-            ))}
+            {OPIC_SITUATIONS_NEW.map((s) => {
+              const lessons = lessonsForMode('opic').filter((item) => item.id.endsWith('-' + s.id));
+              const total = lessons.reduce((n, item) => n + lessonSets(item).length, 0);
+              const done = lessons
+                .filter((item) => isTutDone(item.id))
+                .reduce((n, item) => n + lessonSets(item).length, 0);
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={'course-pick' + (sitId === s.id ? ' is-on' : '')}
+                  onClick={() => {
+                    if (s.id === sitId) setEnterSeq((n) => n + 1);
+                    onSit(s.id);
+                  }}
+                >
+                  <span aria-hidden="true">{s.icon}</span> {s.label}{' '}
+                  {surveySituations(survey).indexOf(s.id) >= 0 ? <span className="cat-survey-badge">내 설문</span> : null}{' '}
+                  <span className="cat-count" aria-label={`푼 다이얼로그 ${done}개 / 전체 ${total}개`}>
+                    {done}/{total}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {ownCats.length ? (
@@ -1178,6 +1218,16 @@ export default function TutorialTab({
             drafts.forEach((draft) => onAddItem(draft));
           }}
           onOpenSettings={onOpenSettings}
+        />
+      ) : null}
+      {surveyOpen ? (
+        <OpicSurveyDialog
+          onClose={() => setSurveyOpen(false)}
+          onSaved={(answers) => {
+            setSurvey(answers);
+            const first = surveySituations(answers)[0];
+            if (first) onSit(first);
+          }}
         />
       ) : null}
       {catOpen && mode ? (

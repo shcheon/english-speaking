@@ -15,6 +15,7 @@ import { TOUR_EXAM_PART1 } from './exam-tour1';
 import { TOUR_EXAM_PART2 } from './exam-tour2';
 import { TOUR_EXAM_PART3 } from './exam-tour3';
 import type { ExamQ } from './exam-types';
+import { loadOpicSurvey, surveyQuestionScore } from '../lib/opicSurvey';
 
 export type { ExamQ };
 
@@ -41,7 +42,7 @@ function opicBank(typeId: string): ExamQ[] {
       const q = set.real && set.real.qEn ? set.real.qEn.trim() : '';
       if (!q) return;
       if (list.some((item) => item.q === q)) return;
-      list.push({ q, k: set.real.qKo || '' });
+      list.push({ q, k: set.real.qKo || '', sit: sit.id });
     });
   });
   /* 레슨 질문이 유형마다 25개뿐이라, 보강 질문을 붙여 50개를 넘긴다 (v3.3.0) */
@@ -58,7 +59,18 @@ export function examQuestionsFor(mode: TutorialModeId, catId: string): ExamQ[] {
   if (mode === 'feel') return FEEL_EXAM[catId] || [];
   /* v3.6.1 — 생활영어(life) 카테고리는 관광(tour) · 느낌·경험(feel) 은행을 합쳐 센다 */
   if (mode === 'life') return TOUR_EXAM[catId] || FEEL_EXAM[catId] || [];
-  if (mode === 'opic') return opicBank(catId);
+  if (mode === 'opic') {
+    const bank = opicBank(catId);
+    /* 배경 설문 답이 있으면 그 유형에 맞는 질문만 남긴다 (v3.6.10).
+       맞는 질문이 너무 적으면 맞는 것부터 앞에 두고 나머지를 뒤에 붙인다. */
+    const survey = loadOpicSurvey();
+    if (!survey) return bank;
+    const scored = bank
+      .map((item) => ({ item, score: surveyQuestionScore(item, survey) }))
+      .sort((a, b) => b.score - a.score);
+    const matched = scored.filter((row) => row.score > 0).map((row) => row.item);
+    return matched.length >= 8 ? matched : scored.map((row) => row.item);
+  }
   return [];
 }
 

@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import PracticeStage, { type AiState } from './PracticeStage';
+import OpicSurveyDialog from './OpicSurveyDialog';
+import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
 import { EXAM_MODES, FEEL_CATEGORIES, TOUR_CATEGORIES, categoriesForMode } from '../data/tutorial';
 import type { TutorialModeId, TutorialQuestion } from '../data/tutorial';
 import type { ExamFeedback } from '../lib/types';
@@ -78,6 +81,8 @@ export default function ExamTab({
         : mode === 'tour'
           ? TOUR_CATEGORIES
           : categoriesForMode(mode);
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const [survey, setSurvey] = useState<OpicSurveyAnswers | null>(() => loadOpicSurvey());
   const heading =
     mode === 'feel'
       ? '어떤 느낌 흐름으로 연습할까요?'
@@ -136,6 +141,17 @@ export default function ExamTab({
       {step === 2 && (
         <div className="card course-card">
           <h2 className="course-h">{heading}</h2>
+          {mode === 'opic' ? (
+            <div className="opic-survey-bar">
+              <div className="opic-survey-bar-txt">
+                <b>🎯 OPIc 배경 설문</b>
+                {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 내 유형에 맞는 질문이 나와요.'}
+              </div>
+              <button className="btn soft" type="button" onClick={() => setSurveyOpen(true)}>
+                {survey ? '설문 다시 하기' : '설문 설정하기'}
+              </button>
+            </div>
+          ) : null}
           <div className="cat-grid">
             {categories.map((c) => (
               <button
@@ -193,6 +209,17 @@ export default function ExamTab({
           ) : null}
         </PracticeStage>
       )}
+
+      {surveyOpen ? (
+        <OpicSurveyDialog
+          onClose={() => setSurveyOpen(false)}
+          onSaved={(answers) => {
+            setSurvey(answers);
+            /* 설문이 바뀌면 맞춤 질문으로 새로 뽑는다 */
+            onChangeQuestion();
+          }}
+        />
+      ) : null}
 
       {/* 단계 이동 — 튜토리얼 학습과 같은 한 줄 반반, 화면 아래에 붙어 있다 */}
       <div className="course-stepbar">

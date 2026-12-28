@@ -5406,7 +5406,7 @@ select.set-select { appearance: auto; cursor: pointer; }
   gap: 2px;
 }
 #tab-course .mode-txt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
-#tab-course .mode-count {
+#tab-course .cat-count {
   flex: none;
   font-size: 11px;
   font-weight: 800;
@@ -5417,6 +5417,9 @@ select.set-select { appearance: auto; cursor: pointer; }
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
+#tab-course .cat-card.is-done .cat-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+#tab-course .course-pick .cat-count { margin-left: 2px; padding: 1px 6px; }
+#tab-course .course-pick.is-on .cat-count { background: var(--surface); color: var(--blue-ink); }
 #tab-course .mode-chev {
   flex: none;
   font-size: 20px;
@@ -5425,9 +5428,15 @@ select.set-select { appearance: auto; cursor: pointer; }
   color: var(--ink-muted);
 }
 #tab-course .mode-card.is-on .mode-txt b,
-#tab-course .mode-card.is-on .mode-count,
 #tab-course .mode-card.is-on .mode-chev { color: var(--blue-ink); }
-#tab-course .mode-card.is-on .mode-count { background: var(--surface); }
 #tab-course .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
 #tab-course .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }
 
+
+/* OPIc 배경 설문 (v3.6.10) */
+.opic-survey-q { margin-top: 14px; }
+.opic-survey-opts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+.opic-survey-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 16px; background: var(--paper-2); }
+.opic-survey-bar-txt { flex: 1 1 180px; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-sub); }
+.opic-survey-bar-txt b { display: block; font-size: 13.5px; color: var(--ink); }
+.cat-survey-badge { flex: none; font-size: 10.5px; font-weight: 800; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 7px; }

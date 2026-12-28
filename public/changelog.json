@@ -3,6 +3,18 @@
   "updated": "2026-12-28",
   "versions": [
     {
+      "version": "v3.6.10",
+      "date": "2026-12-28",
+      "title": "🔢 카테고리별 다이얼로그 수치",
+      "items": [
+        "[Feat] components/TutorialTab.tsx — 카테고리(상황) 카드마다 푼 다이얼로그/전체 개수를 보여 준다. 전체는 기록 메뉴와 같은 기준(레슨 1개 + 다른 대화 세트, 내·공유 다이얼로그 포함)이고 OPIC 질문 유형·상황 버튼에도 같은 수치를 붙였다",
+        "[UI] components/TutorialTab.tsx — 유형 목록 항목의 완료/전체 숫자 개수는 뺐다",
+        "[Feat] components/OpicSurveyDialog.tsx · lib/opicSurvey.ts — 기존 OPIC 시험 메뉴 안에 실제 시험 같은 배경 설문(직업·거주·여가·취미·운동·여행)을 추가했다. 답은 이 기기에 저장되고 카테고리 화면에 요약과 내 설문 배지가 보인다",
+        "[Feat] data/exam-bank.ts — 설문 답이 있으면 실전 OPIC 질문이 고른 유형에 맞는 상황·낱말의 질문으로만 나온다 (맞는 질문이 적으면 맞는 것부터 앞에 둔다)",
+        "[Infra] 버전 v3.6.10 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.9",
       "date": "2026-12-28",
       "title": "✨ AI 자동생성 팝업 드롭다운",
