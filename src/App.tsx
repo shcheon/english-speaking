@@ -41,6 +41,8 @@ import { gradeAnswer, questionTypeOf } from './lib/exam';
 import * as store from './lib/storage';
 import { tutorialProgress } from './lib/tutorialProgress';
 import * as ai from './lib/aiReview';
+import { loadOpicSurvey } from './lib/opicSurvey';
+import { buildOpicExamSet, loadOpicExamSet, saveOpicExamSet, type OpicExamItem } from './lib/opicExamSet';
 import * as theme from './lib/theme';
 import type { AiState } from './components/PracticeStage';
 import { speakText, type SpeakOptions } from './lib/tts';
@@ -160,6 +162,8 @@ export default function App() {
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [examFeedback, setExamFeedback] = useState<ExamFeedback | null>(null);
   const [examLog, setExamLog] = useState<ExamRecord[]>(() => store.loadExamLog());
+  /* v3.6.15 — 실전 OPIc 시험 세트: 설문 기반 순차 출제 + 시간 카운팅 */
+  const [opicExam, setOpicExam] = useState<{ items: OpicExamItem[]; idx: number; startedAt: number; questionAt: number } | null>(null);
 
   /** ✨ AI에게 검토 받기 (v3.4.0) — 실전 모드 제출 답 한 건의 문맥과 그 기록 id (v3.6.0 튜토리얼 실전 단계는 없다) */
   const [examAi, setExamAi] = useState<AiState>({ status: 'idle' });
@@ -669,6 +673,24 @@ export default function App() {
   }, [st.examMode, st.examCatId, examLesson]);
 
   const examItem = useMemo<LessonItem>(() => {
+    /* 실전 OPIc 시험 세트 진행 중이면 그 문항이 질문·모범답변이 된다 */
+    if (st.examMode === 'opic' && opicExam && !st.examItem) {
+      const item = opicExam.items[opicExam.idx];
+      if (item) {
+        return {
+          id: 'opic-exam-q' + item.no + '-' + item.qEn.length + '-' + opicExam.startedAt,
+          catId: 'opic-exam',
+          catLabel: item.type + ' · ' + item.topic,
+          qEn: item.qEn,
+          qKo: item.qKo,
+          en: item.aEn,
+          ko: item.aKo,
+          vocab: '',
+          tip: item.tip,
+          type: questionTypeOf(item.qEn),
+        };
+      }
+    }
     if (st.examItem) return st.examItem;
     const lesson = examLesson;
     const fromBank = examBank.length ? examBank[examSetIdx] : null;
@@ -685,7 +707,7 @@ export default function App() {
       tip: '',
       type: questionTypeOf(q.qEn),
     };
-  }, [st.examItem, examLesson, examSet, examSetIdx, examBank, examCatLabel, st.examMode]);
+  }, [st.examItem, examLesson, examSet, examSetIdx, examBank, examCatLabel, st.examMode, opicExam]);
 
   /* 그 문항에 마지막으로 낸 실전 답변을 다시 채워 둔다 */
   useEffect(() => {
@@ -732,8 +754,42 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  /** 실전 OPIc 시험 세트 시작 — 설문이 없으면 false (화면이 설문을 연다) */
+  const startOpicExam = (regen = false): boolean => {
+    const survey = loadOpicSurvey();
+    if (!survey) return false;
+    const items = !regen && opicExam ? opicExam.items : loadOpicExamSet(survey) && !regen ? loadOpicExamSet(survey)! : buildOpicExamSet(survey);
+    if (regen || !loadOpicExamSet(survey)) saveOpicExamSet(survey, items);
+    const now = Date.now();
+    setOpicExam({ items, idx: 0, startedAt: now, questionAt: now });
+    setExamAnswer('');
+    setExamSubmitted(false);
+    setExamFeedback(null);
+    setExamAi({ status: 'idle' });
+    patch({ examMode: 'opic', examStep: 3, examItem: null });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return true;
+  };
+
   /** '질문 바꾸기' — 같은 카테고리 안에서 다른 질문 하나 (다른 화면 상태는 그대로) */
   const nextExamQuestion = () => {
+    /* 실전 OPIc는 시험처럼 다음 문항으로 순차 이동, 마지막이면 세트 완료 */
+    if (st.examMode === 'opic' && opicExam && !st.examItem) {
+      if (opicExam.idx + 1 >= opicExam.items.length) {
+        notify(`OPIc 시험 세트 ${opicExam.items.length}문항을 모두 마쳤어요.`);
+        setOpicExam(null);
+        patch({ examStep: 2 });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+      setOpicExam({ ...opicExam, idx: opicExam.idx + 1, questionAt: Date.now() });
+      setExamAnswer('');
+      setExamSubmitted(false);
+      setExamFeedback(null);
+      setExamAi({ status: 'idle' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
     if (examBank.length) {
       patch({ examSetIdx: randomIndex(examBank.length, examSetIdx), examItem: null });
       setExamAnswer('');
@@ -1019,8 +1075,22 @@ export default function App() {
                 setExamAi({ status: 'idle' });
               }}
               onNext={nextExamQuestion}
-              onChangeQuestion={nextExamQuestion}
-              questionCount={examBank.length}
+              onChangeQuestion={st.examMode === 'opic' && opicExam ? () => startOpicExam(true) : nextExamQuestion}
+              questionCount={st.examMode === 'opic' && opicExam ? opicExam.items.length : examBank.length}
+              opicExam={
+                st.examMode === 'opic' && opicExam
+                  ? {
+                      no: opicExam.items[opicExam.idx]?.no ?? opicExam.idx + 1,
+                      total: opicExam.items.length,
+                      type: opicExam.items[opicExam.idx]?.type ?? '',
+                      topic: opicExam.items[opicExam.idx]?.topic ?? '',
+                      startedAt: opicExam.startedAt,
+                      questionAt: opicExam.questionAt,
+                    }
+                  : null
+              }
+              onStartOpicExam={startOpicExam}
+              onOpicSurveySaved={() => setOpicExam(null)}
               onSpeak={say}
               ai={examAi}
               onAiReview={() => {

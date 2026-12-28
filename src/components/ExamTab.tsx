@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PracticeStage, { type AiState } from './PracticeStage';
 import OpicSurveyDialog from './OpicSurveyDialog';
 import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
@@ -40,6 +40,16 @@ interface ExamTabProps {
   onAiReview: () => void;
   onOpenSettings: () => void;
   promptText: string;
+  /** 실전 OPIc 시험 세트 진행 상태 (v3.6.15) — 시간 카운팅 기준 시각 포함 */
+  opicExam: { no: number; total: number; type: string; topic: string; startedAt: number; questionAt: number } | null;
+  /** 시험 세트 시작 — 설문이 없으면 false */
+  onStartOpicExam: (regen?: boolean) => boolean;
+  onOpicSurveySaved: () => void;
+}
+
+function fmtClock(ms: number): string {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
 }
 
 /**
@@ -72,7 +82,18 @@ export default function ExamTab({
   onAiReview,
   onOpenSettings,
   promptText,
+  opicExam,
+  onStartOpicExam,
+  onOpicSurveySaved,
 }: ExamTabProps) {
+  /* 시간 카운팅 — 실전 OPIc 시험 세트에서 1초마다 다시 그린다 */
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (!opicExam || step !== 3) return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [opicExam, step]);
   const categories =
     mode === 'opic'
       ? categoriesForMode('opic')
@@ -87,7 +108,7 @@ export default function ExamTab({
     mode === 'feel'
       ? '어떤 느낌 흐름으로 연습할까요?'
       : mode === 'opic'
-        ? '어떤 질문 유형으로 연습할까요?'
+        ? 'OPIc 시험 세트'
         : mode === 'tour'
           ? '어떤 상황으로 연습할까요?'
           : '어떤 장면으로 연습할까요?';
@@ -152,6 +173,39 @@ export default function ExamTab({
               </button>
             </div>
           ) : null}
+          {mode === 'opic' ? (
+            <div className="opic-set-box">
+              <p className="opic-set-lead">
+                {survey
+                  ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 배경 설문에 맞춰 실제 시험 순서대로 출제돼요. 전체 40분 카운팅과 문항별 시간이 함께 표시돼요.`
+                  : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
+              </p>
+              <ol className="opic-set-seq" aria-label="출제 순서">
+                <li>Q1 자기소개</li>
+                <li>Q2~4 설문 주제 콤보 (묘사·루틴·과거 경험)</li>
+                <li>Q5~7 설문 주제 콤보</li>
+                <li>Q8~10 돌발 주제 콤보</li>
+                <li>Q11~13 롤플레이 (질문하기·문제 해결·관련 경험)</li>
+                {survey && Number((survey.difficulty || ['5'])[0]) > 2 ? <li>Q14 비교·변화 · Q15 사회 이슈</li> : null}
+              </ol>
+              <div className="opic-set-acts">
+                <button
+                  className="btn primary"
+                  type="button"
+                  onClick={() => {
+                    if (!onStartOpicExam(false)) setSurveyOpen(true);
+                  }}
+                >
+                  {survey ? '시험 세트 시작하기' : '설문 먼저 하기'}
+                </button>
+                {survey ? (
+                  <button className="btn soft" type="button" onClick={() => onStartOpicExam(true)}>
+                    새 세트 다시 뽑기
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : (
           <div className="cat-grid">
             {categories.map((c) => (
               <button
@@ -170,13 +224,26 @@ export default function ExamTab({
               </button>
             ))}
           </div>
+          )}
         </div>
       )}
 
       {/* 3단계 — 실전: 튜토리얼 실전과 같은 PracticeStage */}
+      {step === 3 && mode === 'opic' && opicExam ? (
+        <div className="opic-timer-bar" role="timer" aria-label="시험 시간">
+          <span className="opic-timer-q">
+            Q{opicExam.no}/{opicExam.total} · {opicExam.type} · {opicExam.topic}
+          </span>
+          <span>이 문항 {fmtClock(nowMs - opicExam.questionAt)}</span>
+          <span>전체 {fmtClock(nowMs - opicExam.startedAt)}</span>
+          <span className={40 * 60 * 1000 - (nowMs - opicExam.startedAt) < 0 ? 'is-over' : ''}>
+            남은 시간 {fmtClock(40 * 60 * 1000 - (nowMs - opicExam.startedAt))}
+          </span>
+        </div>
+      ) : null}
       {step === 3 && (
         <PracticeStage
-          progress={70}
+          progress={opicExam ? Math.round((opicExam.no / opicExam.total) * 100) : 70}
           question={question}
           answer={answer}
           submitted={submitted}
@@ -202,7 +269,7 @@ export default function ExamTab({
                   다시 쓰기
                 </button>
                 <button className="btn primary" onClick={onNext}>
-                  다음 질문 ›
+                  {opicExam && opicExam.no >= opicExam.total ? '세트 마치기 ✓' : '다음 질문 ›'}
                 </button>
               </div>
             </div>
@@ -215,8 +282,8 @@ export default function ExamTab({
           onClose={() => setSurveyOpen(false)}
           onSaved={(answers) => {
             setSurvey(answers);
-            /* 설문이 바뀌면 맞춤 질문으로 새로 뽑는다 */
-            onChangeQuestion();
+            /* 설문이 바뀌면 이전 세트는 버리고 다음 시작 때 새로 뽑는다 */
+            onOpicSurveySaved();
           }}
         />
       ) : null}
@@ -227,11 +294,22 @@ export default function ExamTab({
           ← 이전 단계
         </button>
         {step === 3 ? (
-          <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={onChangeQuestion}>
-            다른 질문 →
+          <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={mode === 'opic' && opicExam ? onNext : onChangeQuestion}>
+            {mode === 'opic' && opicExam ? (opicExam.no >= opicExam.total ? '세트 마치기 ✓' : '다음 문항 →') : '다른 질문 →'}
           </button>
         ) : (
-          <button className="btn primary stepbar-btn course-btn-next" type="button" onClick={() => onStep(step + 1)} disabled={step >= 3}>
+          <button
+            className="btn primary stepbar-btn course-btn-next"
+            type="button"
+            onClick={() => {
+              if (mode === 'opic' && step === 2) {
+                if (!onStartOpicExam(false)) setSurveyOpen(true);
+                return;
+              }
+              onStep(step + 1);
+            }}
+            disabled={step >= 3}
+          >
             다음 단계 →
           </button>
         )}

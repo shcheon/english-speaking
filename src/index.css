@@ -5410,3 +5410,13 @@ select.set-select { appearance: auto; cursor: pointer; }
 .opic-level { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; margin-top: 7px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: 12.5px; line-height: 1.45; cursor: pointer; }
 .opic-level b { flex: none; font-size: 15px; }
 .opic-level.is-on { border-color: var(--blue-ink); background: var(--blue-soft); }
+
+/* OPIc 시험 세트 (v3.6.15) — 설문 기반 순차 출제 + 시간 카운팅 */
+.opic-set-box { margin: 0 0 14px; padding: 14px; border: 1.5px solid var(--line-2); border-radius: 16px; background: var(--paper-2); }
+.opic-set-lead { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-sub); }
+.opic-set-seq { margin: 0 0 12px; padding-left: 18px; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+.opic-set-topics { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--blue-ink); font-weight: 700; }
+.opic-set-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.opic-timer-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; padding: 10px 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--paper-2); font-size: 12.5px; font-weight: 700; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
+.opic-timer-bar .opic-timer-q { color: var(--ink); }
+.opic-timer-bar .is-over { color: #e11d48; }

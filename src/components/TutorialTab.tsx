@@ -7,7 +7,6 @@ import {
   meSide,
   modeHasBuiltin,
   pickSetIndex,
-  OPIC_SITUATIONS_NEW,
   TUTORIAL_MODES,
   TUTORIAL_SOON_NOTE,
   TUTORIAL_USER_ONLY_NOTE,
@@ -38,7 +37,8 @@ import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import AiGenerateDialog from './AiGenerateDialog';
 import OpicSurveyDialog from './OpicSurveyDialog';
-import { loadOpicSurvey, surveySituations, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
+import { loadOpicSurvey, surveySummary, type OpicSurveyAnswers } from '../lib/opicSurvey';
+import { buildOpicExamSet, loadOpicExamSet, opicExamVariant, saveOpicExamSet, type OpicExamItem } from '../lib/opicExamSet';
 import type { ExistingScript, GeneratedLine, GeneratedQuiz } from '../lib/aiScript';
 import SceneArt from './SceneArt';
 import { pickRandomLesson } from '../lib/difficulty';
@@ -100,8 +100,8 @@ function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string 
   }
   if (mode === 'opic') {
     return {
-      title: '질문 유형 × 상황',
-      sub: 'OPIc IH 빈출 유형과 상황을 조합해 답변 구조를 잡아요.',
+      title: 'OPIc 시험 세트',
+      sub: '배경 설문에 맞춰 실제 시험처럼 문제 유형이 순서대로 출제돼요. 답변은 IM2~IH 수준 예시예요.',
     };
   }
   if (mode === 'song') {
@@ -205,6 +205,9 @@ export default function TutorialTab({
   const [aiGenOpen, setAiGenOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [survey, setSurvey] = useState<OpicSurveyAnswers | null>(() => loadOpicSurvey());
+  /* v3.6.15 — OPIc 시험 세트: 설문 기반 순차 출제 (질문 유형·상황 선택 제거) */
+  const [examSet, setExamSet] = useState<OpicExamItem[] | null>(() => loadOpicExamSet(loadOpicSurvey()));
+  const [examActive, setExamActive] = useState(false);
   /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
   const [addCatId, setAddCatId] = useState('');
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
@@ -221,7 +224,12 @@ export default function TutorialTab({
   const storeModes = mode ? customModesFor(mode) : [];
   const mySongs = mode ? storeModes.flatMap((m) => mySongsOf(m)) : [];
   const mySongIds = useMemo(() => (mode ? storeModes.flatMap((m) => customSongIds(m)) : []), [mode, mySongs]);
-  const current: TutorialVariant | null = sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null;
+  const examVariant = useMemo(
+    () => (mode === 'opic' && examActive && examSet ? opicExamVariant(examSet) : null),
+    [mode, examActive, examSet],
+  );
+  const current: TutorialVariant | null =
+    examVariant || (sets.length ? sets[Math.min(setIdx, sets.length - 1)] : null);
 
   /* ---------- 개념: 한 대사씩 ---------- */
   const [lineIdx, setLineIdx] = useState(0);
@@ -261,6 +269,29 @@ export default function TutorialTab({
    */
   const enterLesson = (nextCatId: string) => {
     if (nextCatId === catId) setEnterSeq((n) => n + 1);
+  };
+
+  /**
+   * OPIc 시험 세트 시작 (v3.6.15) — 설문이 없으면 설문부터, 있으면 새 세트를 뽑아 다이얼로그로.
+   * regen 이면 주제·돌발·롤플레이를 다시 무작위로 뽑는다.
+   */
+  const startExamSet = (regen = false) => {
+    if (!survey) {
+      setSurveyOpen(true);
+      return;
+    }
+    stopPlay();
+    const items = !regen && examSet ? examSet : buildOpicExamSet(survey);
+    if (regen || !examSet) saveOpicExamSet(survey, items);
+    setExamSet(items);
+    setExamActive(true);
+    /* 학습 완료 기록은 기존 OPIc 레슨 자리에 남긴다 */
+    onCat('desc');
+    onSit('home');
+    setLineIdx(0);
+    setLineOpen({});
+    setPicks({});
+    onStep(3);
   };
 
   /** 말풍선 하나가 열려 있는지 — 누를 때마다 뒤집힌다 (한글 + 배울 점) */
@@ -408,6 +439,11 @@ export default function TutorialTab({
   const changeDialog = () => {
     if (!mode) return;
     stopPlay();
+    /* OPIc 시험 세트에서는 🔄 가 새 세트 다시 뽑기 */
+    if (mode === 'opic' && examActive) {
+      startExamSet(true);
+      return;
+    }
     const next = pickRandomLesson(mode, 'all', lessonId);
     if (next && next.id !== lessonId) {
       const nextSit = sitIdOfLesson(next);
@@ -425,6 +461,11 @@ export default function TutorialTab({
 
   const goNextStep = () => {
     stopPlay();
+    /* OPIc 카테고리에서 다음 단계 = 시험 세트 시작 */
+    if (mode === 'opic' && step === 2 && !examActive) {
+      startExamSet(false);
+      return;
+    }
     onStep(Math.min(4, step + 1));
   };
 
@@ -433,7 +474,7 @@ export default function TutorialTab({
     onStep(n);
   };
 
-  const canNext = step === 1 ? Boolean(mode) : step === 2 ? Boolean(lesson) : true;
+  const canNext = step === 1 ? Boolean(mode) : step === 2 ? (mode === 'opic' ? Boolean(survey) : Boolean(lesson)) : true;
 
   /**
    * 다이얼로그 변경 — 오른쪽 위 아이콘 하나 (aria-label·title 로 뜻을 남긴다).
@@ -560,6 +601,7 @@ export default function TutorialTab({
           (catAllDone ? ' is-done' : '')
         }
         onClick={() => {
+          setExamActive(false);
           enterLesson(c.id);
           onCat(c.id);
           /* 빈 카테고리(다이얼로그 0개)를 누르면 그 카테고리에 다이얼로그를 넣는 팝업을 연다 */
@@ -894,63 +936,43 @@ export default function TutorialTab({
           <div className="opic-survey-bar">
             <div className="opic-survey-bar-txt">
               <b>🎯 OPIc 배경 설문</b>
-              {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 내 유형에 맞는 상황·질문이 먼저 나와요.'}
+              {survey ? surveySummary(survey) : '실제 시험처럼 설문에 답하면 고른 항목에 맞춰 질문이 출제돼요.'}
             </div>
             <button className="btn soft" type="button" onClick={() => setSurveyOpen(true)}>
               {survey ? '설문 다시 하기' : '설문 설정하기'}
             </button>
           </div>
 
-          <h3 className="cat-group-h">질문 유형</h3>
-          <div className="course-list">
-            {builtinCats.map((c) => {
-              const lessons = catLessonsOf(c.id);
-              const total = lessons.reduce((n, item) => n + lessonSets(item).length, 0);
-              const done = lessons
-                .filter((item) => isTutDone(item.id))
-                .reduce((n, item) => n + lessonSets(item).length, 0);
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={'course-pick' + (catId === c.id ? ' is-on' : '')}
-                  onClick={() => onCat(c.id)}
-                >
-                  <span aria-hidden="true">{c.icon}</span> {c.label}{' '}
-                  <span className="cat-count" aria-label={`푼 다이얼로그 ${done}개 / 전체 ${total}개`}>
-                    {done}/{total}
-                  </span>
+          {/* v3.6.15 — 질문 유형·상황 선택을 없애고 설문 기반 시험 세트를 순차 출제한다 */}
+          <div className="opic-set-box">
+            <p className="opic-set-lead">
+              {survey
+                ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 자기소개부터 비교·이슈까지 실제 시험 순서대로 나와요. 주제는 설문에서 고른 항목 중에서 무작위로 뽑혀요.`
+                : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
+            </p>
+            <ol className="opic-set-seq" aria-label="출제 순서">
+              <li>Q1 자기소개</li>
+              <li>Q2~4 설문 주제 콤보 (묘사·루틴·과거 경험)</li>
+              <li>Q5~7 설문 주제 콤보</li>
+              <li>Q8~10 돌발 주제 콤보</li>
+              <li>Q11~13 롤플레이 (질문하기·문제 해결·관련 경험)</li>
+              {survey && Number((survey.difficulty || ['5'])[0]) > 2 ? <li>Q14 비교·변화 · Q15 사회 이슈</li> : null}
+            </ol>
+            {examSet ? (
+              <p className="opic-set-topics">
+                이번 세트 주제 · {[...new Set(examSet.map((item) => item.topic))].join(' · ')}
+              </p>
+            ) : null}
+            <div className="opic-set-acts">
+              <button className="btn primary" type="button" onClick={() => startExamSet(false)}>
+                {survey ? (examSet ? '시험 세트 이어서 보기' : '시험 세트 시작하기') : '설문 먼저 하기'}
+              </button>
+              {survey && examSet ? (
+                <button className="btn soft" type="button" onClick={() => startExamSet(true)}>
+                  새 세트 다시 뽑기
                 </button>
-              );
-            })}
-          </div>
-
-          <h3 className="cat-group-h">상황</h3>
-          <div className="course-list">
-            {OPIC_SITUATIONS_NEW.map((s) => {
-              const lessons = lessonsForMode('opic').filter((item) => item.id.endsWith('-' + s.id));
-              const total = lessons.reduce((n, item) => n + lessonSets(item).length, 0);
-              const done = lessons
-                .filter((item) => isTutDone(item.id))
-                .reduce((n, item) => n + lessonSets(item).length, 0);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={'course-pick' + (sitId === s.id ? ' is-on' : '')}
-                  onClick={() => {
-                    if (s.id === sitId) setEnterSeq((n) => n + 1);
-                    onSit(s.id);
-                  }}
-                >
-                  <span aria-hidden="true">{s.icon}</span> {s.label}{' '}
-                  {surveySituations(survey).indexOf(s.id) >= 0 ? <span className="cat-survey-badge">내 설문</span> : null}{' '}
-                  <span className="cat-count" aria-label={`푼 다이얼로그 ${done}개 / 전체 ${total}개`}>
-                    {done}/{total}
-                  </span>
-                </button>
-              );
-            })}
+              ) : null}
+            </div>
           </div>
 
           {ownCats.length ? (
@@ -958,12 +980,6 @@ export default function TutorialTab({
               <h3 className="cat-group-h">내 다이얼로그 · 공유된 다이얼로그</h3>
               <div className="cat-grid">{ownCats.map(catCard)}</div>
             </>
-          ) : null}
-
-          {lesson ? (
-            <p className="course-hint">
-              지금 조합 · {lesson.title} — 아래 ‘다이얼로그 보기’로 이어서 시작하세요.
-            </p>
           ) : null}
 
           {sharedNote ? (
@@ -1172,7 +1188,11 @@ export default function TutorialTab({
                   ? '✓ 이 레슨을 학습 완료로 저장했어요 — 기록의 튜토리얼 학습 진행율에 1개 반영됐어요.'
                   : '연습을 끝까지 마쳤어요.'}
               </p>
-              {nextUp ? (
+              {mode === 'opic' && examActive ? (
+                <button className="btn primary full practice-next" type="button" onClick={() => startExamSet(true)}>
+                  새 시험 세트 다시 뽑기 →
+                </button>
+              ) : nextUp ? (
                 <button className="btn primary full practice-next" type="button" onClick={() => startLesson(nextUp)}>
                   다음 수업 →
                 </button>
@@ -1245,8 +1265,9 @@ export default function TutorialTab({
           onClose={() => setSurveyOpen(false)}
           onSaved={(answers) => {
             setSurvey(answers);
-            const first = surveySituations(answers)[0];
-            if (first) onSit(first);
+            /* 설문이 바뀌면 이전 세트는 버리고 다음 시작 때 새로 뽑는다 */
+            setExamSet(null);
+            setExamActive(false);
           }}
         />
       ) : null}

@@ -3,6 +3,16 @@
   "updated": "2026-12-28",
   "versions": [
     {
+      "version": "v3.6.15",
+      "date": "2026-12-28",
+      "title": "🎯 OPIc 시험 세트 개편 · 실전 시간 카운팅",
+      "items": [
+        "[Feat] lib/opicExamSet.ts · components/TutorialTab.tsx — OPIc 튜토리얼에서 질문 유형·상황 선택을 없애고, 배경 설문에 맞춰 실제 시험 순서대로 순차 출제한다(난이도 1~2는 12문항, 3~6은 15문항: 자기소개 → 설문 주제 콤보 2묶음 → 돌발 콤보 → 롤플레이 3문항 → 비교·변화 → 사회 이슈). 주제는 설문 항목 중 무작위, 다이얼로그는 질문(Ava)과 IM2~IH 수준 예시 답변을 번갈아 보여 주고 🔄로 새 세트를 다시 뽑는다",
+        "[Feat] components/ExamTab.tsx · App.tsx — 실전 메뉴 OPIc도 같은 시험 세트로 순차 출제하고, 전체 경과·문항별 시간·남은 시간(40분 기준)을 1초 단위로 카운팅해 보여 준다. 제출 답변의 모범답변은 IM2~IH 예시 답변으로 AI 검토에 쓰인다",
+        "[Infra] 버전 v3.6.15 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.14",
       "date": "2026-12-28",
       "title": "🎯 OPIc 배경 설문 실제 구성 · 난이도 · 영문/한글 전환",
