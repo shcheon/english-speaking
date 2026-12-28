@@ -47,7 +47,7 @@ export default function AiGenerateDialog({
   const [error, setError] = useState<string | null>(null);
   const keyReady = hasAiKey();
   const provider = providerLabel(readAiSettings().provider);
-  const existingCount = catId ? scriptsForCategory(catId).length : 0;
+  const hasExisting = catId ? scriptsForCategory(catId).length > 0 : false;
 
   useEffect(() => {
     document.body.classList.add('is-locked');
@@ -108,46 +108,48 @@ export default function AiGenerateDialog({
           {song ? '노래' : '다이얼로그'}를 대사·한글 번역·해설·연습문제까지 만들어 그 카테고리에 추가해요.
         </p>
 
-        <span className="song-label">카테고리 선택</span>
-        <div className="ai-gen-cats" role="group" aria-label="카테고리 선택">
+        <label className="song-label" htmlFor="aiGenCat">
+          카테고리 선택
+        </label>
+        <select
+          id="aiGenCat"
+          className="song-input song-select"
+          value={catId}
+          disabled={busy}
+          onChange={(event) => {
+            setCatId(event.target.value);
+            setError(null);
+          }}
+        >
           {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={'ai-gen-cat' + (catId === c.id ? ' is-on' : '')}
-              aria-pressed={catId === c.id}
-              disabled={busy}
-              onClick={() => {
-                setCatId(c.id);
-                setError(null);
-              }}
-            >
+            <option key={c.id} value={c.id}>
               {c.label}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
 
-        <span className="song-label">만들 개수</span>
-        <div className="ai-gen-cats" role="group" aria-label="만들 개수">
+        <label className="song-label" htmlFor="aiGenCount">
+          만들 개수
+        </label>
+        <select
+          id="aiGenCount"
+          className="song-input song-select"
+          value={count}
+          disabled={busy}
+          onChange={(event) => setCount(Number(event.target.value))}
+        >
           {Array.from({ length: MAX_GENERATE_COUNT }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={'ai-gen-cat' + (count === n ? ' is-on' : '')}
-              aria-pressed={count === n}
-              disabled={busy}
-              onClick={() => setCount(n)}
-            >
+            <option key={n} value={n}>
               {n}개
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
 
         <p className="song-count" role="status" aria-live="polite">
           {busy
             ? progress || '생성 중이에요 — 기존 스크립트와 겹치지 않게 만들고 있어요…'
-            : existingCount
-              ? `이 카테고리의 기존 스크립트 ${existingCount}개와 겹치지 않게 생성해요.`
+            : hasExisting
+              ? '이 카테고리의 기존 스크립트와 겹치지 않게 생성해요.'
               : '이 카테고리에는 아직 스크립트가 없어요.'}
         </p>
         {error ? (
