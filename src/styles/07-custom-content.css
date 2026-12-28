@@ -13,7 +13,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #3182f6;
+  background: #1f6fe0;
   color: #fff;
   font-family: inherit;
   font-size: 30px;
@@ -36,7 +36,7 @@
   margin-top: 4px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #e8f1ff;
+  background: #d9eaff;
   color: var(--blue-ink);
   font-size: 9.5px;
   font-weight: 800;
@@ -89,8 +89,8 @@
 /* 모드 카드 — 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
 .mode-card.is-user-only { border-style: dashed; }
 .mode-card.is-user-only .mode-soon-badge {
-  background: #eef4ff;
-  border-color: #cfe0fb;
+  background: #dfeaff;
+  border-color: #aecdf5;
   color: var(--blue-ink);
 }
 
@@ -102,8 +102,8 @@
   margin: 0 0 8px;
   padding: 8px 14px;
   border-radius: 12px;
-  background: #fff7e8;
-  border: 1px solid #f3ddae;
+  background: #ffefcb;
+  border: 1px solid #e8c87e;
   color: #8a5a00;
   font-size: 12px;
   font-weight: 800;
@@ -117,11 +117,11 @@
   margin: 0 0 8px;
   padding: 8px 14px 10px;
   border-radius: 12px;
-  background: #eef5ff;
-  border: 1px solid #cfe0fb;
+  background: #dfeaff;
+  border: 1px solid #aecdf5;
   box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.3);
 }
-.job-bar.is-done { background: #eefaf1; border-color: #c9ecd4; }
+.job-bar.is-done { background: #eefaf1; border-color: #a9dcbc; }
 .job-bar-row { display: flex; align-items: center; gap: 8px; }
 .job-bar-txt {
   flex: 1 1 auto;
@@ -145,16 +145,16 @@
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: #3182f6;
+  background: #1f6fe0;
   transition: width 0.25s ease;
 }
 .job-bar-open {
   flex: 0 0 auto;
   height: 28px;
   padding: 0 11px;
-  border: 1px solid #3182f6;
+  border: 1px solid #1f6fe0;
   border-radius: 9px;
-  background: #3182f6;
+  background: #1f6fe0;
   color: #fff;
   font-family: inherit;
   font-size: 11.5px;
@@ -441,7 +441,7 @@
   align-items: center;
   gap: 9px;
 }
-.dr-nav-ico.is-dashboard { color: #3182f6; background: rgba(49, 130, 246, 0.12); }
+.dr-nav-ico.is-dashboard { color: #1f6fe0; background: rgba(31, 111, 224, 0.16); }
 .dr-nav-ico.is-course { color: #0fa968; background: rgba(15, 169, 104, 0.12); }
 .dr-nav-ico.is-words { color: #00a89a; background: rgba(0, 179, 164, 0.12); }
 .dr-nav-ico.is-patterns { color: #7c3aed; background: rgba(124, 58, 237, 0.12); }

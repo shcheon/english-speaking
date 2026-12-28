@@ -3,6 +3,14 @@
 마이스픽의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.42 — 2026-12-29
+
+**☀️ 화이트 모드 UI 다듬기**
+
+- [Style] styles/02-theme-shell.css — 화이트 모드 보조 글자·테두리·상태 색(파랑·초록·빨강·주황) 대비를 높이고, 파스텔 바탕과 카드 윤곽·그림자를 또렷하게 했다. 진행 바 바탕과 포커스 표시도 잘 보이게 맞췄다
+- [Style] styles/06-dialogue.css · 07-custom-content.css · 08-home-quiz.css — 연한 안내 바·배지·버튼 색을 화이트 모드 기준으로 진하게 맞추고, 비활성 버튼이 흰 바탕에 묻히지 않게 했다. 다크 모드는 그대로다
+- [Infra] 버전 v3.6.42 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.41 — 2026-12-29
 
 **🏷️ 앱 이름 변경 — 마이스픽**

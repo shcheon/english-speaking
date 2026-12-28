@@ -21,7 +21,7 @@
 
 /* ---------- 스픽 홈: 대시보드 ---------- */
 #tab-dashboard .dash-hero {
-  background: linear-gradient(140deg, #3182f6 0%, #1b64da 100%);
+  background: linear-gradient(140deg, #1f6fe0 0%, #1559c7 100%);
   border-radius: 26px;
   padding: 18px 18px 16px;
   box-shadow: 0 16px 30px -18px rgba(27, 100, 218, 0.6);
@@ -99,7 +99,7 @@
 #tab-exam .cat-card.is-on .cat-ico { background: var(--surface); }
 #tab-exam .cat-card.is-on b, #tab-exam .cat-card.is-on .mode-chev { color: var(--blue-ink); }
 #tab-course .cat-card.is-done {
-  background: linear-gradient(135deg, #4b96ff 0%, #1b64da 100%);
+  background: linear-gradient(135deg, #4b96ff 0%, #1559c7 100%);
   border-color: var(--blue);
   color: #ffffff;
   box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7);
@@ -241,12 +241,12 @@
 
 /* ==========================================================================
    v3.6.1 — 튜토리얼 다이얼로그 · 다크모드 글자 대비
-   - 다크 토큰(--ink #f2f4f6 · --ink-2 #c9d1da · --blue-ink #8dbdff) 기준으로
+   - 다크 토큰(--ink #e6ecf3 · --ink-2 #c9d1da · --blue-ink #8dbdff) 기준으로
      A/B 말풍선 위 영어 · 한글 해석 · 표현 상자 · 화자 이름 · 해설 힌트 · 버튼 글자가
      배경에 묻히지 않게 맞춘다.
-   - .bubble-note 는 라이트용 글자색 #1b64da 가 다크에서도 남아 어두운 바탕 위에서
+   - .bubble-note 는 라이트용 글자색 #1559c7 가 다크에서도 남아 어두운 바탕 위에서
      거의 보이지 않았다 — 다크에서는 밝은 하늘색(#b9d6ff)으로 바꾸고,
-     파란 ‘나’ 말풍선 안의 표현 상자는 흰 바탕 + #1b64da 를 그대로 유지하게 다시 잡는다.
+     파란 ‘나’ 말풍선 안의 표현 상자는 흰 바탕 + #1559c7 를 그대로 유지하게 다시 잡는다.
    - 파란 말풍선과 주요 버튼(.btn.primary · .turn-nav .btn.primary)은 다크에서
      한 단계 진한 #2a72e0 로 내려 흰 글자 대비를 4.5:1 이상으로 올린다.
    ========================================================================== */
@@ -256,9 +256,9 @@
 :root[data-theme="dark"] .turn-dialog .bubble-note-tag { color: #cfe2ff; }
 :root[data-theme="dark"] .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
 :root[data-theme="dark"] .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
-:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
-:root[data-theme="dark"] .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
-:root[data-theme="dark"] .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko-hint { color: #1559c7; background: #ffffff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1559c7; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note-tag { color: #1559c7; background: rgba(31, 111, 224, 0.16); }
 :root[data-theme="dark"] .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
 :root[data-theme="dark"] .btn.primary,
 :root[data-theme="dark"] .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
@@ -269,9 +269,9 @@
   :root:not([data-theme]) .turn-dialog .bubble-note-tag { color: #cfe2ff; }
   :root:not([data-theme]) .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
   :root:not([data-theme]) .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
-  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
-  :root:not([data-theme]) .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
-  :root:not([data-theme]) .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko-hint { color: #1559c7; background: #ffffff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1559c7; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note-tag { color: #1559c7; background: rgba(31, 111, 224, 0.16); }
   :root:not([data-theme]) .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
   :root:not([data-theme]) .btn.primary,
   :root:not([data-theme]) .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
@@ -423,3 +423,18 @@ button.cat-count-head {
 
 /* 튜토리얼 연습 한 문제씩 (v3.6.30) — 지금 문제 번호 */
 .turn-quiz-count { margin: 10px 0 0; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+
+/* ---------- 화이트 모드 가시성 (v3.6.42) ----------
+   비활성 요소가 흰 바탕에 묻히지 않게 투명도를 덜 낮춘다. 다크는 그대로. */
+:root[data-theme="light"] .btn:disabled,
+:root[data-theme="light"] .step-btn:disabled,
+:root[data-theme="light"] .course-stepbar .btn[disabled],
+:root[data-theme="light"] .cat-tool:disabled,
+:root[data-theme="light"] .set-btn:disabled { opacity: 0.62; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .btn:disabled,
+  :root:not([data-theme]) .step-btn:disabled,
+  :root:not([data-theme]) .course-stepbar .btn[disabled],
+  :root:not([data-theme]) .cat-tool:disabled,
+  :root:not([data-theme]) .set-btn:disabled { opacity: 0.62; }
+}

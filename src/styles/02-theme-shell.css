@@ -2,46 +2,46 @@
 :root {
   color-scheme: light;
   /* 바탕 · 카드 · 선 — 연핑크·연하늘·라일락이 번지는 파스텔 바탕 위에 순백 카드 */
-  --paper: #edf2fe;
-  --paper-2: #f3f6fe;
+  --paper: #e7eefb;
+  --paper-2: #eef3fb;
   --card: #ffffff;
-  --line: #eef1f6;
-  --line-2: #e3e8f0;
+  --line: #dbe4ef;
+  --line-2: #c7d3e1;
   /* 글자 */
   --ink: #191f28;
-  --ink-2: #4e5968;
-  --ink-3: #8b95a1;
+  --ink-2: #3d4856;
+  --ink-3: #5f6b7a;
   /* 메인 액센트 — 토스 블루 */
-  --terra: #3182f6;
-  --terra-ink: #1b64da;
-  --terra-soft: #e8f3ff;
-  --blue: #3182f6;
-  --blue-soft: #e8f3ff;
-  --blue-ink: #1b64da;
-  --green: #0fa968;
-  --green-ink: #0b8a5b;
-  --green-soft: #e6f7f0;
-  --red: #f04452;
-  --red-soft: #ffebee;
-  --warn: #f5a623;
-  --warn-soft: #fff6e5;
-  --amber: #f5a623;
-  --amber-soft: #fff6e5;
+  --terra: #1f6fe0;
+  --terra-ink: #1559c7;
+  --terra-soft: #d9eaff;
+  --blue: #1f6fe0;
+  --blue-soft: #d9eaff;
+  --blue-ink: #1559c7;
+  --green: #067647;
+  --green-ink: #05603a;
+  --green-soft: #d7f0e3;
+  --red: #d92d3a;
+  --red-soft: #ffe1e5;
+  --warn: #b25e00;
+  --warn-soft: #ffefcb;
+  --amber: #b25e00;
+  --amber-soft: #ffefcb;
   --purple: #7c3aed;
-  --purple-soft: #f3e8ff;
-  --pink: #ff4d8d;
-  --pink-ink: #d92b6d;
-  --pink-soft: #ffe9f2;
+  --purple-soft: #eadcff;
+  --pink: #e8327c;
+  --pink-ink: #c2185b;
+  --pink-soft: #ffd9e8;
   --float-bg: rgba(255, 255, 255, 0.94);
-  --shadow: 0 1px 2px rgba(23, 37, 63, 0.045), 0 16px 30px -24px rgba(23, 37, 63, 0.32);
+  --shadow: 0 1px 3px rgba(23, 37, 63, 0.08), 0 18px 34px -24px rgba(23, 37, 63, 0.42);
   --sheet-bg: #ffffff;
-  --sheet-line: #dde2e9;
-  --sheet-grip: #ccd3dd;
+  --sheet-line: #c3cedb;
+  --sheet-grip: #aebacd;
   --sheet-shadow: 0 -2px 8px -4px rgba(15, 23, 32, 0.14), 0 -20px 48px -18px rgba(15, 23, 32, 0.3),
     0 18px 40px -26px rgba(15, 23, 32, 0.3);
   --backdrop: rgba(9, 14, 21, 0.58);
-  --close-bg: #edf0f4;
-  --close-bg-on: #dee4ec;
+  --close-bg: #e2e8f0;
+  --close-bg-on: #ccd6e2;
   --close-ink: #2f3947;
   /* 기존 영어스피킹 변수 이름을 그대로 쓸 수 있게 이어 둔다 */
   --bg: var(--paper);
@@ -61,42 +61,42 @@
 /* 고른 값이 라이트일 때도 같은 토큰을 명시한다 */
 :root[data-theme="light"] {
   color-scheme: light;
-  --paper: #edf2fe;
-  --paper-2: #f3f6fe;
+  --paper: #e7eefb;
+  --paper-2: #eef3fb;
   --card: #ffffff;
-  --line: #eef1f6;
-  --line-2: #e3e8f0;
+  --line: #dbe4ef;
+  --line-2: #c7d3e1;
   --ink: #191f28;
-  --ink-2: #4e5968;
-  --ink-3: #8b95a1;
-  --terra: #3182f6;
-  --terra-ink: #1b64da;
-  --terra-soft: #e8f3ff;
-  --blue: #3182f6;
-  --blue-soft: #e8f3ff;
-  --blue-ink: #1b64da;
-  --green: #0fa968;
-  --green-ink: #0b8a5b;
-  --green-soft: #e6f7f0;
-  --red: #f04452;
-  --red-soft: #ffebee;
-  --warn: #f5a623;
-  --warn-soft: #fff6e5;
-  --amber: #f5a623;
-  --amber-soft: #fff6e5;
+  --ink-2: #3d4856;
+  --ink-3: #5f6b7a;
+  --terra: #1f6fe0;
+  --terra-ink: #1559c7;
+  --terra-soft: #d9eaff;
+  --blue: #1f6fe0;
+  --blue-soft: #d9eaff;
+  --blue-ink: #1559c7;
+  --green: #067647;
+  --green-ink: #05603a;
+  --green-soft: #d7f0e3;
+  --red: #d92d3a;
+  --red-soft: #ffe1e5;
+  --warn: #b25e00;
+  --warn-soft: #ffefcb;
+  --amber: #b25e00;
+  --amber-soft: #ffefcb;
   --purple: #7c3aed;
-  --purple-soft: #f3e8ff;
-  --pink: #ff4d8d;
-  --pink-ink: #d92b6d;
-  --pink-soft: #ffe9f2;
+  --purple-soft: #eadcff;
+  --pink: #e8327c;
+  --pink-ink: #c2185b;
+  --pink-soft: #ffd9e8;
   --float-bg: rgba(255, 255, 255, 0.94);
-  --shadow: 0 1px 2px rgba(23, 37, 63, 0.045), 0 16px 30px -24px rgba(23, 37, 63, 0.32);
+  --shadow: 0 1px 3px rgba(23, 37, 63, 0.08), 0 18px 34px -24px rgba(23, 37, 63, 0.42);
   --sheet-bg: #ffffff;
-  --sheet-line: #dde2e9;
-  --sheet-grip: #ccd3dd;
+  --sheet-line: #c3cedb;
+  --sheet-grip: #aebacd;
   --backdrop: rgba(9, 14, 21, 0.58);
-  --close-bg: #edf0f4;
-  --close-bg-on: #dee4ec;
+  --close-bg: #e2e8f0;
+  --close-bg-on: #ccd6e2;
   --close-ink: #2f3947;
   --bg: var(--paper);
   --surface: var(--card);
@@ -224,7 +224,7 @@ body {
 body {
   /* 파스텔 바탕 — 위 연핑크·연하늘, 아래로 라일락·소프트 블루 */
   background-color: var(--paper);
-  background-image: linear-gradient(168deg, #fce9f5 0%, #dfecff 42%, #e7dffb 72%, #dfedff 100%);
+  background-image: linear-gradient(168deg, #f8dcec 0%, #d2e4ff 42%, #ddd0fa 72%, #d2e6ff 100%);
   background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font);
@@ -244,13 +244,13 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: #e4ecfd;
+  background-color: #dbe7fb;
   background-image:
-    radial-gradient(90vw 46vh at 2% -10%, rgba(255, 196, 222, 0.95) 0%, rgba(255, 196, 222, 0) 74%),
-    radial-gradient(88vw 44vh at 106% -8%, rgba(178, 213, 255, 0.95) 0%, rgba(178, 213, 255, 0) 72%),
-    radial-gradient(96vw 58vh at 108% 58%, rgba(204, 194, 250, 0.9) 0%, rgba(204, 194, 250, 0) 74%),
-    radial-gradient(94vw 56vh at -10% 80%, rgba(255, 200, 226, 0.88) 0%, rgba(255, 200, 226, 0) 74%),
-    linear-gradient(168deg, #fce9f5 0%, #dfecff 42%, #e7dffb 72%, #dfedff 100%);
+    radial-gradient(90vw 46vh at 2% -10%, rgba(255, 183, 214, 0.72) 0%, rgba(255, 196, 222, 0) 74%),
+    radial-gradient(88vw 44vh at 106% -8%, rgba(150, 193, 255, 0.72) 0%, rgba(178, 213, 255, 0) 72%),
+    radial-gradient(96vw 58vh at 108% 58%, rgba(186, 170, 248, 0.68) 0%, rgba(204, 194, 250, 0) 74%),
+    radial-gradient(94vw 56vh at -10% 80%, rgba(255, 188, 218, 0.66) 0%, rgba(255, 200, 226, 0) 74%),
+    linear-gradient(168deg, #f8dcec 0%, #d2e4ff 42%, #ddd0fa 72%, #d2e6ff 100%);
 }
 
 body.is-locked {
@@ -276,6 +276,14 @@ body.is-locked {
 button {
   font-family: inherit;
   color: inherit;
+}
+
+/* 화이트 모드에서도 지금 누른·고른 요소가 또렷하게 보이도록 */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--blue-ink);
+  outline-offset: 2px;
 }
 
 /* 입력 칸 글자색 — iOS Safari 는 자동완성·조합 중에 -webkit-text-fill-color 로
@@ -378,7 +386,7 @@ select:-webkit-autofill {
   border: 0;
   border-radius: var(--radius);
   /* 파스텔 바탕 위에서 흰 카드 윤곽이 서도록 아주 옅은 1px 링을 더한다 */
-  box-shadow: 0 0 0 1px rgba(23, 37, 63, 0.035), var(--shadow);
+  box-shadow: 0 0 0 1px rgba(23, 37, 63, 0.09), var(--shadow);
   padding: 16px;
   min-width: 0;
   margin-bottom: 12px;
@@ -569,7 +577,7 @@ select:-webkit-autofill {
 }
 .stat-val { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--blue-ink); }
 .stat-total { font-size: 15px; font-weight: 700; color: var(--ink-muted); }
-.stat-bar { height: 7px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: var(--surface-alt); border: 1px solid var(--border); }
+.stat-bar { height: 7px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: var(--line); border: 1px solid var(--border); }
 .stat-bar > span { display: block; height: 100%; background: var(--blue); border-radius: 99px; }
 .stat-bar.is-purple > span { background: var(--purple); }
 .stat-pct { margin-top: 5px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -577,7 +585,7 @@ select:-webkit-autofill {
 .prog-row { margin-bottom: 13px; }
 .prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
 .prog-head > span:last-child { font-size: 15px; font-weight: 800; color: var(--blue-ink); }
-.prog-track { height: 10px; border-radius: 99px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+.prog-track { height: 10px; border-radius: 99px; background: var(--line); border: 1px solid var(--border); overflow: hidden; }
 .prog-track-lg { height: 13px; }
 .prog-fill { height: 100%; background: var(--blue); border-radius: 99px; }
 .prog-note { margin: 0 0 10px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
@@ -605,7 +613,7 @@ select:-webkit-autofill {
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.cat-prog { height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 7px; }
+.cat-prog { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 7px; }
 .cat-prog > div { height: 100%; background: var(--blue); }
 .jump-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 11px; }
 .jump-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 8px; }

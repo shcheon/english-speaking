@@ -545,7 +545,7 @@
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.6;
-  color: #1b64da;
+  color: #1559c7;
   word-break: keep-all;
 }
 .bubble-note-tag {
@@ -560,7 +560,7 @@
 }
 .turn-dialog .is-me .bubble-note {
   background: rgba(255, 255, 255, 0.96);
-  color: #1b64da;
+  color: #1559c7;
 }
 .turn-dialog .is-me .bubble-note-tag { color: var(--blue-ink); background: var(--blue-soft); }
 /* 해설이 펼쳐지면 오른쪽 아래 ‘해설’ 표시는 감춘다 — 해설 상자와 겹치지 않게 */
@@ -647,8 +647,8 @@
 .content-gate-btn {
   height: 46px;
   border-radius: 12px;
-  border: 1px solid #e5e8eb;
-  background: #f2f4f6;
+  border: 1px solid #c7d3e1;
+  background: #e6ecf3;
   color: var(--ink);
   font: inherit;
   font-size: 14px;

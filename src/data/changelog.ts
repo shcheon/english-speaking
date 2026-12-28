@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.42',
+    date: '2026-12-29',
+    title: '☀️ 화이트 모드 UI 다듬기',
+    items: [
+      '[Style] styles/02-theme-shell.css — 화이트 모드 보조 글자·테두리·상태 색(파랑·초록·빨강·주황) 대비를 높이고, 파스텔 바탕과 카드 윤곽·그림자를 또렷하게 했다. 진행 바 바탕과 포커스 표시도 잘 보이게 맞췄다',
+      '[Style] styles/06-dialogue.css · 07-custom-content.css · 08-home-quiz.css — 연한 안내 바·배지·버튼 색을 화이트 모드 기준으로 진하게 맞추고, 비활성 버튼이 흰 바탕에 묻히지 않게 했다. 다크 모드는 그대로다',
+      '[Infra] 버전 v3.6.42 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.41',
     date: '2026-12-29',
     title: '🏷️ 앱 이름 변경 — 마이스픽',
