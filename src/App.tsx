@@ -1140,11 +1140,8 @@ export default function App() {
               tutorialRecords={tutorialLog}
               onRemoveTutorial={removeTutorialRecord}
               user={cloudUser}
-              shareOn={shareOn}
-              onToggleShare={toggleShare}
               onLogin={loginWithGoogle}
               cloudNote={cloudNote}
-              cloudLoading={cloudLoading}
             />
           )}
         </div>

@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.18 — 2026-12-28
+
+**⚙️ 내 기록 공유 설정으로 이동**
+
+- [UI] components/StatsTab.tsx · App.tsx — 기록 요약 맨 위 '내 기록 공유' 카드를 없애고, 설정의 '내 기록 공유' 줄에서만 켜고 끄게 했다
+- [Docs] components/OthersTab.tsx · data/info.ts — 공유 켜고 끄는 위치 안내를 기록 → 요약에서 설정으로 맞췄다
+- [Infra] 버전 v3.6.18 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.17 — 2026-12-28
 
 **📊 기록 화면 개편 · 맞힌 단어·패턴 팝업**

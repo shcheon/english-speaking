@@ -3777,30 +3777,13 @@ select:-webkit-autofill {
 .dr-account .acct-note { margin-top: 8px; }
 .acct-err { margin: 8px 0 0; font-size: 11.5px; color: var(--red); line-height: 1.45; word-break: keep-all; }
 
-/* ---------- 내 기록 공유 토글 (기록 → 요약 맨 위) ---------- */
-.share-card { padding: 13px 14px; }
-.share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.share-title { font-size: 13.5px; font-weight: 800; }
-.share-switch {
-  flex: none; width: 46px; height: 27px; padding: 0; border-radius: 99px;
-  border: 1px solid var(--border); background: var(--surface-alt);
-  position: relative; cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease;
-}
-.share-switch.is-on { background: var(--blue); border-color: var(--blue); }
-.share-switch:disabled { opacity: 0.55; cursor: default; }
-.share-knob {
-  position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%;
-  background: #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18); transition: left 0.16s ease;
-}
-.share-switch.is-on .share-knob { left: 21px; }
+/* ---------- 안내 문구 ---------- */
 .share-note { margin: 7px 0 0; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
-.share-err { margin: 6px 0 0; font-size: 11.5px; color: var(--red); line-height: 1.45; word-break: keep-all; }
 
 /* ---------- 설정 화면 (계정 · 내 기록 공유 · 앱 정보) ---------- */
 .settings-acct .dr-account { margin: 0; padding: 0; border: 0; background: transparent; }
 .settings-acct .acct-title { font-size: 14px; }
 .settings-card .course-head { margin-bottom: 8px; }
-#tab-settings .share-card { margin-top: 12px; }
 
 /* ---------- 기록 세그먼트가 4개일 때 — 넘치지 않고 옆으로 밀린다 ---------- */
 .seg-row.is-scroll {
@@ -3860,13 +3843,9 @@ select:-webkit-autofill {
 .oa-meta { margin: 3px 0 0; font-size: 10.5px; color: var(--ink-muted); }
 
 :root[data-theme="dark"] .dr-account { background: var(--surface-alt); }
-:root[data-theme="dark"] .share-switch { background: var(--surface); }
-:root[data-theme="dark"] .share-knob { background: #F2F4F6; }
 :root[data-theme="dark"] .others-sum > div { background: var(--surface-alt); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .dr-account { background: var(--surface-alt); }
-  :root:not([data-theme]) .share-switch { background: var(--surface); }
-  :root:not([data-theme]) .share-knob { background: #F2F4F6; }
   :root:not([data-theme]) .others-sum > div { background: var(--surface-alt); }
 }
 

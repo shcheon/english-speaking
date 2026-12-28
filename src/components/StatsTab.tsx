@@ -26,12 +26,8 @@ interface StatsTabProps {
   onRemoveTutorial: (id: string) => void;
   /** 구글 로그인한 사람 (없으면 null) */
   user: CloudUser | null;
-  /** 내 기록 공유(share_enabled) 켜짐 여부 */
-  shareOn: boolean;
-  onToggleShare: () => void;
   onLogin: () => void;
   cloudNote: string | null;
-  cloudLoading: boolean;
   /** 처음 열 때 보여 줄 세그먼트 — 대시보드에서 ‘다른 사람 기록’으로 바로 올 때 쓴다 */
   initialSegment?: StatsSegment;
 }
@@ -74,11 +70,8 @@ export default function StatsTab({
   tutorialRecords,
   onRemoveTutorial,
   user,
-  shareOn,
-  onToggleShare,
   onLogin,
   cloudNote,
-  cloudLoading,
   initialSegment,
 }: StatsTabProps) {
   const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
@@ -148,33 +141,6 @@ export default function StatsTab({
 
       {segment === 'summary' && (
         <>
-          <div className="card share-card">
-            <div className="share-row">
-              <span className="share-title">내 기록 공유</span>
-              <button
-                className={'share-switch' + (shareOn && user ? ' is-on' : '')}
-                type="button"
-                role="switch"
-                aria-checked={Boolean(user) && shareOn}
-                aria-label="내 기록 공유"
-                disabled={!user}
-                onClick={onToggleShare}
-              >
-                <span className="share-knob" aria-hidden="true" />
-              </button>
-            </div>
-            <p className="share-note">
-              {!user
-                ? '구글 로그인하면 다른 사람에게 내 학습 요약을 보여 줄 수 있어요.'
-                : cloudLoading
-                  ? '계정 기록을 불러오는 중…'
-                  : shareOn
-                    ? '다른 사람이 내 학습 요약을 볼 수 있어요 — 기록 → 👥 다른 사람 기록'
-                    : '내 기록은 나만 볼 수 있어요.'}
-            </p>
-            {cloudNote ? <p className="share-err">{cloudNote}</p> : null}
-          </div>
-
           <div
             className="card level-card"
             style={{ background: 'linear-gradient(135deg,#3182F6 0%,#1B64DA 100%)', color: '#fff', border: 0 }}

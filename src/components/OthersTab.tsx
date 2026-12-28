@@ -130,7 +130,7 @@ export default function OthersTab({ user, onLogin, cloudNote }: OthersTabProps) 
       {rows.length === 0 ? (
         <div className="card">
           <p className="others-sub" style={{ margin: 0 }}>
-            아직 기록을 공유한 사람이 없어요. 내 기록은 기록 → 요약의 ‘내 기록 공유’에서 켜고 끌 수 있어요.
+            아직 기록을 공유한 사람이 없어요. 내 기록은 설정의 ‘내 기록 공유’에서 켜고 끌 수 있어요.
           </p>
         </div>
       ) : (

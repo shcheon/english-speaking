@@ -3,6 +3,16 @@
   "updated": "2026-12-28",
   "versions": [
     {
+      "version": "v3.6.18",
+      "date": "2026-12-28",
+      "title": "⚙️ 내 기록 공유 설정으로 이동",
+      "items": [
+        "[UI] components/StatsTab.tsx · App.tsx — 기록 요약 맨 위 '내 기록 공유' 카드를 없애고, 설정의 '내 기록 공유' 줄에서만 켜고 끄게 했다",
+        "[Docs] components/OthersTab.tsx · data/info.ts — 공유 켜고 끄는 위치 안내를 기록 → 요약에서 설정으로 맞췄다",
+        "[Infra] 버전 v3.6.18 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.17",
       "date": "2026-12-28",
       "title": "📊 기록 화면 개편 · 맞힌 단어·패턴 팝업",
