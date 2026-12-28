@@ -7,7 +7,7 @@
  *   → 5~7 설문 주제 콤보 → 8~10 돌발 주제 콤보
  *   → 11~13 롤플레이(질문하기·문제 해결·관련 경험) → 14 비교·변화 → 15 사회 이슈
  * 주제는 설문에서 고른 항목 중에서 무작위로 뽑고, 답변은 IM2~IH 수준 예시로 붙인다.
- * 세트는 이 기기에 저장해 탭을 다녀와도 같은 세트가 이어진다.
+ * 다이얼로그·실전 모두 시작할 때마다 최신 배경 설문을 기준으로 다시 출제한다 (v3.6.16).
  */
 import type { TutorialVariant } from '../data/tutorial';
 import { OPIC_SURVEY_QUESTIONS, type OpicSurveyAnswers, type OpicSurveyOption } from './opicSurvey';
@@ -338,7 +338,12 @@ export function opicExamVariant(items: OpicExamItem[]): TutorialVariant {
 }
 
 function surveySignature(answers: OpicSurveyAnswers): string {
-  return JSON.stringify(answers);
+  /* 키·선택 순서가 달라도 같은 설문이면 같은 서명이 되게 정렬한다 */
+  const norm: Record<string, string[]> = {};
+  Object.keys(answers).sort().forEach((key) => {
+    norm[key] = (answers[key] || []).slice().sort();
+  });
+  return JSON.stringify(norm);
 }
 
 /** 저장된 세트 — 설문이 바뀌었으면 버린다 */

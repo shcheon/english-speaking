@@ -3,6 +3,15 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.16 — 2026-12-28
+
+**🧹 OPIc 카테고리 선택 제거 · 설문 기반 재출제**
+
+- [UI] components/TutorialTab.tsx — OPIc 시험 화면에서 카테고리 선택 항목(내 다이얼로그·공유된 다이얼로그 목록, 오른쪽 아래 + 추가 메뉴)을 없애고 배경 설문과 시험 세트 시작만 남겼다 (기존 내 다이얼로그 데이터는 지우지 않음)
+- [UI] components/TutorialTab.tsx · components/ExamTab.tsx — OPIc에서는 단계 표시의 2단계를 '카테고리' 대신 '시험 세트'로 보여 준다 (튜토리얼·실전 공통)
+- [Feat] lib/opicExamSet.ts · components/TutorialTab.tsx · components/ExamTab.tsx · App.tsx — 다이얼로그·실전 문제 출제를 배경 설문 기반 재출제로 바꿨다: 시작할 때마다 최신 배경 설문을 다시 읽어 새 시험 세트를 출제하고, 저장해 둔 지난 세트나 다른 메뉴에서 설문을 바꾸기 전 세트를 이어 쓰지 않는다. 설문 서명은 키·선택 순서를 정렬해 비교한다
+- [Infra] 버전 v3.6.16 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.15 — 2026-12-28
 
 **🎯 OPIc 시험 세트 개편 · 실전 시간 카운팅**

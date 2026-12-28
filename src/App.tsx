@@ -42,7 +42,7 @@ import * as store from './lib/storage';
 import { tutorialProgress } from './lib/tutorialProgress';
 import * as ai from './lib/aiReview';
 import { loadOpicSurvey } from './lib/opicSurvey';
-import { buildOpicExamSet, loadOpicExamSet, saveOpicExamSet, type OpicExamItem } from './lib/opicExamSet';
+import { buildOpicExamSet, saveOpicExamSet, type OpicExamItem } from './lib/opicExamSet';
 import * as theme from './lib/theme';
 import type { AiState } from './components/PracticeStage';
 import { speakText, type SpeakOptions } from './lib/tts';
@@ -754,12 +754,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  /** 실전 OPIc 시험 세트 시작 — 설문이 없으면 false (화면이 설문을 연다) */
-  const startOpicExam = (regen = false): boolean => {
+  /** 실전 OPIc 시험 세트 시작 — 설문이 없으면 false (화면이 설문을 연다).
+      v3.6.16 — 시작할 때마다 최신 배경 설문을 기준으로 문제를 다시 출제한다
+      (진행 중이던 세트나 저장해 둔 지난 세트를 이어 쓰지 않는다) */
+  const startOpicExam = (): boolean => {
     const survey = loadOpicSurvey();
     if (!survey) return false;
-    const items = !regen && opicExam ? opicExam.items : loadOpicExamSet(survey) && !regen ? loadOpicExamSet(survey)! : buildOpicExamSet(survey);
-    if (regen || !loadOpicExamSet(survey)) saveOpicExamSet(survey, items);
+    const items = buildOpicExamSet(survey);
+    saveOpicExamSet(survey, items);
     const now = Date.now();
     setOpicExam({ items, idx: 0, startedAt: now, questionAt: now });
     setExamAnswer('');
@@ -1075,7 +1077,7 @@ export default function App() {
                 setExamAi({ status: 'idle' });
               }}
               onNext={nextExamQuestion}
-              onChangeQuestion={st.examMode === 'opic' && opicExam ? () => startOpicExam(true) : nextExamQuestion}
+              onChangeQuestion={st.examMode === 'opic' && opicExam ? () => startOpicExam() : nextExamQuestion}
               questionCount={st.examMode === 'opic' && opicExam ? opicExam.items.length : examBank.length}
               opicExam={
                 st.examMode === 'opic' && opicExam

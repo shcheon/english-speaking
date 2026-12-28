@@ -208,6 +208,10 @@ export default function TutorialTab({
   /* v3.6.15 — OPIc 시험 세트: 설문 기반 순차 출제 (질문 유형·상황 선택 제거) */
   const [examSet, setExamSet] = useState<OpicExamItem[] | null>(() => loadOpicExamSet(loadOpicSurvey()));
   const [examActive, setExamActive] = useState(false);
+  /* v3.6.16 — 실전 메뉴에서 설문을 바꿨을 수 있어 OPIc 화면에 들어올 때마다 최신 설문을 다시 읽는다 */
+  useEffect(() => {
+    if (mode === 'opic' && step === 2) setSurvey(loadOpicSurvey());
+  }, [mode, step]);
   /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
   const [addCatId, setAddCatId] = useState('');
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
@@ -272,17 +276,20 @@ export default function TutorialTab({
   };
 
   /**
-   * OPIc 시험 세트 시작 (v3.6.15) — 설문이 없으면 설문부터, 있으면 새 세트를 뽑아 다이얼로그로.
-   * regen 이면 주제·돌발·롤플레이를 다시 무작위로 뽑는다.
+   * OPIc 시험 세트 시작 (v3.6.15 · v3.6.16) — 설문이 없으면 설문부터.
+   * 시작할 때마다 최신 배경 설문을 기준으로 다이얼로그를 다시 출제한다
+   * (저장해 둔 지난 세트나 다른 메뉴에서 바꾼 설문 이전 세트를 이어 쓰지 않는다).
    */
-  const startExamSet = (regen = false) => {
-    if (!survey) {
+  const startExamSet = () => {
+    const latest = loadOpicSurvey();
+    setSurvey(latest);
+    if (!latest) {
       setSurveyOpen(true);
       return;
     }
     stopPlay();
-    const items = !regen && examSet ? examSet : buildOpicExamSet(survey);
-    if (regen || !examSet) saveOpicExamSet(survey, items);
+    const items = buildOpicExamSet(latest);
+    saveOpicExamSet(latest, items);
     setExamSet(items);
     setExamActive(true);
     /* 학습 완료 기록은 기존 OPIc 레슨 자리에 남긴다 */
@@ -441,7 +448,7 @@ export default function TutorialTab({
     stopPlay();
     /* OPIc 시험 세트에서는 🔄 가 새 세트 다시 뽑기 */
     if (mode === 'opic' && examActive) {
-      startExamSet(true);
+      startExamSet();
       return;
     }
     const next = pickRandomLesson(mode, 'all', lessonId);
@@ -463,7 +470,7 @@ export default function TutorialTab({
     stopPlay();
     /* OPIc 카테고리에서 다음 단계 = 시험 세트 시작 */
     if (mode === 'opic' && step === 2 && !examActive) {
-      startExamSet(false);
+      startExamSet();
       return;
     }
     onStep(Math.min(4, step + 1));
@@ -805,7 +812,9 @@ export default function TutorialTab({
     <section id="tab-course">
       {/* ---------- 스텝퍼 ---------- */}
       <ol className="stepper" aria-label="학습 단계">
-        {STEP_LABELS.map((label, i) => {
+        {STEP_LABELS.map((rawLabel, i) => {
+          /* v3.6.16 — OPIc은 카테고리 선택이 없어 2단계를 '시험 세트'로 부른다 */
+          const label = mode === 'opic' && i === 1 ? '시험 세트' : rawLabel;
           const n = i + 1;
           const state = n === step ? ' is-now' : n < step ? ' is-done' : '';
           return (
@@ -947,7 +956,7 @@ export default function TutorialTab({
           <div className="opic-set-box">
             <p className="opic-set-lead">
               {survey
-                ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 자기소개부터 비교·이슈까지 실제 시험 순서대로 나와요. 주제는 설문에서 고른 항목 중에서 무작위로 뽑혀요.`
+                ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 자기소개부터 비교·이슈까지 실제 시험 순서대로 나와요. 주제는 설문에서 고른 항목 중에서 무작위로 뽑히고, 시작할 때마다 배경 설문을 기준으로 다시 출제돼요.`
                 : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
             </p>
             <ol className="opic-set-seq" aria-label="출제 순서">
@@ -958,37 +967,15 @@ export default function TutorialTab({
               <li>Q11~13 롤플레이 (질문하기·문제 해결·관련 경험)</li>
               {survey && Number((survey.difficulty || ['5'])[0]) > 2 ? <li>Q14 비교·변화 · Q15 사회 이슈</li> : null}
             </ol>
-            {examSet ? (
-              <p className="opic-set-topics">
-                이번 세트 주제 · {[...new Set(examSet.map((item) => item.topic))].join(' · ')}
-              </p>
-            ) : null}
             <div className="opic-set-acts">
-              <button className="btn primary" type="button" onClick={() => startExamSet(false)}>
-                {survey ? (examSet ? '시험 세트 이어서 보기' : '시험 세트 시작하기') : '설문 먼저 하기'}
+              <button className="btn primary" type="button" onClick={() => startExamSet()}>
+                {survey ? '배경 설문으로 시험 세트 시작하기' : '설문 먼저 하기'}
               </button>
-              {survey && examSet ? (
-                <button className="btn soft" type="button" onClick={() => startExamSet(true)}>
-                  새 세트 다시 뽑기
-                </button>
-              ) : null}
             </div>
           </div>
 
-          {ownCats.length ? (
-            <>
-              <h3 className="cat-group-h">내 다이얼로그 · 공유된 다이얼로그</h3>
-              <div className="cat-grid">{ownCats.map(catCard)}</div>
-            </>
-          ) : null}
-
-          {sharedNote ? (
-            <p className="my-song-shared-note" role="status">
-              {sharedNote}
-            </p>
-          ) : null}
-
-          {fabMenu}
+          {/* v3.6.16 — OPIc은 카테고리 선택 항목(내 다이얼로그 목록·+ 추가 메뉴)을 두지 않는다.
+              설문과 시험 세트 시작만 남긴다 (기존 내 다이얼로그 데이터는 지우지 않는다) */}
         </div>
       )}
 
@@ -1189,7 +1176,7 @@ export default function TutorialTab({
                   : '연습을 끝까지 마쳤어요.'}
               </p>
               {mode === 'opic' && examActive ? (
-                <button className="btn primary full practice-next" type="button" onClick={() => startExamSet(true)}>
+                <button className="btn primary full practice-next" type="button" onClick={() => startExamSet()}>
                   새 시험 세트 다시 뽑기 →
                 </button>
               ) : nextUp ? (

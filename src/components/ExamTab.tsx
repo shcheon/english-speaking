@@ -43,7 +43,7 @@ interface ExamTabProps {
   /** 실전 OPIc 시험 세트 진행 상태 (v3.6.15) — 시간 카운팅 기준 시각 포함 */
   opicExam: { no: number; total: number; type: string; topic: string; startedAt: number; questionAt: number } | null;
   /** 시험 세트 시작 — 설문이 없으면 false */
-  onStartOpicExam: (regen?: boolean) => boolean;
+  onStartOpicExam: () => boolean;
   onOpicSurveySaved: () => void;
 }
 
@@ -104,6 +104,10 @@ export default function ExamTab({
           : categoriesForMode(mode);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [survey, setSurvey] = useState<OpicSurveyAnswers | null>(() => loadOpicSurvey());
+  /* v3.6.16 — 튜토리얼에서 설문을 바꿨을 수 있어 OPIc 화면에 들어올 때마다 최신 설문을 다시 읽는다 */
+  useEffect(() => {
+    if (mode === 'opic' && step === 2) setSurvey(loadOpicSurvey());
+  }, [mode, step]);
   const heading =
     mode === 'feel'
       ? '어떤 느낌 흐름으로 연습할까요?'
@@ -116,7 +120,9 @@ export default function ExamTab({
   return (
     <section id="tab-exam">
       <ol className="stepper" aria-label="실전 단계">
-        {STEP_LABELS.map((label, i) => {
+        {STEP_LABELS.map((rawLabel, i) => {
+          /* v3.6.16 — OPIc은 카테고리 선택이 없어 2단계를 '시험 세트'로 부른다 */
+          const label = mode === 'opic' && i === 1 ? '시험 세트' : rawLabel;
           const n = i + 1;
           const state = n === step ? ' is-now' : n < step ? ' is-done' : '';
           return (
@@ -177,7 +183,7 @@ export default function ExamTab({
             <div className="opic-set-box">
               <p className="opic-set-lead">
                 {survey
-                  ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 배경 설문에 맞춰 실제 시험 순서대로 출제돼요. 전체 40분 카운팅과 문항별 시간이 함께 표시돼요.`
+                  ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 배경 설문에 맞춰 실제 시험 순서대로 출제되고, 시작할 때마다 배경 설문을 기준으로 다시 출제돼요. 전체 40분 카운팅과 문항별 시간이 함께 표시돼요.`
                   : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
               </p>
               <ol className="opic-set-seq" aria-label="출제 순서">
@@ -193,16 +199,11 @@ export default function ExamTab({
                   className="btn primary"
                   type="button"
                   onClick={() => {
-                    if (!onStartOpicExam(false)) setSurveyOpen(true);
+                    if (!onStartOpicExam()) setSurveyOpen(true);
                   }}
                 >
-                  {survey ? '시험 세트 시작하기' : '설문 먼저 하기'}
+                  {survey ? '배경 설문으로 시험 세트 시작하기' : '설문 먼저 하기'}
                 </button>
-                {survey ? (
-                  <button className="btn soft" type="button" onClick={() => onStartOpicExam(true)}>
-                    새 세트 다시 뽑기
-                  </button>
-                ) : null}
               </div>
             </div>
           ) : (
@@ -303,7 +304,7 @@ export default function ExamTab({
             type="button"
             onClick={() => {
               if (mode === 'opic' && step === 2) {
-                if (!onStartOpicExam(false)) setSurveyOpen(true);
+                if (!onStartOpicExam()) setSurveyOpen(true);
                 return;
               }
               onStep(step + 1);
