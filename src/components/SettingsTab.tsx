@@ -2,15 +2,16 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { APP_VERSION } from '../lib/version';
 import { IconCheck, IconChevron, IconClose, IconEye, IconEyeOff } from './Icons';
 import {
+  AI_PROVIDERS,
   API_KEY_URL,
-  clearApiKey,
   fetchModels,
-  getApiKey,
-  getModel,
   knownModels,
   modelNote,
-  setApiKey,
-  setModel,
+  providerLabel,
+  readAiSettings,
+  saveAiSettings,
+  type AiProvider,
+  type AiSettings,
   type GeminiModel,
 } from '../lib/aiReview';
 import { resetSolved } from '../lib/storage';
@@ -217,210 +218,197 @@ function ShareRow({
   );
 }
 
-/** AI 검토 연결 — Gemini API 키·모델을 이 기기에만 저장한다. 설정 화면에는 줄 하나만 두고 입력은 팝업 안에서. */
+/** AI 연결 — 리치봉봉처럼 Codex·Claude·Gemini 중 쓸 AI를 고르고 그 키·모델만 넣는다. 키는 이 기기에만 저장. */
 function AiRow() {
-  const [savedKey, setSavedKey] = useState(() => getApiKey());
-  const [key, setKey] = useState('');
-  const [show, setShow] = useState(false);
+  const uid = useId();
+  const [saved, setSaved] = useState<AiSettings>(() => readAiSettings());
+  const [provider, setProvider] = useState<AiProvider>(saved.provider);
+  const [models, setModels] = useState<Record<AiProvider, string>>(saved.models);
+  const [inputs, setInputs] = useState<Record<AiProvider, string>>({ codex: '', claude: '', gemini: '' });
+  const [show, setShow] = useState<Record<AiProvider, boolean>>({ codex: false, claude: false, gemini: false });
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [tipOpen, setTipOpen] = useState(false);
-  const [keySaved, setKeySaved] = useState(false);
-  const [model, setModelId] = useState(() => getModel());
-  const [models, setModels] = useState<GeminiModel[]>(() => knownModels());
+  const [note, setNote] = useState<string | null>(null);
+  const [geminiModels, setGeminiModels] = useState<GeminiModel[]>(() => knownModels());
   const [modelBusy, setModelBusy] = useState(false);
-  const [modelNoteMsg, setModelNoteMsg] = useState<string | null>(null);
-  const [modelErr, setModelErr] = useState<string | null>(null);
-  const connected = savedKey.length > 0;
+  const connected = saved.keys[saved.provider].length > 0;
 
-  const loadModels = async (value: string) => {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      setModelErr('⚙️ 먼저 API 키를 넣어 주세요.');
-      return;
-    }
+  const openModal = () => {
+    const current = readAiSettings();
+    setSaved(current);
+    setProvider(current.provider);
+    setModels(current.models);
+    setInputs({ codex: '', claude: '', gemini: '' });
+    setShow({ codex: false, claude: false, gemini: false });
+    setNote(null);
+    setGeminiModels(knownModels());
+    setOpen(true);
+  };
+  const closeModal = () => {
+    setOpen(false);
+    setInputs({ codex: '', claude: '', gemini: '' });
+    setNote(null);
+  };
+  const persist = (next: AiSettings) => {
+    saveAiSettings(next);
+    setSaved(next);
+    setNote('이 기기에 저장했어요.');
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const keys = { ...saved.keys };
+    (Object.keys(inputs) as AiProvider[]).forEach((item) => {
+      const trimmed = inputs[item].trim();
+      if (trimmed) keys[item] = trimmed;
+    });
+    persist({ provider, keys, models });
+    setInputs({ codex: '', claude: '', gemini: '' });
+    if (provider === 'gemini' && keys.gemini) void loadGeminiModels(keys.gemini);
+  };
+  const clearKey = (item: AiProvider) => {
+    persist({ provider, models, keys: { ...saved.keys, [item]: '' } });
+  };
+  const loadGeminiModels = async (value: string) => {
+    if (!value.trim()) { setNote('먼저 Gemini API 키를 넣어 주세요.'); return; }
     setModelBusy(true);
-    setModelErr(null);
-    setModelNoteMsg(null);
     try {
-      const list = await fetchModels(trimmed);
-      setModels(knownModels());
-      setModelNoteMsg(`이 키로 쓸 수 있는 모델 ${list.length}개를 불러왔어요.`);
-      if (list.length && !list.some((item) => item.id === model)) {
-        setModelId(list[0].id);
-        setModel(list[0].id);
+      const list = await fetchModels(value.trim());
+      setGeminiModels(knownModels());
+      setNote(`이 키로 쓸 수 있는 모델 ${list.length}개를 불러왔어요.`);
+      if (list.length && !list.some((item) => item.id === models.gemini)) {
+        setModels((current) => ({ ...current, gemini: list[0].id }));
       }
     } catch (thrown) {
-      setModelErr(thrown instanceof Error ? thrown.message : '모델 목록을 불러오지 못했어요.');
+      setNote(thrown instanceof Error ? thrown.message : '모델 목록을 불러오지 못했어요.');
     } finally {
       setModelBusy(false);
     }
   };
 
-  const openModal = () => {
-    setKey('');
-    setShow(false);
-    setError(null);
-    setKeySaved(false);
-    setTipOpen(false);
-    setModelId(getModel());
-    setModels(knownModels());
-    setOpen(true);
-  };
-
-  const save = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setApiKey(key);
-    setSavedKey(key);
-    setKeySaved(true);
-    setError(null);
-    void loadModels(key);
-  };
-
-  const clear = () => {
-    clearApiKey();
-    setKey('');
-    setSavedKey('');
-    setKeySaved(false);
-    setModelNoteMsg(null);
-    setModelErr(null);
-  };
-
   return (
     <>
-      <button className="set-row" type="button" aria-haspopup="dialog" aria-label="AI 검토 연결" onClick={openModal}>
-        <span className="set-row-name">AI 검토 연결</span>
-        <span className={connected ? 'set-badge is-on' : 'set-badge'}>{connected ? '연결됨' : '미연결'}</span>
+      <button className="set-row" type="button" aria-haspopup="dialog" aria-label="AI 연결" onClick={openModal}>
+        <span className="set-row-name">AI 연결</span>
+        <span className={connected ? 'set-badge is-on' : 'set-badge'}>
+          {connected ? `${providerLabel(saved.provider)} 연결됨` : '미연결'}
+        </span>
         <span className="chev" aria-hidden="true">
           <IconChevron />
         </span>
       </button>
 
       {open ? (
-        <SettingsDialog title="AI 검토 연결" onClose={() => setOpen(false)}>
-          <form className="set-form" noValidate onSubmit={save}>
-            <p className="set-note">
-              Gemini API 키를 연결하면 실전에서 <b>✨ AI에게 검토 받기</b>를 쓸 수 있어요. 키는 이 기기에만 저장돼요.{' '}
-              <button
-                className="set-tip-btn"
-                type="button"
-                aria-expanded={tipOpen}
-                onClick={() => setTipOpen((current) => !current)}
-              >
-                연결 방법
-              </button>
-            </p>
-            {tipOpen ? (
-              <div className="set-tip" role="note" aria-label="Gemini API 연결 방법">
-                <ol>
-                  <li>
-                    <a href={API_KEY_URL} target="_blank" rel="noreferrer">
-                      Google AI Studio
-                    </a>
-                    에 구글 계정으로 로그인해요.
-                  </li>
-                  <li>API 키 만들기(Create API key)를 눌러 키를 발급받아요.</li>
-                  <li>발급된 키를 복사해서 아래 칸에 붙여넣고 저장을 눌러요.</li>
-                </ol>
-                <p>카드 등록 없이 무료 한도로 써요. 키는 다른 사람과 공유하지 마세요.</p>
-              </div>
-            ) : null}
-            {connected ? (
-              <p className="set-note" role="status">
-                연결된 키: ••••{savedKey.slice(-4)} · 🟢 연결됨
-              </p>
-            ) : (
-              <p className="set-note" role="status">
-                ⚪ 아직 키가 없어요 — 연결 방법에서 무료로 발급받으세요.
-              </p>
-            )}
-
-            <label className="set-label" htmlFor="gemModel">
-              AI 모델
+        <SettingsDialog title="AI 연결" onClose={closeModal}>
+          <form className="set-form" noValidate onSubmit={submit}>
+            <p className="set-note">키를 연결하면 실전에서 ✨ AI에게 검토 받기를 쓸 수 있어요. 키는 이 기기에만 저장돼요.</p>
+            <label className="set-label" htmlFor={`${uid}-ai-provider`}>
+              사용할 AI
             </label>
             <select
-              id="gemModel"
+              id={`${uid}-ai-provider`}
               className="set-input set-select"
-              value={model}
-              onChange={(event) => {
-                setModelId(event.target.value);
-                setModel(event.target.value);
-              }}
+              value={provider}
+              onChange={(event) => setProvider(event.target.value as AiProvider)}
             >
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label} — {m.note}
+              {AI_PROVIDERS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                  {saved.keys[item.id] ? ' (연결됨)' : ''}
                 </option>
               ))}
             </select>
-            <div className="ai-key-acts">
-              <button
-                className="set-btn"
-                type="button"
-                disabled={modelBusy}
-                onClick={() => void loadModels(key || savedKey)}
-              >
-                {modelBusy ? '불러오는 중…' : '모델 불러오기'}
-              </button>
-            </div>
-
-            <label className="set-label" htmlFor="gemKey">
-              Gemini API 키
-            </label>
-            <div className="set-field">
-              <input
-                id="gemKey"
-                className="set-input"
-                type={show ? 'text' : 'password'}
-                inputMode="text"
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder={connected ? '새 키로 바꾸려면 입력' : 'AIza... 로 시작하는 Gemini API 키'}
-                value={key}
-                onChange={(event) => {
-                  setKey(event.target.value);
-                  setError(null);
-                  setKeySaved(false);
-                }}
-              />
-              <button
-                className="set-eye"
-                type="button"
-                aria-label={show ? 'API 키 숨기기' : 'API 키 보기'}
-                aria-pressed={show}
-                onClick={() => setShow((current) => !current)}
-              >
-                {show ? <IconEyeOff className="set-eye-svg" /> : <IconEye className="set-eye-svg" />}
-              </button>
-            </div>
-            {error ? (
-              <p className="set-note is-warn" role="alert">
-                {error}
-              </p>
-            ) : null}
-            {modelNoteMsg ? (
+            {/* 사용할 AI를 먼저 고르면 그 AI의 키·모델 칸만 보인다 */}
+            {AI_PROVIDERS.filter((item) => item.id === provider).map((item) => (
+              <div key={item.id}>
+                <label className="set-label" htmlFor={`${uid}-${item.id}-key`}>
+                  {item.keyLabel}
+                  {saved.keys[item.id] ? ` · 연결된 키 ••••${saved.keys[item.id].slice(-4)}` : ''}
+                </label>
+                <div className="set-field">
+                  <input
+                    id={`${uid}-${item.id}-key`}
+                    className="set-input"
+                    type={show[item.id] ? 'text' : 'password'}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="none"
+                    spellCheck={false}
+                    placeholder={saved.keys[item.id] ? '새 키로 바꾸려면 입력' : 'API 키 붙여넣기'}
+                    value={inputs[item.id]}
+                    onChange={(event) => setInputs((current) => ({ ...current, [item.id]: event.target.value }))}
+                  />
+                  <button
+                    className="set-eye"
+                    type="button"
+                    aria-label={show[item.id] ? 'API 키 숨기기' : 'API 키 보기'}
+                    aria-pressed={show[item.id]}
+                    onClick={() => setShow((current) => ({ ...current, [item.id]: !current[item.id] }))}
+                  >
+                    {show[item.id] ? <IconEyeOff className="set-eye-svg" /> : <IconEye className="set-eye-svg" />}
+                  </button>
+                </div>
+                <label className="set-label" htmlFor={`${uid}-${item.id}-model`}>
+                  {item.label} 모델
+                </label>
+                {item.id === 'gemini' ? (
+                  <>
+                    <select
+                      id={`${uid}-${item.id}-model`}
+                      className="set-input set-select"
+                      value={geminiModels.some((option) => option.id === models.gemini) ? models.gemini : geminiModels[0]?.id}
+                      onChange={(event) => setModels((current) => ({ ...current, gemini: event.target.value }))}
+                    >
+                      {geminiModels.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.label} — {m.note}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="ai-key-acts">
+                      <button
+                        className="set-btn"
+                        type="button"
+                        disabled={modelBusy}
+                        onClick={() => void loadGeminiModels(inputs.gemini || saved.keys.gemini)}
+                      >
+                        {modelBusy ? '불러오는 중…' : '모델 불러오기'}
+                      </button>
+                    </div>
+                    <p className="set-note">
+                      키 발급: <a href={API_KEY_URL} target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> — 카드 등록 없이 무료
+                      한도로 써요.{modelNote(models.gemini) ? ` (${modelNote(models.gemini)})` : ''}
+                    </p>
+                  </>
+                ) : (
+                  <input
+                    id={`${uid}-${item.id}-model`}
+                    className="set-input"
+                    type="text"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="none"
+                    spellCheck={false}
+                    value={models[item.id]}
+                    onChange={(event) => setModels((current) => ({ ...current, [item.id]: event.target.value }))}
+                  />
+                )}
+                {saved.keys[item.id] ? (
+                  <button className="set-btn is-danger" type="button" onClick={() => clearKey(item.id)}>
+                    {item.label} 연결 해제
+                  </button>
+                ) : null}
+              </div>
+            ))}
+            {note ? (
               <p className="set-note" role="status">
-                {modelNoteMsg}
-                {modelNote(model) ? ` (${modelNote(model)})` : ''}
+                {note}
               </p>
             ) : null}
-            {modelErr ? (
-              <p className="set-note is-warn" role="alert">
-                ⚠️ {modelErr}
-              </p>
-            ) : null}
-            <p className="set-note">
-              키 발급: <a href={API_KEY_URL} target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> — 카드 등록 없이 무료
-              한도로 써요. 고른 모델을 이 키로 쓸 수 없으면 다른 모델로 자동으로 다시 시도해요.
-            </p>
             <div className="set-actions">
-              <button className="set-btn is-danger" type="button" onClick={clear} disabled={!connected && !key}>
-                지우기
+              <button className="set-btn" type="button" onClick={closeModal}>
+                닫기
               </button>
               <button className="set-btn is-primary" type="submit">
-                {keySaved ? '저장했어요 ✓' : '저장'}
+                저장하기
               </button>
             </div>
           </form>
@@ -573,7 +561,7 @@ function ContentRow({ content, onReloadContent }: { content: ContentState; onRel
 /**
  * 설정 — 리치봉봉(couples_budget v1.19.98) SettingsView 와 같은 배치.
  * 맨 위: 내 계정(이름·이메일·로그아웃). 그 아래: 누르면 팝업이 열리는 설정 줄
- * (내 기록 공유 · 화면 모드 · AI 검토 연결 · 학습 기록 · 영어 음성 · 학습 콘텐츠),
+ * (내 기록 공유 · 화면 모드 · AI 연결 · 학습 기록 · 영어 음성 · 학습 콘텐츠),
  * 맨 아래: 서비스 소개 · 변경이력.
  */
 export default function SettingsTab({

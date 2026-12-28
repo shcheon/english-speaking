@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.6 — 2026-12-28
+
+**🤖 설정 AI 연결 (리치봉봉 방식)**
+
+- [UI] components/SettingsTab.tsx — 설정의 AI 검토 연결을 리치봉봉처럼 AI 연결로 바꿨다. 사용할 AI(Codex·Claude·Gemini)를 먼저 고르면 그 AI의 키·모델 칸만 보이고, 배지에 연결된 AI 이름이 뜬다. Gemini 모델 불러오기는 그대로다
+- [Feat] lib/aiReview.ts · App.tsx — AI 검토가 고른 AI로 호출된다. 기존 Gemini 키·모델은 그대로 유지되고, 키는 이 기기에만 저장된다
+- [Infra] 버전 v3.6.6 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.5 — 2026-12-28
 
 **🏷️ 유형 목록 안내 문구 제거**

@@ -1,10 +1,10 @@
 import type { AiReview } from './types';
 
-/* ==================== AI 검토 — Google Gemini 무료 API ====================
-   실전에서 낸 답변을 질문·모범 답안과 함께 제미나이에 보내
+/* ==================== AI 검토 — Codex·Claude·Gemini (리치봉봉 AI 연결 방식) ====================
+   실전에서 낸 답변을 질문·모범 답안과 함께 고른 AI에 보내
    **잘한 점 / 못한 점 / 보완점 / 자연스러운 수정 문장** 을 한국어 JSON 으로 받는다.
 
-   · 키와 모델은 **이 기기의 localStorage(eng_gemini_key · eng_gemini_model)** 에만 둔다.
+   · 키와 모델은 **이 기기의 localStorage** 에만 둔다 (Gemini는 기존 eng_gemini_key · eng_gemini_model 그대로).
      계정(es_user_progress)·공유 표·git 어디에도 올리지 않는다 (exportProgress 목록에 없다).
    · 키가 없으면 호출하지 않고, 화면은 ⚙️ 설정 안내로 끝난다.
    · v3.4.1 — ① 키로 실제 쓸 수 있는 모델 목록을 받아오고(ListModels),
@@ -49,6 +49,83 @@ const K_MODEL = 'eng_gemini_model';
 /** 키로 받아온 실제 모델 목록 (v3.4.1) */
 const K_MODELS = 'eng_gemini_models';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
+
+/* ---------- AI 연결 (리치봉봉과 같은 제공자 선택) ---------- */
+
+export type AiProvider = 'codex' | 'claude' | 'gemini';
+
+export const AI_PROVIDERS: { id: AiProvider; label: string; keyLabel: string }[] = [
+  { id: 'codex', label: 'Codex', keyLabel: 'Codex (OpenAI) API 키' },
+  { id: 'claude', label: 'Claude', keyLabel: 'Claude (Anthropic) API 키' },
+  { id: 'gemini', label: 'Gemini', keyLabel: 'Gemini API 키' },
+];
+
+export const providerLabel = (provider: AiProvider): string =>
+  AI_PROVIDERS.find((item) => item.id === provider)?.label ?? provider;
+
+export const DEFAULT_MODELS: Record<AiProvider, string> = {
+  codex: 'gpt-5-codex',
+  claude: 'claude-sonnet-4-5',
+  gemini: DEFAULT_MODEL,
+};
+
+const PROVIDER_KEY = 'eng_ai_provider';
+const KEY_STORE: Record<AiProvider, string> = {
+  codex: 'eng_codex_key',
+  claude: 'eng_claude_key',
+  gemini: K_KEY,
+};
+const MODEL_STORE: Record<AiProvider, string> = {
+  codex: 'eng_codex_model',
+  claude: 'eng_claude_model',
+  gemini: K_MODEL,
+};
+
+const readStore = (name: string): string => {
+  try { return (localStorage.getItem(name) || '').trim(); } catch { return ''; }
+};
+const writeStore = (name: string, value: string): void => {
+  try {
+    if (value.trim()) localStorage.setItem(name, value.trim());
+    else localStorage.removeItem(name);
+  } catch { /* 무시 */ }
+};
+
+export interface AiSettings {
+  provider: AiProvider;
+  keys: Record<AiProvider, string>;
+  models: Record<AiProvider, string>;
+}
+
+const isProvider = (v: string): v is AiProvider => v === 'codex' || v === 'claude' || v === 'gemini';
+
+export function readAiSettings(): AiSettings {
+  const saved = readStore(PROVIDER_KEY);
+  return {
+    /* 예전에 Gemini 키만 넣어 둔 기기는 Gemini를 쓰는 것으로 본다 */
+    provider: isProvider(saved) ? saved : 'gemini',
+    keys: { codex: readStore(KEY_STORE.codex), claude: readStore(KEY_STORE.claude), gemini: readStore(KEY_STORE.gemini) },
+    models: {
+      codex: readStore(MODEL_STORE.codex) || DEFAULT_MODELS.codex,
+      claude: readStore(MODEL_STORE.claude) || DEFAULT_MODELS.claude,
+      gemini: readStore(MODEL_STORE.gemini) || DEFAULT_MODELS.gemini,
+    },
+  };
+}
+
+export function saveAiSettings(settings: AiSettings): void {
+  writeStore(PROVIDER_KEY, settings.provider);
+  (Object.keys(KEY_STORE) as AiProvider[]).forEach((provider) => {
+    writeStore(KEY_STORE[provider], settings.keys[provider]);
+    writeStore(MODEL_STORE[provider], settings.models[provider] || DEFAULT_MODELS[provider]);
+  });
+}
+
+/** 지금 고른 AI의 키가 있는지 */
+export function hasAiKey(): boolean {
+  const settings = readAiSettings();
+  return settings.keys[settings.provider].length > 0;
+}
 
 /* ---------- 이 기기에만 두는 값 ---------- */
 
@@ -328,6 +405,61 @@ async function callModel(model: string, apiKey: string, input: AiReviewInput): P
   return review;
 }
 
+async function callCodex(model: string, apiKey: string, input: AiReviewInput): Promise<AiReview> {
+  const res = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model,
+      input: [{ role: 'user', content: [{ type: 'input_text', text: buildPrompt(input) }] }],
+      text: { format: { type: 'json_object' } },
+      max_output_tokens: 4096,
+    }),
+  });
+  const body = await res.text().catch(() => '');
+  if (!res.ok) throw new Error(providerFriendly(res.status, 'Codex', model) + providerDetail(body));
+  let json: { output_text?: string; output?: { content?: { text?: string }[] }[] } = {};
+  try { json = JSON.parse(body); } catch { /* 아래 빈 결과 처리 */ }
+  const text = (json.output_text ?? (json.output ?? []).flatMap((i) => i.content ?? []).map((c) => c.text ?? '').join('')).trim();
+  const review = parseReview(text, model);
+  if (!review.good.length && !review.weak.length && !review.fix.length) throw new Error('AI 가 검토 결과를 비워서 보냈어요. 다시 눌러 주세요.');
+  return review;
+}
+
+async function callClaude(model: string, apiKey: string, input: AiReviewInput): Promise<AiReview> {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({ model, max_tokens: 4096, messages: [{ role: 'user', content: buildPrompt(input) }] }),
+  });
+  const body = await res.text().catch(() => '');
+  if (!res.ok) throw new Error(providerFriendly(res.status, 'Claude', model) + providerDetail(body));
+  let json: { content?: { text?: string }[] } = {};
+  try { json = JSON.parse(body); } catch { /* 아래 빈 결과 처리 */ }
+  const text = (json.content ?? []).map((c) => c.text ?? '').join('').trim();
+  const review = parseReview(text, model);
+  if (!review.good.length && !review.weak.length && !review.fix.length) throw new Error('AI 가 검토 결과를 비워서 보냈어요. 다시 눌러 주세요.');
+  return review;
+}
+
+function providerFriendly(status: number, label: string, model: string): string {
+  if (status === 400 || status === 401 || status === 403) return `${label} API 키를 확인해 주세요. ⚙️ 설정 → AI 연결에서 다시 넣을 수 있어요.`;
+  if (status === 404) return `${model} 모델을 쓸 수 없어요. ⚙️ 설정 → AI 연결에서 다른 모델로 바꿔 주세요.`;
+  if (status === 429) return 'AI 사용 한도에 걸렸어요. 잠시 뒤에 다시 눌러 주세요.';
+  if (status >= 500) return `${label} 쪽이 잠시 응답하지 않아요. 조금 뒤에 다시 눌러 주세요.`;
+  return `AI 검토에 실패했어요 (${status}). 잠시 뒤에 다시 눌러 주세요.`;
+}
+
+function providerDetail(body: string): string {
+  const message = googleMessage(body);
+  return message ? ` (${message})` : '';
+}
+
 /** 이번 호출에 시도할 모델 순서 — 고른 모델 → 폴백 후보 → 키로 받아온 모델 */
 export function modelChain(chosen: string): string[] {
   const out: string[] = [];
@@ -348,15 +480,19 @@ export function modelChain(chosen: string): string[] {
  * · 400·403(키 문제) → 바로 안내 (키를 바꿔야 하므로 재시도 무의미)
  * 모두 실패하면 마지막 오류를 Google 메시지와 함께 던진다.
  */
-export async function requestAiReview(args: AiReviewInput & { apiKey: string; model?: string }): Promise<AiReview> {
-  const apiKey = String(args.apiKey || '').trim();
-  if (!apiKey) throw new Error('⚙️ 설정에서 무료 Gemini API 키를 먼저 넣어 주세요.');
-  const chosen = String(args.model || '').trim() || getModel() || DEFAULT_MODEL;
+export async function requestAiReview(args: AiReviewInput): Promise<AiReview> {
+  const settings = readAiSettings();
+  const provider = settings.provider;
+  const apiKey = settings.keys[provider].trim();
+  if (!apiKey) throw new Error(`⚙️ 설정 → AI 연결에서 ${providerLabel(provider)} API 키를 먼저 넣어 주세요.`);
+  const chosen = settings.models[provider].trim() || DEFAULT_MODELS[provider];
   const input: AiReviewInput = {
     question: args.question,
     modelAnswer: args.modelAnswer,
     userAnswer: args.userAnswer,
   };
+  if (provider === 'codex') return callCodex(chosen, apiKey, input);
+  if (provider === 'claude') return callClaude(chosen, apiKey, input);
   const chain = modelChain(chosen);
   let lastError: unknown = null;
   /** 404 가 아닌 오류(한도·서버)로 한 번 더 시도했는지 — 같은 오류를 계속 반복하지 않는다 */
@@ -383,7 +519,7 @@ export async function requestAiReview(args: AiReviewInput & { apiKey: string; mo
     const at = detail.indexOf(' (Google:');
     const google = at >= 0 ? detail.slice(at) : '';
     throw new Error(
-      '이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요. ⚙️ 설정에서 모델 불러오기를 눌러 쓸 수 있는 모델을 골라 주세요.' + google,
+      '이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요. ⚙️ 설정 → AI 연결에서 모델 불러오기를 눌러 쓸 수 있는 모델을 골라 주세요.' + google,
     );
   }
   throw lastError instanceof Error ? lastError : new Error('AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.');

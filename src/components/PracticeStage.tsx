@@ -32,7 +32,7 @@ interface PracticeStageProps {
   onChangeQuestion?: () => void;
   /** 남은 질문 수 — 버튼 옆 작은 글씨 (없으면 안 보인다) */
   questionCount?: number;
-  /** ✨ AI에게 검토 받기 — 실제 제미나이 호출 (v3.4.0) */
+  /** ✨ AI에게 검토 받기 — 실제 AI 호출 (v3.4.0) */
   ai: AiState;
   onAiReview: () => void;
   /** 키가 없을 때 '⚙️ 설정으로 이동' */
@@ -190,7 +190,7 @@ export default function PracticeStage({
 
           {ai.status === 'nokey' ? (
             <div className="ai-nokey">
-              <p className="ai-nokey-note">⚙️ 설정에서 무료 Gemini API 키를 넣으면 여기 바로 AI 검토 결과가 나와요.</p>
+              <p className="ai-nokey-note">⚙️ 설정 → AI 연결에서 API 키를 넣으면 여기 바로 AI 검토 결과가 나와요.</p>
               <div className="ai-nokey-acts">
                 <button className="btn primary" type="button" onClick={onOpenSettings}>
                   ⚙️ 설정으로 이동

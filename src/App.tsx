@@ -781,22 +781,19 @@ export default function App() {
   };
 
   /**
-   * ✨ AI에게 검토 받기 (v3.4.0) — 웹은 이 브라우저에서 제미나이를 직접 부른다.
+   * ✨ AI에게 검토 받기 (v3.4.0) — 웹은 이 브라우저에서 고른 AI(Codex·Claude·Gemini)를 직접 부른다.
    * 키가 없으면 호출하지 않고 설정 안내만 띄운다. 받은 결과는 그 기록에도 남긴다.
    */
   const runAiReview = async () => {
     const ctx = examAiCtx;
     if (!ctx) return;
-    const apiKey = ai.getApiKey();
-    if (!apiKey) {
+    if (!ai.hasAiKey()) {
       setExamAi({ status: 'nokey' });
       return;
     }
     setExamAi({ status: 'loading' });
     try {
       const review: AiReview = await ai.requestAiReview({
-        apiKey,
-        model: ai.getModel(),
         question: ctx.question,
         modelAnswer: ctx.modelAnswer,
         userAnswer: ctx.userAnswer,
