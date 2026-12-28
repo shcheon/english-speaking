@@ -19,7 +19,7 @@ interface HeaderProps {
 const VIEW_TEXT: Record<AppView, { title: string; sub: string }> = {
   dashboard: { title: '대시보드', sub: '오늘 현황 · 복습 알림 · 빠른 시작' },
   course: { title: '튜토리얼 학습', sub: '유형 → 카테고리 → 다이얼로그 → 연습 → 실전' },
-  study: { title: '단어 및 문장 학습', sub: '단어 · 문장 패턴 4지선다 — 맞힌 문제는 다시 나오지 않아요' },
+  study: { title: '표현학습', sub: '단어 · 문장 패턴 4지선다 — 맞힌 문제는 다시 나오지 않아요' },
   exam: { title: '실전 모드', sub: '상황을 고르면 질문이 나와요 · 제출하면 세 가지로 채점' },
   review: { title: '표현 복습', sub: '맞힌 문제를 마지막 학습일이 오래된 순서로 다시 풀기' },
   stats: { title: '기록', sub: '학습 진행율 · 맞힌 단어·패턴' },

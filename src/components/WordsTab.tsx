@@ -14,7 +14,6 @@ export default function WordsTab({ onSpeak }: WordsTabProps) {
 
   const pool = useMemo(() => wordQuestions(filter), [filter]);
   const engine = useQuiz(pool, filter);
-  const pct = Math.round((engine.solvedCount / Math.max(engine.total, 1)) * 100);
   const allDone = engine.total > 0 && engine.solvedCount === engine.total;
 
   return (
@@ -31,20 +30,6 @@ export default function WordsTab({ onSpeak }: WordsTabProps) {
         ))}
       </div>
 
-      <div className="card quiz-status">
-        <div className="prog-head">
-          <span>맞힌 단어 문제</span>
-          <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {engine.solvedCount}/{engine.total} ({pct}%)
-          </span>
-        </div>
-        <div className="prog-track">
-          <div className="prog-fill" style={{ width: pct + '%' }} />
-        </div>
-        <p className="quiz-status-note">
-          이번 판 정답 {engine.right} · 오답 {engine.wrong} · 한 번 맞힌 문제는 다시 나오지 않아요.
-        </p>
-      </div>
 
       {engine.q ? (
         <QuizCard

@@ -38,7 +38,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { view: 'dashboard', label: '대시보드', icon: <IconHome />, tone: 'is-dashboard' },
   { view: 'course', label: '튜토리얼 학습', icon: <IconChat />, tone: 'is-course' },
-  { view: 'study', label: '단어 및 문장 학습', icon: <IconBook />, tone: 'is-words' },
+  { view: 'study', label: '표현학습', icon: <IconBook />, tone: 'is-words' },
   { view: 'exam', label: '실전 모드', icon: <IconMic />, tone: 'is-exam' },
   { view: 'review', label: '표현 복습', icon: <IconRepeat />, tone: 'is-review' },
   { view: 'stats', label: '기록', icon: <IconChart />, tone: 'is-stats' },

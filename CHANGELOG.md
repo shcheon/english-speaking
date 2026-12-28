@@ -3,6 +3,15 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.27 — 2026-12-29
+
+**📖 표현학습 이름·진행 카드 제거**
+
+- [UI] components/SidePanel.tsx · Header.tsx · DashboardTab.tsx · StudyTab.tsx — ‘단어 및 문장 학습’ 메뉴 이름을 ‘표현학습’으로 바꿨다
+- [UI] components/WordsTab.tsx · PatternsTab.tsx — 맞힌 단어 문제·맞힌 문장 패턴 문제 카드를 없앴다. 필터 아래 퀴즈가 바로 나온다
+- [Docs] data/info.ts — 앱 소개·학습 방법 문구를 표현학습 이름으로 맞췄다
+- [Infra] 버전 v3.6.27 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.26 — 2026-12-29
 
 **📊 기록 실전 답변 개수·질문과 답변**

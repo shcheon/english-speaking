@@ -11,14 +11,14 @@ interface StudyTabProps {
 }
 
 /**
- * 단어 및 문장 학습 — 단어와 문장 패턴 메뉴를 하나로 합친 화면 (v3.6.23).
+ * 표현학습 — 단어와 문장 패턴 메뉴를 하나로 합친 화면 (v3.6.23).
  * 위 탭으로 단어 / 문장 패턴을 오가며, 각 퀴즈의 필터·진행율은 그대로다.
  */
 export default function StudyTab({ onSpeak, kind, onKind }: StudyTabProps) {
 
   return (
     <section id="tab-study">
-      <div className="seg-row" role="tablist" aria-label="단어 및 문장 학습">
+      <div className="seg-row" role="tablist" aria-label="표현학습">
         <button
           className={'seg-btn' + (kind === 'word' ? ' is-on' : '')}
           role="tab"

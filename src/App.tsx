@@ -78,7 +78,7 @@ function initialState(): AppState {
   const savedView = store.getSessionTab();
   return {
     // 앱을 열면 대시보드가 첫 화면 — 이번 판에서 다른 화면을 보고 있었으면 그 화면
-    // 단어·문장 패턴이 '단어 및 문장 학습'으로 합쳐지기 전(v3.6.23) 세션 값도 이어받는다
+    // 단어·문장 패턴이 '표현학습'으로 합쳐지기 전(v3.6.23) 세션 값도 이어받는다
     view:
       savedView === 'words' || savedView === 'patterns'
         ? 'study'
@@ -183,7 +183,7 @@ export default function App() {
   const [infoKind, setInfoKind] = useState<InfoTab | null>(null);
   /** 기록 화면이 처음 열릴 세그먼트 — 대시보드의 상대방 현황이 ‘다른 사람 기록’으로 바로 보낸다 */
   const [statsSeg, setStatsSeg] = useState<StatsSegment>('summary');
-  /** 단어 및 문장 학습에서 지금 보는 쪽 — 복습 화면의 '풀러 가기'도 이 값으로 맞춘다 */
+  /** 표현학습에서 지금 보는 쪽 — 복습 화면의 '풀러 가기'도 이 값으로 맞춘다 */
   const [studyKind, setStudyKind] = useState<StudyKind>('word');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   /** 사이드 패널에서 같은 메뉴를 다시 골라도 스크롤을 맨 위로 되돌리는 신호 (리치봉봉 v1.19.86) */

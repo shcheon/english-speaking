@@ -9,7 +9,7 @@ import type { AppView } from '../lib/types';
 interface DashboardTabProps {
   /** 구글 로그인한 사람 (없으면 다른 사람 현황 대신 로그인 안내) */
   user: CloudUser | null;
-  /** 빠른 시작 — 튜토리얼 학습 · 단어 및 문장 학습 · 실전 모드 */
+  /** 빠른 시작 — 튜토리얼 학습 · 표현학습 · 실전 모드 */
   onQuickStart: (view: AppView) => void;
   /** ‘표현 복습 바로 시작 →’ */
   onStartReview: () => void;
@@ -23,7 +23,7 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
   { view: 'course', ico: '🎓', title: '튜토리얼 학습', sub: '다이얼로그 → 연습 5문항' },
-  { view: 'study', ico: '📖', title: '단어 및 문장 학습', sub: '단어·문장 패턴 4지선다' },
+  { view: 'study', ico: '📖', title: '표현학습', sub: '단어·문장 패턴 4지선다' },
   { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },
 ];
 

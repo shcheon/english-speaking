@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.27',
+    date: '2026-12-29',
+    title: '📖 표현학습 이름·진행 카드 제거',
+    items: [
+      '[UI] components/SidePanel.tsx · Header.tsx · DashboardTab.tsx · StudyTab.tsx — ‘단어 및 문장 학습’ 메뉴 이름을 ‘표현학습’으로 바꿨다',
+      '[UI] components/WordsTab.tsx · PatternsTab.tsx — 맞힌 단어 문제·맞힌 문장 패턴 문제 카드를 없앴다. 필터 아래 퀴즈가 바로 나온다',
+      '[Docs] data/info.ts — 앱 소개·학습 방법 문구를 표현학습 이름으로 맞췄다',
+      '[Infra] 버전 v3.6.27 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.26',
     date: '2026-12-29',
     title: '📊 기록 실전 답변 개수·질문과 답변',
