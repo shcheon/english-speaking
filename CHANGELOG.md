@@ -3,6 +3,13 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.11 — 2026-12-28
+
+**➕ 추가 메뉴 닫기**
+
+- [Fix] components/TutorialTab.tsx — 카테고리 화면 + 상세 메뉴를 열어 둔 채 다른 단계·유형·카테고리로 옮기면 메뉴를 닫는다. 메뉴 밖을 누르거나 Esc 를 눌러도 닫힌다
+- [Infra] 버전 v3.6.11 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.10 — 2026-12-28
 
 **🔢 카테고리별 다이얼로그 수치**

@@ -179,6 +179,26 @@ export default function TutorialTab({
   const [addOpen, setAddOpen] = useState(false);
   /** + 를 눌렀을 때 뜨는 두 갈래 (새 카테고리 / 이 카테고리에 다이얼로그) — v3.3.0 */
   const [addMenu, setAddMenu] = useState(false);
+  /* v3.6.11 — 다른 단계·유형·카테고리로 옮기면 + 상세 메뉴를 닫는다 */
+  useEffect(() => {
+    setAddMenu(false);
+  }, [step, mode, catId, sitId]);
+  /* 메뉴 밖을 누르거나 Esc 를 누르면 닫는다 */
+  useEffect(() => {
+    if (!addMenu) return;
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.fab-menu, .fab-add')) setAddMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAddMenu(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [addMenu]);
   /** 새 카테고리 이름 팝업 */
   const [catOpen, setCatOpen] = useState(false);
   /** + → 'AI 자동생성' 팝업 (v3.6.7) */
