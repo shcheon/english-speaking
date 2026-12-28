@@ -79,7 +79,7 @@ export default function StatsTab({
   /* 맞힌 단어·문장 패턴은 상단 카드를 누르면 검색 되는 팝업으로 본다 (v3.6.17) */
   const [masterPopup, setMasterPopup] = useState<'word' | 'pattern' | null>(null);
   const [masterQuery, setMasterQuery] = useState('');
-  /* 카테고리별 다이얼로그는 유형별로 접었다 펼 수 있다 — 첫 유형만 기본으로 펼친다 */
+  /* 학습 진행율은 유형별로 접었다 펼 수 있다 — 생활영어 포함 전부 접힌 상태가 기본 */
   const [openCats, setOpenCats] = useState<Record<string, boolean>>({});
   /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
   const [, setContentRev] = useState(0);
@@ -116,11 +116,6 @@ export default function StatsTab({
 
   /* v3.6.8 — 카테고리마다 총 몇 개 다이얼로그가 있는지 */
   const catDialogues = categoryDialogueCounts();
-  const examByMode = new Map<string, number>();
-  examRecords.forEach((record) => {
-    const key = record.modeLabel || '기타';
-    examByMode.set(key, (examByMode.get(key) || 0) + 1);
-  });
 
   return (
     <section id="tab-stats">
@@ -206,12 +201,30 @@ export default function StatsTab({
           </div>
 
           <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>
-              카테고리별 다이얼로그{' '}
-              <span className="master-count">총 {catDialogues.total}개</span>
+            <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>
+              학습 진행율{' '}
+              <span className="master-count">
+                {catDialogues.done}/{catDialogues.total} (
+                {catDialogues.total ? Math.round((catDialogues.done / catDialogues.total) * 100) : 0}%)
+              </span>
             </h3>
-            {catDialogues.modes.map((mode, modeIndex) => {
-              const open = openCats[mode.id] ?? modeIndex === 0;
+            <p className="prog-note">
+              유형을 누르면 카테고리별 다이얼로그 진행율이 프로그레스바로 펼쳐져요. 푼 개수는 완료한
+              다이얼로그 수예요.
+            </p>
+            <div className="prog-total">
+              <div className="prog-track prog-track-lg">
+                <div
+                  className="prog-fill"
+                  style={{
+                    width: (catDialogues.total ? (catDialogues.done / catDialogues.total) * 100 : 0) + '%',
+                  }}
+                />
+              </div>
+            </div>
+            {catDialogues.modes.map((mode) => {
+              const open = openCats[mode.id] ?? false;
+              const modePct = mode.total ? Math.round((mode.done / mode.total) * 100) : 0;
               return (
                 <div key={mode.id} className="cat-count-group">
                   <button
@@ -224,77 +237,42 @@ export default function StatsTab({
                     <b>
                       {mode.icon} {mode.label}
                     </b>
-                    <span>{mode.total}개</span>
+                    <span>
+                      {mode.done}/{mode.total} ({modePct}%)
+                    </span>
                     <i className="cat-count-chev" aria-hidden="true">
                       {open ? '▲' : '▼'}
                     </i>
                   </button>
+                  <div className="prog-track" aria-hidden="true">
+                    <div className="prog-fill" style={{ width: modePct + '%' }} />
+                  </div>
                   {open ? (
-                    <ul className="mode-count-list">
-                      {mode.categories.map((cat) => (
-                        <li key={cat.id}>
-                          <b>
-                            {cat.icon} {cat.label}
-                            {cat.mine ? ' · 내 항목' : cat.shared ? ' · 공유' : ''}
-                          </b>
-                          <span>{cat.count}개</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="cat-prog-list">
+                      {mode.categories.map((cat) => {
+                        const pct = cat.count ? Math.round((cat.done / cat.count) * 100) : 0;
+                        return (
+                          <div key={cat.id} className="prog-row cat-prog-row">
+                            <div className="prog-head">
+                              <span>
+                                {cat.icon} {cat.label}
+                                {cat.mine ? ' · 내 항목' : cat.shared ? ' · 공유' : ''}
+                              </span>
+                              <span>
+                                {cat.done}/{cat.count} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="prog-track">
+                              <div className="prog-fill" style={{ width: pct + '%' }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   ) : null}
                 </div>
               );
             })}
-          </div>
-
-          <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>유형별 실전 기록</h3>
-            {examRecords.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                실전 모드에서 답변을 제출하면 유형별로 여기에 쌓여요.
-              </p>
-            ) : (
-              <ul className="mode-count-list">
-                {[...examByMode.entries()].map(([label, count]) => (
-                  <li key={label}>
-                    <b>{label}</b>
-                    <span>{count}건</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="card">
-            <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>
-              튜토리얼 학습 진행율{' '}
-              <span className="master-count">
-                {tut.done}/{tut.total} ({tut.pct}%)
-              </span>
-            </h3>
-            <p className="prog-note">
-              튜토리얼 학습에서 실전 답변까지 제출한 레슨이에요. 레슨 하나를 마치면 유형별 진행율이 1개씩 올라가요.
-            </p>
-            <div className="prog-total">
-              <div className="prog-track prog-track-lg">
-                <div className="prog-fill" style={{ width: tut.pct + '%' }} />
-              </div>
-            </div>
-            {tut.modes.map((mode) => (
-              <div key={mode.id} className="prog-row">
-                <div className="prog-head">
-                  <span>
-                    {mode.icon} {mode.label}
-                  </span>
-                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {mode.done}/{mode.total} ({mode.pct}%)
-                  </span>
-                </div>
-                <div className="prog-track">
-                  <div className="prog-fill" style={{ width: mode.pct + '%' }} />
-                </div>
-              </div>
-            ))}
           </div>
 
           <div className="card" style={{ textAlign: 'center' }}>

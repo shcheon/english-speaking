@@ -3,6 +3,16 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.19 — 2026-12-28
+
+**📊 기록 학습 진행율 카드 합치기**
+
+- [UI] components/StatsTab.tsx — 기록 요약의 '튜토리얼 학습 진행율'과 '카테고리별 다이얼로그' 카드를 '학습 진행율' 카드 하나로 합쳤다. 전체 진행 막대 아래 유형마다 푼/전체·%와 프로그레스바가 보이고, 유형을 펼치면 카테고리별 다이얼로그 진행율이 개별로 프로그레스바로 보인다
+- [UI] components/StatsTab.tsx — 생활영어 포함 모든 유형이 접힌 상태로 시작한다 (계속 열려 있던 첫 유형 기본 펼침 제거)
+- [UI] components/StatsTab.tsx — '유형별 실전 기록' 카드를 없앴다
+- [Feat] lib/dashboard.ts — categoryDialogueCounts가 카테고리·유형·전체 푼 다이얼로그 수도 함께 센다 (카테고리 화면 수치와 같은 기준)
+- [Infra] 버전 v3.6.19 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.18 — 2026-12-28
 
 **⚙️ 내 기록 공유 설정으로 이동**

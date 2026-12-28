@@ -14,7 +14,7 @@ import { examQuestionsFor } from '../data/exam-bank';
 import { categoriesForMode, lessonsForMode, TUTORIAL_MODES, type TutorialModeId } from '../data/tutorial';
 import { customVariantsFor, getSharedSongs, mySongsOf, sharedOf } from './customSongs';
 import { questionByQid } from './quiz';
-import { dayLabel, getStreak, loadExamLog, loadTutorialLog, solvedQuiz, todayKey } from './storage';
+import { dayLabel, getStreak, loadExamLog, loadTutorialLog, solvedQuiz, todayKey, tutDoneIds } from './storage';
 import { tutorialProgress } from './tutorialProgress';
 import { customModesFor } from './types';
 
@@ -229,6 +229,8 @@ export interface CategoryDialogueRow {
   icon: string;
   /** 이 카테고리에서 열 수 있는 다이얼로그 총 개수 */
   count: number;
+  /** 푼 다이얼로그 수 — 완료한 레슨의 세트 수 (카테고리 화면 수치와 같은 기준) */
+  done: number;
   mine: boolean;
   shared: boolean;
 }
@@ -239,25 +241,35 @@ export interface ModeCategoryDialogues {
   icon: string;
   /** 이 유형 전체 다이얼로그 수 */
   total: number;
+  /** 이 유형에서 푼 다이얼로그 수 */
+  done: number;
   categories: CategoryDialogueRow[];
 }
 
-export function categoryDialogueCounts(): { total: number; modes: ModeCategoryDialogues[] } {
+export function categoryDialogueCounts(): { total: number; done: number; modes: ModeCategoryDialogues[] } {
   let total = 0;
+  let doneTotal = 0;
+  const doneSet = new Set(tutDoneIds());
   const modes = TUTORIAL_MODES.map((mode) => {
     const lessons = lessonsForMode(mode.id);
     const categories = categoriesForMode(mode.id).map((cat) => {
-      let count = lessons
-        .filter((lesson) => lesson.catId === cat.id || lesson.id === cat.id)
+      const catLessons = lessons.filter((lesson) => lesson.catId === cat.id || lesson.id === cat.id);
+      let count = catLessons.reduce((n, lesson) => n + 1 + (lesson.variants ? lesson.variants.length : 0), 0);
+      let done = catLessons
+        .filter((lesson) => doneSet.has(lesson.id))
         .reduce((n, lesson) => n + 1 + (lesson.variants ? lesson.variants.length : 0), 0);
       if (!cat.mine && !cat.shared) {
-        count += customModesFor(mode.id).reduce((n, m) => n + customVariantsFor(m, cat.id).length, 0);
+        const extras = customModesFor(mode.id).flatMap((m) => customVariantsFor(m, cat.id));
+        count += extras.length;
+        done += extras.filter((set) => set.id && doneSet.has(set.id)).length;
       }
-      return { id: cat.id, label: cat.label, icon: cat.icon, count, mine: Boolean(cat.mine), shared: Boolean(cat.shared) };
+      return { id: cat.id, label: cat.label, icon: cat.icon, count, done, mine: Boolean(cat.mine), shared: Boolean(cat.shared) };
     });
     const modeTotal = categories.reduce((n, cat) => n + cat.count, 0);
+    const modeDone = categories.reduce((n, cat) => n + cat.done, 0);
     total += modeTotal;
-    return { id: mode.id, label: mode.label, icon: mode.icon, total: modeTotal, categories };
+    doneTotal += modeDone;
+    return { id: mode.id, label: mode.label, icon: mode.icon, total: modeTotal, done: modeDone, categories };
   });
-  return { total, modes };
+  return { total, done: doneTotal, modes };
 }

@@ -5401,3 +5401,11 @@ button.cat-count-head {
 .cat-count-head b { flex: 1; min-width: 0; }
 .cat-count-chev { flex: none; font-style: normal; font-size: 10px; color: var(--ink-muted); }
 .cat-count-head.is-open .cat-count-chev { color: var(--blue); }
+
+/* 기록 학습 진행율 — 유형을 펼치면 카테고리별 프로그레스바 (v3.6.19) */
+.cat-prog-list { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--border); }
+.cat-prog-row { margin-bottom: 10px; }
+.cat-prog-row:last-child { margin-bottom: 2px; }
+.cat-prog-row .prog-head { font-size: 12.5px; }
+.cat-prog-row .prog-head > span:last-child { font-size: 13px; }
+.cat-prog-row .prog-track { height: 8px; }
