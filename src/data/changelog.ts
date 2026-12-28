@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.4',
+    date: '2026-12-28',
+    title: '🏷️ 모드 탭 → 유형 · 카테고리 빈 안내·숫자 제거',
+    items: [
+      '[UI] components/TutorialTab.tsx · components/ExamTab.tsx — 튜토리얼 학습과 실전 모드의 첫 단계 탭 이름을 모드에서 유형으로 바꿨다 (유형 → 카테고리 → …)',
+      '[UI] components/Header.tsx · components/StatsTab.tsx · data/info.ts — 헤더 안내·빈 목록 안내·기록의 유형별 표기와 앱 소개 문구도 같은 이름으로 맞췄다. 실전 모드·화면 모드 이름은 그대로다',
+      '[UI] components/TutorialTab.tsx — 카테고리 화면의 "아직 이 유형의 다이얼로그가 없어요" 빈 안내와 상황 카드마다 붙던 완료/전체 숫자(0/1 같은 표시)를 없앴다. 다 마친 카드의 ✅ 표시는 그대로다',
+      '[Infra] 버전 v3.6.4 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.3',
     date: '2026-12-28',
     title: '🎓 튜토리얼 초급·중급·고급 · 다음 수업 바로가기 제거',

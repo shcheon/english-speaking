@@ -279,10 +279,10 @@ export default function StatsTab({
           </div>
 
           <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>모드별 실전 기록</h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>유형별 실전 기록</h3>
             {examRecords.length === 0 ? (
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                실전 모드에서 답변을 제출하면 모드별로 여기에 쌓여요.
+                실전 모드에서 답변을 제출하면 유형별로 여기에 쌓여요.
               </p>
             ) : (
               <ul className="mode-count-list">
@@ -307,7 +307,7 @@ export default function StatsTab({
               </span>
             </h3>
             <p className="prog-note">
-              튜토리얼 학습에서 실전 답변까지 제출한 레슨이에요. 레슨 하나를 마치면 모드별 진행율이 1개씩 올라가요.
+              튜토리얼 학습에서 실전 답변까지 제출한 레슨이에요. 레슨 하나를 마치면 유형별 진행율이 1개씩 올라가요.
             </p>
             <div className="prog-total">
               <div className="prog-track prog-track-lg">
@@ -364,7 +364,7 @@ export default function StatsTab({
         <div className="card">
           <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>튜토리얼 실전 답변 {tutorialRecords.length}건</h3>
           <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-            튜토리얼 5단계 실전에서 제출한 답변이에요. 질문 · 내 답변 · 모드/카테고리 · 날짜를 함께 보관해요.
+            튜토리얼 5단계 실전에서 제출한 답변이에요. 질문 · 내 답변 · 유형/카테고리 · 날짜를 함께 보관해요.
           </p>
           {tutorialRecords.length === 0 ? (
             <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>

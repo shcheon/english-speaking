@@ -40,7 +40,7 @@ import { pickRandomLesson } from '../lib/difficulty';
 
 /* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서)
    v3.6.0 — 실전을 빼고 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로. 학습 완료는 마지막 연습을 마치면 저장한다 */
-const STEP_LABELS = ['모드', '카테고리', '다이얼로그', '연습'];
+const STEP_LABELS = ['유형', '카테고리', '다이얼로그', '연습'];
 
 interface TutorialTabProps {
   mode: TutorialModeId | null;
@@ -79,61 +79,53 @@ interface TutorialTabProps {
   sharedNote: string | null;
 }
 
-/** 모드별 2단계 화면의 제목·설명·빈 목록 안내 */
-function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string; empty: string } {
+/** 유형별 2단계 화면의 제목·설명 */
+function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string } {
   if (mode === 'life') {
     return {
       title: '어떤 상황으로 연습할까요?',
       sub: '생활영어 — 공항·호텔·식당·길 찾기부터 감정·경험 이야기까지, 상황을 고르면 그 대화가 시작돼요.',
-      empty: '아직 이 모드의 다이얼로그가 없어요.',
     };
   }
   if (mode === 'feel') {
     return {
       title: '어떤 느낌 흐름으로 연습할까요?',
       sub: '감정 흐름 · 아쉬움 · 주제 전환 중 하나를 고르면 그 흐름의 대화가 시작돼요.',
-      empty: '아직 이 모드의 다이얼로그가 없어요.',
     };
   }
   if (mode === 'opic') {
     return {
       title: '질문 유형 × 상황',
       sub: 'OPIc IH 빈출 유형과 상황을 조합해 답변 구조를 잡아요.',
-      empty: '아직 이 모드의 다이얼로그가 없어요.',
     };
   }
   if (mode === 'song') {
     return {
       title: '어떤 곡으로 연습할까요?',
       sub: '곡을 고르면 파트별 가사를 한 줄씩 보며 표현을 익혀요. 내가 넣은 곡은 줄마다 한글 해석과 배울 점이 함께 붙어요.',
-      empty: '아직 이 모드의 노래가 없어요.',
     };
   }
   if (mode === 'movie') {
     return {
       title: '어떤 영화 장르로 연습할까요?',
       sub: '공항 재회 · 법정 추리 · 우주선 위기 · 카페 첫 만남 · 회사 발표 다섯 장면 중 하나를 고르면 대화가 시작돼요. 장면마다 다른 대화로 바꿔 볼 수 있어요.',
-      empty: '아직 영화 다이얼로그가 없어요. 오른쪽 아래 + 로 내 다이얼로그를 추가해 보세요.',
     };
   }
   if (mode === 'anime') {
     return {
       title: '어떤 애니메이션 장면으로 연습할까요?',
       sub: '마법 학교 입학 · 길드 모험 · 축제 불꽃놀이 · 비밀 아지트 · 스포츠 결승 다섯 장면 중 하나를 고르면 대화가 시작돼요.',
-      empty: '아직 애니메이션 다이얼로그가 없어요. 오른쪽 아래 + 로 내 다이얼로그를 추가해 보세요.',
     };
   }
   if (mode === 'fairytale') {
     return {
       title: '어떤 동화로 연습할까요?',
       sub: '토끼와 거북이 · 여우와 포도 · 미운 오리 새끼 · 벌거벗은 임금님 · 개미와 베짱이 · 사자와 생쥐 여섯 편 중 하나를 고르면 이야기 대화가 시작돼요.',
-      empty: '아직 동화 다이얼로그가 없어요. 오른쪽 아래 + 로 내 다이얼로그를 추가해 보세요.',
     };
   }
   return {
     title: '여행에서 만나는 상황',
     sub: '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.',
-    empty: '아직 이 모드의 다이얼로그가 없어요.',
   };
 }
 
@@ -508,7 +500,6 @@ export default function TutorialTab({
           {c.icon}
         </span>
         <b>{c.label}</b>
-        <span className="cat-rate">{catLessons.length ? `${catDone}/${catLessons.length}` : ''}</span>
         {mine ? <span className="cat-mine-badge">{c.badge || '내 항목'}</span> : null}
         {c.shared ? <span className="cat-shared-badge">{c.badge || '공유된 항목'}</span> : null}
         <span className="cat-mark" aria-hidden="true">
@@ -822,9 +813,7 @@ export default function TutorialTab({
               <h3 className="cat-group-h">{mode === 'song' ? '내 곡 · 공유된 곡' : '내 다이얼로그 · 공유된 다이얼로그'}</h3>
               <div className="cat-grid">{ownCats.map(catCard)}</div>
             </>
-          ) : (
-            <p className="course-hint">{copy.empty}</p>
-          )}
+          ) : null}
 
           {/* 오른쪽 아래 동그란 + — 두 갈래 메뉴 (v3.3.0) */}
           {fabMenu}

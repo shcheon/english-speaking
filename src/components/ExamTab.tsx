@@ -10,7 +10,7 @@ import type { ExamFeedback } from '../lib/types';
  * 따로 있어 실전 모드는 세 모드를 그대로 둔다.
  */
 
-const STEP_LABELS = ['모드', '카테고리', '실전'];
+const STEP_LABELS = ['유형', '카테고리', '실전'];
 
 interface ExamTabProps {
   mode: TutorialModeId;

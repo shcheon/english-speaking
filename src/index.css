@@ -5192,18 +5192,6 @@ select.set-select { appearance: auto; cursor: pointer; }
   font-size: 19px;
 }
 #tab-course .cat-card b { flex: 1 1 auto; min-width: 0; font-size: 14px; text-align: left; }
-#tab-course .cat-card .cat-rate {
-  flex: none;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-  background: var(--paper-2);
-  border-radius: 999px;
-  padding: 3px 8px;
-  margin-right: 12px;
-  line-height: 1.2;
-}
 #tab-course .cat-card .cat-mark { position: absolute; top: 6px; right: 9px; font-size: 11px; line-height: 1; }
 #tab-course .cat-card.is-done {
   background: linear-gradient(135deg, #4b96ff 0%, #1b64da 100%);
@@ -5212,13 +5200,11 @@ select.set-select { appearance: auto; cursor: pointer; }
   box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7);
 }
 #tab-course .cat-card.is-done .cat-ico { background: rgba(255, 255, 255, 0.2); }
-#tab-course .cat-card.is-done .cat-rate { color: rgba(255, 255, 255, 0.94); background: rgba(255, 255, 255, 0.2); }
 #tab-course .cat-card.is-next {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px var(--blue-soft), 0 12px 22px -14px rgba(49, 130, 246, 0.6);
   animation: catPulse 1.8s ease-in-out infinite;
 }
-#tab-course .cat-card.is-next .cat-rate { color: var(--blue-ink); background: var(--blue-soft); }
 #tab-course .cat-card.is-next .cat-mark { color: var(--blue); font-size: 11px; }
 @keyframes catPulse {
   0%, 100% { box-shadow: 0 0 0 3px var(--blue-soft), 0 12px 22px -14px rgba(49, 130, 246, 0.6); }
