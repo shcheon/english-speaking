@@ -4,10 +4,8 @@ import { WORDS } from '../data/words';
 import { categoryDialogueCounts } from '../lib/dashboard';
 import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
-import { lessonLevel } from '../lib/lessonLevel';
 import { questionByQid } from '../lib/quiz';
-import { ALL_RESET_ITEMS, dayLabel, getBestCombo, solvedQuiz, type ResetItem } from '../lib/storage';
-import { tutorialProgress } from '../lib/tutorialProgress';
+import { ALL_RESET_ITEMS, dayLabel, solvedQuiz, type ResetItem } from '../lib/storage';
 import type { ExamRecord } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
 import OthersTab from './OthersTab';
@@ -44,7 +42,7 @@ const RESET_OPTIONS: { id: ResetItem; label: string; desc: string }[] = [
   { id: 'exam', label: '실전 기록', desc: '실전 모드 제출 답변과 기록' },
   { id: 'tutorialLog', label: '튜토리얼 실전 답변', desc: '예전에 제출한 튜토리얼 답변' },
   { id: 'sentences', label: '문장 마스터·별표·답변', desc: '300문장 마스터, 별표, 쓴 답변과 피드백' },
-  { id: 'streak', label: '연속 학습일·최고 콤보', desc: '연속 학습일과 최고 콤보 수치' },
+  { id: 'streak', label: '연속 학습일', desc: '연속 학습일 수치' },
 ];
 
 /** 기록 화면의 세그먼트 — App 이 ‘다른 사람 기록’으로 바로 열 때도 같은 이름을 쓴다 */
@@ -107,22 +105,8 @@ export default function StatsTab({
     };
   }, [masterPopup, resetOpen]);
 
-  const bestCombo = getBestCombo();
-
   const words = masteredList('word');
   const patterns = masteredList('pattern');
-  /* v3.5.2 — 상황별 문장 대신 '튜토리얼 학습 진행율' (실전 답변까지 낸 레슨 수) */
-  const tut = tutorialProgress();
-  /* v3.5.3 — 레벨도 300문장이 아니라 튜토리얼 레슨 완료 수로 매긴다 */
-  const lv = lessonLevel(tut.done, tut.total);
-  const levelNote = !tut.total
-    ? '레슨이 도착하면 진행율이 바로 보여요'
-    : tut.done >= tut.total
-      ? '튜토리얼 전체 완료 — 모든 레슨을 마쳤어요 🎉'
-      : lv.nextName
-        ? '다음 레벨 ' + lv.nextName + '까지 ' + lv.toNext + '레슨'
-        : '남은 레슨 ' + (tut.total - tut.done) + '개';
-
   /* v3.6.8 — 카테고리마다 총 몇 개 다이얼로그가 있는지 */
   const catDialogues = categoryDialogueCounts();
 
@@ -130,29 +114,6 @@ export default function StatsTab({
     <section id="tab-stats">
       {segment === 'summary' && (
         <>
-          <div
-            className="card level-card"
-            style={{ background: 'linear-gradient(135deg,#3182F6 0%,#1B64DA 100%)', color: '#fff', border: 0 }}
-          >
-            <div className="level-rank" style={{ fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 3 }}>
-              현재 레벨 · {lv.name}
-            </div>
-            <div className="level-main" style={{ fontSize: 23, fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 4 }}>
-              {tut.total
-                ? tut.done + '/' + tut.total + ' 레슨 완료 · 튜토리얼 전체 ' + tut.pct + '%'
-                : '튜토리얼 레슨을 불러오는 중이에요'}
-            </div>
-            <div className="level-next" style={{ fontSize: 12, fontWeight: 600, opacity: 0.9, marginBottom: 8 }}>
-              {levelNote}
-            </div>
-            <div style={{ height: 8, background: 'rgba(255,255,255,0.24)', borderRadius: 99, overflow: 'hidden' }}>
-              <div
-                className="level-bar"
-                style={{ height: '100%', width: tut.pct + '%', background: '#fff', borderRadius: 99 }}
-              />
-            </div>
-          </div>
-
           <div className="stat-grid">
             <button
               className="stat-card is-tap"
@@ -188,10 +149,6 @@ export default function StatsTab({
               </div>
               <div className="stat-pct">{PATTERNS.length ? Math.round((patterns.rows.length / PATTERNS.length) * 100) : 0}%</div>
             </button>
-            <div className="stat-card">
-              <div className="stat-val">{bestCombo}</div>
-              <div className="stat-lbl">최고 콤보 ⚡</div>
-            </div>
           </div>
 
           <div className="card">

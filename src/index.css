@@ -1261,7 +1261,7 @@ select:-webkit-autofill {
   cursor: pointer;
 }
 .star-btn.active { background: var(--amber-soft); border-color: var(--amber); }
-.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
