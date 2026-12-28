@@ -1,0 +1,669 @@
+/* ==================== v3.2.0 — 모든 모드의 내 다이얼로그 · 공유 · 제목 수정 · 백그라운드 진행 ==================== */
+
+/* 카테고리 화면 오른쪽 아래 동그란 + (FAB) — 단계 버튼·콘텐츠를 가리지 않는 자리 */
+.fab-add {
+  position: fixed;
+  /* 넓은 화면에서는 앱 폭(540px) 오른쪽 끝에 맞추고, 휴대폰에서는 화면 오른쪽 16px */
+  right: max(16px, calc((100vw - 540px) / 2 + 14px));
+  right: max(calc(16px + env(safe-area-inset-right)), calc((100vw - 540px) / 2 + 14px));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #3182f6;
+  color: #fff;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 52px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -6px rgba(49, 130, 246, 0.65), 0 2px 6px rgba(15, 23, 42, 0.16);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fab-add span { display: block; margin-top: -2px; }
+.fab-add:active { transform: scale(0.93); background: #1f6fe0; box-shadow: 0 4px 10px -4px rgba(49, 130, 246, 0.6); }
+.fab-add:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* 남이 공유한 항목 — 내 것과 구분되는 배지 */
+.cat-card.is-shared { border-color: var(--border); background: var(--surface); }
+.cat-shared-badge {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: var(--blue-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.my-song-shared-note {
+  flex: 1 1 100%;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #b25e00;
+  word-break: keep-all;
+}
+
+/* 제목만 고치는 작은 창 — 카드 위에 겹쳐 열린다 */
+.cat-edit-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--blue);
+  text-align: center;
+}
+.cat-edit-label { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-sub); }
+.cat-edit-input {
+  flex: 1 1 90px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+.cat-edit-input:focus { border-color: var(--blue); }
+.cat-edit-acts { flex: 0 0 auto; display: flex; gap: 5px; }
+/* 저장은 지우기가 아니라 고치는 일 — 빨강 대신 파랑 */
+.cat-edit-ask .cat-del-yes { border-color: var(--blue); background: var(--blue); }
+
+/* 모드 카드 — 기본 콘텐츠 없이 내 다이얼로그로만 채우는 모드 */
+.mode-card.is-user-only { border-style: dashed; }
+.mode-card.is-user-only .mode-soon-badge {
+  background: #eef4ff;
+  border-color: #cfe0fb;
+  color: var(--blue-ink);
+}
+
+/* 백그라운드 생성 진행 바 — 헤더 바로 아래, 모든 화면에서 보인다 */
+.offline-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #fff7e8;
+  border: 1px solid #f3ddae;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+:root[data-theme="dark"] .offline-bar { background: #33290f; border-color: #5c4a16; color: #ffd97a; }
+.job-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 8px;
+  padding: 8px 14px 10px;
+  border-radius: 12px;
+  background: #eef5ff;
+  border: 1px solid #cfe0fb;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.3);
+}
+.job-bar.is-done { background: #eefaf1; border-color: #c9ecd4; }
+.job-bar-row { display: flex; align-items: center; gap: 8px; }
+.job-bar-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--blue-ink);
+  word-break: keep-all;
+}
+.job-bar.is-done .job-bar-txt { color: #157347; }
+.job-bar-pct { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--blue-ink); font-variant-numeric: tabular-nums; }
+.job-bar-track {
+  margin-top: 7px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(49, 130, 246, 0.2);
+  overflow: hidden;
+}
+.job-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #3182f6;
+  transition: width 0.25s ease;
+}
+.job-bar-open {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid #3182f6;
+  border-radius: 9px;
+  background: #3182f6;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.job-bar-x {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
+:root[data-theme="dark"] .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
+:root[data-theme="dark"] .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
+:root[data-theme="dark"] .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .job-bar { background: rgba(49, 130, 246, 0.16); border-color: rgba(49, 130, 246, 0.4); }
+  :root:not([data-theme]) .job-bar.is-done { background: rgba(21, 115, 71, 0.18); border-color: rgba(21, 115, 71, 0.4); }
+  :root:not([data-theme]) .cat-edit-ask { background: rgba(20, 26, 34, 0.96); }
+  :root:not([data-theme]) .cat-shared-badge { background: rgba(49, 130, 246, 0.2); }
+}
+
+
+/* ==================== v3.0.1 — 노래도 한 줄씩 · Prev/Next 하단 고정 · 펼친 말풍선 글자 확대 ==================== */
+
+/* 개념 카드를 세로 flex 로 — 대화 상자가 남는 높이를 채우고
+   Prev/Next 바는 카드 맨 아래(단계 버튼 바로 위)에 붙어 손가락 위치가 바뀌지 않는다 */
+#tab-course .scene-card.is-art-bg {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+/* 대화 상자는 줄 수와 상관없이 늘 같은 높이를 차지한다 — 1~2줄뿐이어도 바가 위로 올라오지 않는다 */
+.turn-dialog.is-scroll {
+  flex: 1 0 auto;
+  height: min(48vh, 400px);
+  max-height: none;
+}
+.turn-nav {
+  flex: none;
+}
+
+/* v3.6.1 — 펼친 말풍선 글자 확대(v3.0.1) 제거.
+   말풍선을 누르면 해설(한글 해석 + 표현 설명)만 아래에 붙고, 영어 본문 · 한글 해석 ·
+   표현 설명 · 화자 이름 크기는 그대로다 (is-open 확대 클래스 · font-size 덮어쓰기 삭제).
+   해설이 열리면 숨어 있는 ‘해설’ 힌트 자리만 걷어 낸다. */
+.turn-dialog .bubble.is-ko-open {
+  padding-bottom: 12px;
+}
+
+/* ==================== v3.3.0 — 질문 바꾸기 · + 두 갈래 메뉴 · 음성 안내 · 콘텐츠 총계 ==================== */
+
+/* 실전 화면 위 한 줄 — 질문 바꾸기(왼쪽) · 듣기(오른쪽) */
+.q-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--blue-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.q-change:active { transform: scale(0.97); background: var(--blue-soft); }
+.q-change-n {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+/* 카테고리 화면 + 메뉴 — 새 카테고리 / 이 카테고리에 다이얼로그 */
+.fab-menu {
+  position: fixed;
+  right: max(16px, calc((100vw - 540px) / 2 + 14px));
+  right: max(calc(16px + env(safe-area-inset-right)), calc((100vw - 540px) / 2 + 14px));
+  bottom: calc(150px + env(safe-area-inset-bottom));
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.fab-item {
+  max-width: 260px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.4), 0 2px 6px rgba(15, 23, 42, 0.08);
+  animation: sheetIn 0.16s ease-out;
+}
+.fab-item:active { background: var(--blue-soft); }
+
+/* 설정 — 아이폰 고음질 음성 안내 카드 */
+.voice-card .voice-h { margin: 6px 0 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+.voice-steps { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 5px; }
+.voice-steps li { font-size: 12.5px; line-height: 1.5; color: var(--ink-sub); word-break: keep-all; }
+.voice-steps b { color: var(--ink); font-weight: 800; }
+
+/* 기록 — 모드별 콘텐츠·실전 기록 */
+.mode-count-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mode-count-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.mode-count-list b { font-weight: 800; color: var(--ink); }
+.mode-count-list span { flex: none; font-size: 13.5px; font-weight: 800; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.mode-count-note { margin: 9px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+.cat-count-group { margin-top: 12px; }
+.cat-count-group:first-of-type { margin-top: 0; }
+.cat-count-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.cat-count-head span { flex: none; font-size: 14px; font-weight: 800; color: #ffffff; background: var(--blue); border-radius: 999px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
+.type-badge.is-mode { background: var(--blue-soft); color: var(--blue-ink); }
+
+/* 다이얼로그 — 카테고리 고르기 */
+.song-select { height: 42px; padding: 0 10px; }
+
+/* ==================== v3.5.1 — 다이얼로그 왼쪽 말풍선 여백 ==================== */
+
+/* 개념(다이얼로그) 화면에서 왼쪽 말풍선(상대 대사)이 카드 왼쪽 테두리에 붙어 보이던 것.
+   스크롤 상자 .turn-dialog.is-scroll 의 안쪽 여백이 padding-right: 3px 뿐이라
+   좌우가 17px / 20px 로 어긋나 있었고(390px 기준, 카드 테두리에서 말풍선까지),
+   새 대화 줄(.bubble-row.is-fresh)의 파란 링(box-shadow 2px)과
+   키보드 포커스 테두리(outline 2px + offset 2px = 4px)가 왼쪽에서 잘렸다.
+   좌우를 6px 로 맞춰 양쪽 23px — 대화 목록이 상자 안에서 좌우 같은 여백을 갖는다. */
+.turn-dialog.is-scroll {
+  padding: 3px 6px;
+}
+
+/* ==========================================================================
+   v3.5.4 — 🎉 학습 완료! 축하 배너 (튜토리얼 실전 답변 제출 직후)
+   화면 가운데에 카드가 튀어 오르 듯 나타났다가 2.8초 뒤 사라진다.
+   바탕·글자는 테마 토큰을 써서 화이트·다크 모드 모두에서 대비가 살아난다.
+   ========================================================================== */
+.done-cheer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+.done-cheer-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.done-cheer-confetti i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cheerFall 1.9s ease-in both;
+}
+.done-cheer-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 220px;
+  max-width: 300px;
+  padding: 20px 26px 18px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.45), 0 0 0 4px var(--blue-soft);
+  text-align: center;
+  animation: cheerPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both, cheerOut 0.35s ease 2.35s forwards;
+}
+.done-cheer-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+  animation: cheerBounce 0.9s ease 0.1s both;
+}
+.done-cheer-title {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--blue-ink);
+}
+.done-cheer-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+@keyframes cheerPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.72); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cheerOut {
+  to { opacity: 0; transform: translateY(-12px) scale(0.96); }
+}
+@keyframes cheerBounce {
+  0% { transform: scale(0.4) rotate(-12deg); }
+  50% { transform: scale(1.18) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes cheerFall {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(58vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-cheer-card,
+  .done-cheer-emoji,
+  .done-cheer-confetti i { animation: none; }
+  .done-cheer-confetti { display: none; }
+}
+
+/* ==========================================================================
+   v3.6.0 — 리치봉봉(couples_budget v1.19.98) 사이드 패널 · 설정 · 팝업 보강
+   ========================================================================== */
+
+/* ---------- 사이드 패널: 색 톤 아이콘 + 한 줄 메뉴 ---------- */
+.drawer-head h2.dr-title {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.drawer-head h2 .dr-ver {
+  margin-left: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--terra-ink);
+  background: var(--terra-soft);
+  border-radius: 999px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+.dr-nav {
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
+}
+.dr-nav-sep {
+  height: 1px;
+  margin: 12px 2px;
+  background: var(--line);
+}
+.tp-sec-ico {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+.tp-sec-ico svg {
+  width: 18px;
+  height: 18px;
+}
+.dr-quick-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dr-nav-ico.is-dashboard { color: #3182f6; background: rgba(49, 130, 246, 0.12); }
+.dr-nav-ico.is-course { color: #0fa968; background: rgba(15, 169, 104, 0.12); }
+.dr-nav-ico.is-words { color: #00a89a; background: rgba(0, 179, 164, 0.12); }
+.dr-nav-ico.is-patterns { color: #7c3aed; background: rgba(124, 58, 237, 0.12); }
+.dr-nav-ico.is-exam { color: #e8843c; background: rgba(232, 132, 60, 0.13); }
+.dr-nav-ico.is-review { color: #d92b6d; background: rgba(255, 77, 141, 0.12); }
+.dr-nav-ico.is-stats { color: #2f7fc1; background: rgba(47, 127, 193, 0.12); }
+.dr-nav-ico.is-settings { color: var(--terra-ink); background: var(--terra-soft); }
+.dr-quick {
+  background: var(--paper-2);
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-height: 54px;
+}
+.dr-quick .chev { color: var(--ink-3); }
+.dr-quick.is-on { background: var(--terra-soft); color: var(--terra-ink); box-shadow: inset 0 0 0 1.5px var(--terra); }
+.dr-stack-btn { color: var(--ink-3); }
+.dr-foot { color: var(--ink-3); }
+
+/* ---------- 설정: 계정 카드 · 설정 줄 · 설정 팝업 (리치봉봉 v1.19.98) ---------- */
+.av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  letter-spacing: 0;
+  overflow: hidden;
+}
+.av-lg { width: 38px; height: 38px; font-size: 14px; }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.set-card { padding: 18px 16px 16px; }
+.set-card + .set-card { margin-top: 10px; }
+.set-list { padding: 0; overflow: hidden; }
+.set-me { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.set-me-av { background: var(--blue-soft); color: var(--blue-ink); }
+.set-me-txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+.set-me-txt b { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-me-txt i { font-style: normal; font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-signout {
+  margin-left: auto;
+  flex: none;
+  border: 0;
+  background: var(--paper-2);
+  color: var(--ink-3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.set-signout.is-login { background: var(--blue); color: #ffffff; }
+.set-signout:active { color: var(--terra-ink); }
+.set-signout.is-login:active { color: #ffffff; filter: brightness(0.96); }
+.set-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+.set-row + .set-row { border-top: 1px solid var(--line); }
+.set-row:active { background: var(--paper-2); }
+.set-row-name { flex: 1 1 auto; min-width: 0; }
+.set-row .chev { color: var(--ink-3); flex: none; }
+.set-badge {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-2);
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.set-badge.is-on { color: var(--green-ink); background: var(--green-soft); border-color: var(--green-soft); }
+.set-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
+.set-note b { color: var(--ink-2); }
+.set-note a { color: var(--terra-ink); font-weight: 800; }
+.set-note.is-warn { color: var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 8px 10px; }
+.set-btn {
+  margin-top: 10px;
+  width: 100%;
+  border: 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 13px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.set-btn:active { background: var(--terra-soft); color: var(--terra-ink); }
+.set-actions { display: flex; gap: 8px; margin-top: 10px; }
+.set-actions .set-btn { flex: 1; margin-top: 0; }
+.set-btn.is-primary { background: var(--terra); color: #ffffff; }
+.set-btn.is-primary:active { background: var(--terra-ink); color: #ffffff; }
+.set-btn.is-danger { color: var(--red); background: var(--red-soft); }
+.set-btn:disabled { opacity: 0.6; cursor: default; }
+.set-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.set-pref-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-pref-txt .set-row-name { flex: none; font-size: 13px; }
+.set-pref-desc { font-style: normal; font-size: 10.5px; font-weight: 600; line-height: 1.4; color: var(--ink-3); word-break: keep-all; }
+.switch { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.switch-track {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line-2);
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  transition: background 0.16s ease;
+}
+.switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.16s ease;
+}
+.switch.is-on .switch-track { background: var(--terra); }
+.switch.is-on .switch-knob { transform: translateX(18px); }
+.switch input:disabled + .switch-track { opacity: 0.5; }
+.set-dialog { max-width: 360px; max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.set-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.set-dialog-head .icon-btn { width: 32px; height: 32px; background: var(--paper-2); color: var(--ink-2); }
+.set-dialog .set-form { margin-top: 12px; }
+.set-modes { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.set-mode {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.set-mode.is-on { border-color: var(--terra); background: var(--terra-soft); }
+.set-mode:active { transform: scale(0.995); }
+.set-mode-swatch { position: relative; width: 32px; height: 32px; flex: none; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+.set-mode-swatch.is-light { background: linear-gradient(160deg, #fce9f5 0%, #dfecff 55%, #e7dffb 100%); }
+.set-mode-swatch.is-dark { background: linear-gradient(160deg, #2a2b36 0%, #17171c 58%, #2b2c38 100%); }
+.set-mode-swatch::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 11px; border-radius: 4px; }
+.set-mode-swatch.is-light::after { background: #ffffff; box-shadow: 0 1px 3px rgba(23, 37, 63, 0.18); }
+.set-mode-swatch.is-dark::after { background: #3a3b47; }
+.set-mode-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.set-mode-txt b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+.set-mode-txt i { font-style: normal; font-size: 11.5px; color: var(--ink-3); }
+.set-mode-check { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--line-2); border-radius: 50%; color: #ffffff; }
+.set-mode-check.is-on { border-color: var(--terra); background: var(--terra); }
+.set-mode-check svg { width: 12px; height: 12px; }
+.set-form { display: flex; flex-direction: column; gap: 6px; }
+.set-label { margin: 4px 2px 0; font-size: 11.5px; font-weight: 800; color: var(--ink-3); }
+.set-field { position: relative; display: block; }
+.set-input {
+  width: 100%;
+  border: 0;
+  background: var(--paper-2);
+  border-radius: 14px;
+  padding: 14px;
+  padding-right: 48px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  outline: none;
+}
+select.set-select { appearance: auto; cursor: pointer; }
+.set-input:focus { box-shadow: inset 0 0 0 2px var(--terra); background: var(--card); }
+.set-input::placeholder { color: var(--ink-3); }
+.set-eye {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.set-eye:active { background: var(--paper); color: var(--ink-2); }
+.set-eye-svg { width: 19px; height: 19px; }
+.set-tip-btn { border: 0; padding: 0; background: transparent; font: inherit; font-weight: 800; color: var(--terra-ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.set-tip { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--paper-2); font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.set-tip ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.set-tip p { margin: 8px 0 0; color: var(--ink-3); }
+.set-tip a { font-weight: 800; color: var(--terra-ink); }
+.set-actions .set-btn + .set-btn { margin-top: 0; }
+.set-form .ai-key-acts { display: flex; gap: 8px; margin: 0 0 2px; }
+.set-form .ai-key-acts .set-btn { margin-top: 0; flex: 1; }
+.voice-h { margin: 12px 0 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+.set-dialog .set-btn.is-primary { margin-top: 10px; }
+

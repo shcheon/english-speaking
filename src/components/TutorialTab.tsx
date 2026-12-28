@@ -41,6 +41,7 @@ import { loadOpicSurvey, surveyGroups, type OpicSurveyAnswers } from '../lib/opi
 import { buildOpicExamSet, loadOpicExamSet, opicExamVariant, saveOpicExamSet, type OpicExamItem } from '../lib/opicExamSet';
 import type { ExistingScript, GeneratedLine, GeneratedQuiz } from '../lib/aiScript';
 import SceneArt from './SceneArt';
+import { CHEER_CONFETTI, stepTwoCopy } from './tutorialCopy';
 import { pickRandomLesson } from '../lib/difficulty';
 
 /* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서)
@@ -82,56 +83,6 @@ interface TutorialTabProps {
   onItemDeleted: (id: string) => void;
   /** 공유 표를 못 쓸 때(shared_songs.sql 미실행) 보여 줄 한 줄 */
   sharedNote: string | null;
-}
-
-/** 유형별 2단계 화면의 제목·설명 */
-function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string } {
-  if (mode === 'life') {
-    return {
-      title: '어떤 상황으로 연습할까요?',
-      sub: '생활영어 — 공항·호텔·식당·길 찾기부터 감정·경험 이야기까지, 상황을 고르면 그 대화가 시작돼요.',
-    };
-  }
-  if (mode === 'feel') {
-    return {
-      title: '어떤 느낌 흐름으로 연습할까요?',
-      sub: '감정 흐름 · 아쉬움 · 주제 전환 중 하나를 고르면 그 흐름의 대화가 시작돼요.',
-    };
-  }
-  if (mode === 'opic') {
-    return {
-      title: 'OPIc 시험 세트',
-      sub: '배경 설문에 맞춰 실제 시험처럼 문제 유형이 순서대로 출제돼요. 난이도에 따라 질문 깊이와 예시 답변 수준도 달라져요.',
-    };
-  }
-  if (mode === 'song') {
-    return {
-      title: '어떤 곡으로 연습할까요?',
-      sub: '곡을 고르면 파트별 가사를 한 줄씩 보며 표현을 익혀요. 내가 넣은 곡은 줄마다 한글 해석과 배울 점이 함께 붙어요.',
-    };
-  }
-  if (mode === 'movie') {
-    return {
-      title: '어떤 영화 장르로 연습할까요?',
-      sub: '공항 재회 · 법정 추리 · 우주선 위기 · 카페 첫 만남 · 회사 발표 다섯 장면 중 하나를 고르면 대화가 시작돼요. 장면마다 다른 대화로 바꿔 볼 수 있어요.',
-    };
-  }
-  if (mode === 'anime') {
-    return {
-      title: '어떤 애니메이션 장면으로 연습할까요?',
-      sub: '마법 학교 입학 · 길드 모험 · 축제 불꽃놀이 · 비밀 아지트 · 스포츠 결승 다섯 장면 중 하나를 고르면 대화가 시작돼요.',
-    };
-  }
-  if (mode === 'fairytale') {
-    return {
-      title: '어떤 동화로 연습할까요?',
-      sub: '토끼와 거북이 · 여우와 포도 · 미운 오리 새끼 · 벌거벗은 임금님 · 개미와 베짱이 · 사자와 생쥐 여섯 편 중 하나를 고르면 이야기 대화가 시작돼요.',
-    };
-  }
-  return {
-    title: '여행에서 만나는 상황',
-    sub: '10가지 상황 중 하나를 고르면 그 장면의 대화가 시작돼요.',
-  };
 }
 
 /**
@@ -1343,19 +1294,3 @@ export default function TutorialTab({
     </section>
   );
 }
-
-/** v3.6.0 — 🎉 학습 완료! 축하 배너의 색종이 조각 12개 (왼쪽 위치 % · 색 · 시작 지연) */
-const CHEER_CONFETTI = [
-  { x: 6, d: 0.0, c: '#3182F6' },
-  { x: 14, d: 0.18, c: '#F59E0B' },
-  { x: 23, d: 0.05, c: '#00B386' },
-  { x: 32, d: 0.26, c: '#7C3AED' },
-  { x: 41, d: 0.12, c: '#E11D48' },
-  { x: 50, d: 0.02, c: '#3182F6' },
-  { x: 58, d: 0.22, c: '#F59E0B' },
-  { x: 67, d: 0.09, c: '#00B386' },
-  { x: 76, d: 0.3, c: '#7C3AED' },
-  { x: 84, d: 0.14, c: '#E11D48' },
-  { x: 92, d: 0.06, c: '#3182F6' },
-  { x: 28, d: 0.34, c: '#FBBF24' },
-];

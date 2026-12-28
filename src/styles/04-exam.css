@@ -1,0 +1,551 @@
+/* ==========================================================================
+   실전 모드 — 질문 하나 · 답변 입력 · 제출 · 3단 피드백 / 실전 기록
+   ========================================================================== */
+
+.exam-card {
+  padding: 16px;
+}
+
+.exam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.exam-q {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.exam-listen {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.exam-listen .btn {
+  font-size: 12.5px;
+}
+
+.exam-answer {
+  min-height: 112px;
+  margin-bottom: 10px;
+}
+
+.exam-hint {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* ---------- 제출 결과 ---------- */
+.exam-result {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  animation: viewIn 0.22s ease-out both;
+}
+
+.exam-model {
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.exam-model-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.exam-model-head strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-sub);
+  letter-spacing: 0.01em;
+}
+
+.exam-model-en {
+  margin: 0 0 3px !important;
+  font-size: 14.5px !important;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink) !important;
+}
+
+.exam-model-ko {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  color: var(--ink-sub) !important;
+  line-height: 1.45;
+}
+
+.fb-group {
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.fb-group.good {
+  background: var(--green-soft);
+}
+
+.fb-group.weak {
+  background: var(--amber-soft);
+}
+
+.fb-group.fix {
+  background: var(--blue-soft);
+}
+
+.fb-group h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fb-group.good h4 {
+  color: var(--green);
+}
+
+.fb-group.weak h4 {
+  color: #B45309;
+}
+
+.fb-group.fix h4 {
+  color: var(--blue-ink);
+}
+
+.fb-num {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.fb-group ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.fb-group li {
+  margin: 3px 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- ✨ AI 검토 (Gemini) — v3.4.0 ---------- */
+.ai-review-btn {
+  margin-top: 2px;
+}
+
+.ai-review {
+  margin-top: 12px;
+  animation: viewIn 0.22s ease-out both;
+}
+
+.ai-review-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+
+.ai-review-head b {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ai-review-model {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-corrected {
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 12px;
+}
+
+.ai-corrected-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ai-corrected-head strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-sub);
+}
+
+.ai-corrected-en {
+  margin: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink) !important;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ai-nokey,
+.ai-error {
+  margin-top: 10px;
+  border-radius: 14px;
+  background: var(--blue-soft);
+  padding: 12px;
+}
+
+.ai-error {
+  background: var(--amber-soft);
+}
+
+.ai-nokey-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.ai-nokey-note a {
+  color: var(--blue-ink);
+  font-weight: 700;
+}
+
+.ai-nokey-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ai-nokey-acts .btn {
+  flex: 1 1 auto;
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.ai-prompt-box {
+  width: 100%;
+  min-height: 120px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  resize: vertical;
+}
+
+/* 설정 — ☀️ 화이트 / 🌙 다크 (v3.4.0) */
+.theme-acts {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.theme-acts .theme-btn {
+  flex: 1 1 50%;
+  padding: 10px 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-acts .theme-btn.is-on {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue-ink);
+}
+
+/* 설정 — 🤖 AI 검토 연결 */
+.ai-key-label {
+  display: block;
+  margin: 2px 0 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-sub);
+}
+
+.ai-key-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px 11px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ai-key-input + .ai-key-acts,
+.ai-key-acts {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.ai-key-acts .btn {
+  flex: 1 1 auto;
+  padding: 8px 11px;
+  font-size: 12.5px;
+}
+
+.ai-model-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 17px, calc(100% - 11px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* v3.4.1 — 모델 고르기 + 모델 불러오기 */
+.ai-model-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ai-model-row .ai-model-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ai-model-row .btn {
+  flex: 0 0 auto;
+  padding: 9px 11px;
+  font-size: 12px;
+}
+
+.exam-result-meta {
+  margin: 2px 2px 10px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-save {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 2px;
+}
+
+.exam-save .btn {
+  flex: none;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.exam-save .btn.is-on {
+  background: var(--amber-soft);
+  color: #92400E;
+}
+
+.exam-save-note {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.exam-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* v3.4.0 — 쓸 수 없는 버튼은 한눈에 (대화 첫 줄 Prev · 마지막 줄 Next) */
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- 실전 기록 ---------- */
+.exam-log {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px 14px;
+  margin-bottom: 9px;
+  box-shadow: var(--shadow);
+}
+
+/* v3.5.5 — 카드 머리: 왼쪽 묶음(배지·날짜·점수) + 오른쪽에 늘 보이는 🗑️ 삭제 단추 */
+.exam-log-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.exam-log-tags {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.exam-log-when {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-log-score {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* v3.5.5 — 실전 기록 삭제 단추. --red-soft 바탕 + --red 글자로 화이트·다크 모드 모두 대비가 살아난다. */
+.exam-log-del {
+  flex: none;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 9px;
+  border-color: transparent;
+  background: var(--red-soft);
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.exam-del-ask {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.exam-del-ask > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.exam-del-ask .btn {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.exam-del-ask .exam-del-yes {
+  border-color: var(--red);
+  background: var(--surface);
+  color: var(--red);
+}
+
+/* v3.5.5 — 풀었던 문제(영어 질문 + 한국어 해석)는 접지 않고 늘 보인다 */
+.exam-log-q-block {
+  margin: 0 0 7px;
+}
+
+.exam-log-q-block .exam-log-q {
+  margin: 0 0 2px;
+}
+
+.exam-log-q-block .exam-log-q:last-child {
+  margin-bottom: 0;
+}
+
+.exam-log-q {
+  margin: 0 0 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.exam-log-q-ko {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.exam-log-a {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.exam-log-a b {
+  display: inline-block;
+  margin-right: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.log-detail {
+  margin-top: 9px;
+}
+
+.log-detail summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-ink);
+  padding: 6px 0;
+  list-style: none;
+}
+
+.log-detail summary::-webkit-details-marker {
+  display: none;
+}
+
+.log-detail summary::before {
+  content: '▸ ';
+  font-size: 10px;
+}
+
+.log-detail[open] summary::before {
+  content: '▾ ';
+}
+
+.log-detail[open] summary {
+  margin-bottom: 6px;
+}
+

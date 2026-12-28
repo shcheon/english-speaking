@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.40',
+    date: '2026-12-29',
+    title: '🧹 리팩토링 — 큰 파일 분리',
+    items: [
+      '[Refactor] index.css · styles/ — 5,367줄이던 스타일을 글꼴·테마·레이아웃·실전·학습·다이얼로그·내 콘텐츠·홈/퀴즈 8개 파일로 나누고, index.css는 원래 순서대로 불러오기만 한다. 합친 내용은 기존과 동일하다',
+      '[Refactor] lib/opicSurvey.ts · lib/opicSurveyQuestions.ts — 설문 문항·선택지 데이터를 별도 파일로 분리하고, opicSurvey.ts는 저장·요약·점수 계산만 남겼다. 기존 import 경로는 그대로 쓸 수 있게 다시 내보낸다',
+      '[Refactor] lib/opicExamSet.ts · lib/opicPracticeQuiz.ts · components/TutorialTab.tsx · components/tutorialCopy.ts — OPIc 연습 20문항 생성을 별도 파일로, 튜토리얼 화면 문구·색종이 상수를 tutorialCopy로 분리했다. 동작은 바꾸지 않았다',
+      '[Infra] 버전 v3.6.40 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.39',
     date: '2026-12-29',
     title: '✨ OPIc AI 프롬프트 재구성',

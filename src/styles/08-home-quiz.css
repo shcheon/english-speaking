@@ -1,0 +1,425 @@
+/* ==========================================================================
+   v3.6.0 — 스픽(Speak) 스타일 학습 화면
+   큰 타이포 · 넉넉한 라운드 카드 · 얇은 진행바 · 하단 pill 버튼
+   ========================================================================== */
+
+.speak-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 0 0 12px;
+}
+.speak-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5aa2ff, var(--blue));
+  transition: width 0.25s ease;
+}
+
+
+/* ---------- 스픽 홈: 대시보드 ---------- */
+#tab-dashboard .dash-hero {
+  background: linear-gradient(140deg, #3182f6 0%, #1b64da 100%);
+  border-radius: 26px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 16px 30px -18px rgba(27, 100, 218, 0.6);
+}
+#tab-dashboard .dash-streak { font-size: 12.5px; padding: 5px 11px; }
+.dash-goal { margin-top: 13px; }
+.dash-goal-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; font-weight: 800; color: rgba(255, 255, 255, 0.85); }
+.dash-goal-top b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.dash-goal-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); margin-top: 5px; overflow: hidden; }
+.dash-goal-fill { display: block; height: 100%; border-radius: 999px; background: #ffffff; transition: width 0.3s ease; }
+#tab-dashboard .dash-menu { border-radius: 24px; }
+#tab-dashboard .dash-review { border-radius: 24px; }
+
+/* ---------- 튜토리얼 · 실전 스텝퍼 ---------- */
+#tab-course .stepper,
+#tab-exam .stepper {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px rgba(23, 37, 63, 0.035), var(--shadow);
+  padding: 5px;
+  margin-bottom: 10px;
+}
+#tab-exam .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#tab-course .step-btn,
+#tab-exam .step-btn { border-radius: 13px; padding: 9px 2px; font-size: 10px; gap: 3px; white-space: nowrap; }
+#tab-course .step-unit.is-now .step-btn,
+#tab-exam .step-unit.is-now .step-btn {
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -8px rgba(49, 130, 246, 0.7);
+}
+#tab-course .step-unit.is-now .step-num,
+#tab-exam .step-unit.is-now .step-num { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+.course-h { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+.mode-cards { gap: 10px; }
+.mode-card { border-radius: 20px; padding: 15px 13px; background: var(--card); border: 1.5px solid var(--line-2); box-shadow: 0 1px 2px rgba(23, 37, 63, 0.04); }
+.mode-card.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
+.mode-card .mode-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--paper-2); display: grid; place-items: center; font-size: 20px; }
+.mode-card b { font-size: 14.5px; }
+
+/* 버블 코스 경로 — 완료 = 블루 채움 + ✅ · 다음 = 블루 링 펄스 · 미시작 = 화이트 버블 */
+#tab-course .cat-grid, #tab-exam .cat-grid { grid-template-columns: 1fr; gap: 10px; padding: 2px 0 4px; }
+#tab-course .cat-grid > *:nth-child(odd), #tab-exam .cat-grid > *:nth-child(odd) { justify-self: start; width: calc(100% - 30px); }
+#tab-course .cat-grid > *:nth-child(even), #tab-exam .cat-grid > *:nth-child(even) { justify-self: end; width: calc(100% - 30px); }
+#tab-course .cat-card-wrap { width: auto; }
+#tab-course .cat-card, #tab-exam .cat-card {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 13px 14px;
+  border-radius: 25px;
+  background: var(--card);
+  border: 1.5px solid var(--line-2);
+  box-shadow: 0 8px 18px -14px rgba(23, 37, 63, 0.35);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+#tab-course .cat-card:active, #tab-exam .cat-card:active { transform: scale(0.98); }
+#tab-course .cat-card .cat-ico, #tab-exam .cat-card .cat-ico {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--paper-2);
+  font-size: 19px;
+}
+#tab-course .cat-card b, #tab-exam .cat-card b { flex: 1 1 auto; min-width: 0; font-size: 14px; text-align: left; }
+#tab-course .cat-card .cat-mark { position: absolute; top: 6px; right: 9px; font-size: 11px; line-height: 1; }
+#tab-exam .cat-card.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
+#tab-exam .cat-card.is-on .cat-ico { background: var(--surface); }
+#tab-exam .cat-card.is-on b, #tab-exam .cat-card.is-on .mode-chev { color: var(--blue-ink); }
+#tab-course .cat-card.is-done {
+  background: linear-gradient(135deg, #4b96ff 0%, #1b64da 100%);
+  border-color: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7);
+}
+#tab-course .cat-card.is-done .cat-ico { background: rgba(255, 255, 255, 0.2); }
+#tab-course .cat-card.is-next {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft), 0 12px 22px -14px rgba(49, 130, 246, 0.6);
+  animation: catPulse 1.8s ease-in-out infinite;
+}
+#tab-course .cat-card.is-next .cat-mark { color: var(--blue); font-size: 11px; }
+@keyframes catPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--blue-soft), 0 12px 22px -14px rgba(49, 130, 246, 0.6); }
+  50% { box-shadow: 0 0 0 7px rgba(49, 130, 246, 0.16), 0 12px 22px -14px rgba(49, 130, 246, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-course .cat-card.is-next { animation: none; }
+}
+
+/* 다이얼로그 단계 — 큰 타이포 · 둥근 말풍선 · 하단 pill 버튼 */
+#tab-course .scene-card { border-radius: 26px; }
+#tab-course .scene-card .speak-bar { margin: 0 0 4px; }
+.scene-top { padding: 0 2px; }
+.scene-top .scene-title { font-size: 15px; }
+.turn-dialog .bubble { border-radius: 20px; padding: 12px 40px 22px 14px; }
+.turn-dialog .is-you .bubble { background: var(--paper-2); }
+.turn-dialog .bubble-en { font-size: 15px; line-height: 1.5; }
+.turn-dialog .is-me .bubble { background: linear-gradient(135deg, #4b96ff 0%, #2b78ea 100%); }
+.turn-dialog .bubble-who { font-size: 11px; }
+.turn-nav { gap: 10px; }
+.turn-nav .btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.turn-nav .btn.primary {
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 10px 20px -12px rgba(49, 130, 246, 0.65);
+}
+#tab-course .turn-quiz-list { gap: 18px; }
+#tab-course .turn-quiz-q { font-size: 14px; }
+#tab-course .quiz-opt { border-radius: 16px; padding: 12px 13px; }
+
+/* 하단 단계 버튼 — 큰 pill */
+#tab-course .course-stepbar,
+#tab-exam .course-stepbar {
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 8px 0 2px;
+  background: transparent;
+  box-shadow: none;
+}
+#tab-course .stepbar-btn,
+#tab-exam .stepbar-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 10px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+#tab-course .course-btn-prev,
+#tab-exam .course-btn-prev { background: var(--paper-2); color: var(--ink-2); }
+#tab-course .course-btn-next,
+#tab-exam .course-btn-next { box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7); }
+
+/* ---------- 단어 · 문장 패턴 · 복습 — 스픽 플래시카드 ---------- */
+#tab-words .strip,
+#tab-patterns .strip,
+#tab-review .strip { margin-bottom: 12px !important; }
+#tab-words .strip .chip,
+#tab-patterns .strip .chip,
+#tab-review .strip .chip { padding: 9px 14px; font-size: 13px; border-radius: 999px; }
+.quiz-card { border-radius: 26px; padding: 22px 18px 18px; }
+.quiz-prompt { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; text-align: center; margin: 6px 0 8px; line-height: 1.3; }
+.quiz-sub-row { justify-content: center; margin-bottom: 16px; }
+.quiz-sub-row .bubble-play { margin-left: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--paper-2); }
+.quiz-sub { font-size: 13px; text-align: center; }
+.quiz-options { gap: 9px; }
+.quiz-card .quiz-opt {
+  min-height: 56px;
+  padding: 14px 14px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  font-weight: 700;
+  align-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--line-2);
+  box-shadow: 0 1px 2px rgba(23, 37, 63, 0.04);
+}
+.quiz-opt-num { width: 24px; height: 24px; border-radius: 9px; font-size: 11.5px; }
+.quiz-card .quiz-opt.is-answer { border-color: var(--green); background: var(--green-soft); }
+.quiz-card .quiz-opt.is-wrong { border-color: var(--red); background: var(--red-soft); }
+.quiz-feedback { border-radius: 18px; padding: 14px; margin-top: 14px; }
+.quiz-next {
+  margin-top: 16px;
+  border-radius: 999px;
+  padding: 15px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7);
+}
+.quiz-done { border-radius: 24px; }
+
+/* ---------- 실전 (PracticeStage) — 큰 질문 · 큰 답변 칸 · pill 제출 ---------- */
+.practice-stage { border-radius: 26px; padding: 18px 16px 16px; }
+.practice-stage .exam-q { font-size: 24px; line-height: 1.32; letter-spacing: -0.03em; text-align: center; margin: 8px 0 4px; }
+.practice-stage .exam-q-block { margin: 6px 0 14px; }
+.practice-stage .exam-q-ko { text-align: center; margin-top: 10px; font-size: 13.5px; color: var(--ink-sub); }
+.practice-stage .answer-box {
+  border-radius: 20px;
+  min-height: 132px;
+  border: 1.5px solid var(--line-2);
+  background: var(--paper-2);
+  font-size: 15px;
+  line-height: 1.55;
+  padding: 14px 15px;
+}
+.practice-stage > .btn.primary.full {
+  border-radius: 999px;
+  padding: 15px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7);
+}
+.practice-stage .q-change { border-radius: 999px; height: 36px; }
+.practice-stage .q-ico { width: 36px; height: 36px; border-radius: 12px; }
+.practice-stage .ai-review-btn { border-radius: 999px; padding: 13px 12px; font-size: 14px; font-weight: 800; }
+.exam-actions .btn { border-radius: 999px; padding: 13px 10px; font-weight: 800; }
+
+
+.practice-finish { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.practice-done-note { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: var(--green); line-height: 1.5; text-align: center; word-break: keep-all; }
+.practice-next { border-radius: 999px; padding: 14px 12px; font-weight: 800; box-shadow: 0 12px 22px -14px rgba(49, 130, 246, 0.7); }
+
+/* ==========================================================================
+   v3.6.1 — 튜토리얼 다이얼로그 · 다크모드 글자 대비
+   - 다크 토큰(--ink #f2f4f6 · --ink-2 #c9d1da · --blue-ink #8dbdff) 기준으로
+     A/B 말풍선 위 영어 · 한글 해석 · 표현 상자 · 화자 이름 · 해설 힌트 · 버튼 글자가
+     배경에 묻히지 않게 맞춘다.
+   - .bubble-note 는 라이트용 글자색 #1b64da 가 다크에서도 남아 어두운 바탕 위에서
+     거의 보이지 않았다 — 다크에서는 밝은 하늘색(#b9d6ff)으로 바꾸고,
+     파란 ‘나’ 말풍선 안의 표현 상자는 흰 바탕 + #1b64da 를 그대로 유지하게 다시 잡는다.
+   - 파란 말풍선과 주요 버튼(.btn.primary · .turn-nav .btn.primary)은 다크에서
+     한 단계 진한 #2a72e0 로 내려 흰 글자 대비를 4.5:1 이상으로 올린다.
+   ========================================================================== */
+:root[data-theme="dark"] .turn-dialog .bubble-who { color: var(--ink-2); }
+:root[data-theme="dark"] .turn-dialog .bubble-ko-hint { color: var(--ink-2); }
+:root[data-theme="dark"] .turn-dialog .bubble-note { color: #b9d6ff; }
+:root[data-theme="dark"] .turn-dialog .bubble-note-tag { color: #cfe2ff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+:root[data-theme="dark"] .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
+:root[data-theme="dark"] .btn.primary,
+:root[data-theme="dark"] .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .turn-dialog .bubble-who { color: var(--ink-2); }
+  :root:not([data-theme]) .turn-dialog .bubble-ko-hint { color: var(--ink-2); }
+  :root:not([data-theme]) .turn-dialog .bubble-note { color: #b9d6ff; }
+  :root:not([data-theme]) .turn-dialog .bubble-note-tag { color: #cfe2ff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble { background: linear-gradient(135deg, #2a72e0 0%, #1a5ecf 100%); }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko { color: #f2f6ff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-ko-hint { color: #1b64da; background: #ffffff; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note { background: rgba(255, 255, 255, 0.96); color: #1b64da; }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-note-tag { color: #1b64da; background: rgba(49, 130, 246, 0.12); }
+  :root:not([data-theme]) .turn-dialog .is-me .bubble-play { background: rgba(0, 0, 0, 0.28); }
+  :root:not([data-theme]) .btn.primary,
+  :root:not([data-theme]) .turn-nav .btn.primary { background: #2a72e0; border-color: #2a72e0; color: #ffffff; }
+}
+
+
+/* ==========================================================================
+   v3.6.1 — 튜토리얼 모드(상황 선택) 카드: 2열 그리드 → 1열 목록
+   왼쪽 아이콘 · 가운데 이름 + 설명 · 오른쪽 완료/전체 진행률 + ›
+   v3.6.22 — 실전 모드 유형(#tab-exam)도 같은 1열 리스트로 맞춘다
+   ========================================================================== */
+#tab-course .mode-cards, #tab-exam .mode-cards { display: flex; flex-direction: column; gap: 8px; }
+#tab-course .mode-card, #tab-exam .mode-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 18px;
+  text-align: left;
+}
+#tab-course .mode-card .mode-ico, #tab-exam .mode-card .mode-ico {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--paper-2);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+#tab-course .mode-card.is-on .mode-ico, #tab-exam .mode-card.is-on .mode-ico { background: var(--surface); }
+#tab-course .mode-txt, #tab-exam .mode-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#tab-course .mode-txt b, #tab-exam .mode-txt b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+#tab-course .cat-count {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  background: var(--paper-2);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+#tab-course .cat-card.is-done .cat-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+#tab-course .course-pick .cat-count { margin-left: 2px; padding: 1px 6px; }
+#tab-course .course-pick.is-on .cat-count { background: var(--surface); color: var(--blue-ink); }
+#tab-course .mode-chev, #tab-exam .mode-chev {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+#tab-course .mode-card.is-on .mode-txt b,
+#tab-course .mode-card.is-on .mode-chev,
+#tab-exam .mode-card.is-on .mode-txt b,
+#tab-exam .mode-card.is-on .mode-chev { color: var(--blue-ink); }
+#tab-course .mode-card .mode-lock-badge, #tab-exam .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
+#tab-course .mode-card .mode-soon-badge, #tab-exam .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }
+
+
+/* OPIc 배경 설문 (v3.6.10) */
+.opic-survey-q { margin-top: 14px; }
+.opic-survey-opts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+/* v3.6.36 — 제목 왼쪽·설문 다시 하기 오른쪽 상단, 설문 내용은 항목별 줄로 정렬 */
+.opic-survey-bar { margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 16px; background: var(--paper-2); }
+.opic-survey-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.opic-survey-bar-head b { font-size: 13.5px; color: var(--ink); }
+.opic-survey-redo { flex: none; margin-left: auto; }
+.opic-survey-empty { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-sub); }
+.opic-survey-groups { margin: 10px 0 0; display: grid; gap: 7px; }
+.opic-survey-group { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: start; }
+.opic-survey-group dt { font-size: 12px; font-weight: 800; color: var(--ink-sub); line-height: 1.9; white-space: nowrap; }
+.opic-survey-group dd { margin: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.opic-survey-chip { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 9px; line-height: 1.35; }
+.cat-survey-badge { flex: none; font-size: 10.5px; font-weight: 800; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 7px; }
+
+.opic-survey-lang { display: flex; gap: 7px; margin-top: 10px; }
+.opic-survey-part { margin-top: 18px; font-weight: 800; }
+.opic-level { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; margin-top: 7px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: 12.5px; line-height: 1.45; cursor: pointer; }
+.opic-level b { flex: none; font-size: 15px; }
+.opic-level.is-on { border-color: var(--blue-ink); background: var(--blue-soft); }
+
+/* OPIc 시험 세트 (v3.6.15) — 설문 기반 순차 출제 + 시간 카운팅 */
+.opic-set-box { margin: 0 0 14px; padding: 14px; border: 1.5px solid var(--line-2); border-radius: 16px; background: var(--paper-2); }
+.opic-set-lead { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-sub); }
+.opic-set-seq { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+.opic-set-topics { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--blue-ink); font-weight: 700; }
+.opic-timer-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; padding: 10px 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--paper-2); font-size: 12.5px; font-weight: 700; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
+.opic-timer-bar .opic-timer-q { color: var(--ink); }
+.opic-timer-bar .is-over { color: #e11d48; }
+
+/* 기록 개편 (v3.6.17) — 상단 맞힌 단어·패턴 카드 팝업 · 카테고리 접기 */
+.stat-card.is-tap { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stat-card.is-tap:active { background: var(--blue-soft); }
+.master-dialog { max-width: 420px; max-height: min(84vh, 680px); display: flex; flex-direction: column; padding: 18px 16px 16px; }
+.master-search {
+  width: 100%; box-sizing: border-box; margin-top: 12px; height: 42px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  color: var(--ink); font-family: inherit; font-size: 14px; outline: none;
+  -webkit-text-fill-color: var(--ink);
+}
+.master-search:focus { border-color: var(--blue); }
+.master-list-scroll { margin-top: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 2px; }
+.master-empty { margin: 14px 0 2px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+.master-search-count { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+
+/* 학습 기록 초기화 팝업 — 항목 체크박스 (v3.6.20) */
+.reset-note { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+.reset-list { display: flex; flex-direction: column; }
+.reset-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--border); cursor: pointer; }
+.reset-row input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #E11D48; flex: none; }
+.reset-row span { display: flex; flex-direction: column; gap: 2px; }
+.reset-row b { font-size: 13.5px; }
+.reset-row small { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+.reset-row-all { border-top: 0; padding-bottom: 4px; }
+.reset-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+button.cat-count-head {
+  width: 100%; border: 0; background: transparent; font-family: inherit; padding: 2px 0;
+  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.cat-count-head b { flex: 1; min-width: 0; }
+.cat-count-chev { flex: none; font-style: normal; font-size: 10px; color: var(--ink-muted); }
+.cat-count-head.is-open .cat-count-chev { color: var(--blue); }
+
+/* 기록 학습 진행율 — 유형을 펼치면 카테고리별 프로그레스바 (v3.6.19) */
+.cat-prog-list { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--border); }
+.cat-prog-row { margin-bottom: 10px; }
+.cat-prog-row:last-child { margin-bottom: 2px; }
+.cat-prog-row .prog-head { font-size: 12.5px; }
+.cat-prog-row .prog-head > span:last-child { font-size: 13px; }
+.cat-prog-row .prog-track { height: 8px; }
+
+/* 기록 실전 답변 개수 카드 · 질문·답변 팝업 (v3.6.26) */
+.stat-pct-link { margin-top: 20px; font-size: 11.5px; color: var(--blue-ink); white-space: nowrap; }
+.exam-answer-list { margin-top: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 2px; display: flex; flex-direction: column; }
+.exam-answer-item { padding: 12px 0; border-top: 1px solid var(--border); }
+.exam-answer-item:first-child { border-top: 0; padding-top: 0; }
+.exam-answer-item .exam-log-tags { margin-bottom: 7px; }
+.exam-answer-item .exam-log-q-ko { margin-bottom: 7px; }
+
+/* 튜토리얼 연습 한 문제씩 (v3.6.30) — 지금 문제 번호 */
+.turn-quiz-count { margin: 10px 0 0; font-size: 11px; font-weight: 800; color: var(--ink-muted); }

@@ -14,7 +14,7 @@
   `https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRound{R,B,EB,L}.woff2`
 - 한글 11,172자 전체 + 라틴·기호, 숫자는 네 굵기 모두 고정폭(1자 590~620/1000em)이라
   금액 정렬(`font-variant-numeric: tabular-nums`)이 그대로 맞습니다.
-- 적용: `src/index.css` 맨 위 `@font-face` 4개 + `--font` 목록의 첫 글꼴.
+- 적용: `src/styles/01-fonts-base.css` 맨 위 `@font-face` 4개 + `--font` 목록의 첫 글꼴.
   실패하면 Pretendard → 시스템 글꼴(Apple SD Gothic Neo 등)로 넘어갑니다.
 - 라이선스: SIL Open Font License 1.1 (저작권 NAVER Corporation, 예약 글꼴 이름 Nanum).
   전문과 저작권 표시는 같은 폴더의 `LICENSE.txt`에 있습니다.

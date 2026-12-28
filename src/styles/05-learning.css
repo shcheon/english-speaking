@@ -1,0 +1,667 @@
+/* ==========================================================================
+   학습 모드 — 4단계 스텝퍼 · 상황 대화 · 문법 개념 · 연습
+   ========================================================================== */
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.step-unit { min-width: 0; }
+
+.step-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.step-btn:disabled { cursor: default; opacity: 0.55; }
+
+.step-unit.is-now .step-btn { background: var(--blue-soft); color: var(--blue-ink); }
+.step-unit.is-done .step-btn { color: var(--green); }
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  font-size: 10.5px;
+  flex: none;
+}
+
+.step-unit.is-now .step-num { background: var(--blue); color: #ffffff; }
+.step-unit.is-done .step-num { background: var(--green-soft); color: var(--green); }
+
+.course-card { padding: 16px; }
+
+.course-h {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.course-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mode-card {
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 16px;
+  padding: 13px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: inherit;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.mode-card b { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+
+.mode-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
+
+/* ---------- 모드 선택에 이어 붙는 콘텐츠 준비 중 메뉴 ---------- */
+.mode-card.is-soon {
+  border-style: dashed;
+  background: var(--surface);
+  color: var(--ink-sub);
+}
+
+.mode-card.is-soon b { font-weight: 700; }
+.mode-card.is-soon.is-soon-on { border-style: solid; border-color: var(--blue); background: var(--blue-soft); }
+
+.mode-soon-badge {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.mode-card.is-soon.is-soon-on .mode-soon-badge { border-color: var(--blue); color: var(--blue-ink); background: var(--surface); }
+
+.mode-soon-note {
+  margin: 0;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--blue-ink);
+  word-break: keep-all;
+}
+
+.mode-ico { font-size: 20px; line-height: 1.1; }
+
+.course-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.course-pick {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-sub);
+  cursor: pointer;
+}
+
+.course-pick.is-on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-ink); }
+
+.course-hint { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+
+.course-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.course-scene { font-size: 11px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+
+/* ---------- 2단계: 대화 ---------- */
+.dialog { display: flex; flex-direction: column; gap: 9px; }
+
+.bubble-row { display: flex; gap: 7px; align-items: flex-start; }
+.bubble-row.is-b { flex-direction: row-reverse; }
+
+.bubble-who {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--ink-sub);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 2px;
+}
+
+.is-a .bubble-who { background: var(--blue-soft); color: var(--blue-ink); }
+.is-b .bubble-who { background: var(--purple-soft); color: var(--purple); }
+
+.bubble {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 14px;
+  padding: 10px 40px 10px 12px;
+  max-width: 86%;
+  min-width: 0;
+}
+
+.is-b .bubble { background: var(--purple-soft); }
+
+.bubble-en { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.bubble-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+/* v3.6.1 — 말풍선을 눌러도 글자 크기는 그대로 (해설만 아래에 붙는다).
+   전에는 is-ko-open 이면 한글 해석을 15px 로 키웠다 — 확대 효과를 걷어내고
+   고정 크기 · 고정 글자색의 해설로 둔다. */
+.turn-dialog .bubble-ko { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.55; }
+
+.bubble-play {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.08);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---------- 2단계: 문법 개념 ---------- */
+.grammar-point {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.grammar-form {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-radius: 10px;
+  padding: 8px 11px;
+  line-height: 1.45;
+}
+
+.grammar-ex { display: flex; flex-direction: column; gap: 8px; }
+
+.grammar-row {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 10px 40px 10px 12px;
+}
+
+.grammar-en { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.grammar-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+
+/* ---------- 3단계: 연습 ---------- */
+.practice-ko { margin: 0 0 4px; font-size: 12px; color: var(--ink-muted); }
+.practice-ok { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green); line-height: 1.45; }
+
+.course-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.phrase-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.phrase-box h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 800; }
+
+.phrase-box ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.phrase-box li {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: 11px;
+  padding: 8px 36px 8px 11px;
+}
+
+.phrase-box b { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.phrase-box span { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 1px; word-break: keep-all; }
+.phrase-box .bubble-play { top: 8px; }
+
+.course-next { margin-top: 2px; }
+.course-back { display: flex; justify-content: center; margin-top: 6px; }
+
+.course-ko { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+
+/* ==========================================================================
+   실전 입력 도우미 — 음성 입력 · 제한 시간 타이머 / 약점 태그
+   ========================================================================== */
+
+.answer-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+
+.mic-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.mic-btn.is-on {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.mic-note {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+.timer-chip {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.timer-chip.is-on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+
+/* ---------- 내 기록: 자주 틀리는 약점 ---------- */
+.weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weak-tag {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 7px;
+}
+
+.weak-tag:active { background: var(--blue-soft); border-color: var(--blue); }
+
+.weak-tag b {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.weak-count {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weak-tag i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   트랙 — 일상·여행 / OPIc 시험
+   ========================================================================== */
+
+.track-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.track-card {
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 11px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.track-card b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+.track-card i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+
+.track-card.is-on {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.track-card.is-on b { color: var(--blue-ink); }
+
+.track-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.track-chip {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.track-chip.is-on {
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+
+/* ==========================================================================
+   v2.6.0 — 튜토리얼 5단계 · 단어 퀴즈 · 문장 패턴 퀴즈 · 표현 복습
+   ========================================================================== */
+
+/* ---------- 스텝퍼: 카테고리 생략(느낌·경험) ---------- */
+.stepper { grid-template-columns: repeat(5, 1fr); }
+.step-btn { font-size: 10.5px; padding: 8px 2px; gap: 3px; }
+.step-unit.is-skip .step-btn { opacity: 0.45; text-decoration: line-through; }
+.step-unit.is-skip .step-num { background: var(--surface-alt); color: var(--ink-muted); }
+
+/* ---------- 2단계: 관광여행 카테고리 카드 ---------- */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cat-card {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  background: var(--surface-alt); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 11px 12px; text-align: left; cursor: pointer;
+  font-family: inherit; color: var(--ink);
+}
+.cat-card:active { transform: scale(0.985); }
+.cat-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
+.cat-ico { font-size: 17px; line-height: 1.2; }
+.cat-card b { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+.cat-card i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.35; word-break: keep-all; }
+.cat-group-h { margin: 14px 0 7px; font-size: 12.5px; font-weight: 800; color: var(--ink-sub); }
+.cat-group-h:first-of-type { margin-top: 4px; }
+
+/* ---------- 3단계: 상황 배경 + 역할 대화 ---------- */
+.scene-card { padding: 0; overflow: hidden; }
+.scene-head { position: relative; }
+.scene-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; }
+.scene-badge { position: absolute; top: 10px; left: 12px; box-shadow: 0 1px 6px rgba(15, 23, 42, 0.08); }
+.scene-body { padding: 11px 16px 0; }
+.scene-title { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.scene-desc { margin: 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.4; word-break: keep-all; }
+.role-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.role-chip {
+  font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--ink-sub);
+}
+.role-chip.is-a { color: var(--blue-ink); border-color: var(--blue); background: var(--blue-soft); }
+.role-chip.is-b { color: var(--purple); border-color: var(--purple); background: var(--purple-soft); }
+
+.scene-card .dialog-head, .scene-card .turn-dialog, .scene-card .turn-nav, .scene-card .course-list { margin: 12px 16px; }
+.scene-card .dialog-head { margin-top: 12px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dialog-progress { font-size: 12px; font-weight: 800; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
+.dialog-ko-btn { padding: 5px 10px; font-size: 11.5px; }
+/* 개념 도구 — 실전과 같은 작은 아이콘 버튼 */
+.dialog-tools .q-ico { width: 30px; height: 30px; }
+.set-switch .q-ico.set-btn { width: 30px; height: 30px; font-size: 14px; }
+/* v3.6.1 — 다이얼로그 변경 단추: 설정 팝업의 .set-btn 과 이름이 겹쳐 패딩·너비가 어긋나던 것을
+   .dialog-change 로 분리하고, 🔄 이모지 대신 선 아이콘(IconRepeat)을 정중앙에 둔다 */
+.set-switch .q-ico.dialog-change {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  line-height: 1;
+  vertical-align: middle;
+}
+.dialog-change-ico { width: 17px; height: 17px; display: block; flex: none; }
+.set-switch .q-ico.dialog-change:active { background: var(--blue-soft); color: var(--blue-ink); }
+.turn-dialog { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
+.bubble-row.is-fresh .bubble { box-shadow: 0 0 0 2px var(--blue); }
+/* 역할명 배지 — A/B 대신 '여행객(나)' 같은 이름이 들어가므로 알약 모양으로 */
+.turn-dialog .bubble-who {
+  width: auto; min-width: 24px; max-width: 66px; height: auto;
+  padding: 3px 7px; border-radius: 9px; font-size: 9.5px; line-height: 1.25;
+  text-align: center; word-break: keep-all;
+}
+.turn-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.turn-nav .btn { justify-content: center; }
+
+/* ---------- 3단계: 중요 표현·문법 ---------- */
+.notes-card { margin-top: 10px; }
+.note-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.note-list li { display: flex; gap: 9px; align-items: flex-start; }
+.note-num {
+  flex: none; width: 20px; height: 20px; border-radius: 7px; background: var(--blue-soft); color: var(--blue-ink);
+  font-size: 11px; font-weight: 800; display: grid; place-items: center; margin-top: 1px;
+}
+.note-head { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.note-tag {
+  display: inline-block; font-size: 10px; font-weight: 800; color: var(--purple);
+  background: var(--purple-soft); border-radius: 6px; padding: 1px 6px; margin-right: 4px;
+}
+.note-body { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
+
+/* ---------- 4단계: 객관식 연습 ---------- */
+.turn-quiz-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.turn-quiz { border-top: 1px solid var(--border); padding-top: 12px; }
+.turn-quiz:first-child { border-top: 0; padding-top: 0; }
+.turn-quiz-q { display: flex; gap: 8px; margin: 0 0 9px; font-size: 13px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.quiz-inline { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; word-break: keep-all; }
+.quiz-inline.is-right { color: var(--green); }
+.quiz-inline.is-wrong { color: var(--red); }
+
+/* ---------- 공용 4지선다 카드 ---------- */
+.quiz-card { padding: 16px; }
+/* v3.4.0 — 문제를 카드 맨 위에 크고 진하게 (태그·'고르세요' 안내는 없다) */
+.quiz-prompt {
+  margin: 2px 0 10px; font-size: 20px; font-weight: 800; line-height: 1.4;
+  letter-spacing: -0.02em; word-break: keep-all; color: var(--ink);
+}
+.quiz-sub-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.quiz-sub-row .bubble-play { position: static; flex: none; margin-left: auto; }
+.quiz-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-sub); line-height: 1.4; }
+.quiz-meta { font-size: 10.5px; font-weight: 700; color: var(--blue-ink); background: var(--blue-soft); border-radius: 99px; padding: 2px 8px; }
+.quiz-options { display: flex; flex-direction: column; gap: 7px; }
+.quiz-opt {
+  display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+  background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 13px;
+  padding: 11px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45;
+  color: var(--ink); cursor: pointer; word-break: keep-all;
+}
+.quiz-opt:active { transform: scale(0.99); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-opt-num {
+  flex: none; width: 20px; height: 20px; border-radius: 7px; background: var(--surface);
+  border: 1px solid var(--border); font-size: 11px; font-weight: 800; color: var(--ink-muted);
+  display: grid; place-items: center;
+}
+.quiz-opt-txt { flex: 1 1 auto; min-width: 0; }
+.quiz-opt.is-answer { border-color: var(--green); background: var(--green-soft); color: var(--ink); }
+.quiz-opt.is-answer .quiz-opt-num { background: var(--green); border-color: var(--green); color: #fff; }
+.quiz-opt.is-wrong { border-color: var(--red); background: var(--red-soft); }
+.quiz-opt.is-wrong .quiz-opt-num { background: var(--red); border-color: var(--red); color: #fff; }
+
+.quiz-feedback { margin-top: 12px; border-radius: 13px; padding: 11px 12px; border: 1px solid var(--border); background: var(--surface-alt); }
+.quiz-feedback.is-right { border-color: var(--green); background: var(--green-soft); }
+.quiz-feedback.is-wrong { border-color: var(--red); background: var(--red-soft); }
+.quiz-verdict { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.4; }
+.quiz-ex-en { position: relative; margin: 7px 0 0; padding-right: 32px; font-size: 13px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.quiz-ex-ko { margin: 3px 26px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
+.quiz-note { margin: 6px 0 0; font-size: 11px; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.quiz-next { margin-top: 12px; }
+
+/* 표현학습 해설 팝업 (v3.6.29) — 하단 해설을 팝업으로, 닫거나 다음 문제를 누르면 다음 문제 */
+.quiz-feedback-dialog { max-width: 400px; max-height: min(84vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+.quiz-feedback-dialog.is-right { box-shadow: 0 24px 60px -26px rgba(25, 31, 40, 0.45), inset 0 0 0 1.5px var(--green); }
+.quiz-feedback-dialog.is-wrong { box-shadow: 0 24px 60px -26px rgba(25, 31, 40, 0.45), inset 0 0 0 1.5px var(--red); }
+.quiz-feedback-body { margin-top: 10px; border-radius: 13px; padding: 11px 12px; border: 1px solid var(--border); background: var(--surface-alt); }
+.quiz-feedback-dialog.is-right .quiz-feedback-body { border-color: var(--green); background: var(--green-soft); }
+.quiz-feedback-dialog.is-wrong .quiz-feedback-body { border-color: var(--red); background: var(--red-soft); }
+.quiz-feedback-dialog .quiz-ex-en { margin: 7px 0 0; font-size: 13px; color: var(--ink); }
+.quiz-feedback-dialog .quiz-ex-ko { margin: 3px 26px 0 0; font-size: 11.5px; }
+.quiz-feedback-dialog .quiz-note { margin: 6px 0 0; font-size: 11px; color: var(--ink-muted); }
+
+.quiz-done { text-align: center; padding: 20px 16px; }
+.quiz-done-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.quiz-done-sub { margin: 0 0 4px; font-size: 12px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
+.quiz-done .btn { margin-top: 10px; }
+
+/* ---------- 세그먼트 (내 기록 · 복습) ---------- */
+.seg-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+  padding: 4px; margin-bottom: 11px;
+}
+.seg-btn {
+  border: 0; background: transparent; color: var(--ink-sub); font-family: inherit;
+  font-size: 12.5px; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg-btn.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+/* v3.5.4 — 다크는 고른 테마([data-theme=dark])일 때도, 기기 설정일 때도 같은 값을 쓴다 */
+:root[data-theme="dark"] .seg-btn.is-on { background: var(--surface-alt); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .seg-btn.is-on { background: var(--surface-alt); box-shadow: none; }
+}
+.review-note { margin: 0 0 9px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+
+/* ---------- 내 기록: 맞힌 단어·패턴 팝업 목록 ---------- */
+
+.master-count { margin-left: 2px; }
+.master-chev {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--ink-muted);
+  padding-left: 8px;
+}
+.master-toggle.is-open .master-chev { color: var(--blue); }
+
+.master-count { display: inline-block; vertical-align: 1px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 9px; margin-left: 4px; }
+.master-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.master-list li {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline;
+  border-top: 1px solid var(--border); padding-top: 7px;
+}
+.master-list li:first-child { border-top: 0; padding-top: 0; }
+.master-list b { font-size: 12.5px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.master-list span { grid-column: 1; font-size: 11px; color: var(--ink-sub); line-height: 1.4; word-break: keep-all; }
+.master-list i { grid-column: 2; grid-row: 1; font-style: normal; font-size: 10.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 튜토리얼 실전 답변 기록 ---------- */
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 360px) {
+  .cat-grid { grid-template-columns: 1fr; }
+  .quiz-prompt { font-size: 19px; }
+}
+
