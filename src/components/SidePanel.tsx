@@ -105,7 +105,7 @@ export default function SidePanel({ view, onClose, onSelectView, onOpenInfo }: S
             <span className="dr-brand" aria-hidden="true">
               <BrandMark className="dr-brand-svg" />
             </span>
-            영어스피킹
+            마이스픽
             <span className="dr-ver">{APP_VERSION}</span>
           </h2>
           <button ref={closeRef} className="icon-btn" type="button" aria-label="닫기" onClick={requestClose}>
@@ -167,7 +167,7 @@ export default function SidePanel({ view, onClose, onSelectView, onOpenInfo }: S
             </span>
           </button>
         </div>
-        <p className="dr-foot">영어스피킹</p>
+        <p className="dr-foot">마이스픽</p>
       </aside>
     </div>
   );

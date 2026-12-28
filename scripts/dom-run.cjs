@@ -190,7 +190,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   await sleep(1400);
 
   /* ---------- 1. 첫 화면 — 대시보드 ---------- */
-  check('앱 제목', has('영어스피킹'));
+  check('앱 제목', has('마이스픽'));
   check('첫 화면 = 대시보드', text(document.querySelector('.brand h1')) === '대시보드', text(document.querySelector('.brand h1')));
   check('대시보드 오늘 카드', !!document.querySelector('#tab-dashboard .dash-hero'), 'dash-hero');
   check('연속 학습일 배지', /\d+일 연속/.test(text(document.querySelector('#tab-dashboard .dash-streak'))), text(document.querySelector('#tab-dashboard .dash-streak')));
@@ -310,7 +310,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   check('번호·상위 제목·보는 중 배지 없음', drawer.querySelectorAll('.dr-num, .dr-here, .dr-label').length === 0, String(drawer.querySelectorAll('.dr-num, .dr-here, .dr-label').length));
   check('하단 설정 메뉴 = 맨 마지막', all('.dr-quick-title').map(text).slice(-1)[0] === '설정', all('.dr-quick-title').map(text).join(','));
   check('메뉴 8개 색 톤 아이콘', drawer.querySelectorAll('.dr-quick .dr-nav-ico svg').length === 8 && drawer.querySelectorAll('.dr-quick .tp-sec-ico').length === 8, String(drawer.querySelectorAll('.dr-quick .dr-nav-ico').length));
-  check('서랍 머리 = 아이콘 + 앱 이름 + 버전', text(drawer.querySelector('.drawer-head h2')).indexOf('영어스피킹') >= 0 && /^v3\./.test(text(drawer.querySelector('.drawer-head .dr-ver'))), text(drawer.querySelector('.drawer-head h2')));
+  check('서랍 머리 = 아이콘 + 앱 이름 + 버전', text(drawer.querySelector('.drawer-head h2')).indexOf('마이스픽') >= 0 && /^v3\./.test(text(drawer.querySelector('.drawer-head .dr-ver'))), text(drawer.querySelector('.drawer-head h2')));
   check('서랍 바닥 = 서비스 소개 한 줄', drawer.querySelectorAll('.dr-stack-btn').length === 1 && text(drawer.querySelector('.dr-stack-btn')).indexOf('서비스 소개') >= 0, text(drawer.querySelector('.dr-stack')));
   check('계정 칸은 서랍에서 빠졌다', !drawer.querySelector('.dr-account'), text(drawer).slice(0, 60));
 
@@ -693,7 +693,7 @@ const sceneTitleNow = () => text(document.querySelector('.scene-title'));
   /* ---------- 8-1. 🎵 노래 모드 — Queen 「Bohemian Rhapsody」 (v2.10.0) ---------- */
   await click(all('.stepper .step-btn')[0]);
   check('머리 — 화면 이름 제목은 화면에서 빠지고 sr-only 로만', !!document.querySelector('.brand h1.sr-only') && !document.querySelector('.title-row') && !document.querySelector('.brand .title-row'), text(document.querySelector('.brand')));
-  check('머리 — 앱 이름과 연속일수만', has('영어스피킹') && /\d+일 연속/.test(text(document.querySelector('.brand'))), text(document.querySelector('.brand')).slice(0, 60));
+  check('머리 — 앱 이름과 연속일수만', has('마이스픽') && /\d+일 연속/.test(text(document.querySelector('.brand'))), text(document.querySelector('.brand')).slice(0, 60));
   /* v3.5.3 — 머리 배지도 300문장이 아니라 튜토리얼 레슨 */
   const headTut = api.tutorialProgress();
   check(

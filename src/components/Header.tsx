@@ -50,7 +50,7 @@ export default function Header({
           ref={menuBtnRef}
           className="menu-btn"
           type="button"
-          aria-label="영어스피킹 메뉴 열기"
+          aria-label="마이스픽 메뉴 열기"
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           onClick={onOpenMenu}
@@ -61,7 +61,7 @@ export default function Header({
           <BrandMark className="brand-bag" />
         </span>
         <div className="brand-txt">
-          <p className="brand-kicker">영어스피킹</p>
+          <p className="brand-kicker">마이스픽</p>
           <h1 className="sr-only">{text.title}</h1>
           <div className="sub-row">
             <p title={`${streak}일 연속 · 튜토리얼 레슨 ${lessonDone}/${lessonTotal} 완료`}>

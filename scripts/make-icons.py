@@ -1,4 +1,4 @@
-"""영어스피킹 앱 아이콘을 만든다 — public/ 아래 PNG·SVG·manifest.
+"""마이스픽 앱 아이콘을 만든다 — public/ 아래 PNG·SVG·manifest.
 
 토스 블루 그라데이션(#3182F6 → #1B64DA) 위에 입체감 있는 흰 말풍선과 'EN' 한 글자.
 아이폰 홈 화면(iOS 는 apple-touch-icon 을 자기 모양으로 잘라 쓰므로 꽉 찬 정사각형)과

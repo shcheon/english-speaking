@@ -1,7 +1,15 @@
 # 변경이력
 
-영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
+마이스픽의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
+
+## v3.6.41 — 2026-12-29
+
+**🏷️ 앱 이름 변경 — 마이스픽**
+
+- [UI] Header · SidePanel · data/info.ts · index.html · manifest.webmanifest — 앱 이름을 영어스피킹에서 마이스픽으로 바꿨다. 화면 머리·사이드 메뉴·앱 소개·브라우저 제목·홈 화면 이름에 모두 마이스픽으로 보인다
+- [Docs] README.md — 앱 이름을 마이스픽으로 맞췄다. 저장소·배포 주소(english-speaking)는 그대로다
+- [Infra] 버전 v3.6.41 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
 
 ## v3.6.40 — 2026-12-29
 

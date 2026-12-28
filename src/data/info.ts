@@ -23,7 +23,7 @@ export const INFO_DOCS: Record<InfoKind, InfoDoc> = {
   about: {
     kind: 'about',
     label: '앱 소개',
-    title: '영어스피킹',
+    title: '마이스픽',
     meta: '🏠 대시보드 · 튜토리얼 4단계 · 단어·문장 패턴 퀴즈 · 구글 로그인 · 실전 모드 AI 검토',
     sections: [
       {

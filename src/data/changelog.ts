@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.41',
+    date: '2026-12-29',
+    title: '🏷️ 앱 이름 변경 — 마이스픽',
+    items: [
+      '[UI] Header · SidePanel · data/info.ts · index.html · manifest.webmanifest — 앱 이름을 영어스피킹에서 마이스픽으로 바꿨다. 화면 머리·사이드 메뉴·앱 소개·브라우저 제목·홈 화면 이름에 모두 마이스픽으로 보인다',
+      '[Docs] README.md — 앱 이름을 마이스픽으로 맞췄다. 저장소·배포 주소(english-speaking)는 그대로다',
+      '[Infra] 버전 v3.6.41 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.40',
     date: '2026-12-29',
     title: '🧹 리팩토링 — 큰 파일 분리',

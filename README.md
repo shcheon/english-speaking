@@ -1,10 +1,10 @@
-# 영어스피킹
+# 마이스픽
 
 OPIc IH를 목표로 **튜토리얼 학습 → 표현학습 → 실전 모드 → 표현 복습**을 반복하는 영어 회화 학습 웹 앱입니다.
 **React 18 + TypeScript + Vite**로 만들었고, `main`에 푸시하면 GitHub Actions가 빌드해 GitHub Pages에 배포합니다.
 
 - 배포 주소: <https://shcheon.github.io/english-speaking/>
-- 현재 버전: **v3.6.40** (버전별 기록은 [CHANGELOG.md](CHANGELOG.md), 앱 안에서는 사이드 메뉴 → 서비스 소개 → 변경이력)
+- 현재 버전: **v3.6.41** (버전별 기록은 [CHANGELOG.md](CHANGELOG.md), 앱 안에서는 사이드 메뉴 → 서비스 소개 → 변경이력)
 - 한 번 열어 본 뒤에는 **오프라인에서도 열립니다**(서비스 워커 캐시). AI 검토·AI 자동생성·로그인·동기화는 인터넷이 필요합니다.
 
 ## 화면 구성

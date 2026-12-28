@@ -1,9 +1,9 @@
 {
   "name": "english-speaking",
   "private": true,
-  "version": "3.6.40",
+  "version": "3.6.41",
   "type": "module",
-  "description": "영어스피킹 — 튜토리얼 5단계 · 단어·문장 패턴 퀴즈 · 표현 복습 · 구글 로그인 계정별 진도 (React + TypeScript + Vite)",
+  "description": "마이스픽 — 튜토리얼 학습 · 표현학습 · 실전 모드 · 표현 복습 · 구글 로그인 계정별 진도 (React + TypeScript + Vite)",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
