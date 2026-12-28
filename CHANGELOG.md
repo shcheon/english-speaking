@@ -3,6 +3,13 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.25 — 2026-12-29
+
+**🎤 실전 생활영어 카테고리 리스트**
+
+- [UI] components/ExamTab.tsx · index.css — 실전 모드 생활영어 카테고리 항목을 2열 카드에서 튜토리얼 학습과 같은 1열 리스트(왼쪽 아이콘 · 이름 · 오른쪽 ›)로 바꿨다
+- [Infra] 버전 v3.6.25 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.24 — 2026-12-29
 
 **🧹 표현 복습 상단 탭·별표 문장 제거**

@@ -156,7 +156,7 @@ export default function ExamTab({
         </div>
       )}
 
-      {/* 2단계 — 카테고리 (부제 없이 아이콘·이름만) */}
+      {/* 2단계 — 카테고리 (튜토리얼 학습과 같은 1열 리스트: 왼쪽 아이콘 · 이름 · 오른쪽 ›) */}
       {step === 2 && (
         <div className="card course-card">
           <h2 className="course-h">{heading}</h2>
@@ -214,6 +214,9 @@ export default function ExamTab({
                   {c.icon}
                 </span>
                 <b>{c.label}</b>
+                <span className="mode-chev" aria-hidden="true">
+                  ›
+                </span>
               </button>
             ))}
           </div>

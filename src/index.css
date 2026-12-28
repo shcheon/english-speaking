@@ -5055,11 +5055,11 @@ select.set-select { appearance: auto; cursor: pointer; }
 .mode-card b { font-size: 14.5px; }
 
 /* 버블 코스 경로 — 완료 = 블루 채움 + ✅ · 다음 = 블루 링 펄스 · 미시작 = 화이트 버블 */
-#tab-course .cat-grid { grid-template-columns: 1fr; gap: 10px; padding: 2px 0 4px; }
-#tab-course .cat-grid > *:nth-child(odd) { justify-self: start; width: calc(100% - 30px); }
-#tab-course .cat-grid > *:nth-child(even) { justify-self: end; width: calc(100% - 30px); }
+#tab-course .cat-grid, #tab-exam .cat-grid { grid-template-columns: 1fr; gap: 10px; padding: 2px 0 4px; }
+#tab-course .cat-grid > *:nth-child(odd), #tab-exam .cat-grid > *:nth-child(odd) { justify-self: start; width: calc(100% - 30px); }
+#tab-course .cat-grid > *:nth-child(even), #tab-exam .cat-grid > *:nth-child(even) { justify-self: end; width: calc(100% - 30px); }
 #tab-course .cat-card-wrap { width: auto; }
-#tab-course .cat-card {
+#tab-course .cat-card, #tab-exam .cat-card {
   position: relative;
   flex-direction: row;
   align-items: center;
@@ -5072,8 +5072,8 @@ select.set-select { appearance: auto; cursor: pointer; }
   box-shadow: 0 8px 18px -14px rgba(23, 37, 63, 0.35);
   transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
 }
-#tab-course .cat-card:active { transform: scale(0.98); }
-#tab-course .cat-card .cat-ico {
+#tab-course .cat-card:active, #tab-exam .cat-card:active { transform: scale(0.98); }
+#tab-course .cat-card .cat-ico, #tab-exam .cat-card .cat-ico {
   width: 38px;
   height: 38px;
   flex: none;
@@ -5083,8 +5083,11 @@ select.set-select { appearance: auto; cursor: pointer; }
   background: var(--paper-2);
   font-size: 19px;
 }
-#tab-course .cat-card b { flex: 1 1 auto; min-width: 0; font-size: 14px; text-align: left; }
+#tab-course .cat-card b, #tab-exam .cat-card b { flex: 1 1 auto; min-width: 0; font-size: 14px; text-align: left; }
 #tab-course .cat-card .cat-mark { position: absolute; top: 6px; right: 9px; font-size: 11px; line-height: 1; }
+#tab-exam .cat-card.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
+#tab-exam .cat-card.is-on .cat-ico { background: var(--surface); }
+#tab-exam .cat-card.is-on b, #tab-exam .cat-card.is-on .mode-chev { color: var(--blue-ink); }
 #tab-course .cat-card.is-done {
   background: linear-gradient(135deg, #4b96ff 0%, #1b64da 100%);
   border-color: var(--blue);
