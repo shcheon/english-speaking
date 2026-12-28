@@ -14,6 +14,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.37',
+    date: '2026-12-29',
+    title: '✨ OPIc AI 자동생성 세트 수 지정',
+    items: [
+      '[UI] components/AiGenerateDialog.tsx — OPIc에서 AI 자동생성을 열면 카테고리 선택 없이 만들 세트 수(1~5세트)만 지정한다. 진행 표시도 세트 단위로 보여 준다',
+      '[UI] components/TutorialTab.tsx — OPIc + 메뉴에서는 새 카테고리·다이얼로그 추가 항목을 빼고 AI 자동생성만 보여 준다',
+      '[Infra] 버전 v3.6.37 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.36',
     date: '2026-12-29',
     title: '🎯 OPIc 설문 버튼 오른쪽 상단·내용 정렬',

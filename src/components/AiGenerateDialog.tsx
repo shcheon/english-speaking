@@ -41,7 +41,7 @@ export default function AiGenerateDialog({
     defaultCatId && categories.some((c) => c.id === defaultCatId) ? defaultCatId : categories[0]?.id || '';
   const [catId, setCatId] = useState(firstCat);
   const [busy, setBusy] = useState(false);
-  /** 만들 다이얼로그 개수 (1~5) */
+  /** 만들 다이얼로그 개수 (1~5) — OPIc에서는 만들 세트 수 */
   const [count, setCount] = useState(1);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -70,13 +70,15 @@ export default function AiGenerateDialog({
       const generated = await generateScripts(
         {
           modeLabel,
-          categoryLabel: category.label,
+          /* OPIc은 카테고리를 고르지 않고 세트 수만 지정한다 (v3.6.37) */
+          categoryLabel: opic ? 'OPIc 시험 세트' : category.label,
           song,
           opic,
           existing: scriptsForCategory(catId),
         },
         count,
-        (done, total) => setProgress(total > 1 ? `${done + 1}/${total}개째 생성 중이에요…` : ''),
+        (done, total) =>
+          setProgress(total > 1 ? `${done + 1}/${total}${opic ? '세트' : '개'}째 생성 중이에요…` : ''),
       );
       onGenerated(
         generated.map((item) => ({
@@ -104,32 +106,38 @@ export default function AiGenerateDialog({
           </button>
         </div>
         <p className="song-sub">
-          카테고리를 고르고 생성하기를 누르면, 그 카테고리에 이미 있는 스크립트와 겹치지 않는 새{' '}
-          {song ? '노래' : '다이얼로그'}를 대사·한글 번역·해설·연습문제까지 만들어 그 카테고리에 추가해요.
+          {opic
+            ? '몇 세트 만들지만 지정하면, 기존 스크립트와 겹치지 않는 새 OPIc 시험 세트를 대사·한글 번역·해설·연습문제까지 만들어 추가해요.'
+            : `카테고리를 고르고 생성하기를 누르면, 그 카테고리에 이미 있는 스크립트와 겹치지 않는 새 ${song ? '노래' : '다이얼로그'}를 대사·한글 번역·해설·연습문제까지 만들어 그 카테고리에 추가해요.`}
         </p>
 
-        <label className="song-label" htmlFor="aiGenCat">
-          카테고리 선택
-        </label>
-        <select
-          id="aiGenCat"
-          className="song-input song-select"
-          value={catId}
-          disabled={busy}
-          onChange={(event) => {
-            setCatId(event.target.value);
-            setError(null);
-          }}
-        >
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+        {/* OPIc은 카테고리 선택 없이 세트 수만 지정한다 (v3.6.37) */}
+        {opic ? null : (
+          <>
+            <label className="song-label" htmlFor="aiGenCat">
+              카테고리 선택
+            </label>
+            <select
+              id="aiGenCat"
+              className="song-input song-select"
+              value={catId}
+              disabled={busy}
+              onChange={(event) => {
+                setCatId(event.target.value);
+                setError(null);
+              }}
+            >
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
 
         <label className="song-label" htmlFor="aiGenCount">
-          만들 개수
+          {opic ? '만들 세트 수' : '만들 개수'}
         </label>
         <select
           id="aiGenCount"
@@ -140,7 +148,8 @@ export default function AiGenerateDialog({
         >
           {Array.from({ length: MAX_GENERATE_COUNT }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
-              {n}개
+              {n}
+              {opic ? '세트' : '개'}
             </option>
           ))}
         </select>
@@ -149,8 +158,12 @@ export default function AiGenerateDialog({
           {busy
             ? progress || '생성 중이에요 — 기존 스크립트와 겹치지 않게 만들고 있어요…'
             : hasExisting
-              ? '이 카테고리의 기존 스크립트와 겹치지 않게 생성해요.'
-              : '이 카테고리에는 아직 스크립트가 없어요.'}
+              ? opic
+                ? '기존 스크립트와 겹치지 않게 생성해요.'
+                : '이 카테고리의 기존 스크립트와 겹치지 않게 생성해요.'
+              : opic
+                ? '아직 스크립트가 없어요.'
+                : '이 카테고리에는 아직 스크립트가 없어요.'}
         </p>
         {error ? (
           <p className="song-error" role="status">

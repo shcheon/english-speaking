@@ -801,20 +801,25 @@ export default function TutorialTab({
     <>
       {addMenu ? (
         <div className="fab-menu" role="menu" aria-label="추가">
-          <button
-            className="fab-item"
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setAddMenu(false);
-              setCatOpen(true);
-            }}
-          >
-            🗂 새 카테고리
-          </button>
-          <button className="fab-item" type="button" role="menuitem" onClick={() => openAddDialog(defaultAddCat)}>
-            {mode === 'song' ? '🎵 이 카테고리에 노래' : '💬 이 카테고리에 다이얼로그'}
-          </button>
+          {/* OPIc은 새 카테고리·다이얼로그 추가 없이 AI 자동생성만 (v3.6.37) */}
+          {mode === 'opic' ? null : (
+            <>
+              <button
+                className="fab-item"
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setAddMenu(false);
+                  setCatOpen(true);
+                }}
+              >
+                🗂 새 카테고리
+              </button>
+              <button className="fab-item" type="button" role="menuitem" onClick={() => openAddDialog(defaultAddCat)}>
+                {mode === 'song' ? '🎵 이 카테고리에 노래' : '💬 이 카테고리에 다이얼로그'}
+              </button>
+            </>
+          )}
           <button
             className="fab-item"
             type="button"
