@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.34',
+    date: '2026-12-29',
+    title: '🎯 OPIc 연습 다이얼로그 기반 20문항',
+    items: [
+      '[Feat] lib/opicExamSet.ts — OPIc 튜토리얼 연습의 고정 5문항을 없애고, 이번 시험 세트 다이얼로그에서 핵심 표현 빈칸·뜻, 답변 구조, 질문 뜻, 문제 유형·순서를 뽑아 20문항을 만든다. 설문 주제·롤플레이가 바뀌면 문제도 함께 바뀐다',
+      '[Feat] lib/practice.ts · data/tutorial.ts — 세트별 연습 문항 수(practiceCount)를 지정할 수 있게 했다. 기본은 5문항 그대로, OPIc 시험 세트만 20문항',
+      '[Docs] data/info.ts — 앱 소개·학습 방법 문구에 OPIc 연습 20문항을 반영했다',
+      '[Infra] 버전 v3.6.34 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.33',
     date: '2026-12-29',
     title: '🧹 실전 안내 문구 제거',

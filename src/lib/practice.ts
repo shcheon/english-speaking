@@ -3,9 +3,10 @@
  *
  * · 기본 레슨은 세트마다 손으로 쓴 3문항이 있다.
  * · 사용자가 추가한 다이얼로그·노래는 줄에서 만든 3문항(또는 그 이하)이 있다.
- * · 연습 화면은 **언제나 5문항**을 낸다 — 모자라면 대화의 대사·가사에서
+ * · 연습 화면은 기본 5문항을 낸다 — 모자라면 대화의 대사·가사에서
  *   “이 대사의 뜻으로 알맞은 것은?” 문항을 만들어 채운다. 줄이 5개보다 적어도
  *   있는 줄 안에서 최대한 채운다(최소 2줄이면 1문항은 만들 수 있다).
+ * · 긴 OPIc 시험 세트처럼 practiceCount 를 지정한 세트는 그 수만큼 낸다 (v3.6.34).
  */
 
 import type { TutorialLine, TutorialQuiz } from '../data/tutorial';
@@ -65,16 +66,19 @@ function lineQuizzes(lines: TutorialLine[], want: number, taken: string[]): Tuto
 }
 
 /**
- * 세트 하나의 연습 문항 5개.
+ * 세트 하나의 연습 문항 — 기본 5개, practiceCount 를 지정한 세트는 그 수만큼.
  * 손으로 쓴 문항을 앞에 두고, 모자라면 대사에서 만든 문항으로 채운다.
  */
-export function practiceQuizzes(set: { quiz?: TutorialQuiz[]; dialog?: TutorialLine[] } | null): TutorialQuiz[] {
+export function practiceQuizzes(
+  set: { quiz?: TutorialQuiz[]; dialog?: TutorialLine[]; practiceCount?: number } | null,
+): TutorialQuiz[] {
   if (!set) return [];
+  const count = set.practiceCount && set.practiceCount > 0 ? set.practiceCount : PRACTICE_COUNT;
   const hand = Array.isArray(set.quiz) ? set.quiz.filter((q) => q && q.options && q.options.length >= 2) : [];
-  const quiz = hand.slice(0, PRACTICE_COUNT);
-  if (quiz.length >= PRACTICE_COUNT) return quiz;
+  const quiz = hand.slice(0, count);
+  if (quiz.length >= count) return quiz;
   const lines = Array.isArray(set.dialog) ? set.dialog : [];
   const taken = quiz.map((q) => q.q);
-  quiz.push(...lineQuizzes(lines, PRACTICE_COUNT - quiz.length, taken));
+  quiz.push(...lineQuizzes(lines, count - quiz.length, taken));
   return quiz;
 }

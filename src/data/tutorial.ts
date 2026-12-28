@@ -156,6 +156,8 @@ export interface TutorialVariant {
   real: TutorialQuestion;
   /** 오른쪽(내 말풍선)이 어느 역할인지 — 없으면 이름으로 판단한다 */
   mySide?: 'A' | 'B';
+  /** 연습 문항 수 — 없으면 기본 5문항, 긴 OPIc 시험 세트는 20문항 (v3.6.34) */
+  practiceCount?: number;
 }
 
 export const TUTORIAL_MODES: TutorialMode[] = [
