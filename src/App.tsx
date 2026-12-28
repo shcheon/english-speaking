@@ -36,10 +36,9 @@ import type { CloudUser } from './lib/cloud';
 import { createCustomCategory, createCustomSong, dropCustomCategory, itemNoun, myCategoriesOf, setSharedSongs } from './lib/customSongs';
 import * as sharedSongs from './lib/sharedSongs';
 import { displayModeOf, type CustomItemMode } from './lib/types';
-import { loadDifficultyFilter } from './lib/difficulty';
 import { gradeAnswer, questionTypeOf } from './lib/exam';
 import * as store from './lib/storage';
-import { nextLesson, tutorialProgress } from './lib/tutorialProgress';
+import { tutorialProgress } from './lib/tutorialProgress';
 import * as ai from './lib/aiReview';
 import * as theme from './lib/theme';
 import type { AiState } from './components/PracticeStage';
@@ -864,26 +863,6 @@ export default function App() {
     [patch, st.view],
   );
 
-  /** 대시보드·튜토리얼의 '다음 수업 바로가기' — 다음에 이어서 할 레슨의 다이얼로그로 바로 들어간다 */
-  const startNextLesson = useCallback(() => {
-    const next = nextLesson(null, null, loadDifficultyFilter());
-    if (!next) {
-      notify('아직 학습할 레슨이 없어요.');
-      return;
-    }
-    patch({
-      view: 'course',
-      tutorialMode: next.mode,
-      tutorialCat: next.lesson.catId,
-      tutorialSit: next.sitId,
-      tutorialStep: 3,
-      tutorialFocus: null,
-    });
-    store.setSessionTab('course');
-    setSideOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [notify, patch]);
-
   /** 대시보드의 상대방 현상을 누르면 기록 → 👥 다른 사람 기록을 바로 연다 */
   const openOthers = useCallback(() => {
     setStatsSeg('others');
@@ -980,7 +959,6 @@ export default function App() {
             <DashboardTab
               user={cloudUser}
               onQuickStart={selectView}
-              onStartNextLesson={startNextLesson}
               onStartReview={() => selectView('review')}
               onOpenOthers={openOthers}
               onOpenSettings={() => selectView('settings')}

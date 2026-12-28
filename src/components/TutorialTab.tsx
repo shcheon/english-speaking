@@ -36,15 +36,7 @@ import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
 import SceneArt from './SceneArt';
-import {
-  DIFFICULTIES,
-  difficultyStats,
-  loadDifficultyFilter,
-  matchesLevel,
-  pickRandomLesson,
-  saveDifficultyFilter,
-  type DifficultyFilter,
-} from '../lib/difficulty';
+import { pickRandomLesson } from '../lib/difficulty';
 
 /* v3.4.0 — 3단계 이름을 '개념' 대신 '다이얼로그' 로 (실제로 보는 것이 대화라서)
    v3.6.0 — 실전을 빼고 4단계(모드 → 카테고리 → 다이얼로그 → 연습)로. 학습 완료는 마지막 연습을 마치면 저장한다 */
@@ -371,13 +363,6 @@ export default function TutorialTab({
     if (top > 0) box.scrollTop = top;
   }, [lineIdx]);
 
-  /* v3.6.1 — 고른 난이도를 기기에 남긴다 (eng_tut_level). 다이얼로그 변경 · 다음 수업도 이 등급을 따른다 */
-  const [diff, setDiffState] = useState<DifficultyFilter>(() => loadDifficultyFilter());
-  const setDiff = (level: DifficultyFilter) => {
-    setDiffState(level);
-    saveDifficultyFilter(level);
-  };
-
   /** 같은 레슨 안에서 대화 세트 바꾸기 — 지금 세트를 뺀 나머지 중에서 무작위로 고른다 (v3.5.6) */
   const switchSet = () => {
     if (sets.length < 2) return;
@@ -392,17 +377,17 @@ export default function TutorialTab({
     setPicks({});
   };
 
-  /** v3.6.1 — 이 등급(초급·중급·고급·전체)에서 지금 레슨을 뺀 다른 다이얼로그(레슨) 후보 */
-  const otherDialogs = mode ? lessonsForMode(mode).filter((item) => item.id !== lessonId && matchesLevel(item, diff)) : [];
+  /** 지금 레슨을 뺀 다른 다이얼로그(레슨) 후보 */
+  const otherDialogs = mode ? lessonsForMode(mode).filter((item) => item.id !== lessonId) : [];
 
   /**
-   * v3.6.1 — 다이얼로그 변경(🔄): 지금 고른 난이도 등급의 레슨 풀에서만 무작위로 고른다.
+   * 다이얼로그 변경(🔄): 이 모드의 레슨 풀에서 무작위로 고른다.
    * 지금 보고 있는 레슨은 빼고 고르며, 후보가 그것뿐이면 같은 레슨의 다른 대화 세트로 바꾼다.
    */
   const changeDialog = () => {
     if (!mode) return;
     stopPlay();
-    const next = pickRandomLesson(mode, diff, lessonId);
+    const next = pickRandomLesson(mode, 'all', lessonId);
     if (next && next.id !== lessonId) {
       const nextSit = sitIdOfLesson(next);
       onSit(nextSit);
@@ -432,7 +417,7 @@ export default function TutorialTab({
   /**
    * 다이얼로그 변경 — 오른쪽 위 아이콘 하나 (aria-label·title 로 뜻을 남긴다).
    * v3.6.1 — 🔄 이모지 대신 선 아이콘(IconRepeat)을 정중앙에 두고,
-   * 등급 안에 다른 다이얼로그가 있거나 같은 레슨의 세트가 여러 개일 때 보여 준다.
+   * 다른 다이얼로그가 있거나 같은 레슨의 세트가 여러 개일 때 보여 준다.
    * 클래스 이름도 set-btn → dialog-change 로 (설정 팝업의 .set-btn 과 겹쳐 패딩·너비가 어긋나던 문제 수정).
    */
   const setSwitch = (compact: boolean) =>
@@ -442,7 +427,7 @@ export default function TutorialTab({
           className={'q-ico dialog-change' + (compact ? ' is-compact' : '')}
           type="button"
           aria-label="다이얼로그 변경"
-          title={otherDialogs.length ? '다이얼로그 변경 — 이 등급의 다른 다이얼로그 무작위로' : '다른 대화로 바꾸기'}
+          title={otherDialogs.length ? '다이얼로그 변경 — 다른 다이얼로그 무작위로' : '다른 대화로 바꾸기'}
           onClick={changeDialog}
         >
           <IconRepeat className="dialog-change-ico" />
@@ -493,10 +478,8 @@ export default function TutorialTab({
   };
 
   const copy = stepTwoCopy(mode);
-  /* v3.6.0 — 난이도(초급·중급·고급) 탭 — 모든 레슨을 빠짐없이 나눠 본다 */
-  const dStats = difficultyStats(step >= 2 && mode ? mode : null);
-  /* v3.6.0 — 스픽(Speak) 스타일: 다음에 이어서 할 레슨 하나와 카테고리별 완료 상태 */
-  const nextUp: NextLessonInfo | null = nextLesson(step >= 2 && mode ? mode : null, step >= 2 ? catId : null, diff);
+  /* 연습을 마친 뒤 '다음 수업 →'으로 이어 갈 레슨 */
+  const nextUp: NextLessonInfo | null = nextLesson(mode, catId || null, 'all');
   const startLesson = (info: NextLessonInfo) => {
     stopPlay();
     onMode(info.mode);
@@ -504,50 +487,9 @@ export default function TutorialTab({
     onSit(info.sitId);
     onStep(3);
   };
-  const nextHero = (label: string) =>
-    nextUp ? (
-      <button className="card speak-next speak-next-course" type="button" onClick={() => startLesson(nextUp)}>
-        <span className="speak-next-kicker">{label}</span>
-        <b className="speak-next-title">{nextUp.lesson.title}</b>
-        <span className="speak-next-sub">이어서 학습할 레슨</span>
-        <span className="speak-next-go">시작하기 →</span>
-      </button>
-    ) : null;
   const catLessonsOf = (id: string) => (mode ? lessonsForMode(mode).filter((lessonItem) => lessonItem.catId === id) : []);
-  const catMatchesLevel = (c: TutorialCategory) =>
-    diff === 'all' ||
-    (mode ? lessonsForMode(mode).some((lessonItem) => lessonItem.catId === c.id && matchesLevel(lessonItem, diff)) : false);
-  const allBuiltinCats = categories.filter((c) => !c.mine && !c.shared);
-  const builtinCats = allBuiltinCats.filter(catMatchesLevel);
-  const allOwnCats = categories.filter((c) => c.mine || c.shared);
-  const ownCats = allOwnCats.filter(catMatchesLevel);
-  /** 난이도 탭 — 전체 · 초급 · 중급 · 고급 (완료/전체·진행률 포함) */
-  const levelTabs = (
-    <div className="level-tabs" role="tablist" aria-label="난이도">
-      {([{ id: 'all', label: '전체' }, ...DIFFICULTIES] as { id: DifficultyFilter; label: string }[]).map((lv) => {
-        const stat = dStats[lv.id];
-        return (
-          <button
-            key={lv.id}
-            className={'level-tab' + (diff === lv.id ? ' is-on' : '')}
-            type="button"
-            role="tab"
-            aria-selected={diff === lv.id}
-            data-level={lv.id}
-            onClick={() => setDiff(lv.id)}
-          >
-            <b>{lv.label}</b>
-            <span className="level-tab-num">
-              {stat.done}/{stat.total} · {stat.pct}%
-            </span>
-            <span className="level-tab-track" aria-hidden="true">
-              <span style={{ width: stat.pct + '%' }} />
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  const builtinCats = categories.filter((c) => !c.mine && !c.shared);
+  const ownCats = categories.filter((c) => c.mine || c.shared);
   const addLabel = mode === 'song' ? '내 노래 추가' : '내 다이얼로그 추가';
 
   /** 카테고리 카드 하나 — 내 항목이면 ✏️·🗑️ 도구와 확인 창을 함께 그린다 */
@@ -556,7 +498,6 @@ export default function TutorialTab({
     const catLessons = catLessonsOf(c.id);
     const catDone = catLessons.filter((lessonItem) => isTutDone(lessonItem.id)).length;
     const catAllDone = catLessons.length > 0 && catDone === catLessons.length;
-    const catNext = !catAllDone && Boolean(nextUp) && nextUp!.lesson.catId === c.id && nextUp!.mode === mode;
     const allMine = mode ? [...storeModes.flatMap((m) => myCategoriesOf(m)), ...mySongs] : [];
     const mineSong = mine ? allMine.find((s) => s.id === c.id) || null : null;
     /** 내가 만든 빈 카테고리(이름표)인지 — 안의 다이얼로그가 여럿일 수 있다 (v3.3.0) */
@@ -571,7 +512,7 @@ export default function TutorialTab({
         {mine ? <span className="cat-mine-badge">{c.badge || '내 항목'}</span> : null}
         {c.shared ? <span className="cat-shared-badge">{c.badge || '공유된 항목'}</span> : null}
         <span className="cat-mark" aria-hidden="true">
-          {catAllDone ? '✅' : catNext ? '▶' : ''}
+          {catAllDone ? '✅' : ''}
         </span>
       </>
     );
@@ -584,8 +525,7 @@ export default function TutorialTab({
           (mine ? ' is-mine' : '') +
           (c.shared ? ' is-shared' : '') +
           (catId === c.id ? ' is-on' : '') +
-          (catAllDone ? ' is-done' : '') +
-          (catNext ? ' is-next' : '')
+          (catAllDone ? ' is-done' : '')
         }
         onClick={() => {
           enterLesson(c.id);
@@ -777,11 +717,7 @@ export default function TutorialTab({
         })}
       </ol>
 
-      {/* ---------- 난이도 탭 — 모드·카테고리 화면 공통 (v3.6.0) ---------- */}
-      {(step === 1 || step === 2) && levelTabs}
-
       {/* ---------- 1단계: 모드 ---------- */}
-      {step === 1 && nextHero('다음 수업 바로가기')}
       {step === 1 && (
         <div className="card course-card">
           <h2 className="course-h">어떤 상황으로 연습할까요?</h2>
@@ -844,7 +780,6 @@ export default function TutorialTab({
       )}
 
       {/* ---------- 2단계: 카테고리 ---------- */}
-      {step === 2 && mode && mode !== 'opic' && nextHero('다음 수업 바로가기')}
       {step === 2 && mode && mode !== 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>
@@ -896,7 +831,6 @@ export default function TutorialTab({
         </div>
       )}
 
-      {step === 2 && mode === 'opic' && nextHero('다음 수업 바로가기')}
       {step === 2 && mode === 'opic' && (
         <div className="card course-card">
           <h2 className="course-h">{copy.title}</h2>

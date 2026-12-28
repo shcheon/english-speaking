@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.3',
+    date: '2026-12-28',
+    title: '🎓 튜토리얼 초급·중급·고급 · 다음 수업 바로가기 제거',
+    items: [
+      '[UI] components/TutorialTab.tsx — 튜토리얼 학습 모드·카테고리 화면의 난이도 탭(전체 · 초급 · 중급 · 고급)을 없앴다. 카테고리는 등급으로 거르지 않고 전부 보여 주고, 다이얼로그 변경은 모드 안 다른 다이얼로그 중에서 무작위로 고른다',
+      '[UI] components/TutorialTab.tsx · components/DashboardTab.tsx · App.tsx — 튜토리얼 모드·카테고리 화면과 대시보드의 다음 수업 바로가기 카드를 없앴다. 연습을 마친 뒤 다음 수업으로 이어 가는 버튼은 그대로다',
+      '[Docs] data/info.ts — 앱 소개·학습 방법에서 난이도 탭 안내를 뺐다',
+      '[Infra] 버전 v3.6.3 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.2',
     date: '2026-12-28',
     title: '📴 오프라인 모드 — 인터넷 없이도 앱 열기 (리치봉봉과 같은 방식)',
