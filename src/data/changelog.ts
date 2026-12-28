@@ -14,6 +14,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.30',
+    date: '2026-12-29',
+    title: '🎓 튜토리얼 연습 한 문제씩·해설 팝업',
+    items: [
+      '[UI] components/TutorialTab.tsx · index.css — 튜토리얼 연습을 문제 목록에서 한 문제씩 보여 주는 화면으로 바꿨다. 지금 문제 번호(1 / 5)도 보인다',
+      '[UI] components/TutorialTab.tsx — 답을 고르면 해설이 팝업으로 뜨고, 팝업을 닫거나(배경·×·Esc) 다음 문제 버튼을 누르면 다음 문제가 나온다. 마지막 팝업을 닫으면 마무리·학습 완료로 넘어간다',
+      '[Docs] data/info.ts — 앱 소개·학습 방법 문구에 연습 한 문제씩·해설 팝업을 맞췄다',
+      '[Infra] 버전 v3.6.30 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.29',
     date: '2026-12-29',
     title: '📖 표현학습 해설 팝업',

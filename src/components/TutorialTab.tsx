@@ -28,7 +28,7 @@ import {
 import { lineNote } from '../lib/line-note';
 import { isTutDone, loadCustomSongs, removeCustomSong, type CustomSong } from '../lib/storage';
 import { customModesFor } from '../lib/types';
-import { IconRepeat } from './Icons';
+import { IconClose, IconRepeat } from './Icons';
 import { nextLesson, sitIdOfLesson, type NextLessonInfo } from '../lib/tutorialProgress';
 import { prepareTutorialQuiz } from '../lib/quiz';
 import { practiceQuizzes } from '../lib/practice';
@@ -241,8 +241,11 @@ export default function TutorialTab({
   const [lineOpen, setLineOpen] = useState<Record<number, boolean>>({});
   /** 대화 목록 스크롤 상자 — 현재 대사가 보이도록 따라 내린다 */
   const dialogBox = useRef<HTMLDivElement | null>(null);
-  /* ---------- 연습: 문항별 고른 보기 ---------- */
+  /* ---------- 연습: 문항별 고른 보기 · 지금 문제 (한 문제씩, v3.6.30) ---------- */
   const [picks, setPicks] = useState<Record<number, number>>({});
+  const [quizIdx, setQuizIdx] = useState(0);
+  /** 마지막 문제 해설 팝업까지 닫으면 마무리 화면으로 넘어간다 */
+  const [practiceFinished, setPracticeFinished] = useState(false);
   /* ---------- 개념: 전체 듣기(자동 재생) ---------- */
   const [playing, setPlaying] = useState(false);
   /** 재생 세대 — 정지하거나 화면이 바뀌면 올려서 진행 중인 타이머·콜백을 무효로 만든다 */
@@ -261,6 +264,8 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
+    setQuizIdx(0);
+    setPracticeFinished(false);
     setDelId(null);
     setEditId(null);
     // 방금 만든 항목(focusSetId)이 있으면 그 세트를 펼친다
@@ -298,6 +303,8 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
+    setQuizIdx(0);
+    setPracticeFinished(false);
     onStep(3);
   };
 
@@ -391,7 +398,29 @@ export default function TutorialTab({
   /* v3.6.0 — 4단계 연습을 모두 풀면 그 레슨은 학습 완료 (예전 5단계 실전 제출 자리).
      완료 저장은 App.onLessonComplete 가 맡고, 여기서는 🎉 축하 배너를 2.8초 보여 준다. */
   const answeredCount = quiz.filter((_, i) => picks[i] !== undefined).length;
-  const practiceDone = step === 4 && quiz.length > 0 && answeredCount === quiz.length;
+  /* v3.6.30 — 한 문제씩 풀고 답을 고르면 해설 팝업이 뜬다. 마지막 팝업을 닫아야 마무리다 */
+  const practiceDone = step === 4 && quiz.length > 0 && practiceFinished;
+  const quizItem = quiz[Math.min(quizIdx, Math.max(quiz.length - 1, 0))];
+  const quizPicked = picks[quizIdx];
+  const quizPopupOpen = step === 4 && !practiceFinished && Boolean(quizItem) && quizPicked !== undefined;
+  const quizCorrect = quizPopupOpen && quizPicked === quizItem.answer;
+  const advanceQuiz = useCallback(() => {
+    if (quizIdx < quiz.length - 1) setQuizIdx(quizIdx + 1);
+    else setPracticeFinished(true);
+  }, [quizIdx, quiz.length]);
+  /* 해설 팝업이 열리면 배경 스크롤을 잠그고 Esc로 닫는다 (닫으면 다음 문제) */
+  useEffect(() => {
+    if (!quizPopupOpen) return;
+    document.body.classList.add('is-locked');
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') advanceQuiz();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.classList.remove('is-locked');
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [quizPopupOpen, advanceQuiz]);
   const [showCheer, setShowCheer] = useState(false);
   const practiceFired = useRef<string>('');
   useEffect(() => {
@@ -434,6 +463,8 @@ export default function TutorialTab({
     setLineIdx(0);
     setLineOpen({});
     setPicks({});
+    setQuizIdx(0);
+    setPracticeFinished(false);
   };
 
   /** 지금 레슨을 뺀 다른 다이얼로그(레슨) 후보 */
@@ -461,6 +492,8 @@ export default function TutorialTab({
       setLineIdx(0);
       setLineOpen({});
       setPicks({});
+    setQuizIdx(0);
+    setPracticeFinished(false);
       return;
     }
     switchSet();
@@ -1119,36 +1152,37 @@ export default function TutorialTab({
         </>
       )}
 
-      {/* ---------- 4단계: 연습 ---------- */}
+      {/* ---------- 4단계: 연습 — 한 문제씩, 답을 고르면 해설 팝업 (v3.6.30) ---------- */}
       {step === 4 && current && (
         <div className="card course-card">
           <div className="speak-bar" aria-hidden="true">
-            <span style={{ width: Math.round((Object.keys(picks).length / Math.max(quiz.length, 1)) * 100) + '%' }} />
+            <span style={{ width: Math.round((answeredCount / Math.max(quiz.length, 1)) * 100) + '%' }} />
           </div>
-          <div className="turn-quiz-wrap is-scroll">
-            <ol className="turn-quiz-list">
-            {quiz.map((item, qi) => {
-              const picked = picks[qi];
-              const answered = picked !== undefined;
-              const correct = answered && picked === item.answer;
-              return (
-                <li key={item.q + '-' + qi} className="turn-quiz">
+          {!practiceFinished && quizItem ? (
+            <div className="turn-quiz-wrap">
+              <p className="turn-quiz-count" aria-label={`연습 ${quizIdx + 1}번째 문제 / 전체 ${quiz.length}문제`}>
+                {quizIdx + 1} / {quiz.length}
+              </p>
+              <ol className="turn-quiz-list">
+                <li key={quizItem.q + '-' + quizIdx} className="turn-quiz">
                   <p className="turn-quiz-q">
-                    <span className="note-num">{qi + 1}</span>
-                    {item.q}
+                    <span className="note-num">{quizIdx + 1}</span>
+                    {quizItem.q}
                   </p>
                   <div className="quiz-options">
-                    {item.options.map((opt, oi) => {
+                    {quizItem.options.map((opt, oi) => {
+                      const answered = quizPicked !== undefined;
                       let cls = 'quiz-opt';
-                      if (answered && oi === item.answer) cls += ' is-answer';
-                      else if (answered && oi === picked) cls += ' is-wrong';
+                      if (answered && oi === quizItem.answer) cls += ' is-answer';
+                      else if (answered && oi === quizPicked) cls += ' is-wrong';
                       return (
                         <button
                           key={opt + oi}
                           type="button"
                           className={cls}
                           disabled={answered}
-                          onClick={() => setPicks((prev) => ({ ...prev, [qi]: oi }))}
+                          aria-pressed={answered && oi === quizPicked}
+                          onClick={() => setPicks((prev) => ({ ...prev, [quizIdx]: oi }))}
                         >
                           <span className="quiz-opt-num" aria-hidden="true">
                             {oi + 1}
@@ -1158,16 +1192,10 @@ export default function TutorialTab({
                       );
                     })}
                   </div>
-                  {answered ? (
-                    <p className={correct ? 'quiz-inline is-right' : 'quiz-inline is-wrong'} role="status">
-                      <b>{correct ? '✓ 정답' : '✗ 오답 — 정답: ' + item.options[item.answer]}</b> · {item.why}
-                    </p>
-                  ) : null}
                 </li>
-              );
-            })}
-            </ol>
-          </div>
+              </ol>
+            </div>
+          ) : null}
           {practiceDone ? (
             <div className="practice-finish" role="status">
               <p className="practice-done-note">
@@ -1184,6 +1212,33 @@ export default function TutorialTab({
                   다음 수업 →
                 </button>
               ) : null}
+            </div>
+          ) : null}
+          {quizPopupOpen ? (
+            <div className="dialog-wrap">
+              <button className="backdrop" type="button" aria-label="닫고 다음 문제" onClick={advanceQuiz} />
+              <div
+                className={'dialog quiz-feedback-dialog' + (quizCorrect ? ' is-right' : ' is-wrong')}
+                role="dialog"
+                aria-modal="true"
+                aria-label="해설"
+              >
+                <div className="invite-head">
+                  <h3>해설</h3>
+                  <button className="icon-btn" type="button" aria-label="닫고 다음 문제" onClick={advanceQuiz}>
+                    <IconClose />
+                  </button>
+                </div>
+                <div className="quiz-feedback-body" role="status">
+                  <b className="quiz-verdict">
+                    {quizCorrect ? '✓ 정답이에요' : '✗ 아쉬워요 — 정답은 ' + quizItem.options[quizItem.answer]}
+                  </b>
+                  <p className="quiz-note">{quizItem.why}</p>
+                </div>
+                <button className="btn primary full quiz-next" type="button" onClick={advanceQuiz} autoFocus>
+                  {quizIdx < quiz.length - 1 ? '다음 문제 →' : '이번 판 마무리 →'}
+                </button>
+              </div>
             </div>
           ) : null}
         </div>
