@@ -190,7 +190,7 @@ export default function ExamTab({
             <div className="opic-set-box">
               <p className="opic-set-lead">
                 {survey
-                  ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 배경 설문에 맞춰 실제 시험 순서대로 출제되고, 시작할 때마다 배경 설문을 기준으로 다시 출제돼요. 전체 40분 카운팅과 문항별 시간이 함께 표시돼요.`
+                  ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 배경 설문에 맞춰 실제 시험 순서대로 출제되고, 난이도에 따라 질문 깊이도 달라져요. 시작할 때마다 배경 설문을 기준으로 다시 출제돼요. 전체 40분 카운팅과 문항별 시간이 함께 표시돼요.`
                   : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
               </p>
               <ol className="opic-set-seq" aria-label="출제 순서">

@@ -101,7 +101,7 @@ function stepTwoCopy(mode: TutorialModeId | null): { title: string; sub: string 
   if (mode === 'opic') {
     return {
       title: 'OPIc 시험 세트',
-      sub: '배경 설문에 맞춰 실제 시험처럼 문제 유형이 순서대로 출제돼요. 답변은 IM2~IH 수준 예시예요.',
+      sub: '배경 설문에 맞춰 실제 시험처럼 문제 유형이 순서대로 출제돼요. 난이도에 따라 질문 깊이와 예시 답변 수준도 달라져요.',
     };
   }
   if (mode === 'song') {
@@ -1010,7 +1010,7 @@ export default function TutorialTab({
           <div className="opic-set-box">
             <p className="opic-set-lead">
               {survey
-                ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 자기소개부터 비교·이슈까지 실제 시험 순서대로 나와요. 주제는 설문에서 고른 항목 중에서 무작위로 뽑히고, 시작할 때마다 배경 설문을 기준으로 다시 출제돼요.`
+                ? `난이도 ${(survey.difficulty || ['5'])[0]} · 총 ${Number((survey.difficulty || ['5'])[0]) <= 2 ? 12 : 15}문항 — 자기소개부터 비교·이슈까지 실제 시험 순서대로 나와요. 주제는 설문에서 고른 항목 중에서 무작위로 뽑히고, 난이도에 따라 질문 깊이와 예시 답변 길이도 달라져요. 시작할 때마다 배경 설문을 기준으로 다시 출제돼요.`
                 : '먼저 배경 설문을 하면, 고른 항목에 맞춰 실제 시험 순서대로 질문이 출제돼요.'}
             </p>
             <ol className="opic-set-seq" aria-label="출제 순서">

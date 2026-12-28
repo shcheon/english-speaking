@@ -6,7 +6,8 @@
  *   1 자기소개 → 2~4 설문 주제 콤보(묘사·루틴·과거 경험)
  *   → 5~7 설문 주제 콤보 → 8~10 돌발 주제 콤보
  *   → 11~13 롤플레이(질문하기·문제 해결·관련 경험) → 14 비교·변화 → 15 사회 이슈
- * 주제는 설문에서 고른 항목 중에서 무작위로 뽑고, 답변은 IM2~IH 수준 예시로 붙인다.
+ * 주제는 설문에서 고른 항목 중에서 무작위로 뽑는다. 난이도 1~6에 따라 질문의 깊이와
+ * 예시 답변의 길이·수준도 달라진다 (1~2 짧고 쉬운 문장, 3~4 IM2~IH, 5~6 후속 질문·확장 답변).
  * 다이얼로그·실전 모두 시작할 때마다 최신 배경 설문을 기준으로 다시 출제한다 (v3.6.16).
  */
 import type { TutorialQuiz, TutorialVariant } from '../data/tutorial';
@@ -21,11 +22,13 @@ export interface OpicExamItem {
   topic: string;
   qEn: string;
   qKo: string;
-  /** IM2~IH 수준 예시 답변 */
+  /** 난이도에 맞춘 예시 답변 */
   aEn: string;
   aKo: string;
   /** 답변 구조 팁 한 줄 */
   tip: string;
+  /** 출제 난이도 1~6 */
+  level?: number;
 }
 
 const KEY = 'es_opic_exam_set';
@@ -179,6 +182,184 @@ function combo(topic: Topic, startNo: number, label: string): OpicExamItem[] {
   ].map((item) => ({ ...item, type: `${label} · ${item.type}` }));
 }
 
+
+/* ---------- 난이도 1~6 — 질문 깊이와 답변 수준을 바꾼다 (v3.6.38) ---------- */
+
+function sentences(text: string): string[] {
+  return (text.match(/[^.!?]+[.!?]+["']?/g) || [text]).map((row) => row.trim()).filter(Boolean);
+}
+
+function firstSentences(text: string, count: number): string {
+  return sentences(text).slice(0, count).join(' ');
+}
+
+/** 콤보 질문에 박힌 영어 주제 문구를 꺼낸다 */
+function topicPhrase(item: OpicExamItem): string {
+  const match =
+    item.qEn.match(/interested in (.+?)\. Tell me/) ||
+    item.qEn.match(/enjoy (.+?), and what/) ||
+    item.qEn.match(/experience you had with (.+?)\. What/) ||
+    item.qEn.match(/How has (.+?) changed/);
+  return match ? match[1] : 'this topic';
+}
+
+function simpleQuestion(item: OpicExamItem, level: number): { qEn: string; qKo: string } {
+  const en = topicPhrase(item);
+  const ko = item.topic;
+  if (item.type === '자기소개') {
+    return level === 1
+      ? { qEn: 'Please tell me your name and one thing you like.', qKo: '이름과 좋아하는 것 한 가지를 말해 보세요.' }
+      : { qEn: 'Tell me a little about yourself. What do you do, and what do you like to do?', qKo: '자기소개를 간단히 해 보세요. 무슨 일을 하고, 무엇을 좋아하나요?' };
+  }
+  if (item.type.indexOf('묘사') >= 0) {
+    return level === 1
+      ? { qEn: `Tell me about ${en}. Do you like it?`, qKo: `${ko}에 대해 말해 보세요. 좋아하나요?` }
+      : { qEn: `Tell me about ${en}. What do you like about it?`, qKo: `${ko}에 대해 말해 보세요. 어떤 점이 좋나요?` };
+  }
+  if (item.type.indexOf('루틴') >= 0) {
+    return { qEn: `How often do you enjoy ${en}? What do you usually do?`, qKo: `${ko}은(는) 얼마나 자주 즐기나요? 보통 무엇을 하나요?` };
+  }
+  if (item.type.indexOf('과거 경험') >= 0) {
+    return level === 1
+      ? { qEn: `Tell me about one time with ${en}. What happened?`, qKo: `${ko}과(와) 관련된 한 가지 경험을 말해 보세요. 무슨 일이 있었나요?` }
+      : { qEn: `Tell me about a good experience with ${en}. When was it, and what happened?`, qKo: `${ko}과(와) 관련해 좋았던 경험을 말해 보세요. 언제였고 무슨 일이 있었나요?` };
+  }
+  if (item.type.indexOf('질문하기') >= 0) {
+    return { qEn: `${firstSentences(item.qEn, 1)} Please ask three simple questions.`, qKo: `${firstSentences(item.qKo, 1)} 간단한 질문 세 가지를 해 보세요.` };
+  }
+  if (item.type.indexOf('문제 해결') >= 0) {
+    return { qEn: `${sentences(item.qEn).slice(0, 2).join(' ')} Please explain the problem and ask for help.`, qKo: `${sentences(item.qKo).slice(0, 2).join(' ')} 문제를 설명하고 도움을 요청해 보세요.` };
+  }
+  if (item.type.indexOf('관련 경험') >= 0) {
+    return { qEn: 'Tell me about one problem you had. What happened, and what did you do?', qKo: '겪었던 문제 한 가지를 말해 보세요. 무슨 일이 있었고 어떻게 했나요?' };
+  }
+  return { qEn: item.qEn, qKo: item.qKo };
+}
+
+/** 난이도 5~6 후속 질문 — 이유·대조·가정·의견까지 묻는다 */
+function advancedProbe(item: OpicExamItem, level: number): { en: string; ko: string } {
+  let en = 'Please give specific reasons and examples to support your answer.';
+  let ko = '구체적인 이유와 예를 들어 답해 보세요.';
+  if (item.type === '자기소개') {
+    en = 'Also, tell me how your background has shaped the person you are today, and what goals you are working toward.';
+    ko = '또, 지금까지의 경험이 지금의 나를 어떻게 만들었는지와 이루려는 목표도 말해 보세요.';
+  } else if (item.type.indexOf('묘사') >= 0) {
+    en = 'Be as specific as you can, and explain why this matters to you personally rather than just describing what it is.';
+    ko = '최대한 구체적으로 말하고, 단순한 묘사를 넘어 왜 나에게 중요한지도 설명해 보세요.';
+  } else if (item.type.indexOf('루틴') >= 0) {
+    en = 'How has this routine changed over time, and what do you do when your schedule makes it difficult to keep?';
+    ko = '이 루틴은 시간이 지나며 어떻게 바뀌었고, 일정 때문에 지키기 어려울 때는 어떻게 하나요?';
+  } else if (item.type.indexOf('과거 경험') >= 0) {
+    en = 'What did you learn from that experience, and would you handle it differently if it happened again?';
+    ko = '그 경험에서 무엇을 배웠고, 다시 일어난다면 다르게 대처하겠나요?';
+  } else if (item.type.indexOf('질문하기') >= 0) {
+    en = 'Ask about details such as policies, exceptions, and what happens if your plans change.';
+    ko = '정책이나 예외, 계획이 바뀔 경우처럼 세부 사항까지 물어보세요.';
+  } else if (item.type.indexOf('문제 해결') >= 0) {
+    en = 'Explain how the problem affects your plans, and negotiate a solution that is fair to both sides.';
+    ko = '그 문제가 계획에 어떤 영향을 주는지 설명하고, 양쪽 모두에게 공정한 해결책을 협상해 보세요.';
+  } else if (item.type.indexOf('관련 경험') >= 0) {
+    en = 'Explain what you learned from it and how it changed the way you handle similar situations now.';
+    ko = '그 일에서 무엇을 배웠고, 비슷한 상황을 대하는 방식이 어떻게 바뀌었는지 설명해 보세요.';
+  } else if (item.type.indexOf('비교') >= 0) {
+    en = 'What do you predict will change in the next ten years, and what should people try to preserve?';
+    ko = '앞으로 10년 동안 무엇이 바뀔 것으로 예상하고, 사람들이 무엇을 지켜야 한다고 생각하나요?';
+  } else if (item.type.indexOf('사회 이슈') >= 0) {
+    en = 'Consider the opposite point of view as well, and explain what individuals and society should do about it.';
+    ko = '반대 관점도 고려하고, 개인과 사회가 이 문제에 어떻게 대처해야 하는지 설명해 보세요.';
+  }
+  if (level === 6) {
+    en += ' I would also like to hear your broader opinion on this, not just your personal experience.';
+    ko += ' 개인적인 경험을 넘어, 이 주제에 대한 폭넓은 의견도 듣고 싶어요.';
+  }
+  return { en, ko };
+}
+
+/** 난이도 5~6 확장 답변 — 이유·대조·성찰을 덧붙인다 */
+function advancedExtension(item: OpicExamItem, level: number): { en: string; ko: string } {
+  let en =
+    'What makes this meaningful to me is not only the experience itself, but also what it says about my priorities and the kind of life I want to lead. That is why I try to be intentional about it instead of simply going through the motions.';
+  let ko =
+    '이것이 저에게 의미 있는 이유는 경험 자체만이 아니라, 제 우선순위와 살고 싶은 삶의 모습을 보여 주기 때문이에요. 그래서 단순히 습관처럼 하기보다 의식적으로 하려고 해요.';
+  if (item.type.indexOf('롤플레이') >= 0) {
+    en =
+      'I completely understand that you have your own rules and limitations, which is exactly why I am suggesting a few options instead of insisting on only one. I am sure we can find something that works for both of us if we look at the situation together.';
+    ko =
+      '규정과 한계가 있다는 점은 충분히 이해해요. 그래서 하나만 고집하지 않고 몇 가지 방안을 제안드리는 거예요. 함께 상황을 살펴보면 서로에게 맞는 방법을 찾을 수 있을 거예요.';
+  } else if (item.type.indexOf('과거') >= 0 || item.type.indexOf('관련 경험') >= 0) {
+    en =
+      'Looking back, the most valuable part was not that everything worked out perfectly, but that I learned how I react under pressure. If a similar situation came up again, I would still stay calm, but I would speak up earlier and be clearer about what I need.';
+    ko =
+      '돌이켜보면 가장 값진 부분은 모든 게 완벽하게 풀린 게 아니라, 압박 속에서 제가 어떻게 반응하는지 배운 거예요. 비슷한 상황이 다시 오면 여전히 침착하겠지만, 더 일찍, 필요한 것을 더 분명하게 말할 거예요.';
+  } else if (item.type.indexOf('비교') >= 0 || item.type.indexOf('사회 이슈') >= 0) {
+    en =
+      'Of course, not everyone would agree with me, and I can understand why some people see it differently. Still, I believe the key is to keep the benefits of change without losing the human connection that made things valuable in the first place.';
+    ko =
+      '물론 모두가 제 의견에 동의하지는 않겠고, 다르게 보는 이유도 이해해요. 그래도 핵심은 변화의 이점은 누리되, 원래 가치를 만들던 사람 사이의 연결을 잃지 않는 것이라고 생각해요.';
+  } else if (item.type === '자기소개') {
+    en =
+      'Looking ahead, my goal is not simply to collect more experiences, but to become more confident and thoughtful in both my work and my personal life. I think that mindset is what will help me grow over the next few years.';
+    ko =
+      '앞으로는 단순히 경험을 더 쌓는 게 아니라, 일과 일상 모두에서 더 자신감 있고 사려 깊어지는 게 목표예요. 그런 마음가짐이 앞으로 몇 년 동안 저를 성장시켜 줄 거라고 생각해요.';
+  }
+  if (level === 6) {
+    en +=
+      ' On a broader level, I think this also reflects a shift in my generation: people are less interested in doing things just because they are expected to, and more interested in choosing what genuinely fits their values. In that sense, my personal answer is part of a much larger conversation.';
+    ko +=
+      ' 더 넓게 보면, 이는 제 세대의 변화를 보여 주는 것 같아요. 사람들은 기대 때문에 하기보다 자기 가치관에 맞는 것을 고르는 데 더 관심이 많아졌거든요. 그런 의미에서 제 개인적인 답은 훨씬 큰 논의의 일부예요.';
+  }
+  return { en, ko };
+}
+
+/**
+ * 난이도별 출제 — 개수만이 아니라 질문과 답변 수준을 바꾼다.
+ * 1: 아주 쉬운 질문 + 2문장 / 2: 쉬운 질문 + 3문장
+ * 3: 기본 질문 + 4~5문장 / 4: 기본 질문 + IM2~IH 전체 답변
+ * 5: 후속 질문 추가 + 확장 답변 / 6: 의견까지 묻는 후속 질문 + 더 긴 확장 답변
+ */
+function applyDifficulty(items: OpicExamItem[], level: number): OpicExamItem[] {
+  return items.map((item) => {
+    if (level <= 2) {
+      const q = simpleQuestion(item, level);
+      const count = level === 1 ? 2 : 3;
+      return {
+        ...item,
+        level,
+        qEn: q.qEn,
+        qKo: q.qKo,
+        aEn: firstSentences(item.aEn, count),
+        aKo: firstSentences(item.aKo, count),
+        tip: `난이도 ${level} · 짧은 문장 ${count}개로 천천히 말하면 돼요. ${item.tip}`,
+      };
+    }
+    if (level === 3) {
+      return {
+        ...item,
+        level,
+        qEn: item.qEn.replace(' in as much detail as you can', ''),
+        qKo: item.qKo.replace('최대한 자세히 ', ''),
+        aEn: firstSentences(item.aEn, 5),
+        aKo: firstSentences(item.aKo, 5),
+        tip: `난이도 3 · 간단한 문장을 연결해 4~5문장으로 말해 보세요. ${item.tip}`,
+      };
+    }
+    if (level === 4) {
+      return { ...item, level, tip: `난이도 4 · IM2~IH 수준으로 문장을 연결해 말해 보세요. ${item.tip}` };
+    }
+    const probe = advancedProbe(item, level);
+    const ext = advancedExtension(item, level);
+    return {
+      ...item,
+      level,
+      qEn: `${item.qEn} ${probe.en}`,
+      qKo: `${item.qKo} ${probe.ko}`,
+      aEn: `${item.aEn} ${ext.en}`,
+      aKo: `${item.aKo} ${ext.ko}`,
+      tip: `난이도 ${level} · 이유·예시${level === 6 ? '·반대 관점과 의견' : '와 대조'}까지 확장해 말해 보세요. ${item.tip}`,
+    };
+  });
+}
+
 /** 설문 답으로 시험 세트 한 벌을 만든다 — 부를 때마다 주제·돌발·롤플레이가 무작위로 바뀐다 */
 export function buildOpicExamSet(answers: OpicSurveyAnswers): OpicExamItem[] {
   const level = Number((answers.difficulty || [])[0] || 5);
@@ -271,7 +452,8 @@ export function buildOpicExamSet(answers: OpicSurveyAnswers): OpicExamItem[] {
       tip: '이슈는 양면(장점·단점) → 내 의견 → 근거 순서로 확장하세요.',
     },
   ];
-  return level <= 2 ? items.slice(0, 12) : items;
+  const sized = level <= 2 ? items.slice(0, 12) : items;
+  return applyDifficulty(sized, Math.min(6, Math.max(1, level)));
 }
 
 /* ---------- 연습 문제 20문항 — 다이얼로그에서 학습 포인트를 뽑는다 (v3.6.34) ---------- */
@@ -524,7 +706,7 @@ export function opicExamVariant(items: OpicExamItem[]): TutorialVariant {
   return {
     id: 'opic-exam-set',
     title: `OPIc 시험 세트 ${items.length}문항`,
-    scene: '배경 설문에 맞춰 순차 출제되는 시험 세트 — 답변은 IM2~IH 수준 예시예요.',
+    scene: `배경 설문에 맞춰 순차 출제되는 시험 세트 — 난이도 ${items[0]?.level || 5}에 맞춘 질문과 예시 답변이에요.`,
     art: 'talk',
     roles: { a: 'Ava(면접관)', b: '나' },
     mySide: 'B',

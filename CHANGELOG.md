@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.38 — 2026-12-29
+
+**🎯 OPIc 난이도별 질문·답변**
+
+- [Feat] lib/opicExamSet.ts — OPIc 난이도 1~6에 따라 문항 수만이 아니라 질문 깊이와 예시 답변 길이·수준을 바꾼다. 1~2는 짧고 쉬운 질문에 2~3문장 답변, 3은 간단한 문장 4~5개, 4는 IM2~IH 전체 답변, 5~6은 이유·대조·의견을 묻는 후속 질문과 확장 답변
+- [UI] components/TutorialTab.tsx · components/ExamTab.tsx · data/info.ts — 난이도에 따라 질문·답변 수준이 달라진다는 안내로 맞췄다
+- [Infra] 버전 v3.6.38 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.37 — 2026-12-29
 
 **✨ OPIc AI 자동생성 세트 수 지정**
