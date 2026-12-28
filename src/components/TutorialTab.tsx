@@ -21,6 +21,7 @@ import {
   fillMissingTranslations,
   itemNoun,
   customItemCountFor,
+  customVariantsFor,
   myCategoriesOf,
   mySongsOf,
   renameCustomSong,
@@ -35,6 +36,8 @@ import { practiceQuizzes } from '../lib/practice';
 import { speechBudget, stopSpeak, type SpeakOptions } from '../lib/tts';
 import AddCategoryDialog from './AddCategoryDialog';
 import AddSongDialog from './AddSongDialog';
+import AiGenerateDialog from './AiGenerateDialog';
+import type { ExistingScript, GeneratedLine, GeneratedQuiz } from '../lib/aiScript';
 import SceneArt from './SceneArt';
 import { pickRandomLesson } from '../lib/difficulty';
 
@@ -64,7 +67,7 @@ interface TutorialTabProps {
   /** 잠금 안내에서 ⚙️ 설정으로 보낸다 */
   onOpenSettings: () => void;
   /** 오른쪽 아래 + 로 추가를 누른 순간 — 팝업은 닫히고 해석 붙이기는 백그라운드로 (v3.2.0) */
-  onAddItem: (draft: { title: string; lyrics: string; catId?: string }) => void;
+  onAddItem: (draft: { title: string; lyrics: string; catId?: string; lines?: GeneratedLine[]; quiz?: GeneratedQuiz[] }) => void;
   /** + → '새 카테고리' (v3.3.0) */
   onAddCategory: (title: string) => void;
   /** 내 카테고리 지우기 — 안의 다이얼로그는 각자 한 칸으로 남는다 */
@@ -176,6 +179,8 @@ export default function TutorialTab({
   const [addMenu, setAddMenu] = useState(false);
   /** 새 카테고리 이름 팝업 */
   const [catOpen, setCatOpen] = useState(false);
+  /** + → 'AI 자동생성' 팝업 (v3.6.7) */
+  const [aiGenOpen, setAiGenOpen] = useState(false);
   /** 다이얼로그를 넣을 카테고리 — + 메뉴에서 고른 값 */
   const [addCatId, setAddCatId] = useState('');
   /** 내 항목을 지우기 전 한 번 묻는 항목 id */
@@ -651,6 +656,29 @@ export default function TutorialTab({
     setAddMenu(false);
     setAddOpen(true);
   };
+  /** 그 카테고리에 이미 있는 스크립트 전부 — AI 자동생성 중복 방지용 (v3.6.7) */
+  const scriptsForCategory = (targetCatId: string): ExistingScript[] => {
+    if (!mode) return [];
+    const out: ExistingScript[] = [];
+    const seen = new Set<string>();
+    const push = (title: string, scene: string, lines: string[]) => {
+      const key = title + '|' + (lines[0] || '');
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ title, scene, lines });
+    };
+    lessonsForMode(mode)
+      .filter((item) => item.catId === targetCatId || item.id === targetCatId)
+      .forEach((item) => lessonSets(item).forEach((set) => push(set.title, set.scene, set.dialog.map((d) => d.en))));
+    storeModes
+      .flatMap((m) => customVariantsFor(m, targetCatId))
+      .forEach((set) => push(set.title, set.scene, set.dialog.map((d) => d.en)));
+    mySongs
+      .filter((song) => song.catId === targetCatId)
+      .forEach((song) => push(song.title, '', song.lines.map((line) => line.en)));
+    return out;
+  };
+  const modeLabel = TUTORIAL_MODES.find((m) => m.id === mode)?.label || '생활영어';
   const fabMenu = (
     <>
       {addMenu ? (
@@ -668,6 +696,17 @@ export default function TutorialTab({
           </button>
           <button className="fab-item" type="button" role="menuitem" onClick={() => openAddDialog(defaultAddCat)}>
             {mode === 'song' ? '🎵 이 카테고리에 노래' : '💬 이 카테고리에 다이얼로그'}
+          </button>
+          <button
+            className="fab-item"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setAddMenu(false);
+              setAiGenOpen(true);
+            }}
+          >
+            ✨ AI 자동생성
           </button>
         </div>
       ) : null}
@@ -1122,6 +1161,23 @@ export default function TutorialTab({
             setAddOpen(false);
             onAddItem(draft);
           }}
+        />
+      ) : null}
+      {aiGenOpen && mode ? (
+        <AiGenerateDialog
+          modeLabel={modeLabel}
+          song={mode === 'song'}
+          opic={mode === 'opic'}
+          categories={catOptions}
+          defaultCatId={defaultAddCat}
+          scriptsForCategory={scriptsForCategory}
+          onClose={() => setAiGenOpen(false)}
+          onGenerated={(drafts) => {
+            /* 생성된 스크립트들은 기존 추가 흐름으로 하나씩 넣는다 (v3.6.7) */
+            setAiGenOpen(false);
+            drafts.forEach((draft) => onAddItem(draft));
+          }}
+          onOpenSettings={onOpenSettings}
         />
       ) : null}
       {catOpen && mode ? (

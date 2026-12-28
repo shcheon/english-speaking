@@ -337,7 +337,8 @@ export function lessonOfSong(
     title: song.title,
     art: MODE_ART[mode],
     notes: [],
-    quiz: quizFor(song.lines, mode),
+    /* AI 자동생성이 만든 연습 문항이 있으면 그대로, 없으면 줄에서 만든다 (v3.6.7) */
+    quiz: song.quiz && song.quiz.length ? song.quiz : quizFor(song.lines, mode),
     real: realQuestion(mode),
     custom: true as const,
     shared: Boolean(extra && extra.shared),
@@ -350,6 +351,7 @@ export function lessonOfSong(
       en: line.en,
       ko: line.ko || MISSING_KO,
       part: line.part,
+      ...(line.note ? { note: line.note } : {}),
     }));
     return {
       ...base,
@@ -376,6 +378,7 @@ export function lessonOfSong(
       ko: line.ko || MISSING_KO,
       part: line.part,
       ...(line.speaker ? { speaker: line.speaker } : {}),
+      ...(line.note ? { note: line.note } : {}),
     };
   });
   return {
@@ -633,6 +636,11 @@ export interface BuildSongOptions {
   translate?: (en: string) => Promise<string>;
   /** 진행 상태 — 해석 붙이는 중... (i / N) */
   onProgress?: (done: number, total: number) => void;
+  /**
+   * AI 자동생성이 이미 만든 줄·연습 문항 (v3.6.7) — 있으면 번역 단계를 건너뛰고
+   * 대사·한글 번역·해설(note)·연습 문항을 그대로 저장한다.
+   */
+  prebuilt?: { lines: CustomSongLine[]; quiz: CustomSong['quiz'] };
 }
 
 /**
@@ -654,6 +662,25 @@ export async function createCustomSong(opts: BuildSongOptions): Promise<CustomSo
   const translate = opts.translate || translateEnToKo;
   const memo = new Map<string, string>();
   const lines: CustomSongLine[] = [];
+  if (opts.prebuilt && opts.prebuilt.lines.length) {
+    const now = Date.now();
+    const song: CustomSong = {
+      id: nextSongId(),
+      title,
+      mode,
+      lyrics: String(opts.lyrics || ''),
+      lines: opts.prebuilt.lines,
+      createdAt: now,
+      updatedAt: now,
+      pending: opts.prebuilt.lines.filter((l) => !l.ko).length,
+      ...(opts.catId ? { catId: opts.catId } : {}),
+      ...(opts.prebuilt.quiz && opts.prebuilt.quiz.length ? { quiz: opts.prebuilt.quiz } : {}),
+    };
+    if (opts.onProgress) opts.onProgress(lines.length, opts.prebuilt.lines.length);
+    saveCustomSong(song);
+    cache = null;
+    return song;
+  }
   for (let i = 0; i < drafts.length; i += 1) {
     const draft = drafts[i];
     let ko = memo.get(draft.en) || '';

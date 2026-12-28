@@ -5426,3 +5426,19 @@ select.set-select { appearance: auto; cursor: pointer; }
 #tab-course .mode-card.is-on .mode-count { background: var(--surface); }
 #tab-course .mode-card .mode-lock-badge { position: static; flex: none; font-size: 13px; }
 #tab-course .mode-card .mode-soon-badge { flex: none; margin-top: 0; align-self: center; }
+
+/* AI 자동생성 — 카테고리 선택 버튼 (v3.6.7) */
+.ai-gen-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
+.ai-gen-cat {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-sub);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-gen-cat.is-on { background: var(--blue-soft); border-color: var(--blue-ink); color: var(--blue-ink); }
+.ai-gen-cat:disabled { opacity: 0.55; cursor: default; }

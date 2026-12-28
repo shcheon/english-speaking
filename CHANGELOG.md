@@ -3,6 +3,14 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.7 — 2026-12-28
+
+**✨ AI 자동생성 — 카테고리에 새 스크립트**
+
+- [Feat] components/TutorialTab.tsx · components/AiGenerateDialog.tsx — 카테고리 화면 + 메뉴에 AI 자동생성 추가. 카테고리 선택 버튼과 만들 개수(1~5개)를 고르고 생성하기를 누르면, 대사·한글 번역·해설·연습문제 5개까지 갖춘 새 스크립트를 만들어 그 카테고리에 내 다이얼로그로 추가한다
+- [Feat] lib/aiScript.ts · lib/aiReview.ts — 프롬프트에 그 카테고리의 기존 스크립트(제목·장면·대표 대사)를 전부 넣어 같은 상황·제목·대사를 다시 만들지 않게 하고, 제목·대사가 겹치면 버리고 최대 3번까지 다시 생성한다. 설정에서 고른 AI(Codex·Claude·Gemini)로 호출한다
+- [Infra] 버전 v3.6.7 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.6 — 2026-12-28
 
 **🤖 설정 AI 연결 (리치봉봉 방식)**

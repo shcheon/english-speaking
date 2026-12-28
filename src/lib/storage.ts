@@ -344,6 +344,17 @@ export interface CustomSongLine {
   part?: string;
   /** 대화 모드에서 이 줄을 말하는 사람 — '직원: How can I help you?' 의 앞부분 (v3.2.0) */
   speaker?: string;
+  /** AI 자동생성이 함께 만든 해설(배울 점) — 있으면 말풍선 해설로 그대로 쓴다 (v3.6.7) */
+  note?: string;
+}
+
+/** AI 자동생성이 함께 만든 연습 문항 (v3.6.7) */
+export interface CustomSongQuiz {
+  q: string;
+  options: string[];
+  /** 정답 번호 (0부터) */
+  answer: number;
+  why: string;
 }
 
 /**
@@ -371,6 +382,8 @@ export interface CustomSong {
   catId?: string;
   /** 내가 만든 빈 카테고리 한 칸 (v3.3.0) — lines 가 비어 있고 대화는 따로 담긴다 */
   isCategory?: boolean;
+  /** AI 자동생성이 함께 만든 연습 문항 — 없으면 줄에서 자동으로 만든다 (v3.6.7) */
+  quiz?: CustomSongQuiz[];
 }
 
 /** 저장된 값 하나를 안전한 모양으로 — 깨진 항목은 버린다 */
@@ -387,12 +400,23 @@ function asCustomSong(raw: unknown): CustomSong | null {
     const ko = typeof line.ko === 'string' ? line.ko.trim() : '';
     const part = typeof line.part === 'string' && line.part.trim() ? line.part.trim() : undefined;
     const speaker = typeof line.speaker === 'string' && line.speaker.trim() ? line.speaker.trim() : undefined;
+    const note = typeof line.note === 'string' && line.note.trim() ? line.note.trim() : undefined;
     lines.push({
       en,
       ko,
       ...(part ? { part } : {}),
       ...(speaker ? { speaker } : {}),
+      ...(note ? { note } : {}),
     });
+  });
+  const quiz: CustomSongQuiz[] = [];
+  asArray(o.quiz).forEach((item) => {
+    const row = asRecord(item);
+    const q = typeof row.q === 'string' ? row.q.trim() : '';
+    const options = asArray(row.options).map((v) => String(v).trim()).filter(Boolean);
+    const answer = typeof row.answer === 'number' ? row.answer : -1;
+    if (!q || options.length < 2 || answer < 0 || answer >= options.length) return;
+    quiz.push({ q, options, answer, why: typeof row.why === 'string' ? row.why.trim() : '' });
   });
   const isCategory = o.isCategory === true;
   if (!lines.length && !isCategory) return null;
@@ -409,6 +433,7 @@ function asCustomSong(raw: unknown): CustomSong | null {
     mode: asCustomItemMode(o.mode),
     ...(catId ? { catId } : {}),
     ...(isCategory ? { isCategory: true } : {}),
+    ...(quiz.length ? { quiz } : {}),
   };
 }
 

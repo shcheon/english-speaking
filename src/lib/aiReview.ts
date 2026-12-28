@@ -524,3 +524,92 @@ export async function requestAiReview(args: AiReviewInput): Promise<AiReview> {
   }
   throw lastError instanceof Error ? lastError : new Error('AI 검토에 실패했어요. 잠시 뒤에 다시 눌러 주세요.');
 }
+
+/* ---------- 범용 텍스트 생성 (AI 자동생성 스크립트 등) ---------- */
+
+/** 고른 AI에 프롬프트를 보내고 답 텍스트만 받는다 — JSON 형식은 프롬프트가 정한다 */
+async function callText(provider: AiProvider, model: string, apiKey: string, prompt: string): Promise<string> {
+  if (provider === 'codex') {
+    const res = await fetch('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        input: [{ role: 'user', content: [{ type: 'input_text', text: prompt }] }],
+        text: { format: { type: 'json_object' } },
+        max_output_tokens: 4096,
+      }),
+    });
+    const body = await res.text().catch(() => '');
+    if (!res.ok) throw new Error(providerFriendly(res.status, 'Codex', model) + providerDetail(body));
+    let json: { output_text?: string; output?: { content?: { text?: string }[] }[] } = {};
+    try { json = JSON.parse(body); } catch { /* 빈 결과 처리 */ }
+    return (json.output_text ?? (json.output ?? []).flatMap((i) => i.content ?? []).map((c) => c.text ?? '').join('')).trim();
+  }
+  if (provider === 'claude') {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({ model, max_tokens: 4096, messages: [{ role: 'user', content: prompt }] }),
+    });
+    const body = await res.text().catch(() => '');
+    if (!res.ok) throw new Error(providerFriendly(res.status, 'Claude', model) + providerDetail(body));
+    let json: { content?: { text?: string }[] } = {};
+    try { json = JSON.parse(body); } catch { /* 빈 결과 처리 */ }
+    return (json.content ?? []).map((c) => c.text ?? '').join('').trim();
+  }
+  const res = await fetch(`${ENDPOINT}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.9, responseMimeType: 'application/json' },
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    const err = new Error(friendly(res.status, model) + detailOf(body)) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+  return textOf((await res.json()) as GeminiResponse);
+}
+
+/**
+ * 설정에서 고른 AI로 텍스트를 생성한다 (AI 자동생성).
+ * Gemini는 검토와 같은 폴백 체인(404면 다음 모델, 한도·서버 오류면 한 번 더)을 쓴다.
+ */
+export async function requestAiText(prompt: string): Promise<string> {
+  const settings = readAiSettings();
+  const provider = settings.provider;
+  const apiKey = settings.keys[provider].trim();
+  if (!apiKey) throw new Error(`⚙️ 설정 → AI 연결에서 ${providerLabel(provider)} API 키를 먼저 넣어 주세요.`);
+  const chosen = settings.models[provider].trim() || DEFAULT_MODELS[provider];
+  if (provider !== 'gemini') {
+    const text = await callText(provider, chosen, apiKey, prompt);
+    if (!text) throw new Error('AI 가 빈 결과를 보냈어요. 다시 눌러 주세요.');
+    return text;
+  }
+  let lastError: unknown = null;
+  let retriedOther = false;
+  for (const model of modelChain(chosen)) {
+    try {
+      const text = await callText('gemini', model, apiKey, prompt);
+      if (!text) throw new Error('AI 가 빈 결과를 보냈어요. 다시 눌러 주세요.');
+      return text;
+    } catch (thrown) {
+      const status = (thrown as { status?: number }).status;
+      lastError = thrown;
+      if (status === 400 || status === 403) throw thrown;
+      if (status === 404) continue;
+      if (retriedOther) break;
+      retriedOther = true;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('AI 생성에 실패했어요. 잠시 뒤에 다시 눌러 주세요.');
+}

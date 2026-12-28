@@ -34,6 +34,7 @@ import type { ContentState } from './lib/contentStore';
 import * as cloud from './lib/cloud';
 import type { CloudUser } from './lib/cloud';
 import { createCustomCategory, createCustomSong, dropCustomCategory, itemNoun, myCategoriesOf, setSharedSongs } from './lib/customSongs';
+import type { GeneratedLine, GeneratedQuiz } from './lib/aiScript';
 import * as sharedSongs from './lib/sharedSongs';
 import { displayModeOf, type CustomItemMode } from './lib/types';
 import { gradeAnswer, questionTypeOf } from './lib/exam';
@@ -434,7 +435,7 @@ export default function App() {
    * 여기서 줄마다 해석을 붙이는 일을 백그라운드로 이어 간다.
    */
   const startCustomItem = useCallback(
-    (draft: { title: string; lyrics: string; catId?: string }) => {
+    (draft: { title: string; lyrics: string; catId?: string; lines?: GeneratedLine[]; quiz?: GeneratedQuiz[] }) => {
       const mode = st.tutorialMode;
       if (!mode) return;
       const storeMode = storeModeForNewItem(mode, draft.catId);
@@ -450,6 +451,10 @@ export default function App() {
             lyrics: draft.lyrics,
             mode: storeMode,
             ...(draft.catId ? { catId: draft.catId } : {}),
+            /* AI 자동생성 — 대사·번역·해설·연습문제를 이미 만들었으면 그대로 저장 (v3.6.7) */
+            ...(draft.lines && draft.lines.length
+              ? { prebuilt: { lines: draft.lines, quiz: draft.quiz } }
+              : {}),
             onProgress: (done, total) => {
               if (run !== jobSeq.current) return;
               setJob({ title, done, total });
