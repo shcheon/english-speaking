@@ -83,14 +83,14 @@ export function overlapsExisting(generated: GeneratedScript, existing: ExistingS
 }
 
 /** 기존 스크립트 목록을 프롬프트용 글로 — 제목은 전부, 대사는 앞부분 위주로 예산 안에서 */
-function existingBlock(existing: ExistingScript[]): string {
+function existingBlock(existing: ExistingScript[], compact = false): string {
   if (!existing.length) return '(아직 이 카테고리에 있는 스크립트가 없어요)';
   let budget = PROMPT_LINE_BUDGET;
   return existing
     .map((item, i) => {
       const head = `${i + 1}. 제목: ${item.title}${item.scene ? ` — 장면: ${item.scene}` : ''}`;
       const lines: string[] = [];
-      for (const line of item.lines.slice(0, 6)) {
+      for (const line of item.lines.slice(0, compact ? 0 : 6)) {
         if (budget <= 0) break;
         const text = line.trim();
         budget -= text.length;
@@ -108,25 +108,83 @@ export interface GenerateArgs {
   categoryLabel: string;
   /** 노래 모드인지 — 가사 형식으로 만든다 */
   song: boolean;
-  /** OPIC 모드인지 — 답변 스크립트 형식으로 만든다 */
+  /** OPIC 모드인지 — 배경 설문·난이도 기반 시험 세트 형식으로 만든다 */
   opic: boolean;
+  /** OPIc 배경 설문 요약 (항목별 줄) — 없으면 일반 주제로 출제한다 */
+  opicSurvey?: string;
+  /** OPIc 난이도 1~6 — 문항 수와 질문·답변 수준을 정한다 */
+  opicDifficulty?: number;
   /** 그 카테고리에 이미 있는 스크립트 전부 */
   existing: ExistingScript[];
 }
 
+
+/** OPIc 난이도별 답변 수준 — 앱 시험 세트(v3.6.38)와 같은 기준 */
+const OPIC_LEVEL_SPEC: Record<number, string> = {
+  1: '아주 쉬운 짧은 질문. 답변은 쉬운 단어 위주 짧은 문장 2개.',
+  2: '쉬운 질문. 답변은 간단한 문장 3개.',
+  3: '기본 질문. 답변은 간단한 문장을 연결한 4~5문장.',
+  4: '기본 질문. 답변은 IM2~IH 수준으로 문장을 연결한 6~8문장. 구체적인 디테일과 이유를 넣어라.',
+  5: '질문에 이유·대조를 묻는 후속 질문을 붙여라. 답변은 IM2~IH를 넘어 이유·예시·대조까지 확장한 8~10문장.',
+  6: '질문에 이유·대조·의견을 묻는 후속 질문을 붙여라. 답변은 반대 관점·성찰·넓은 의견까지 담은 10~12문장.',
+};
+
+/**
+ * OPIc 시험 세트 프롬프트 (v3.6.39) — 배경 설문·난이도를 넣고 실제 시험 순서대로
+ * 면접관 질문(Ava)과 내 답변을 번갈아 만든다. 무료 모델 분량을 고려해
+ * 연습문제는 5개만, 해설(note)은 짧게 쓴다.
+ */
+function buildOpicPrompt(args: GenerateArgs, rejected: GeneratedScript[]): string {
+  const level = Math.min(6, Math.max(1, Math.floor(args.opicDifficulty || 4)));
+  const count = level <= 2 ? 12 : 15;
+  const order =
+    level <= 2
+      ? 'Q1 자기소개 → Q2~4 설문 주제 A 콤보(묘사·루틴·과거 경험) → Q5~7 설문 주제 B 콤보(묘사·루틴·과거 경험) → Q8~10 돌발 주제 콤보(묘사·루틴·과거 경험) → Q11 롤플레이 질문하기 → Q12 롤플레이 문제 해결'
+      : 'Q1 자기소개 → Q2~4 설문 주제 A 콤보(묘사·루틴·과거 경험) → Q5~7 설문 주제 B 콤보(묘사·루틴·과거 경험) → Q8~10 돌발 주제 콤보(묘사·루틴·과거 경험) → Q11 롤플레이 질문하기 → Q12 롤플레이 문제 해결 → Q13 롤플레이 관련 경험 → Q14 비교·변화 → Q15 사회 이슈';
+  return [
+    '너는 OPIc 시험 출제자이자 모범답변 작가다. 한국인 학습자를 위한 OPIc 시험 세트 1개를 만들어라.',
+    '',
+    '[배경 설문]',
+    args.opicSurvey?.trim() || '(설문 답이 없음 — 일상에서 흔한 주제로 출제하라)',
+    '',
+    `[난이도] ${level}단계 — ${OPIC_LEVEL_SPEC[level]}`,
+    '',
+    '[출제 순서 — 실제 시험 그대로]',
+    order,
+    `- 설문 주제 A·B는 위 배경 설문 여가·취미·관심사·운동·휴가·출장에서 고른 항목 중 서로 다른 두 개를 골라라. 고른 적 없는 주제를 설문 주제인 것처럼 묻지 마라.`,
+    '- 돌발 주제는 설문에 없는 주제로 골라라 (예: 날씨·명절·동네·교통·건강·쇼핑·집안일·은행 중 하나).',
+    '- 롤플레이 상황은 호텔 예약·식당 예약·물건 구매/교환 중 하나를 골라, 질문하기 → 문제 해결' + (level <= 2 ? ' 순서로 이어라.' : ' → 관련 경험 순서로 이어라.'),
+    '- 자기소개 답변에는 설문의 직업·거주·여가를 자연스럽게 반영하라.',
+    '',
+    '[형식]',
+    `- 면접관 질문과 내 답변을 번갈아 총 ${count}쌍, lines ${count * 2}줄. 홀수 줄 speaker는 "Ava"(질문), 짝수 줄 speaker는 "나"(답변). 한 질문·한 답변은 각각 한 줄(en)에 다 쓴다.`,
+    '- 질문은 실제 OPIc 면접관 말투로, 답변은 위 난이도 수준과 문장 수를 지켜라. 답변마다 구체적인 디테일·이유·예시를 넣어 시험에서 바로 쓸 수 있게 하라.',
+    '- 제목은 "난이도 ' + level + ' · 주제A·주제B"처럼 세트 내용을 드러내는 짧은 한국어 제목으로 짓는다.',
+    '- 각 줄마다 한글 번역(ko)을 쓰고, 해설(note)은 짧게: 질문 줄은 문제 유형(예: "설문 주제 · 묘사"), 답변 줄은 답변 구조·핵심 표현 한 줄.',
+    '- 연습 문항(quiz)은 5개만 만들어라. 이 세트 답변의 핵심 표현·구조를 묻는 4지선다로, 보기 4개 중 정답 하나(answer는 0부터), 해설(why)을 한국어로 짧게 쓴다. 정답 위치는 문항마다 다르게 흩어라.',
+    '',
+    '[가장 중요 — 중복 금지]',
+    '아래는 이미 있는 OPIc 스크립트 제목 전부다. 같은 주제 조합·롤플레이 상황·제목을 반복하지 말고, 설문 항목 중 아직 안 쓴 조합을 골라라.',
+    '',
+    '[이미 있는 스크립트 목록]',
+    existingBlock(args.existing, true),
+    ...(rejected.length
+      ? ['', '[방금 만들었다가 기존과 겹쳐 버린 결과 — 이것과도 겹치지 마라]', ...rejected.map((item) => `- 제목: ${item.title}`)]
+      : []),
+    '',
+    'JSON 만 출력: {"title": "한국어 제목", "lines": [{"speaker": "Ava", "en": "영어 질문", "ko": "한글 번역", "note": "문제 유형"}, {"speaker": "나", "en": "영어 답변", "ko": "한글 번역", "note": "답변 구조·핵심 표현"}], "quiz": [{"q": "문제", "options": ["보기1", "보기2", "보기3", "보기4"], "answer": 0, "why": "해설"}]}',
+  ].join('\n');
+}
+
 /** 중복 금지 목록을 담은 생성 프롬프트 */
 export function buildScriptPrompt(args: GenerateArgs, rejected: GeneratedScript[] = []): string {
+  if (args.opic) return buildOpicPrompt(args, rejected);
   const form = args.song
     ? [
         '형식: 직접 지은 오리지널 영어 노래 가사 12~16줄. 기존 곡의 가사를 베끼지 마라.',
         '[Verse 1] · [Chorus] 같은 구간 머리말 줄을 넣어도 좋다. 화자 표시는 붙이지 마라.',
       ]
-    : args.opic
-      ? [
-          '형식: OPIc 답변 스크립트. 화자는 "나" 한 사람으로, 모든 줄을 "나: 영어 문장" 형식으로 쓴다.',
-          '10~14줄. 도입 → 구체적인 경험·묘사 → 마무리 흐름으로, 말하기 시험에서 바로 쓸 수 있게 쓴다.',
-        ]
-      : [
+    : [
           '형식: 두 사람이 주고받는 영어 대화 10~14줄. 모든 줄을 "화자: 영어 대사" 형식으로 쓴다.',
           '화자 이름은 장면에 맞는 짧은 한국어 역할명(예: 직원, 나, 친구)으로 쓰고, 두 화자가 번갈아 말한다.',
         ];
@@ -222,6 +280,20 @@ export async function generateScript(args: GenerateArgs): Promise<GeneratedScrip
     let generated: GeneratedScript;
     try {
       generated = parseGenerated(await requestAiText(buildScriptPrompt(args, rejected)));
+      if (args.opic) {
+        /* 시험 세트는 질문·답변 쌍이 다 있어야 한다 — 모자라면 버리고 다시 생성 */
+        const level = Math.min(6, Math.max(1, Math.floor(args.opicDifficulty || 4)));
+        const expected = (level <= 2 ? 12 : 15) * 2;
+        if (generated.lines.length < expected) {
+          throw new Error('AI 가 시험 세트 문항을 다 만들지 못했어요. 생성하기를 다시 눌러 주세요.');
+        }
+        generated.lines = generated.lines.slice(0, expected).map((line, i) => ({
+          ...line,
+          speaker: i % 2 === 0 ? 'Ava' : '나',
+        }));
+        generated.script = generated.lines.map((line) => line.speaker + ': ' + line.en).join('\n');
+        generated.quiz = generated.quiz.slice(0, 5);
+      }
     } catch (thrown) {
       /* 번역·해설·연습문제가 빠진 결과는 저장하지 않고 다시 생성한다 */
       lastParseError = thrown instanceof Error ? thrown : new Error('AI 생성에 실패했어요.');

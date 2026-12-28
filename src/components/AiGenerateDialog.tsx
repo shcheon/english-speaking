@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { generateScripts, MAX_GENERATE_COUNT, type ExistingScript, type GeneratedLine, type GeneratedQuiz } from '../lib/aiScript';
 import { hasAiKey, providerLabel, readAiSettings } from '../lib/aiReview';
+import { loadOpicSurvey, surveyGroups } from '../lib/opicSurvey';
 import { IconClose } from './Icons';
 
 interface AiGenerateDialogProps {
@@ -46,6 +47,12 @@ export default function AiGenerateDialog({
   const [progress, setProgress] = useState('');
   const [error, setError] = useState<string | null>(null);
   const keyReady = hasAiKey();
+  /* OPIc은 배경 설문·난이도를 프롬프트에 넣는다 (v3.6.39) */
+  const survey = opic ? loadOpicSurvey() : null;
+  const surveyText = survey
+    ? surveyGroups(survey).map((g) => `${g.label}: ${g.values.join(', ')}`).join('\n')
+    : undefined;
+  const difficulty = survey ? Number((survey.difficulty || [])[0] || 4) : undefined;
   const provider = providerLabel(readAiSettings().provider);
   const hasExisting = catId ? scriptsForCategory(catId).length > 0 : false;
 
@@ -74,9 +81,12 @@ export default function AiGenerateDialog({
           categoryLabel: opic ? 'OPIc 시험 세트' : category.label,
           song,
           opic,
+          opicSurvey: surveyText,
+          opicDifficulty: difficulty,
           existing: scriptsForCategory(catId),
         },
-        count,
+        /* OPIc 시험 세트는 한 번에 1세트만 만든다 (v3.6.39) */
+        opic ? 1 : count,
         (done, total) =>
           setProgress(total > 1 ? `${done + 1}/${total}${opic ? '세트' : '개'}째 생성 중이에요…` : ''),
       );
@@ -107,7 +117,7 @@ export default function AiGenerateDialog({
         </div>
         <p className="song-sub">
           {opic
-            ? '몇 세트 만들지만 지정하면, 기존 스크립트와 겹치지 않는 새 OPIc 시험 세트를 대사·한글 번역·해설·연습문제까지 만들어 추가해요.'
+            ? '배경 설문과 난이도에 맞춰 실제 시험 순서대로 질문·답변 세트 1개를 만들어 추가해요. 연습문제는 5개예요.'
             : `카테고리를 고르고 생성하기를 누르면, 그 카테고리에 이미 있는 스크립트와 겹치지 않는 새 ${song ? '노래' : '다이얼로그'}를 대사·한글 번역·해설·연습문제까지 만들어 그 카테고리에 추가해요.`}
         </p>
 
@@ -136,9 +146,12 @@ export default function AiGenerateDialog({
           </>
         )}
 
-        <label className="song-label" htmlFor="aiGenCount">
-          {opic ? '만들 세트 수' : '만들 개수'}
-        </label>
+        {/* OPIc은 1세트만 만들어 개수 선택을 보여 주지 않는다 (v3.6.39) */}
+        {opic ? null : (
+          <>
+            <label className="song-label" htmlFor="aiGenCount">
+              만들 개수
+            </label>
         <select
           id="aiGenCount"
           className="song-input song-select"
@@ -148,21 +161,26 @@ export default function AiGenerateDialog({
         >
           {Array.from({ length: MAX_GENERATE_COUNT }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
-              {n}
-              {opic ? '세트' : '개'}
+              {n}개
             </option>
           ))}
         </select>
+          </>
+        )}
 
         <p className="song-count" role="status" aria-live="polite">
           {busy
             ? progress || '생성 중이에요 — 기존 스크립트와 겹치지 않게 만들고 있어요…'
             : hasExisting
               ? opic
-                ? '기존 스크립트와 겹치지 않게 생성해요.'
+                ? survey
+                  ? '배경 설문·난이도를 반영하고, 기존 세트와 겹치지 않게 생성해요.'
+                  : '배경 설문이 없어 일반 주제로 생성해요. 설문을 먼저 하면 맞춤 세트가 돼요.'
                 : '이 카테고리의 기존 스크립트와 겹치지 않게 생성해요.'
               : opic
-                ? '아직 스크립트가 없어요.'
+                ? survey
+                  ? '배경 설문·난이도를 반영해 생성해요.'
+                  : '배경 설문이 없어 일반 주제로 생성해요. 설문을 먼저 하면 맞춤 세트가 돼요.'
                 : '이 카테고리에는 아직 스크립트가 없어요.'}
         </p>
         {error ? (

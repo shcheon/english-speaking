@@ -3,6 +3,16 @@
   "updated": "2026-12-29",
   "versions": [
     {
+      "version": "v3.6.39",
+      "date": "2026-12-29",
+      "title": "✨ OPIc AI 프롬프트 재구성",
+      "items": [
+        "[Feat] lib/aiScript.ts — OPIc AI 자동생성 프롬프트를 배경 설문·난이도 기반 시험 세트로 재구성했다. 실제 시험 순서(자기소개→설문 콤보 2개→돌발 콤보→롤플레이→비교·변화→사회 이슈)로 Ava 질문과 내 답변을 번갈아 만들고, 난이도 1~2는 12문항·3~6은 15문항에 답변 길이·수준도 난이도에 맞춘다. 문항이 모자란 결과는 버리고 다시 생성한다",
+        "[UI] components/AiGenerateDialog.tsx · data/info.ts — OPIc AI 자동생성은 한 번에 1세트만 만들고 개수 선택을 보여 주지 않는다. 무료 모델 분량을 고려해 연습문제는 5개만 만들며, 설문이 없으면 일반 주제로 생성한다는 안내를 보여 준다",
+        "[Infra] 버전 v3.6.39 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화"
+      ]
+    },
+    {
       "version": "v3.6.38",
       "date": "2026-12-29",
       "title": "🎯 OPIc 난이도별 질문·답변",
