@@ -502,41 +502,64 @@ export const setSessionTab = (tab: string): void => sessionStorage.setItem('eng_
 
 /* ---------- 학습 기록 초기화 ---------- */
 
-export function resetProgress(): void {
+/** 초기화할 수 있는 학습 기록 항목 */
+export type ResetItem =
+  | 'tutorial'
+  | 'words'
+  | 'patterns'
+  | 'exam'
+  | 'tutorialLog'
+  | 'sentences'
+  | 'streak';
+
+export const ALL_RESET_ITEMS: ResetItem[] = [
+  'tutorial',
+  'words',
+  'patterns',
+  'exam',
+  'tutorialLog',
+  'sentences',
+  'streak',
+];
+
+/** 고른 항목만 초기화 — 기록 화면 체크박스 팝업이 쓴다 */
+export function resetProgressItems(items: ResetItem[]): void {
+  const want = new Set(items);
+  const matches = (bare: string): boolean =>
+    (want.has('tutorial') && bare.indexOf(K_TUT_DONE) === 0) ||
+    (want.has('words') && bare.indexOf(K_WORD_Q) === 0) ||
+    (want.has('patterns') && bare.indexOf(K_PATTERN_Q) === 0) ||
+    (want.has('exam') && (bare.indexOf(K_EXAM_ANS) === 0 || bare === K_EXAM_LOG)) ||
+    (want.has('tutorialLog') &&
+      (bare === K_TUTORIAL_LOG ||
+        bare === 'eng_draft_id' ||
+        bare === 'eng_draft_q' ||
+        bare === 'eng_draft_a')) ||
+    (want.has('sentences') &&
+      (bare.indexOf(K_DONE) === 0 ||
+        bare.indexOf(K_STAR) === 0 ||
+        bare.indexOf(K_ANS) === 0 ||
+        bare.indexOf(K_FEEDBACK) === 0 ||
+        bare === 'eng_gen_saved' ||
+        bare === 'eng_gen_recent')) ||
+    (want.has('streak') &&
+      (bare === 'eng_streak' || bare === 'eng_last_date' || bare === 'eng_best_combo'));
   try {
     const drop: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
       if (!key || key.indexOf(scope) !== 0) continue;
-      const bare = key.slice(scope.length);
-      if (
-        bare.indexOf(K_DONE) === 0 ||
-        bare.indexOf(K_STAR) === 0 ||
-        bare.indexOf(K_ANS) === 0 ||
-        bare.indexOf(K_FEEDBACK) === 0 ||
-        bare.indexOf(K_EXAM_ANS) === 0 ||
-        bare === K_EXAM_LOG ||
-        bare === K_TUTORIAL_LOG ||
-        bare.indexOf(K_WORD_Q) === 0 ||
-        bare.indexOf(K_PATTERN_Q) === 0 ||
-        bare.indexOf(K_TUT_DONE) === 0 ||
-        bare === 'eng_gen_saved' ||
-        bare === 'eng_gen_recent' ||
-        bare === 'eng_streak' ||
-        bare === 'eng_last_date' ||
-        bare === 'eng_best_combo' ||
-        bare === 'eng_draft_id' ||
-        bare === 'eng_draft_q' ||
-        bare === 'eng_draft_a'
-      ) {
-        drop.push(key);
-      }
+      if (matches(key.slice(scope.length))) drop.push(key);
     }
     drop.forEach((k) => localStorage.removeItem(k));
   } catch {
     /* 저장소를 못 읽어도 화면은 그대로 돈다 */
   }
   changed();
+}
+
+export function resetProgress(): void {
+  resetProgressItems(ALL_RESET_ITEMS);
 }
 
 /* ====================================================================

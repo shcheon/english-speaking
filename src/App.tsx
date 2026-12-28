@@ -52,7 +52,6 @@ import type {
   ExamFeedback,
   ExamRecord,
   LessonItem,
-  TutorialRecord,
 } from './lib/types';
 
 interface AppState {
@@ -154,9 +153,6 @@ export default function App() {
   /** 공유 표(es_shared_songs)를 못 쓸 때의 한 줄 안내 */
   const [sharedNote, setSharedNote] = useState<string | null>(null);
 
-  /** 튜토리얼 답변 기록 — v3.6.0 부터 실전 단계를 빼고 연습으로 완료하지만, 예전에 쌓인 답변은 기록 화면에 그대로 보인다 */
-  const [tutorialLog, setTutorialLog] = useState<TutorialRecord[]>(() => store.loadTutorialLog());
-
   /** 실전 모드 — 입력 · 제출 결과 · 쌓인 기록 */
   const [examAnswer, setExamAnswer] = useState('');
   const [examSubmitted, setExamSubmitted] = useState(false);
@@ -248,7 +244,6 @@ export default function App() {
 
   /** 로그인·로그아웃 뒤 저장 공간이 바뀌었으니 이 기기 기록을 다시 읽어 화면을 그린다 */
   const reloadLocal = useCallback(() => {
-    setTutorialLog(store.loadTutorialLog());
     setExamLog(store.loadExamLog());
     force();
   }, []);
@@ -630,12 +625,6 @@ export default function App() {
     );
   }, [notify, tutorialLesson]);
 
-  const removeTutorialRecord = (id: string) => {
-    store.removeTutorialRecord(id);
-    setTutorialLog(store.loadTutorialLog());
-    notify('튜토리얼 답변 한 건을 지웠어요.');
-  };
-
   /* ---------- 실전 모드의 지금 질문 ---------- */
 
   /** 지금 실전 모드가 가리키는 레슨 — 모드별 카테고리에서 찾는다 */
@@ -890,10 +879,10 @@ export default function App() {
 
   /* ---------- 기록 초기화 ---------- */
 
-  const resetAll = () => {
-    store.resetProgress();
-    setTutorialLog([]);
-    notify('학습 기록을 초기화했어요.');
+  const resetAll = (items: store.ResetItem[]) => {
+    store.resetProgressItems(items);
+    if (items.indexOf('exam') >= 0) setExamLog([]);
+    notify('고른 학습 기록을 초기화했어요.');
     force();
   };
 
@@ -1137,8 +1126,6 @@ export default function App() {
               onSpeak={say}
               onRemoveExam={removeExamRecord}
               onStartExam={() => selectView('exam')}
-              tutorialRecords={tutorialLog}
-              onRemoveTutorial={removeTutorialRecord}
               user={cloudUser}
               onLogin={loginWithGoogle}
               cloudNote={cloudNote}

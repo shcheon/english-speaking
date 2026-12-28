@@ -6,24 +6,20 @@ import { subscribeContent } from '../lib/contentStore';
 import type { CloudUser } from '../lib/cloud';
 import { lessonLevel } from '../lib/lessonLevel';
 import { questionByQid } from '../lib/quiz';
-import { dayLabel, getBestCombo, solvedQuiz } from '../lib/storage';
+import { ALL_RESET_ITEMS, dayLabel, getBestCombo, solvedQuiz, type ResetItem } from '../lib/storage';
 import { tutorialProgress } from '../lib/tutorialProgress';
-import type { ExamRecord, TutorialRecord } from '../lib/types';
+import type { ExamRecord } from '../lib/types';
 import ExamLogTab from './ExamLogTab';
-import AiReviewBox from './AiReviewBox';
 import OthersTab from './OthersTab';
 import { IconClose } from './Icons';
 
 interface StatsTabProps {
-  onReset: () => void;
+  onReset: (items: ResetItem[]) => void;
   /** 실전 모드 제출 기록 */
   examRecords: ExamRecord[];
   onSpeak: (text: string, rate: number) => void;
   onRemoveExam: (id: string) => void;
   onStartExam: () => void;
-  /** 튜토리얼 5단계 실전 답변 */
-  tutorialRecords: TutorialRecord[];
-  onRemoveTutorial: (id: string) => void;
   /** 구글 로그인한 사람 (없으면 null) */
   user: CloudUser | null;
   onLogin: () => void;
@@ -35,11 +31,21 @@ interface StatsTabProps {
 const SEGMENTS = [
   { id: 'summary', label: '요약' },
   { id: 'exam', label: '실전 기록' },
-  { id: 'tutorial', label: '튜토리얼 답변' },
   { id: 'others', label: '👥 다른 사람 기록' },
 ] as const;
 
 type Segment = (typeof SEGMENTS)[number]['id'];
+
+/** 초기화 팝업 체크박스 항목 — 고른 것만 지운다 */
+const RESET_OPTIONS: { id: ResetItem; label: string; desc: string }[] = [
+  { id: 'tutorial', label: '튜토리얼 학습 진행율', desc: '완료한 다이얼로그 표시' },
+  { id: 'words', label: '맞힌 단어', desc: '맞힌 단어 표시와 날짜' },
+  { id: 'patterns', label: '맞힌 문장 패턴', desc: '맞힌 패턴 표시와 날짜' },
+  { id: 'exam', label: '실전 기록', desc: '실전 모드 제출 답변과 기록' },
+  { id: 'tutorialLog', label: '튜토리얼 실전 답변', desc: '예전에 제출한 튜토리얼 답변' },
+  { id: 'sentences', label: '문장 마스터·별표·답변', desc: '300문장 마스터, 별표, 쓴 답변과 피드백' },
+  { id: 'streak', label: '연속 학습일·최고 콤보', desc: '연속 학습일과 최고 콤보 수치' },
+];
 
 /** 기록 화면의 세그먼트 — App 이 ‘다른 사람 기록’으로 바로 열 때도 같은 이름을 쓴다 */
 export type StatsSegment = Segment;
@@ -60,22 +66,23 @@ function masteredList(kind: 'word' | 'pattern') {
   return { rows: out, problems: list.length };
 }
 
-/** 기록 — 요약 · 실전 기록 · 튜토리얼 답변을 한 화면에서 세그먼트로 본다. */
+/** 기록 — 요약 화면. 다른 사람 기록은 대시보드에서 바로 들어온다 (상단 탭바 없음, v3.6.20). */
 export default function StatsTab({
   onReset,
   examRecords,
   onSpeak,
   onRemoveExam,
   onStartExam,
-  tutorialRecords,
-  onRemoveTutorial,
   user,
   onLogin,
   cloudNote,
   initialSegment,
 }: StatsTabProps) {
-  const [segment, setSegment] = useState<Segment>(initialSegment ?? 'summary');
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [segment] = useState<Segment>(initialSegment ?? 'summary');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetChecked, setResetChecked] = useState<Record<ResetItem, boolean>>(() =>
+    Object.fromEntries(ALL_RESET_ITEMS.map((id) => [id, true])) as Record<ResetItem, boolean>,
+  );
   /* 맞힌 단어·문장 패턴은 상단 카드를 누르면 검색 되는 팝업으로 본다 (v3.6.17) */
   const [masterPopup, setMasterPopup] = useState<'word' | 'pattern' | null>(null);
   const [masterQuery, setMasterQuery] = useState('');
@@ -84,19 +91,21 @@ export default function StatsTab({
   /* 콘텐츠가 늦게 도착하면 숫자를 다시 센다 (v3.3.0) */
   const [, setContentRev] = useState(0);
   useEffect(() => subscribeContent(() => setContentRev((n) => n + 1)), []);
-  /* 맞힌 단어·패턴 팝업이 열리면 배경 스크롤을 잠그고 Esc로 닫는다 */
+  /* 팝업이 열리면 배경 스크롤을 잠그고 Esc로 닫는다 */
   useEffect(() => {
-    if (!masterPopup) return;
+    if (!masterPopup && !resetOpen) return;
     document.body.classList.add('is-locked');
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMasterPopup(null);
+      if (event.key !== 'Escape') return;
+      setMasterPopup(null);
+      setResetOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.classList.remove('is-locked');
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [masterPopup]);
+  }, [masterPopup, resetOpen]);
 
   const bestCombo = getBestCombo();
 
@@ -119,21 +128,6 @@ export default function StatsTab({
 
   return (
     <section id="tab-stats">
-      <div className="seg-row is-scroll" role="tablist" aria-label="학습 기록 보기">
-        {SEGMENTS.map((s) => (
-          <button
-            key={s.id}
-            role="tab"
-            aria-selected={segment === s.id}
-            className={'seg-btn' + (segment === s.id ? ' is-on' : '')}
-            onClick={() => setSegment(s.id)}
-          >
-            {s.label}
-            {s.id === 'exam' ? ' ' + examRecords.length : ''}
-          </button>
-        ))}
-      </div>
-
       {segment === 'summary' && (
         <>
           <div
@@ -276,26 +270,14 @@ export default function StatsTab({
           </div>
 
           <div className="card" style={{ textAlign: 'center' }}>
-            <button className="btn" style={{ color: '#E11D48' }} onClick={() => setConfirmReset(true)}>
+            <button
+              className="btn"
+              style={{ color: '#E11D48' }}
+              aria-haspopup="dialog"
+              onClick={() => setResetOpen(true)}
+            >
               학습 기록 초기화
             </button>
-            {confirmReset && (
-              <div style={{ marginTop: 10, display: 'flex', gap: 8, justifyContent: 'center' }}>
-                <button className="btn" onClick={() => setConfirmReset(false)}>
-                  취소
-                </button>
-                <button
-                  className="btn"
-                  style={{ background: '#E11D48', borderColor: '#E11D48', color: '#fff' }}
-                  onClick={() => {
-                    setConfirmReset(false);
-                    onReset();
-                  }}
-                >
-                  정말 초기화
-                </button>
-              </div>
-            )}
           </div>
         </>
       )}
@@ -304,50 +286,90 @@ export default function StatsTab({
         <ExamLogTab records={examRecords} onSpeak={onSpeak} onRemove={onRemoveExam} onStartExam={onStartExam} />
       )}
 
-      {segment === 'tutorial' && (
-        <div className="card">
-          <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>튜토리얼 실전 답변 {tutorialRecords.length}건</h3>
-          <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.45 }}>
-            튜토리얼 5단계 실전에서 제출한 답변이에요. 질문 · 내 답변 · 유형/카테고리 · 날짜를 함께 보관해요.
-          </p>
-          {tutorialRecords.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-              아직 저장한 답변이 없어요. 튜토리얼 학습 5단계에서 답을 제출해 보세요.
-            </p>
-          ) : (
-            <ul className="tut-log">
-              {tutorialRecords.map((r) => (
-                <li key={r.id}>
-                  <div className="tut-log-head">
-                    <span className="type-badge">{r.modeLabel}</span>
-                    <span className="tut-log-date">{dayLabel(new Date(r.at).toISOString())}</span>
-                    <button className="btn tut-log-del" type="button" onClick={() => onRemoveTutorial(r.id)}>
-                      삭제
+      {segment === 'others' && <OthersTab user={user} onLogin={onLogin} cloudNote={cloudNote} />}
+      {resetOpen
+        ? (() => {
+            const picked = RESET_OPTIONS.filter((option) => resetChecked[option.id]);
+            const allOn = picked.length === RESET_OPTIONS.length;
+            const close = () => setResetOpen(false);
+            return (
+              <div className="dialog-wrap">
+                <button className="backdrop" type="button" aria-label="닫기" onClick={close} />
+                <div
+                  className="dialog master-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="학습 기록 초기화 항목 선택"
+                >
+                  <div className="invite-head">
+                    <h3>학습 기록 초기화</h3>
+                    <button className="icon-btn" type="button" aria-label="닫기" onClick={close}>
+                      <IconClose />
                     </button>
                   </div>
-                  <p className="tut-log-q">{r.qEn}</p>
-                  <p className="tut-log-a">{r.answer}</p>
-                  <p className="tut-log-meta">
-                    {r.catLabel} · {r.lessonTitle}
+                  <p className="reset-note">
+                    초기화할 항목을 골라 주세요. 고른 항목만 지워지고 되돌릴 수 없어요.
                   </p>
-                  {r.aiReview ? (
-                    <details className="log-detail">
-                      <summary>AI 검토 다시 보기</summary>
-                      <AiReviewBox review={r.aiReview} onSpeak={(t) => onSpeak(t, 1)} />
-                    </details>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-            ✨ AI 검토는 그 답변을 낸 실전 화면에서 <b>✨ AI에게 검토 받기</b>를 눌렀을 때만 받을 수 있어요. 받은 검토는
-            위 목록의 그 답변에 그대로 남습니다.
-          </p>
-        </div>
-      )}
-
-      {segment === 'others' && <OthersTab user={user} onLogin={onLogin} cloudNote={cloudNote} />}
+                  <label className="reset-row reset-row-all">
+                    <input
+                      type="checkbox"
+                      checked={allOn}
+                      onChange={(event) =>
+                        setResetChecked(
+                          Object.fromEntries(
+                            ALL_RESET_ITEMS.map((id) => [id, event.target.checked]),
+                          ) as Record<ResetItem, boolean>,
+                        )
+                      }
+                    />
+                    <span>
+                      <b>전체 선택</b>
+                    </span>
+                  </label>
+                  <div className="reset-list">
+                    {RESET_OPTIONS.map((option) => (
+                      <label key={option.id} className="reset-row">
+                        <input
+                          type="checkbox"
+                          checked={resetChecked[option.id]}
+                          onChange={(event) =>
+                            setResetChecked((prev) => ({ ...prev, [option.id]: event.target.checked }))
+                          }
+                        />
+                        <span>
+                          <b>{option.label}</b>
+                          <small>{option.desc}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="reset-actions">
+                    <button className="btn" type="button" onClick={close}>
+                      취소
+                    </button>
+                    <button
+                      className="btn"
+                      type="button"
+                      disabled={picked.length === 0}
+                      style={{
+                        background: '#E11D48',
+                        borderColor: '#E11D48',
+                        color: '#fff',
+                        opacity: picked.length === 0 ? 0.45 : 1,
+                      }}
+                      onClick={() => {
+                        setResetOpen(false);
+                        onReset(picked.map((option) => option.id));
+                      }}
+                    >
+                      {picked.length}개 항목 초기화
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()
+        : null}
       {masterPopup
         ? (() => {
             const isWord = masterPopup === 'word';
