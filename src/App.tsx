@@ -903,13 +903,6 @@ export default function App() {
     [patch, st.view],
   );
 
-  /** 대시보드의 상대방 현상을 누르면 기록 → 👥 다른 사람 기록을 바로 연다 */
-  const openOthers = useCallback(() => {
-    setStatsSeg('others');
-    patch({ view: 'stats' });
-    store.setSessionTab('stats');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [patch]);
 
   const closeSide = useCallback(() => {
     setSideOpen(false);
@@ -996,14 +989,7 @@ export default function App() {
 
         <div className="view-fade" key={st.view}>
           {st.view === 'dashboard' && (
-            <DashboardTab
-              user={cloudUser}
-              onQuickStart={selectView}
-              onStartReview={() => selectView('review')}
-              onOpenOthers={openOthers}
-              onOpenSettings={() => selectView('settings')}
-              onLogin={loginWithGoogle}
-            />
+            <DashboardTab onQuickStart={selectView} onStartReview={() => selectView('review')} />
           )}
 
           {st.view === 'course' && (

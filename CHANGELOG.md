@@ -3,6 +3,15 @@
 영어스피킹의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.28 — 2026-12-29
+
+**🏠 대시보드 메뉴별 진도 리스트**
+
+- [UI] components/DashboardTab.tsx · index.css — 대시보드 아래 ‘함께 배우는 사람’ 카드를 없앴다
+- [UI] components/DashboardTab.tsx · lib/dashboard.ts · index.css — 빠른 시작 카드를 메뉴별 진도 리스트로 바꿨다. 튜토리얼 학습·표현학습은 푼 개수·%·프로그레스바, 실전 모드는 제출한 답변 개수를 보여 주고 누르면 그 메뉴로 들어간다
+- [Docs] data/info.ts — 앱 소개·학습 방법 문구를 메뉴별 진도 리스트로 맞췄다
+- [Infra] 버전 v3.6.28 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.27 — 2026-12-29
 
 **📖 표현학습 이름·진행 카드 제거**

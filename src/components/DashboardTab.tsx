@@ -1,22 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import * as cloud from '../lib/cloud';
-import type { CloudUser, RemoteRow } from '../lib/cloud';
 import { contentSummary, dashboardSummary } from '../lib/dashboard';
 import { getContentState, subscribeContent } from '../lib/contentStore';
-import type { ProgressStats } from '../lib/storage';
 import type { AppView } from '../lib/types';
 
 interface DashboardTabProps {
-  /** 구글 로그인한 사람 (없으면 다른 사람 현황 대신 로그인 안내) */
-  user: CloudUser | null;
-  /** 빠른 시작 — 튜토리얼 학습 · 표현학습 · 실전 모드 */
+  /** 메뉴별 진도 리스트 — 튜토리얼 학습 · 표현학습 · 실전 모드 */
   onQuickStart: (view: AppView) => void;
   /** ‘표현 복습 바로 시작 →’ */
   onStartReview: () => void;
-  /** 상대방 현황 → 기록 → 다른 사람 기록 */
-  onOpenOthers: () => void;
-  onOpenSettings: () => void;
-  onLogin: () => void;
 }
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -27,17 +18,6 @@ const QUICK: { view: AppView; ico: string; title: string; sub: string }[] = [
   { view: 'exam', ico: '🎤', title: '실전 모드', sub: '카테고리별 50문항' },
 ];
 
-/** 모든 사람의 stats 칸에서 숫자 하나를 안전하게 꺼낸다 */
-const numOf = (row: RemoteRow, key: keyof ProgressStats): number => {
-  const value = (row.stats ?? {})[key];
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
-};
-
-const dayText = (value: unknown): string => {
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
-  return '';
-};
-
 /** 오늘 날짜 — ‘12월 15일 화요일’ */
 function todayLabel(): string {
   const d = new Date();
@@ -47,17 +27,10 @@ function todayLabel(): string {
 /**
  *  대시보드 — 앱을 열면 처음 보이는 화면.
  * ① 오늘의 현황 & 연속 학습일 ② 장기기억 복습 알림
- * ③ 빠른 시작 3종 ④ 상대방 현황
+ * ③ 메뉴별 진도 리스트 (튜토리얼 학습 · 표현학습 · 실전 모드)
  * 토스 모던 톤으로, 390px 폭에서 스크롤 한 번에 다 보이도록 위에서부터 쌓는다.
  */
-export default function DashboardTab({
-  user,
-  onQuickStart,
-  onStartReview,
-  onOpenOthers,
-  onOpenSettings,
-  onLogin,
-}: DashboardTabProps) {
+export default function DashboardTab({ onQuickStart, onStartReview }: DashboardTabProps) {
   /* 콘텐츠(단어·패턴·레슨)가 DB 에서 늦게 도착해도 숫자가 따라오게 (v3.3.0) */
   const [contentRev, setContentRev] = useState(0);
   useEffect(() => {
@@ -67,35 +40,6 @@ export default function DashboardTab({
   }, []);
   const summary = useMemo(() => dashboardSummary(), [contentRev]);
   const totals = useMemo(() => contentSummary(), [contentRev, getContentState().updatedAt]);
-  const [others, setOthers] = useState<RemoteRow[] | null>(null);
-  const [othersError, setOthersError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    if (!user) {
-      setOthers(null);
-      setOthersError(null);
-      return () => {
-        alive = false;
-      };
-    }
-    setOthers(null);
-    setOthersError(null);
-    cloud
-      .listOthers()
-      .then((rows) => {
-        if (alive) setOthers(rows);
-      })
-      .catch((failed) => {
-        if (!alive) return;
-        setOthers([]);
-        setOthersError(failed instanceof Error ? failed.message : '다른 사람 기록을 불러오지 못했어요.');
-      });
-    return () => {
-      alive = false;
-    };
-  }, [user]);
-
   const todayDone = summary.today.total > 0;
   /* 스픽 홈처럼 오늘의 목표(10문제) 진행바 — 오늘 푼 문제 수로 채운다 */
   const goalTarget = 10;
@@ -110,7 +54,7 @@ export default function DashboardTab({
           : 0,
       label: `${summary.words.done + summary.patterns.done}/${summary.words.total + summary.patterns.total}`,
     },
-    exam: { pct: 0, label: `질문 ${totals.examQuestions}개` },
+    exam: { pct: 0, label: `답변 ${summary.examAnswers}개` },
   };
   const dueText = summary.due.total
     ? '단어 ' +
@@ -167,7 +111,7 @@ export default function DashboardTab({
         <p className="dash-hero-note">
           {todayDone
             ? '오늘 기록이 쌓였어요. 복습까지 하면 오늘 몫은 끝!'
-            : '단어 5문제면 3분이면 돼요 — 아래 빠른 시작으로 바로 시작해 보세요.'}
+            : '단어 5문제면 3분이면 돼요 — 아래 메뉴별 진도에서 바로 시작해 보세요.'}
         </p>
       </div>
 
@@ -187,106 +131,40 @@ export default function DashboardTab({
         <span className="dash-review-go">표현 복습 바로 시작 →</span>
       </button>
 
-      {/* ③ 빠른 시작 4종 */}
-      <div className="dash-quick" aria-label="빠른 시작">
-        {QUICK.map((q) => (
-          <button key={q.view} className="dash-q" type="button" onClick={() => onQuickStart(q.view)}>
-            <span className="dash-q-ico" aria-hidden="true">
-              {q.ico}
-            </span>
-            <b>{q.title}</b>
-            <i>{q.sub}</i>
-            <span className="dash-q-meta">
-              <span className="dash-q-badge">{quickProgress[q.view].label}</span>
-              {q.view !== 'exam' ? (
-                <span className="dash-q-bar" aria-hidden="true">
-                  <span className="dash-q-fill" style={{ width: quickProgress[q.view].pct + '%' }} />
-                </span>
-              ) : null}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* ④ 상대방 현황 */}
-      {user ? (
-        <button className="card dash-friends" type="button" onClick={onOpenOthers}>
-          <span className="dash-card-head">
-            <b className="dash-card-title">함께 배우는 사람</b>
-            <span>기록 → 다른 사람 기록 →</span>
-          </span>
-
-          {others === null ? (
-            <span className="dash-friend-note">다른 사람 기록을 불러오는 중…</span>
-          ) : others.length === 0 ? (
-            <span className="dash-friend-note">
-              아직 기록을 공유한 사람이 없어요. 내 기록은 기록 → 요약에서 공유를 켤 수 있어요.
-            </span>
-          ) : (
-            <span className="dash-friend-list">
-              {others.slice(0, 2).map((row) => {
-                const day = dayText((row.stats ?? {}).lastStudyDay) || dayText(row.updated_at);
-                const latest = latestAnswer(row);
-                return (
-                  <span className="dash-friend" key={row.user_id}>
-                    <span className="dash-friend-av" aria-hidden="true">
-                      {row.avatar_url ? (
-                        <img src={row.avatar_url} alt="" referrerPolicy="no-referrer" />
-                      ) : (
-                        (row.display_name || row.email || '?').slice(0, 1).toUpperCase()
-                      )}
-                    </span>
-                    <span className="dash-friend-main">
-                      <span className="dash-friend-name">
-                        {row.display_name || '이름 없음'}
-                        {numOf(row, 'streak') > 0 ? (
-                          <em>🔥 {numOf(row, 'streak')}일</em>
-                        ) : null}
-                      </span>
-                      <span className="dash-friend-sub">
-                        단어 {numOf(row, 'words')} · 패턴 {numOf(row, 'patterns')} · 실전 {numOf(row, 'exam')}
-                        {day ? ' · 최근 ' + day : ''}
-                      </span>
-                      {latest ? <span className="dash-friend-latest">{latest}</span> : null}
-                    </span>
-                  </span>
-                );
-              })}
-            </span>
-          )}
-          {othersError ? <span className="dash-friend-err">{othersError}</span> : null}
-        </button>
-      ) : (
-        <div className="card dash-friends dash-guest">
-          <div className="dash-card-head">
-            <h3 className="dash-card-title">함께 배우는 사람</h3>
-            <span>👥</span>
-          </div>
-          <p className="dash-guest-note">⚙️ 설정에서 구글 로그인하면 다른 사람 진도도 같이 볼 수 있어요</p>
-          <div className="dash-guest-acts">
-            <button className="btn primary" type="button" onClick={onLogin}>
-              Google로 로그인
-            </button>
-            <button className="btn soft" type="button" onClick={onOpenSettings}>
-              ⚙️ 설정
-            </button>
-          </div>
+      {/* ③ 메뉴별 진도 — 리스트 */}
+      <div className="card dash-menu" aria-label="메뉴별 진도">
+        <div className="dash-card-head">
+          <h3 className="dash-card-title">메뉴별 진도</h3>
         </div>
-      )}
+        <div className="dash-menu-list">
+          {QUICK.map((q) => (
+            <button key={q.view} className="dash-menu-row" type="button" onClick={() => onQuickStart(q.view)}>
+              <span className="dash-menu-ico" aria-hidden="true">
+                {q.ico}
+              </span>
+              <span className="dash-menu-main">
+                <span className="dash-menu-top">
+                  <b>{q.title}</b>
+                  <span className="dash-menu-num">
+                    {quickProgress[q.view].label}
+                    {q.view !== 'exam' ? <em>{quickProgress[q.view].pct}%</em> : null}
+                  </span>
+                </span>
+                <i>{q.view === 'exam' ? `질문 ${totals.examQuestions}개 · ${q.sub}` : q.sub}</i>
+                {q.view !== 'exam' ? (
+                  <span className="dash-menu-bar" aria-hidden="true">
+                    <span className="dash-menu-fill" style={{ width: quickProgress[q.view].pct + '%' }} />
+                  </span>
+                ) : null}
+              </span>
+              <span className="dash-menu-go" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** 다른 사람이 공유한 최근 답변 한 줄 — 없으면 빈 문자열 */
-function latestAnswer(row: RemoteRow): string {
-  const progress = (row.progress ?? {}) as Record<string, unknown>;
-  const pick = (key: string): string => {
-    const list = progress[key];
-    if (!Array.isArray(list)) return '';
-    const first = list[0] as Record<string, unknown> | undefined;
-    if (!first) return '';
-    const q = typeof first.qEn === 'string' ? first.qEn.trim() : '';
-    return q ? q.replace(/\s+/g, ' ').slice(0, 60) : '';
-  };
-  return pick('eng_tutorial_log') || pick('eng_exam_log');
-}

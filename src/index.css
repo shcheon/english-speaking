@@ -3874,51 +3874,40 @@ select:-webkit-autofill {
   background: var(--blue-soft); color: var(--blue-ink); border-radius: 12px; padding: 10px;
 }
 
-/* ③ 빠른 시작 — 2 × 2 */
-.dash-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.dash-q {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 13px 12px; box-shadow: var(--shadow); text-align: left; cursor: pointer;
+/* ③ 메뉴별 진도 — 리스트 */
+.dash-menu { padding-bottom: 6px; }
+.dash-menu-list { display: flex; flex-direction: column; }
+.dash-menu-row {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  background: none; border: 0; border-top: 1px solid var(--line);
+  padding: 12px 2px; text-align: left; cursor: pointer;
   font-family: inherit; color: inherit;
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.12s ease;
 }
-.dash-q:active { transform: scale(0.985); }
-.dash-q-ico { font-size: 18px; line-height: 1.2; }
-.dash-q b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
-.dash-q i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+.dash-menu-row:first-child { border-top: 0; padding-top: 2px; }
+.dash-menu-row:active { transform: scale(0.99); }
+.dash-menu-ico {
+  flex: none; width: 38px; height: 38px; border-radius: 13px;
+  display: grid; place-items: center; background: var(--blue-soft);
+  font-size: 18px; line-height: 1;
+}
+.dash-menu-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.dash-menu-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dash-menu-top b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+.dash-menu-num {
+  flex: none; font-size: 12px; font-weight: 800; color: var(--blue-ink);
+  font-variant-numeric: tabular-nums;
+}
+.dash-menu-num em { font-style: normal; margin-left: 6px; color: var(--ink-muted); }
+.dash-menu-main i { font-style: normal; font-size: 11px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+.dash-menu-bar { display: block; height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 5px; }
+.dash-menu-fill { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.dash-menu-go { flex: none; font-size: 18px; font-weight: 700; color: var(--ink-muted); }
 
-/* ④ 상대방 현황 */
+/* 카드 머리 (메뉴별 진도) */
 .dash-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .dash-card-head > span { font-size: 11px; font-weight: 700; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .dash-card-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
-.dash-friends {
-  display: flex; flex-direction: column; width: 100%; text-align: left;
-  font-family: inherit; color: inherit; cursor: pointer;
-}
-.dash-friend-list { display: flex; flex-direction: column; gap: 10px; }
-.dash-friend { display: flex; gap: 9px; align-items: flex-start; }
-.dash-friend-av {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
-  background: var(--blue-soft); color: var(--blue-ink); display: grid; place-items: center;
-  font-size: 12.5px; font-weight: 800;
-}
-.dash-friend-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dash-friend-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
-.dash-friend-name { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
-.dash-friend-name em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); margin-left: 5px; }
-.dash-friend-sub { font-size: 11px; font-weight: 600; color: var(--ink-sub); }
-.dash-friend-latest {
-  font-size: 11px; color: var(--ink-muted); line-height: 1.4;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.dash-friend-note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
-.dash-friend-err { margin-top: 8px; font-size: 11.5px; color: var(--red); line-height: 1.45; word-break: keep-all; }
-
-.dash-guest { cursor: default; }
-.dash-guest-note { margin: 0 0 10px; font-size: 12px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
-.dash-guest-acts { display: flex; gap: 8px; }
-.dash-guest-acts .btn { flex: 1 1 0; padding: 9px 10px; font-size: 12.5px; }
 
 :root[data-theme="dark"] .dash-review-ico { background: var(--blue-soft); }
 @media (prefers-color-scheme: dark) {
@@ -4989,39 +4978,8 @@ select.set-select { appearance: auto; cursor: pointer; }
 .dash-goal-top b { font-size: 13px; font-variant-numeric: tabular-nums; }
 .dash-goal-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); margin-top: 5px; overflow: hidden; }
 .dash-goal-fill { display: block; height: 100%; border-radius: 999px; background: #ffffff; transition: width 0.3s ease; }
-#tab-dashboard .dash-quick { gap: 10px; }
-#tab-dashboard .dash-q {
-  min-height: 132px;
-  padding: 15px 14px;
-  border-radius: 22px;
-  border: 0;
-  box-shadow: 0 0 0 1px rgba(23, 37, 63, 0.035), var(--shadow);
-}
-#tab-dashboard .dash-q-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  background: var(--blue-soft);
-  font-size: 18px;
-  margin-bottom: 4px;
-}
-#tab-dashboard .dash-q b { font-size: 15px; }
+#tab-dashboard .dash-menu { border-radius: 24px; }
 #tab-dashboard .dash-review { border-radius: 24px; }
-.dash-q-meta { margin-top: auto; padding-top: 9px; width: 100%; display: flex; flex-direction: column; gap: 5px; }
-.dash-q-badge {
-  align-self: flex-start;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--blue-ink);
-  background: var(--blue-soft);
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-variant-numeric: tabular-nums;
-}
-.dash-q-bar { display: block; height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.dash-q-fill { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
 
 /* ---------- 튜토리얼 · 실전 스텝퍼 ---------- */
 #tab-course .stepper,

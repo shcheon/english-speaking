@@ -56,6 +56,8 @@ export interface DashboardSummary {
   patterns: MasterSummary;
   /** 튜토리얼 레슨 완료 — 앱 전체 진도는 레슨 기준 (v3.5.3, 옛 300문장 마스터 자리) */
   lessons: MasterSummary;
+  /** 실전 모드에 제출한 답변 수 (기록 화면 실전 답변 개수와 같은 기준) */
+  examAnswers: number;
 }
 
 /** ISO 시각 → YYYY-MM-DD (storage.dayLabel 과 같은 규칙) */
@@ -114,7 +116,8 @@ export function dashboardSummary(): DashboardSummary {  const today = todayKey()
 
   /* 오늘 남긴 답변 — 튜토리얼 5단계 실전 답변 · 실전 모드 기록 */
   const tutorial = loadTutorialLog().filter((r) => dayOf(new Date(r.at).toISOString()) === today).length;
-  const exam = loadExamLog().filter((r) => dayOf(new Date(r.at).toISOString()) === today).length;
+  const examLog = loadExamLog();
+  const exam = examLog.filter((r) => dayOf(new Date(r.at).toISOString()) === today).length;
 
   const oldest = [oldestDay('word'), oldestDay('pattern')]
     .filter((d) => !!d)
@@ -141,6 +144,7 @@ export function dashboardSummary(): DashboardSummary {  const today = todayKey()
     words: { done: masteredTerms('word'), total: WORDS.length },
     patterns: { done: masteredTerms('pattern'), total: PATTERNS.length },
     lessons: { done: tut.done, total: tut.total },
+    examAnswers: examLog.length,
   };
 }
 
