@@ -3,6 +3,15 @@
 마이스픽의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.43 — 2026-12-29
+
+**🔊 다이얼로그 남녀 목소리 · 폰트 변경**
+
+- [Feat] lib/tts.ts · components/TutorialTab.tsx · App.tsx — 다이얼로그 음성을 화자별로 나눠 읽는다. 화자 A는 여자, B는 남자 목소리로, 기기 영어 음성 목록에서 이름으로 성별을 가려 고품질 음성을 먼저 고른다. 원하는 성별 음성이 없으면 가장 좋은 음성으로 폴백하되 음높이를 바꿔 두 화자를 구분한다. 전체 듣기와 말풍선 🔊 모두 적용
+- [UI] components/SettingsTab.tsx — 영어 음성 안내에 남자 목소리(Evan·Nathan) 내려받기를 추가했다
+- [Style] index.html · styles/01-fonts-base.css · 02-theme-shell.css · public/sw.js — 글꼴을 나눔스퀘어라운드에서 프리텐다드(Pretendard Variable)로 바꿨다. CDN 다이내믹 서브셋을 불러오고 서비스 워커가 캐시해 오프라인에서도 같은 글꼴로 뜬다
+- [Infra] 버전 v3.6.43 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.42 — 2026-12-29
 
 **☀️ 화이트 모드 UI 다듬기**

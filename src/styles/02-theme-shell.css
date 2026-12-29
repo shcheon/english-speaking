@@ -55,7 +55,7 @@
   --menu-shadow: 0 6px 16px -6px rgba(23, 37, 63, 0.35);
   --radius: 22px;
   --num-size: 11.5px;
-  --font: 'NanumSquareRound', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
 }
 
 /* 고른 값이 라이트일 때도 같은 토큰을 명시한다 */

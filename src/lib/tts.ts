@@ -46,15 +46,19 @@ export function speechBudget(text: string): number {
   return Math.min(15000, 900 + words * 420);
 }
 
-function speakWithSynth(text: string, rate: number, onEnd?: () => void): boolean {
+function speakWithSynth(text: string, rate: number, onEnd?: () => void, gender?: VoiceGender): boolean {
   if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
   try {
     if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = rate;
-    const voice = pickEnglishVoice();
+    const voice = pickEnglishVoice(gender);
     if (voice) u.voice = voice;
+    /* 원하는 성별 음성이 기기에 없으면 같은 목소리라도 음높이를 바꿔 화자를 구분한다 */
+    if (gender && (!voice || voiceGenderOf(voice) !== gender)) {
+      u.pitch = gender === 'male' ? 0.75 : 1.15;
+    }
     if (onEnd) {
       u.onend = () => onEnd();
     }
@@ -103,11 +107,37 @@ function voiceScore(voice: SpeechSynthesisVoice): number {
   return score;
 }
 
-let cachedVoice: SpeechSynthesisVoice | null = null;
+/* ---------- 남자·여자 목소리 구분 (v3.6.43) ----------
+   다이얼로그는 화자 A를 여자, B를 남자 목소리로 읽는다. 기기 음성 목록에서
+   이름으로 성별을 가려 고르고, 원하는 성별이 없으면 가장 좋은 음성으로
+   폴백하되 음높이를 바꿔 두 화자가 구분되게 한다. */
+export type VoiceGender = 'female' | 'male';
+
+const FEMALE_VOICE_NAMES = [
+  'ava', 'samantha', 'allison', 'susan', 'zoe', 'joelle', 'noelle', 'karen', 'moira',
+  'victoria', 'fiona', 'tessa', 'veena', 'kate', 'serena', 'stephanie', 'catherine',
+  'google us english', 'microsoft aria', 'microsoft jenny', 'microsoft michelle',
+  'microsoft zira', 'microsoft hazel', 'female',
+];
+const MALE_VOICE_NAMES = [
+  'evan', 'nathan', 'alex', 'daniel', 'aaron', 'arthur', 'fred', 'george', 'gordon',
+  'jamie', 'lee', 'malcolm', 'oliver', 'ralph', 'reed', 'rishi', 'rocko', 'tom',
+  'bruce', 'junior', 'albert', 'microsoft david', 'microsoft guy', 'microsoft christopher',
+  'microsoft eric', 'microsoft george', 'google uk english male', 'male',
+];
+
+export function voiceGenderOf(voice: SpeechSynthesisVoice): VoiceGender | null {
+  const name = String(voice.name || '').toLowerCase();
+  if (FEMALE_VOICE_NAMES.some((n) => name.indexOf(n) >= 0)) return 'female';
+  if (MALE_VOICE_NAMES.some((n) => name.indexOf(n) >= 0)) return 'male';
+  return null;
+}
+
+const cachedVoices: Partial<Record<VoiceGender | 'any', SpeechSynthesisVoice | null>> = {};
 let cachedVoiceKey = '';
 
-/** 지금 기기에 있는 영어 음성 중 가장 자연스러운 것 하나 */
-export function pickEnglishVoice(): SpeechSynthesisVoice | null {
+/** 지금 기기에 있는 영어 음성 중 가장 자연스러운 것 하나 (gender를 주면 그 성별 우선) */
+export function pickEnglishVoice(gender?: VoiceGender): SpeechSynthesisVoice | null {
   if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
   let voices: SpeechSynthesisVoice[] = [];
   try {
@@ -118,13 +148,21 @@ export function pickEnglishVoice(): SpeechSynthesisVoice | null {
   const english = voices.filter((voice) => String(voice.lang || '').toLowerCase().indexOf('en') === 0);
   if (!english.length) return null;
   const key = english.map((voice) => voice.name + '|' + voice.lang).join(',');
-  if (cachedVoice && cachedVoiceKey === key) return cachedVoice;
-  const best = english
+  const slot = gender || 'any';
+  if (cachedVoiceKey === key && slot in cachedVoices) return cachedVoices[slot] || null;
+  if (cachedVoiceKey !== key) {
+    cachedVoiceKey = key;
+    delete cachedVoices.any;
+    delete cachedVoices.female;
+    delete cachedVoices.male;
+  }
+  const ranked = english
     .map((voice) => ({ voice, score: voiceScore(voice) + (String(voice.lang).toLowerCase() === 'en-us' ? 4 : 0) }))
-    .sort((a, b) => b.score - a.score)[0];
-  cachedVoice = best ? best.voice : null;
-  cachedVoiceKey = key;
-  return cachedVoice;
+    .sort((a, b) => b.score - a.score);
+  /* 원하는 성별이 있으면 그중 가장 좋은 것, 없으면 전체에서 가장 좋은 것으로 폴백 */
+  const best = (gender ? ranked.find((item) => voiceGenderOf(item.voice) === gender) : undefined) || ranked[0];
+  cachedVoices[slot] = best ? best.voice : null;
+  return cachedVoices[slot] || null;
 }
 
 /* 음성 목록은 브라우저가 늦게 채우기도 한다 — voiceschanged 가 오면 다시 고른다 */
@@ -143,6 +181,8 @@ export interface SpeakOptions {
   onEnd?: () => void;
   /** 재생 자체가 실패했을 때 */
   onError?: () => void;
+  /** 다이얼로그 화자 목소리 — 여자/남자 음성을 골라 읽는다 (없으면 폴백) */
+  voice?: VoiceGender;
 }
 
 /** 지금 재생 중인 음성을 멈춘다 (자동 재생 정지·화면 이동) */
@@ -172,6 +212,7 @@ export function speakText(
   rate?: number,
   onError?: () => void,
   onEnd?: () => void,
+  gender?: VoiceGender,
 ): void {
   const r = rate || 1.0;
   const t = String(text == null ? '' : text).trim();
@@ -193,7 +234,7 @@ export function speakText(
   }
 
   if (ttsMp3Off) {
-    if (!speakWithSynth(t, r, finish)) fail();
+    if (!speakWithSynth(t, r, finish, gender)) fail();
     return;
   }
 
@@ -203,7 +244,7 @@ export function speakText(
     settled = true;
     ttsMp3Fails += 1;
     if (ttsMp3Fails >= 2) ttsMp3Off = true;
-    if (!speakWithSynth(t, r, finish)) fail();
+    if (!speakWithSynth(t, r, finish, gender)) fail();
   };
 
   try {

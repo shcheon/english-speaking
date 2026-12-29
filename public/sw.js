@@ -39,7 +39,22 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  /* 프리텐다드 글꼴(CDN)만 다른 주소여도 저장본 먼저 — 오프라인에서도 같은 글꼴로 뜬다 */
+  if (url.origin !== self.location.origin) {
+    if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('pretendard')) {
+      event.respondWith(
+        (async () => {
+          const cache = await caches.open(CACHE);
+          const saved = await cache.match(request);
+          if (saved) return saved;
+          const response = await fetch(request);
+          if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+          return response;
+        })(),
+      );
+    }
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(

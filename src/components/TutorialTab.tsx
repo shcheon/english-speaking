@@ -324,6 +324,8 @@ export default function TutorialTab({
         }, LINE_PAUSE_MS);
       };
       onSpeak(line.en, 1, {
+        /* 화자 A는 여자, B는 남자 목소리로 읽는다 */
+        voice: line.who === 'A' ? 'female' : 'male',
         onEnd: nextIn,
         onError: () => {
           if (run === playRun.current) stopPlay();
@@ -1078,7 +1080,7 @@ export default function TutorialTab({
                           onClick={(e) => {
                             e.stopPropagation();
                             stopPlay();
-                            onSpeak(line.en, 1);
+                            onSpeak(line.en, 1, { voice: line.who === 'A' ? 'female' : 'male' });
                           }}
                         >
                           🔊

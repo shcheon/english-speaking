@@ -1,7 +1,7 @@
 {
   "name": "english-speaking",
   "private": true,
-  "version": "3.6.42",
+  "version": "3.6.43",
   "type": "module",
   "description": "마이스픽 — 튜토리얼 학습 · 표현학습 · 실전 모드 · 표현 복습 · 구글 로그인 계정별 진도 (React + TypeScript + Vite)",
   "scripts": {

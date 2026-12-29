@@ -585,6 +585,7 @@ export default function App() {
           if (opts && opts.onError) opts.onError();
         },
         opts ? opts.onEnd : undefined,
+        opts ? opts.voice : undefined,
       ),
     [notify],
   );
