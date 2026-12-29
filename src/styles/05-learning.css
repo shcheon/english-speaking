@@ -29,7 +29,7 @@
   border-radius: 10px;
   color: var(--ink-muted);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -58,7 +58,7 @@
 .course-h {
   margin: 0 0 4px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -91,7 +91,7 @@
   min-width: 0;
 }
 
-.mode-card b { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+.mode-card b { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
 
 .mode-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
 
@@ -102,7 +102,7 @@
   color: var(--ink-sub);
 }
 
-.mode-card.is-soon b { font-weight: 700; }
+.mode-card.is-soon b { font-weight: 600; }
 .mode-card.is-soon.is-soon-on { border-style: solid; border-color: var(--blue); background: var(--blue-soft); }
 
 .mode-soon-badge {
@@ -113,7 +113,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -125,7 +125,7 @@
   margin: 0;
   padding: 0;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.45;
   color: var(--blue-ink);
   word-break: keep-all;
@@ -142,7 +142,7 @@
   padding: 9px 12px;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-sub);
   cursor: pointer;
 }
@@ -174,7 +174,7 @@
   background: var(--surface-alt);
   color: var(--ink-sub);
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
   flex: none;
@@ -195,12 +195,12 @@
 
 .is-b .bubble { background: var(--purple-soft); }
 
-.bubble-en { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.bubble-en { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 .bubble-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
 /* v3.6.1 — 말풍선을 눌러도 글자 크기는 그대로 (해설만 아래에 붙는다).
    전에는 is-ko-open 이면 한글 해석을 15px 로 키웠다 — 확대 효과를 걷어내고
    고정 크기 · 고정 글자색의 해설로 둔다. */
-.turn-dialog .bubble-ko { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.55; }
+.turn-dialog .bubble-ko { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.55; }
 
 .bubble-play {
   position: absolute;
@@ -228,7 +228,7 @@
 .grammar-form {
   margin: 0 0 12px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blue-ink);
   background: var(--blue-soft);
   border-radius: 10px;
@@ -245,12 +245,12 @@
   padding: 10px 40px 10px 12px;
 }
 
-.grammar-en { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.grammar-en { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 .grammar-ko { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
 
 /* ---------- 3단계: 연습 ---------- */
 .practice-ko { margin: 0 0 4px; font-size: 12px; color: var(--ink-muted); }
-.practice-ok { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--green); line-height: 1.45; }
+.practice-ok { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--green); line-height: 1.45; }
 
 .course-actions {
   display: grid;
@@ -265,7 +265,7 @@
   border-top: 1px solid var(--border);
 }
 
-.phrase-box h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 800; }
+.phrase-box h4 { margin: 0 0 7px; font-size: 12.5px; font-weight: 700; }
 
 .phrase-box ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 
@@ -276,7 +276,7 @@
   padding: 8px 36px 8px 11px;
 }
 
-.phrase-box b { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.phrase-box b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
 .phrase-box span { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 1px; word-break: keep-all; }
 .phrase-box .bubble-play { top: 8px; }
 
@@ -303,7 +303,7 @@
   color: var(--ink-sub);
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 8px 11px;
   border-radius: 11px;
   cursor: pointer;
@@ -328,7 +328,7 @@
   color: var(--ink-muted);
   font-family: inherit;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   padding: 7px 11px;
   border-radius: 999px;
@@ -369,12 +369,12 @@
 
 .weak-tag b {
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .weak-count {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-ink);
   background: var(--blue-soft);
   border-radius: 999px;
@@ -419,7 +419,7 @@
   gap: 2px;
 }
 
-.track-card b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+.track-card b { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
 .track-card i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
 
 .track-card.is-on {
@@ -446,7 +446,7 @@
   color: var(--ink-muted);
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 8px 6px;
   border-radius: 10px;
   cursor: pointer;
@@ -479,9 +479,9 @@
 .cat-card:active { transform: scale(0.985); }
 .cat-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
 .cat-ico { font-size: 17px; line-height: 1.2; }
-.cat-card b { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+.cat-card b { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
 .cat-card i { font-style: normal; font-size: 10.5px; color: var(--ink-muted); line-height: 1.35; word-break: keep-all; }
-.cat-group-h { margin: 14px 0 7px; font-size: 12.5px; font-weight: 800; color: var(--ink-sub); }
+.cat-group-h { margin: 14px 0 7px; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
 .cat-group-h:first-of-type { margin-top: 4px; }
 
 /* ---------- 3단계: 상황 배경 + 역할 대화 ---------- */
@@ -490,11 +490,11 @@
 .scene-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; }
 .scene-badge { position: absolute; top: 10px; left: 12px; box-shadow: 0 1px 6px rgba(15, 23, 42, 0.08); }
 .scene-body { padding: 11px 16px 0; }
-.scene-title { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.scene-title { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
 .scene-desc { margin: 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.4; word-break: keep-all; }
 .role-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
 .role-chip {
-  font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
   background: var(--surface); border: 1px solid var(--border); color: var(--ink-sub);
 }
 .role-chip.is-a { color: var(--blue-ink); border-color: var(--blue); background: var(--blue-soft); }
@@ -503,7 +503,7 @@
 .scene-card .dialog-head, .scene-card .turn-dialog, .scene-card .turn-nav, .scene-card .course-list { margin: 12px 16px; }
 .scene-card .dialog-head { margin-top: 12px; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.dialog-progress { font-size: 12px; font-weight: 800; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
+.dialog-progress { font-size: 12px; font-weight: 700; color: var(--ink-sub); font-variant-numeric: tabular-nums; }
 .dialog-ko-btn { padding: 5px 10px; font-size: 11.5px; }
 /* 개념 도구 — 실전과 같은 작은 아이콘 버튼 */
 .dialog-tools .q-ico { width: 30px; height: 30px; }
@@ -542,11 +542,11 @@
 .note-list li { display: flex; gap: 9px; align-items: flex-start; }
 .note-num {
   flex: none; width: 20px; height: 20px; border-radius: 7px; background: var(--blue-soft); color: var(--blue-ink);
-  font-size: 11px; font-weight: 800; display: grid; place-items: center; margin-top: 1px;
+  font-size: 11px; font-weight: 700; display: grid; place-items: center; margin-top: 1px;
 }
-.note-head { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.note-head { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .note-tag {
-  display: inline-block; font-size: 10px; font-weight: 800; color: var(--purple);
+  display: inline-block; font-size: 10px; font-weight: 700; color: var(--purple);
   background: var(--purple-soft); border-radius: 6px; padding: 1px 6px; margin-right: 4px;
 }
 .note-body { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
@@ -555,7 +555,7 @@
 .turn-quiz-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .turn-quiz { border-top: 1px solid var(--border); padding-top: 12px; }
 .turn-quiz:first-child { border-top: 0; padding-top: 0; }
-.turn-quiz-q { display: flex; gap: 8px; margin: 0 0 9px; font-size: 13px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.turn-quiz-q { display: flex; gap: 8px; margin: 0 0 9px; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 .quiz-inline { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; word-break: keep-all; }
 .quiz-inline.is-right { color: var(--green); }
 .quiz-inline.is-wrong { color: var(--red); }
@@ -564,13 +564,13 @@
 .quiz-card { padding: 16px; }
 /* v3.4.0 — 문제를 카드 맨 위에 크고 진하게 (태그·'고르세요' 안내는 없다) */
 .quiz-prompt {
-  margin: 2px 0 10px; font-size: 20px; font-weight: 800; line-height: 1.4;
+  margin: 2px 0 10px; font-size: 20px; font-weight: 700; line-height: 1.4;
   letter-spacing: -0.02em; word-break: keep-all; color: var(--ink);
 }
 .quiz-sub-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .quiz-sub-row .bubble-play { position: static; flex: none; margin-left: auto; }
-.quiz-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-sub); line-height: 1.4; }
-.quiz-meta { font-size: 10.5px; font-weight: 700; color: var(--blue-ink); background: var(--blue-soft); border-radius: 99px; padding: 2px 8px; }
+.quiz-sub { font-size: 12.5px; font-weight: 500; color: var(--ink-sub); line-height: 1.4; }
+.quiz-meta { font-size: 10.5px; font-weight: 600; color: var(--blue-ink); background: var(--blue-soft); border-radius: 99px; padding: 2px 8px; }
 .quiz-options { display: flex; flex-direction: column; gap: 7px; }
 .quiz-opt {
   display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
@@ -582,7 +582,7 @@
 .quiz-opt:disabled { cursor: default; }
 .quiz-opt-num {
   flex: none; width: 20px; height: 20px; border-radius: 7px; background: var(--surface);
-  border: 1px solid var(--border); font-size: 11px; font-weight: 800; color: var(--ink-muted);
+  border: 1px solid var(--border); font-size: 11px; font-weight: 700; color: var(--ink-muted);
   display: grid; place-items: center;
 }
 .quiz-opt-txt { flex: 1 1 auto; min-width: 0; }
@@ -594,8 +594,8 @@
 .quiz-feedback { margin-top: 12px; border-radius: 13px; padding: 11px 12px; border: 1px solid var(--border); background: var(--surface-alt); }
 .quiz-feedback.is-right { border-color: var(--green); background: var(--green-soft); }
 .quiz-feedback.is-wrong { border-color: var(--red); background: var(--red-soft); }
-.quiz-verdict { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.4; }
-.quiz-ex-en { position: relative; margin: 7px 0 0; padding-right: 32px; font-size: 13px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.quiz-verdict { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.quiz-ex-en { position: relative; margin: 7px 0 0; padding-right: 32px; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 .quiz-ex-ko { margin: 3px 26px 0 0; font-size: 11.5px; color: var(--ink-sub); line-height: 1.45; word-break: keep-all; }
 .quiz-note { margin: 6px 0 0; font-size: 11px; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
 .quiz-next { margin-top: 12px; }
@@ -612,7 +612,7 @@
 .quiz-feedback-dialog .quiz-note { margin: 6px 0 0; font-size: 11px; color: var(--ink-muted); }
 
 .quiz-done { text-align: center; padding: 20px 16px; }
-.quiz-done-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.quiz-done-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .quiz-done-sub { margin: 0 0 4px; font-size: 12px; color: var(--ink-sub); line-height: 1.5; word-break: keep-all; }
 .quiz-done .btn { margin-top: 10px; }
 
@@ -624,7 +624,7 @@
 }
 .seg-btn {
   border: 0; background: transparent; color: var(--ink-sub); font-family: inherit;
-  font-size: 12.5px; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+  font-size: 12.5px; font-weight: 700; padding: 8px 6px; border-radius: 9px; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .seg-btn.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
@@ -646,14 +646,14 @@
 }
 .master-toggle.is-open .master-chev { color: var(--blue); }
 
-.master-count { display: inline-block; vertical-align: 1px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 9px; margin-left: 4px; }
+.master-count { display: inline-block; vertical-align: 1px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--blue-ink); background: var(--blue-soft); border-radius: 999px; padding: 2px 9px; margin-left: 4px; }
 .master-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .master-list li {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline;
   border-top: 1px solid var(--border); padding-top: 7px;
 }
 .master-list li:first-child { border-top: 0; padding-top: 0; }
-.master-list b { font-size: 12.5px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.master-list b { font-size: 12.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .master-list span { grid-column: 1; font-size: 11px; color: var(--ink-sub); line-height: 1.4; word-break: keep-all; }
 .master-list i { grid-column: 2; grid-row: 1; font-style: normal; font-size: 10.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 

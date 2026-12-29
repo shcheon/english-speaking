@@ -3,6 +3,13 @@
 마이스픽의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.45 — 2026-12-29
+
+**🔤 폰트 굵기 낮춤**
+
+- [Style] styles/*.css — 프리텐다드가 너무 볼드하게 보여 앱 전체 글자 굵기를 한 단계씩 낮췄다(800→700·700→600·600→500·900→800). 본문은 400, 굵은 글자(b·strong)는 600, 제목은 700으로 맞췄다
+- [Infra] 버전 v3.6.45 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.44 — 2026-12-29
 
 **🔊 남녀 목소리 안 갈리던 문제 수정**

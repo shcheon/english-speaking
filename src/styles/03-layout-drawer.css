@@ -49,7 +49,7 @@
 .brand .brand-kicker {
   margin: 0 0 1px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.25;
   color: var(--blue-ink);
@@ -58,7 +58,7 @@
 .brand h1 {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.25;
 }
@@ -267,7 +267,7 @@
 .dialog h3 {
   margin: 0;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -344,7 +344,7 @@
   align-items: center;
   gap: 8px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -382,7 +382,7 @@
   align-items: center;
   gap: 7px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
@@ -396,14 +396,14 @@
   background: var(--blue-soft);
   color: var(--blue-ink);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0;
 }
 
 .dr-here {
   margin-left: auto;
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-ink);
   background: var(--blue-soft);
   border-radius: 999px;
@@ -429,7 +429,7 @@
   padding: 15px 14px;
   min-height: 48px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   letter-spacing: -0.01em;
   min-width: 0;
@@ -456,7 +456,7 @@
 .dr-quick-title {
   display: block;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -523,7 +523,7 @@
 
 .dr-m-name {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -561,7 +561,7 @@
   color: var(--ink-muted);
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   padding: 11px 4px;
   border-radius: 9px;
@@ -582,7 +582,7 @@
 .dr-ver {
   margin-left: auto;
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-ink);
   background: var(--blue-soft);
   border-radius: 999px;
@@ -639,13 +639,13 @@
 
 .cl-head b {
   font-size: 13.5px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .cl-now {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--blue-ink);
   background: var(--blue-soft);
   border-radius: 999px;
@@ -661,7 +661,7 @@
 .cl-title {
   margin: 3px 0 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-sub);
 }
 
@@ -706,7 +706,7 @@
   color: var(--ink-muted);
   font-family: inherit;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 8px 4px;
   border-radius: 9px;
   cursor: pointer;
@@ -741,7 +741,7 @@
 .info-section h4 {
   margin: 0 0 5px;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
@@ -784,7 +784,7 @@
   color: #ffffff;
   font-family: inherit;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 13px 10px;
   cursor: pointer;
 }
@@ -839,7 +839,7 @@
 
 .boot-label {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-sub);
   font-size: 13.5px;
   letter-spacing: -0.01em;

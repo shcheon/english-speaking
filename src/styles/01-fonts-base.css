@@ -24,3 +24,18 @@ html {
   overscroll-behavior-y: none;
 }
 
+
+/* 프리텐다드는 나눔스퀘어라운드보다 같은 굵기에서도 진하게 보여 한 단계씩 낮췄다 */
+b,
+strong {
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+}
