@@ -15,6 +15,7 @@ import {
   type GeminiModel,
 } from '../lib/aiReview';
 import { currentTheme, setTheme, type ThemeId } from '../lib/theme';
+import { pickedVoiceNames, speakText } from '../lib/tts';
 import type { CloudUser } from '../lib/cloud';
 import type { InfoKind } from '../data/info';
 
@@ -413,9 +414,18 @@ function AiRow() {
   );
 }
 
-/** 영어 음성 — 아이폰 고음질 음성 안내 */
+/** 영어 음성 — 아이폰 고음질 음성 안내 + 지금 고른 남녀 목소리 확인 */
 function VoiceRow() {
   const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<{ female: string | null; male: string | null; englishCount: number } | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const read = () => setPicked(pickedVoiceNames());
+    read();
+    /* 음성 목록이 늦게 채워지는 기기가 있어 잠시 뒤 한 번 더 읽는다 */
+    const t = setTimeout(read, 600);
+    return () => clearTimeout(t);
+  }, [open]);
   return (
     <>
       <button className="set-row" type="button" aria-haspopup="dialog" aria-label="영어 음성" onClick={() => setOpen(true)}>
@@ -444,6 +454,31 @@ function VoiceRow() {
               고릅니다)
             </li>
           </ol>
+          {picked ? (
+            <p className="set-note">
+              지금 이 기기에서 고른 목소리 — 여자 <b>{picked.female || '기본 목소리'}</b> · 남자{' '}
+              <b>{picked.male || '기본 목소리'}</b>
+              {picked.female && picked.female === picked.male
+                ? ' (같은 목소리라 음높이·속도로 구분해 읽어요. Evan을 내려받으면 남자 목소리로 갈려요)'
+                : ''}
+            </p>
+          ) : null}
+          <div className="voice-test-row">
+            <button
+              className="voice-test-btn"
+              type="button"
+              onClick={() => speakText('Hello, I am the first speaker.', 1, undefined, undefined, 'female')}
+            >
+              🔊 여자 목소리 듣기
+            </button>
+            <button
+              className="voice-test-btn"
+              type="button"
+              onClick={() => speakText('Hello, I am the second speaker.', 1, undefined, undefined, 'male')}
+            >
+              🔊 남자 목소리 듣기
+            </button>
+          </div>
           <p className="set-note">음성이 안 들리면 아이폰 측면의 무음 스위치가 꺼져 있는지 확인해 주세요.</p>
         </SettingsDialog>
       ) : null}

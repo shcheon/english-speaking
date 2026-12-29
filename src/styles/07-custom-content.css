@@ -665,5 +665,7 @@ select.set-select { appearance: auto; cursor: pointer; }
 .set-form .ai-key-acts { display: flex; gap: 8px; margin: 0 0 2px; }
 .set-form .ai-key-acts .set-btn { margin-top: 0; flex: 1; }
 .voice-h { margin: 12px 0 8px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+.voice-test-row { display: flex; gap: 8px; margin-top: 10px; }
+.voice-test-btn { flex: 1; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
 .set-dialog .set-btn.is-primary { margin-top: 10px; }
 
