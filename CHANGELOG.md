@@ -3,6 +3,13 @@
 마이스픽의 버전별 기록입니다. 앱 안에서는 사이드 메뉴(☰) → 변경이력에서 같은 내용을 봅니다.
 (같은 내용이 `src/data/changelog.ts` · `public/changelog.json` 에도 있습니다.)
 
+## v3.6.46 — 2026-12-30
+
+**🖥️ PC 해설 팝업 너비 제한**
+
+- [UI] styles/05-learning.css — PC(600px 이상)에서 튜토리얼 연습 해설 팝업 너비를 340px로 제한해 가로로 길게 늘어나 보이지 않게 했다. 모바일 너비는 그대로다
+- [Infra] 버전 v3.6.46 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화
+
 ## v3.6.45 — 2026-12-29
 
 **🔤 폰트 굵기 낮춤**

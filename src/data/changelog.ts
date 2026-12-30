@@ -14,6 +14,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.6.46',
+    date: '2026-12-30',
+    title: '🖥️ PC 해설 팝업 너비 제한',
+    items: [
+      '[UI] styles/05-learning.css — PC(600px 이상)에서 튜토리얼 연습 해설 팝업 너비를 340px로 제한해 가로로 길게 늘어나 보이지 않게 했다. 모바일 너비는 그대로다',
+      '[Infra] 버전 v3.6.46 — version.ts · package.json · 변경이력(앱 안 changelog.ts · public/changelog.json · CHANGELOG.md) 동기화',
+    ],
+  },
+  {
     version: 'v3.6.45',
     date: '2026-12-29',
     title: '🔤 폰트 굵기 낮춤',

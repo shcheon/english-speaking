@@ -602,6 +602,10 @@
 
 /* 표현학습 해설 팝업 (v3.6.29) — 하단 해설을 팝업으로, 닫거나 다음 문제를 누르면 다음 문제 */
 .quiz-feedback-dialog { max-width: 400px; max-height: min(84vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+/* PC(넓은 화면)에서는 해설 팝업이 가로로 길게 늘어나 보이지 않게 너비를 더 제한한다 (v3.6.46) */
+@media (min-width: 600px) {
+  .quiz-feedback-dialog { width: min(340px, calc(100vw - 44px)); max-width: 340px; }
+}
 .quiz-feedback-dialog.is-right { box-shadow: 0 24px 60px -26px rgba(25, 31, 40, 0.45), inset 0 0 0 1.5px var(--green); }
 .quiz-feedback-dialog.is-wrong { box-shadow: 0 24px 60px -26px rgba(25, 31, 40, 0.45), inset 0 0 0 1.5px var(--red); }
 .quiz-feedback-body { margin-top: 10px; border-radius: 13px; padding: 11px 12px; border: 1px solid var(--border); background: var(--surface-alt); }
